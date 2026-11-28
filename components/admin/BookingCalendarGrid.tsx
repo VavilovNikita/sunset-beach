@@ -22,7 +22,8 @@ import {
 import { quoteBookingSchedule, applyBookingSchedule } from "@/lib/bookingScheduleClient";
 import { assignBookingSegmentRoomUnit, swapBookingSegmentRoomUnit } from "@/lib/bookingSegmentClient";
 import PaidPriceNotice from "@/components/admin/PaidPriceNotice";
-import { barAgreesWithCell, dropOutcomeMessage, findClash, findOccupant, grabDayOffset as grabOffsetDays, isSwapPartner } from "@/lib/calendarDrop";
+import RelocateFirstLink from "@/components/admin/RelocateFirstLink";
+import { barAgreesWithCell, dropOutcomeMessage, findClash, findOccupant, grabDayOffset as grabOffsetDays, isLaterDeparture, isSwapPartner } from "@/lib/calendarDrop";
 import { useDragListeners } from "@/lib/useDragListeners";
 import type { DragPoint, DragPress } from "@/lib/dragPress";
 import { roomDropIntent } from "@/lib/bookingRelocation";
@@ -552,8 +553,11 @@ export default function BookingCalendarGrid({
     from: { checkIn: string; checkOut: string; roomUnitId: string | null }
   ) {
     // Known from the grid already: the drop lands on nights another booking holds in that room.
-    // Said plainly here instead of a generic "no longer available" from the quote.
-    const clash = findClash(data.bookings, booking.bookingId, roomUnitId, checkIn, checkOut);
+    // Said plainly here instead of a generic "no longer available" from the quote. A later departure in the same room
+    // is left to the quote: the server names who has it and says to relocate this guest first.
+    const clash = isLaterDeparture(from, { checkIn, checkOut, roomUnitId })
+      ? undefined
+      : findClash(data.bookings, booking.bookingId, roomUnitId, checkIn, checkOut);
     if (clash) {
       setScheduleConfirm({
         bookingId: booking.bookingId,
@@ -1344,6 +1348,9 @@ export default function BookingCalendarGrid({
                   </span>
                 </div>
                 {!scheduleConfirm.quote.available && <p className="text-sm text-coral">{scheduleConfirm.quote.reason}</p>}
+                {!scheduleConfirm.quote.available && scheduleConfirm.quote.relocateFirst && (
+                  <RelocateFirstLink bookingId={scheduleConfirm.bookingId} />
+                )}
                 {scheduleConfirm.quote.available && (
                   <PaidPriceNotice reopensPaid={scheduleConfirm.quote.reopensPaid} paidWarning={scheduleConfirm.quote.paidWarning} />
                 )}

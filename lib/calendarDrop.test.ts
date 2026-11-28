@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barAgreesWithCell, dropOutcomeMessage, findClash, findOccupant, grabDayOffset, isSwapPartner } from "./calendarDrop";
+import { barAgreesWithCell, dropOutcomeMessage, findClash, findOccupant, grabDayOffset, isLaterDeparture, isSwapPartner } from "./calendarDrop";
 
 describe("isSwapPartner", () => {
   it("is true for a booking in another room", () => {
@@ -101,5 +101,20 @@ describe("barAgreesWithCell", () => {
     expect(barAgreesWithCell("t204", "t204")).toBe(true);
     expect(barAgreesWithCell("t204", undefined)).toBe(true);
     expect(barAgreesWithCell(undefined, "t204")).toBe(false);
+  });
+});
+
+describe("isLaterDeparture", () => {
+  const from = { checkIn: "2026-10-01", checkOut: "2026-10-04", roomUnitId: "u101" };
+
+  it("is true for a departure moved later in the same room", () => {
+    expect(isLaterDeparture(from, { ...from, checkOut: "2026-10-06" })).toBe(true);
+  });
+
+  it("is false for a shorter stay, another arrival, another room or no room", () => {
+    expect(isLaterDeparture(from, { ...from, checkOut: "2026-10-03" })).toBe(false);
+    expect(isLaterDeparture(from, { ...from, checkIn: "2026-10-02", checkOut: "2026-10-06" })).toBe(false);
+    expect(isLaterDeparture(from, { ...from, checkOut: "2026-10-06", roomUnitId: "u102" })).toBe(false);
+    expect(isLaterDeparture({ ...from, roomUnitId: null }, { ...from, checkOut: "2026-10-06", roomUnitId: null })).toBe(false);
   });
 });

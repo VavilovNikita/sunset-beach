@@ -1116,6 +1116,9 @@ export type BookingScheduleQuote = {
   nights: number;
   available: boolean;
   reason: string | null;
+  // A later departure into nights another booking holds in this room: `reason` says who and from when, and the way on
+  // is to relocate this guest first (shown with a link to do that).
+  relocateFirst?: boolean;
   // Set only for a booking whose room is marked PAID, by the server (never worded here): the change
   // reopens it ("Room paid will be reopened: the guest will owe ฿X.") or leaves it paid with a credit.
   reopensPaid?: boolean;

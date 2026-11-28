@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ADMIN_API_URL } from "@/lib/backend";
 import { quoteBookingRelocation, applyBookingRelocation, undoBookingRelocation } from "@/lib/bookingRelocationClient";
 import { quoteBookingReprice, applyBookingReprice } from "@/lib/bookingRepriceClient";
@@ -15,6 +15,7 @@ import type { Booking, RelocationQuote, RelocationRateMode, RepriceQuote, Room, 
 import { formatBaht } from "@/lib/money";
 import { fetchAvailability } from "@/lib/availabilityClient";
 import { busyUnits, monthsOfRange, movedRange } from "@/lib/relocationUnits";
+import { RELOCATE_EVENT, RELOCATE_HASH } from "@/lib/relocateStay";
 
 // The room-moving controls of a booking: relocate from a date, undo a relocation, reprice a segment.
 // One copy, used by the calendar's side panel (BookingCardPanel.tsx), the full booking page
@@ -365,21 +366,39 @@ export function RelocationPanel({
 
 export function RelocateForm({ booking, canManage, onSaved }: { booking: Booking; canManage: boolean; onSaved: () => void }) {
   const [open, setOpen] = useState(false);
+  const frame = useRef<HTMLDivElement>(null);
 
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="mt-3 text-xs text-sea hover:text-coral transition-colors underline underline-offset-4"
-      >
-        Relocate to another room
-      </button>
-    );
-  }
+  // Opened from elsewhere too: a "Relocate this guest" link on the same screen, or arriving on the page by that link
+  // (lib/relocateStay.ts).
+  useEffect(() => {
+    function show() {
+      setOpen(true);
+      // After the render that puts the form on screen.
+      requestAnimationFrame(() => frame.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+    }
+    function onRequest(e: Event) {
+      if ((e as CustomEvent<string>).detail !== booking.id) return;
+      e.preventDefault();
+      show();
+    }
+    if (window.location.hash === `#${RELOCATE_HASH}`) show();
+    window.addEventListener(RELOCATE_EVENT, onRequest);
+    return () => window.removeEventListener(RELOCATE_EVENT, onRequest);
+  }, [booking.id]);
+
   return (
-    <div className="mt-3">
-      <RelocationPanel booking={booking} canManage={canManage} onClose={() => setOpen(false)} onSaved={onSaved} />
+    <div ref={frame} className="mt-3 scroll-mt-6">
+      {open ? (
+        <RelocationPanel booking={booking} canManage={canManage} onClose={() => setOpen(false)} onSaved={onSaved} />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="text-xs text-sea hover:text-coral transition-colors underline underline-offset-4"
+        >
+          Relocate to another room
+        </button>
+      )}
     </div>
   );
 }

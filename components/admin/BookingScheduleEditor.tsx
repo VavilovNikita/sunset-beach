@@ -6,6 +6,7 @@ import { dateOnlyUTC, toDateKey } from "@/lib/bookings";
 import { quoteBookingSchedule, applyBookingSchedule } from "@/lib/bookingScheduleClient";
 import { assignBookingRoomUnit } from "@/lib/bookingRoomUnitClient";
 import PaidPriceNotice from "@/components/admin/PaidPriceNotice";
+import RelocateFirstLink from "@/components/admin/RelocateFirstLink";
 import type { Booking, BookingScheduleQuote, RoomUnit } from "@/lib/types";
 import { formatBaht } from "@/lib/money";
 
@@ -149,6 +150,7 @@ export function BookingScheduleEditor({
       )}
       {status === "ready" && quote && quote.available && <PaidPriceNotice reopensPaid={quote.reopensPaid} paidWarning={quote.paidWarning} />}
       {status === "ready" && quote && !quote.available && <p className="text-xs text-coral">{quote.reason}</p>}
+      {status === "ready" && quote && !quote.available && quote.relocateFirst && <RelocateFirstLink bookingId={booking.id} />}
       {error && <p className="text-xs text-coral">{error}</p>}
 
       <div className="flex gap-2">

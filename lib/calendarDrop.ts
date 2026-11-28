@@ -94,3 +94,10 @@ export function barAgreesWithCell(barRoomUnitId: string | undefined, cellRoomUni
   if (cellRoomUnitId === undefined) return true;
   return barRoomUnitId === cellRoomUnitId;
 }
+
+type StayPlacement = { checkIn: string; checkOut: string; roomUnitId: string | null };
+
+/** Whether a drag only moves the departure later, the room and the arrival staying as they were: an extension. */
+export function isLaterDeparture(from: StayPlacement, to: StayPlacement): boolean {
+  return to.roomUnitId !== null && to.roomUnitId === from.roomUnitId && to.checkIn === from.checkIn && to.checkOut > from.checkOut;
+}
