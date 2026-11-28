@@ -22,7 +22,8 @@ import {
 import { quoteBookingSchedule, applyBookingSchedule } from "@/lib/bookingScheduleClient";
 import { assignBookingSegmentRoomUnit, swapBookingSegmentRoomUnit } from "@/lib/bookingSegmentClient";
 import PaidPriceNotice from "@/components/admin/PaidPriceNotice";
-import RelocateFirstLink from "@/components/admin/RelocateFirstLink";
+import MoveFirstLink from "@/components/admin/MoveFirstLink";
+import { moveFirstTarget } from "@/lib/moveFirst";
 import { barAgreesWithCell, dropOutcomeMessage, findClash, findOccupant, grabDayOffset as grabOffsetDays, isLaterDeparture, isSwapPartner } from "@/lib/calendarDrop";
 import { useDragListeners } from "@/lib/useDragListeners";
 import type { DragPoint, DragPress } from "@/lib/dragPress";
@@ -1348,8 +1349,8 @@ export default function BookingCalendarGrid({
                   </span>
                 </div>
                 {!scheduleConfirm.quote.available && <p className="text-sm text-coral">{scheduleConfirm.quote.reason}</p>}
-                {!scheduleConfirm.quote.available && scheduleConfirm.quote.relocateFirst && (
-                  <RelocateFirstLink bookingId={scheduleConfirm.bookingId} />
+                {!scheduleConfirm.quote.available && moveFirstTarget(scheduleConfirm.quote) && (
+                  <MoveFirstLink bookingId={scheduleConfirm.bookingId} target={moveFirstTarget(scheduleConfirm.quote)!} />
                 )}
                 {scheduleConfirm.quote.available && (
                   <PaidPriceNotice reopensPaid={scheduleConfirm.quote.reopensPaid} paidWarning={scheduleConfirm.quote.paidWarning} />

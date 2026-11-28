@@ -17,7 +17,7 @@ import BookingGuestLinkSection from "@/components/admin/BookingGuestLinkSection"
 import { BOOKING_PURPOSE_LABELS, formatPartySize } from "@/lib/bookingPurpose";
 import { formatBreakfast } from "@/lib/bookingBreakfast";
 import { BOOKING_CHANNEL_LABELS, bookingOriginNote } from "@/lib/bookingChannel";
-import { roomStops } from "@/lib/bookingRooms";
+import { currentSegment, roomStops } from "@/lib/bookingRooms";
 import { STAY_TOTAL_HINT, STAY_TOTAL_LABEL } from "@/lib/bookingList";
 import { formatDateRange, formatTimestamp, formatTimestampDate } from "@/lib/formatDate";
 import type { AuditLogPage, Booking, RoomUnit } from "@/lib/types";
@@ -43,22 +43,18 @@ export default async function AdminBookingDetailPage({ params }: { params: { id:
     auth: true,
   }).catch(() => []);
 
-  // PATCH /bookings/{id}/schedule is CASHIER+, but GET /room-units (the only
-  // way to list which rooms exist to pick from) is MANAGER+ — a CASHIER can
-  // change dates/assign/unassign but can't browse options above a manager's
-  // shoulder. canEditSchedule gates the write; canListUnits gates whether we
-  // even attempt the read, so BookingScheduleForm can tell "nothing to
-  // assign" apart from "you're not allowed to see the list."
+  // Changing dates and the room unit is CASHIER+, and so is knowing the rooms to pick from (GET /room-units is
+  // WAITER+). The "Room unit" field changes today's segment, so the list is of that segment's room type.
   const canEditSchedule = !!user && hasRoleAtLeast(user.role, "CASHIER");
-  const canListUnits = !!user && hasRoleAtLeast(user.role, "MANAGER");
-  const roomUnits = canListUnits
-    ? await backendJson<RoomUnit[]>(`/room-units?roomId=${booking.roomId}`, { auth: true }).catch(() => [])
+  const canManage = !!user && hasRoleAtLeast(user.role, "MANAGER");
+  const unitRoomId = (currentSegment(booking) ?? booking.segments[booking.segments.length - 1])?.roomId ?? booking.roomId;
+  const roomUnits = canEditSchedule
+    ? await backendJson<RoomUnit[]>(`/room-units?roomId=${unitRoomId}`, { auth: true }).catch(() => [])
     : [];
   const assignableUnits = sortUnitsByLabel(roomUnits.filter((u) => u.isActive));
 
-  // GET /audit-log is MANAGER+, same gate as GET /room-units above (canListUnits) - reused here
-  // rather than a second identically-scoped check.
-  const auditLog = canListUnits
+  // GET /audit-log is MANAGER+.
+  const auditLog = canManage
     ? await backendJson<AuditLogPage>(`/audit-log?entityType=BOOKING&entityId=${booking.id}&pageSize=50`, { auth: true }).catch(
         () => null
       )
@@ -217,15 +213,10 @@ export default async function AdminBookingDetailPage({ params }: { params: { id:
           />
           {/* The target of "Extend the stay" in the overstay notice. */}
           <div id="stay-dates" className="scroll-mt-6" />
-          <BookingScheduleForm
-            booking={booking}
-            units={assignableUnits}
-            canEdit={canEditSchedule}
-            canListUnits={canListUnits}
-          />
+          <BookingScheduleForm booking={booking} units={assignableUnits} canEdit={canEditSchedule} />
           {/* The calendar panel's relocation and per-segment actions - the page had only the dates
               form, so a stay could be moved to another room from the calendar but not from here. */}
-          <BookingRoomsCard booking={booking} canEdit={canEditSchedule} canManage={canListUnits} />
+          <BookingRoomsCard booking={booking} canEdit={canEditSchedule} canManage={canManage} />
         </div>
       </div>
 

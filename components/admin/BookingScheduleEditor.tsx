@@ -5,8 +5,11 @@ import { useEffect, useState } from "react";
 import { dateOnlyUTC, toDateKey } from "@/lib/bookings";
 import { quoteBookingSchedule, applyBookingSchedule } from "@/lib/bookingScheduleClient";
 import { assignBookingRoomUnit } from "@/lib/bookingRoomUnitClient";
+import { assignBookingSegmentRoomUnit } from "@/lib/bookingSegmentClient";
+import { formatDateRange } from "@/lib/formatDate";
 import PaidPriceNotice from "@/components/admin/PaidPriceNotice";
-import RelocateFirstLink from "@/components/admin/RelocateFirstLink";
+import MoveFirstLink from "@/components/admin/MoveFirstLink";
+import { moveFirstTarget } from "@/lib/moveFirst";
 import type { Booking, BookingScheduleQuote, RoomUnit } from "@/lib/types";
 import { formatBaht } from "@/lib/money";
 
@@ -63,6 +66,7 @@ export function BookingScheduleEditor({
     setStatus("idle");
   }, [bookingCheckInKey, bookingCheckOutKey, suggestedCheckOut]);
 
+  const moveFirst = quote ? moveFirstTarget(quote) : null;
   const checkInChanged = checkIn !== bookingCheckInKey;
   const checkOutChanged = checkOut !== bookingCheckOutKey;
   // Whichever segment the moved edge belongs to owns the room-unit this request must re-send
@@ -150,7 +154,7 @@ export function BookingScheduleEditor({
       )}
       {status === "ready" && quote && quote.available && <PaidPriceNotice reopensPaid={quote.reopensPaid} paidWarning={quote.paidWarning} />}
       {status === "ready" && quote && !quote.available && <p className="text-xs text-coral">{quote.reason}</p>}
-      {status === "ready" && quote && !quote.available && quote.relocateFirst && <RelocateFirstLink bookingId={booking.id} />}
+      {status === "ready" && quote && !quote.available && moveFirst && <MoveFirstLink bookingId={booking.id} target={moveFirst} />}
       {error && <p className="text-xs text-coral">{error}</p>}
 
       <div className="flex gap-2">
@@ -178,24 +182,26 @@ export function BookingScheduleEditor({
   );
 }
 
-// Which physical room a single-segment booking uses, independent of its dates - the dedicated
-// PUT /bookings/{id}/room-unit endpoint (BookingWriter#assignRoomUnit/unassignRoomUnit), not a
-// side effect of BookingScheduleEditor above. Same room type, same dates, so there's never a
-// price to preview - one save, not a quote-then-confirm pair. Only meant to be rendered for a
-// single-segment booking: once a booking has been relocated there is no room-only, same-dates
-// change the backend can resolve unambiguously (see BookingScheduleEditor's comment) - callers
-// are responsible for that check, same as the callers already do for the "Rooms" section's
-// relocate-only affordance.
+// Which physical room a stay uses, independent of its dates - not a side effect of BookingScheduleEditor above. Same
+// room type, same dates, so there's never a price to preview - one save, not a quote-then-confirm pair. A
+// single-segment booking goes through PUT /bookings/{id}/room-unit; a relocated one has no whole-booking room, so the
+// caller names the segment (the booking page: today's) and it goes through that segment's endpoint. Both are CASHIER+,
+// as is the list of rooms (GET /room-units is WAITER+).
 export function RoomUnitAssignmentEditor({
   booking,
   roomUnits,
   onSaved,
+  segmentId,
 }: {
   booking: Booking;
+  /** Active rooms of the segment's room type. */
   roomUnits: RoomUnit[];
   onSaved: () => void;
+  /** A relocated booking's segment to change; omitted for a single-segment booking. */
+  segmentId?: string;
 }) {
-  const segment = booking.segments[0];
+  const segment = booking.segments.find((s) => s.id === segmentId) ?? booking.segments[0];
+  const ofSegment = booking.segments.length > 1;
   const currentUnitId = segment.roomUnitId ?? "";
   const [roomUnitId, setRoomUnitId] = useState(currentUnitId);
   const [busy, setBusy] = useState(false);
@@ -210,7 +216,9 @@ export function RoomUnitAssignmentEditor({
   async function handleSave() {
     setBusy(true);
     setError(null);
-    const result = await assignBookingRoomUnit(booking.id, roomUnitId || null);
+    const result = ofSegment
+      ? await assignBookingSegmentRoomUnit(booking.id, segment.id, roomUnitId || null)
+      : await assignBookingRoomUnit(booking.id, roomUnitId || null);
     setBusy(false);
     if (!result.ok) {
       setError(result.error);
@@ -222,6 +230,11 @@ export function RoomUnitAssignmentEditor({
   return (
     <div className="bg-ink border border-cream/10 rounded-xl p-4 space-y-2">
       <p className="eyebrow text-cream/50">Room unit</p>
+      {ofSegment && (
+        <p className="text-xs text-cream/40">
+          {segment.room.name}, {formatDateRange(segment.checkIn, segment.checkOut)}
+        </p>
+      )}
       <div className="flex gap-2">
         <select
           value={roomUnitId}

@@ -15,7 +15,7 @@ import type { Booking, RelocationQuote, RelocationRateMode, RepriceQuote, Room, 
 import { formatBaht } from "@/lib/money";
 import { fetchAvailability } from "@/lib/availabilityClient";
 import { busyUnits, monthsOfRange, movedRange } from "@/lib/relocationUnits";
-import { RELOCATE_EVENT, RELOCATE_HASH } from "@/lib/relocateStay";
+import { listenForMoveFirst } from "@/lib/moveFirst";
 
 // The room-moving controls of a booking: relocate from a date, undo a relocation, reprice a segment.
 // One copy, used by the calendar's side panel (BookingCardPanel.tsx), the full booking page
@@ -369,22 +369,16 @@ export function RelocateForm({ booking, canManage, onSaved }: { booking: Booking
   const frame = useRef<HTMLDivElement>(null);
 
   // Opened from elsewhere too: a "Relocate this guest" link on the same screen, or arriving on the page by that link
-  // (lib/relocateStay.ts).
-  useEffect(() => {
-    function show() {
-      setOpen(true);
-      // After the render that puts the form on screen.
-      requestAnimationFrame(() => frame.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
-    }
-    function onRequest(e: Event) {
-      if ((e as CustomEvent<string>).detail !== booking.id) return;
-      e.preventDefault();
-      show();
-    }
-    if (window.location.hash === `#${RELOCATE_HASH}`) show();
-    window.addEventListener(RELOCATE_EVENT, onRequest);
-    return () => window.removeEventListener(RELOCATE_EVENT, onRequest);
-  }, [booking.id]);
+  // (lib/moveFirst.ts).
+  useEffect(
+    () =>
+      listenForMoveFirst(booking.id, "relocate", () => {
+        setOpen(true);
+        // After the render that puts the form on screen.
+        requestAnimationFrame(() => frame.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+      }),
+    [booking.id]
+  );
 
   return (
     <div ref={frame} className="mt-3 scroll-mt-6">

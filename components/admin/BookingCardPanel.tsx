@@ -50,7 +50,7 @@ export default function BookingCardPanel({
 }: {
   bookingId: string;
   // MANAGER+ - same gate GET /room-units and GET /audit-log already use elsewhere (see the
-  // booking detail page's canListUnits). A CASHIER still gets the panel, just without the
+  // booking detail page's canManage). A CASHIER still gets the panel, just without the
   // room-unit picker (relocate/schedule can still target "no unit yet") or the history list.
   canManage: boolean;
   onClose: () => void;

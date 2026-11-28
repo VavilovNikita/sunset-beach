@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EXTEND_STAY_EVENT, EXTEND_STAY_HASH, extendedCheckOut } from "@/lib/extendStay";
+import { listenForMoveFirst } from "@/lib/moveFirst";
+import { currentSegment } from "@/lib/bookingRooms";
 import { useRouter } from "next/navigation";
 import { dateOnlyUTC, toDateKey } from "@/lib/bookings";
 import { BookingScheduleEditor, RoomUnitAssignmentEditor } from "@/components/admin/BookingScheduleEditor";
@@ -22,15 +24,12 @@ export default function BookingScheduleForm({
   booking,
   units,
   canEdit,
-  canListUnits,
 }: {
   booking: Booking;
-  /** Active units of this booking's room type - empty whenever canListUnits is false. */
+  /** Active units of the room type of today's segment - empty whenever canEdit is false. */
   units: RoomUnit[];
-  /** PATCH /bookings/{id}/schedule is CASHIER+. */
+  /** PATCH /bookings/{id}/schedule and both room-unit writes are CASHIER+. */
   canEdit: boolean;
-  /** GET /room-units (the only way to list candidates) is MANAGER+ - one tier above canEdit. */
-  canListUnits: boolean;
 }) {
   const router = useRouter();
   // The server refuses a schedule change on a cancelled booking (409): no button that can only fail.
@@ -55,6 +54,30 @@ export default function BookingScheduleForm({
   }, [canEditDates]);
   const segments = booking.segments;
   const multiSegment = segments.length > 1;
+  // The room the "Room unit" field changes: the sole segment's, or today's of a relocated stay (the server's answer).
+  const unitSegment = currentSegment(booking) ?? segments[segments.length - 1];
+  const roomUnitField = useRef<HTMLDivElement>(null);
+
+  // The "Change the room unit" link (a cashier who cannot relocate a guest past or at check-out): opens this form at
+  // that field - lib/moveFirst.ts.
+  const [roomUnitWanted, setRoomUnitWanted] = useState(false);
+
+  useEffect(() => {
+    if (!canEditDates) return;
+    return listenForMoveFirst(booking.id, "room-unit", () => {
+      setEditing(true);
+      setRoomUnitWanted(true);
+    });
+  }, [canEditDates, booking.id]);
+
+  // Once the field is on screen (arriving on the page it is not yet): bring it into view with the picker focused.
+  useEffect(() => {
+    const field = roomUnitField.current;
+    if (!roomUnitWanted || !field) return;
+    field.scrollIntoView({ behavior: "smooth", block: "center" });
+    field.querySelector("select")?.focus({ preventScroll: true });
+    setRoomUnitWanted(false);
+  }, [roomUnitWanted, editing]);
 
   function handleSaved() {
     setEditing(false);
@@ -113,23 +136,16 @@ export default function BookingScheduleForm({
         <div className="space-y-3">
           <BookingScheduleEditor booking={booking} onSaved={handleSaved} suggestedCheckOut={suggestedCheckOut} />
 
-          {/* Room-unit reassignment without a date change only exists as a dedicated operation
-              for a single-segment booking - see RoomUnitAssignmentEditor's own comment. A
-              relocated booking's segments are changed via relocate/undo-relocate on the booking
-              calendar instead (BookingScheduleEditor rejects a same-dates room-only change on a
-              multi-segment booking as ambiguous). */}
-          {!multiSegment && canListUnits && (
-            <RoomUnitAssignmentEditor booking={booking} roomUnits={units} onSaved={handleSaved} />
-          )}
-          {!multiSegment && !canListUnits && (
-            <p className="text-xs text-cream/40">Only managers can list rooms to switch to a different one.</p>
-          )}
-          {multiSegment && (
-            <p className="text-xs text-cream/40">
-              This booking has been relocated - changing which room a segment uses is done from the booking
-              calendar (relocate/undo), not here.
-            </p>
-          )}
+          {/* A room change without a date change: its own operation, see RoomUnitAssignmentEditor. Earlier or later
+              parts of a relocated stay are changed on the booking calendar. */}
+          <div ref={roomUnitField}>
+            <RoomUnitAssignmentEditor
+              booking={booking}
+              roomUnits={units}
+              segmentId={multiSegment ? unitSegment.id : undefined}
+              onSaved={handleSaved}
+            />
+          </div>
 
           <button
             type="button"
