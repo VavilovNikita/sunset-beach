@@ -875,6 +875,8 @@ export type Booking = {
   // a BOOKED spa appointment that is already paid, which the cancellation left untouched. Never
   // stored and absent from lists - GET /bookings/{id} reads it fresh, so it clears once dealt with.
   warning?: string;
+  // Only on the two room-unit PUT responses, when the change was made as a move from today: the sentence to show.
+  roomMoveNote?: string;
 };
 
 // Response of GET /bookings/search - the admin Bookings list, searched, sorted and paged by the

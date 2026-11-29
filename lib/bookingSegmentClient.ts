@@ -5,8 +5,10 @@
 // many segments it has), and POST /bookings/{id}/segments/{segmentId}/swap-room-unit (the atomic
 // two-booking room exchange the calendar's drag-one-bar-onto-another gesture needs - two
 // sequential PUT .../room-unit calls can't do this, see that endpoint's own backend description).
-// Neither reprices - both only ever move a *unit* within the same already-agreed room type.
+// Neither reprices - both only ever move a *unit* within the same already-agreed room type. For a guest in the house
+// with nights behind them, a room change made here is a move from today (the server's rule - lib/roomMoveNote.ts).
 import { adminRequest } from "@/lib/adminFetch";
+import { announceRoomMove } from "@/lib/roomMoveNote";
 import type { Booking } from "@/lib/types";
 
 export type SegmentRoomUnitAssignResult = { ok: true; booking: Booking } | { ok: false; error: string };
@@ -23,6 +25,7 @@ export async function assignBookingSegmentRoomUnit(
     "Could not update this segment's room."
   );
   if (!result.ok) return { ok: false, error: result.error };
+  announceRoomMove(result.data.roomMoveNote);
   return { ok: true, booking: result.data };
 }
 

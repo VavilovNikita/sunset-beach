@@ -5,6 +5,7 @@
 // MULTI_SEGMENT_MESSAGE), not a variant of the schedule PATCH, and never changes price (same
 // room type, same dates), so there's no quote step - just apply and read back the result.
 import { adminRequest } from "@/lib/adminFetch";
+import { announceRoomMove } from "@/lib/roomMoveNote";
 import type { Booking } from "@/lib/types";
 
 export type RoomUnitAssignResult = { ok: true; booking: Booking } | { ok: false; error: string };
@@ -16,5 +17,6 @@ export async function assignBookingRoomUnit(bookingId: string, roomUnitId: strin
     "Could not update the room unit."
   );
   if (!result.ok) return { ok: false, error: result.error };
+  announceRoomMove(result.data.roomMoveNote);
   return { ok: true, booking: result.data };
 }

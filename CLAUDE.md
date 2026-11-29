@@ -172,6 +172,8 @@ Show an order by `orderNumberLabel` ("#1234", `lib/posOrders.ts`) with `orderRef
 
 **The booking page's "Room unit" field is CASHIER+** (both room-unit writes are; `GET /room-units` is WAITER+) and changes today's segment: the sole one, or `currentSegment` of a relocated stay through the segment endpoint. It was hidden from cashiers by the screen only. The calendar panel still shows it to managers only.
 
+**A room picker may come back with `Booking.roomMoveNote`** (a guest in the house with nights behind them is moved from today by the server, not re-roomed): the two room-unit client calls (`lib/bookingRoomUnitClient.ts`, `lib/bookingSegmentClient.ts`) announce it and `RoomMoveNotice` on the admin layout shows the sentence until dismissed or the page is left (`lib/roomMoveNote.ts`) - so every picker (booking page, calendar panel, Today, property map) says it, although the picker itself usually goes with the refresh. A new room picker goes through those clients. No client works out whether a change will be a move, and none words it.
+
 **A stay that is over offers no check-in** (`Booking.checkInClosedReason`, the server's sentence, also on the night audit's rows): the booking page, a Today card and a night audit row show it with a link to the dates (`#stay-dates`) in place of the button. No screen compares the dates itself.
 
 **The price of a stay is labelled "Stay total"** wherever it stands beside what is owed (`lib/bookingList.ts#STAY_TOTAL_LABEL` and its hint): overstay nights and POS charges are the folio's, not part of it. **A moved guest's room is the one of the night shown**: `Booking.currentSegmentId` for today, `lib/bookingRooms.ts#roomOn` for a picker booking another date - never `Booking.room`/`roomUnit`, which are the last segment's.
