@@ -13,6 +13,7 @@ import {
 } from "@/lib/medicalCertificateClient";
 import {
   CERTIFICATE_ACCEPT,
+  fileCountLabel,
   fileSizeLabel,
   filesProblem,
   medicalFormError,
@@ -24,9 +25,10 @@ import { formatDate, formatTimestamp } from "@/lib/formatDate";
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
 import type { MedicalCertificate, MedicalCertificateFile } from "@/lib/types";
 
-// One certificate: its period, note and files. A manager sees that it exists and what is listed; opening,
-// adding and editing are the HR director's and the administrators'; deleting is an administrator's (the
-// server enforces all three). Used from the roster grid's paperclip and from the Medical certificates tab.
+// One certificate. A manager sees that it exists - whose, which dates, who uploaded it, how many files - and
+// nothing it holds: the server sends the note and the files to the HR director and administrators only. Opening,
+// adding and editing are theirs; deleting is an administrator's (the server enforces all of it). Used from the
+// roster grid's paperclip and from the Medical certificates tab.
 export default function CertificatePanel({
   certificate: initial,
   mayHandleFiles,
@@ -125,8 +127,9 @@ export default function CertificatePanel({
           </p>
           {certificate.note && <p className="text-sm text-cream/70 mb-3 whitespace-pre-wrap break-words">Note: {certificate.note}</p>}
 
+          {!certificate.files && <p className="text-sm text-cream/70 mb-3">{fileCountLabel(certificate.fileCount)}</p>}
           <ul className="space-y-2 mb-3">
-            {certificate.files.map((file) => (
+            {certificate.files?.map((file) => (
               <li key={file.id} className="border border-cream/10 rounded-lg px-3 py-2">
                 <div className="flex items-center gap-3">
                   <div className="min-w-0 flex-1">
@@ -140,7 +143,7 @@ export default function CertificatePanel({
                       {opening === file.id ? "Opening…" : "Open"}
                     </button>
                   )}
-                  {mayDelete && certificate.files.length > 1 && (
+                  {mayDelete && certificate.fileCount > 1 && (
                     <button
                       type="button"
                       onClick={() => setDeleting({ kind: "file", file })}

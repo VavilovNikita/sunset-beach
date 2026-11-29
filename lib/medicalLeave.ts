@@ -188,6 +188,10 @@ export function uncoveredSickDays(
     .sort((a, b) => a.employeeName.localeCompare(b.employeeName));
 }
 
+export function fileCountLabel(count: number): string {
+  return `${count} ${count === 1 ? "file" : "files"}`;
+}
+
 export function fileSizeLabel(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;

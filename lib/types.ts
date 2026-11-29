@@ -1579,18 +1579,21 @@ export type MedicalCertificateFile = {
   uploadedAt: string;
 };
 
-// A certificate for one employee and a period of hotel dates, both ends inclusive.
+// A certificate for one employee and a period of hotel dates, both ends inclusive. `note` and `files` are
+// health data: the server sends them to the HR director and administrators only, and leaves both out for anyone
+// else (a manager), who gets `fileCount` alone.
 export type MedicalCertificate = {
   id: string;
   employeeUserId: string;
   employeeName: string;
   fromDate: string;
   toDate: string;
-  note?: string | null;
+  note?: string;
   uploadedByUserId: string;
   uploadedByName: string;
   createdAt: string;
-  files: MedicalCertificateFile[];
+  fileCount: number;
+  files?: MedicalCertificateFile[];
 };
 
 // PATCH /medical-certificates/{id}: an omitted field is kept; note null clears it.

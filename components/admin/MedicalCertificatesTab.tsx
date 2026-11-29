@@ -87,7 +87,7 @@ export default function MedicalCertificatesTab({
                   <tr key={c.id} className="border-t border-cream/10">
                     <td className="px-3 py-2 text-cream">{c.employeeName}</td>
                     <td className="px-3 py-2 text-cream/70 whitespace-nowrap">{period(c)}</td>
-                    <td className="px-3 py-2 text-cream/70 tabular-nums">{c.files.length}</td>
+                    <td className="px-3 py-2 text-cream/70 tabular-nums">{c.fileCount}</td>
                     <td className="px-3 py-2 text-cream/50">
                       {c.uploadedByName}, {formatTimestamp(c.createdAt)}
                     </td>

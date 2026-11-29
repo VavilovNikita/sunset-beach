@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   certificateCodes,
   datesOfPeriod,
+  fileCountLabel,
   filesProblem,
   medicalFormError,
   monthsOfPeriod,
@@ -163,6 +164,13 @@ describe("medicalFormError", () => {
   it("keeps anything else as a message about the whole save", () => {
     expect(medicalFormError("The roster changed", { error: "The roster changed" })).toEqual({ field: null, message: "The roster changed" });
     expect(medicalFormError("No connection", null)).toEqual({ field: null, message: "No connection" });
+  });
+});
+
+describe("fileCountLabel", () => {
+  it("counts files in words", () => {
+    expect(fileCountLabel(1)).toBe("1 file");
+    expect(fileCountLabel(3)).toBe("3 files");
   });
 });
 
