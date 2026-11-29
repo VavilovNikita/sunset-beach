@@ -118,3 +118,10 @@ describe("isLaterDeparture", () => {
     expect(isLaterDeparture({ ...from, roomUnitId: null }, { ...from, checkOut: "2026-10-06", roomUnitId: null })).toBe(false);
   });
 });
+
+describe("a departed stay", () => {
+  it("is named, whichever side of the drag it is", () => {
+    expect(dropOutcomeMessage("departed", "Ann")).toContain("Ann has checked out");
+    expect(dropOutcomeMessage("swap-departed", "Ben", "Ann")).toContain("Ann has checked out, so Ben can't swap");
+  });
+});

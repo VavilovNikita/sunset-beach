@@ -633,6 +633,15 @@ export default function BookingCalendarGrid({
         const hoveredBar = barUnderPointer(e, finished.segmentId);
         const swapTarget = isSwapPartner(hoveredBar, finished.bookingId, finished.originalRoomUnitId) ? hoveredBar : null;
         if (swapTarget) {
+          // A departed stay keeps its room: no dialog that could only be refused.
+          if (booking.checkedOut || data.bookings.find((b) => b.segmentId === swapTarget.segmentId)?.checkedOut) {
+            setSegmentMoveError(
+              booking.checkedOut
+                ? dropOutcomeMessage("departed", booking.guestName)
+                : dropOutcomeMessage("swap-departed", booking.guestName, swapTarget.guestName)
+            );
+            return;
+          }
           if (swapTarget.roomId !== finished.roomId) {
             // Refused before any request: a swap across room types would reprice one of the guests.
             setSegmentMoveError(dropOutcomeMessage("swap-other-type", booking.guestName, swapTarget.guestName));
@@ -657,6 +666,11 @@ export default function BookingCalendarGrid({
             checkOut: addDaysUTC(releasedCheckIn, nights),
           };
         }
+      }
+
+      if (booking.checkedOut) {
+        if (moved) setSegmentMoveError(dropOutcomeMessage("departed", booking.guestName));
+        return;
       }
 
       const datesUnchanged =
@@ -697,6 +711,10 @@ export default function BookingCalendarGrid({
     const unchanged =
       toDateKey(finished.checkIn) === toDateKey(finished.originalCheckIn) && toDateKey(finished.checkOut) === toDateKey(finished.originalCheckOut);
     if (unchanged) return;
+    if (booking.checkedOut) {
+      setSegmentMoveError(dropOutcomeMessage("departed", booking.guestName));
+      return;
+    }
 
     // A resize on a relocated booking only ever moves one outer edge of this bar's own segment;
     // the other side of the PATCH body must still be the booking's real overall bound (see

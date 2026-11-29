@@ -46,7 +46,15 @@ export function grabDayOffset(pointerX: number, barLeft: number, dayWidth: numbe
   return visible + clipped;
 }
 
-export type DropOutcome = "gone" | "swap-other-type" | "outside" | "outside-resize" | "outside-select" | "interrupted";
+export type DropOutcome =
+  | "gone"
+  | "departed"
+  | "swap-departed"
+  | "swap-other-type"
+  | "outside"
+  | "outside-resize"
+  | "outside-select"
+  | "interrupted";
 
 /**
  * The sentence shown next to the grid when a drop ends without a dialog. A drop always ends in one of
@@ -57,6 +65,10 @@ export function dropOutcomeMessage(kind: DropOutcome, guestName: string, otherGu
   switch (kind) {
     case "gone":
       return "That booking is no longer on the calendar - reload the page and try again.";
+    case "departed":
+      return `Nothing was changed: ${guestName} has checked out, so the dates and room stay as they were.`;
+    case "swap-departed":
+      return `Nothing was changed: ${otherGuestName ?? "that guest"} has checked out, so ${guestName} can't swap rooms with them.`;
     case "swap-other-type":
       return `${guestName} and ${otherGuestName ?? "that guest"} are in different room types, so they can't swap rooms. Drop on a free night of a room to move ${guestName} there.`;
     case "outside":

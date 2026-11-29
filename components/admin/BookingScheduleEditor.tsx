@@ -11,6 +11,8 @@ import PaidPriceNotice from "@/components/admin/PaidPriceNotice";
 import MoveFirstLink from "@/components/admin/MoveFirstLink";
 import ExtensionBlockers from "@/components/admin/ExtensionBlockers";
 import { moveFirstTarget } from "@/lib/moveFirst";
+import { earliestArrival } from "@/lib/stayChange";
+import { hotelDateKey } from "@/lib/hotelDate";
 import type { Booking, BookingScheduleQuote, RoomUnit } from "@/lib/types";
 import { formatBaht } from "@/lib/money";
 
@@ -34,10 +36,13 @@ import { formatBaht } from "@/lib/money";
 export function BookingScheduleEditor({
   booking,
   onSaved,
+  mayBackdate,
   suggestedCheckOut = null,
 }: {
   booking: Booking;
   onSaved: () => void;
+  // MANAGER+: may move the arrival to a past date (the server answers 403 to anyone else).
+  mayBackdate: boolean;
   // A departure to start from instead of the booking's own (the overstay notice's "Extend the stay": tomorrow).
   suggestedCheckOut?: string | null;
 }) {
@@ -116,6 +121,7 @@ export function BookingScheduleEditor({
           <input
             type="date"
             value={checkIn}
+            min={earliestArrival(bookingCheckInKey, hotelDateKey(new Date()), mayBackdate)}
             max={multiSegment ? firstSegment.checkOut : undefined}
             disabled={multiSegment && checkOutChanged}
             onChange={(e) => {

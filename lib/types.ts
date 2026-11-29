@@ -1093,6 +1093,8 @@ export type CalendarBooking = {
   // Tonight, on the segment whose room the guest is still in because their new one isn't picked: drawn as a tail in
   // this row, while the part without a room stays in Unassigned. Not a booked night.
   waitingForRoomNight?: string | null;
+  // True once the guest has checked out: the server refuses any change of its dates or room (409).
+  checkedOut?: boolean;
 };
 
 export type BookingCalendarResponse = {

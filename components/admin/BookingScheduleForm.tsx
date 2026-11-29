@@ -9,6 +9,7 @@ import { dateOnlyUTC, toDateKey } from "@/lib/bookings";
 import { BookingScheduleEditor, RoomUnitAssignmentEditor } from "@/components/admin/BookingScheduleEditor";
 import type { Booking, RoomUnit } from "@/lib/types";
 import { formatDateRange } from "@/lib/formatDate";
+import { stayOverNote } from "@/lib/stayChange";
 
 // The booking calendar grid's drag/resize/move interactions are pointer-only - this form is the
 // keyboard-and-screen-reader-reachable way to do the exact same thing, on the booking detail
@@ -24,16 +25,20 @@ export default function BookingScheduleForm({
   booking,
   units,
   canEdit,
+  canManage,
 }: {
   booking: Booking;
   /** Active units of the room type of today's segment - empty whenever canEdit is false. */
   units: RoomUnit[];
   /** PATCH /bookings/{id}/schedule and both room-unit writes are CASHIER+. */
   canEdit: boolean;
+  /** MANAGER+: may move the arrival to a past date. */
+  canManage: boolean;
 }) {
   const router = useRouter();
-  // The server refuses a schedule change on a cancelled booking (409): no button that can only fail.
-  const canEditDates = canEdit && booking.status !== "CANCELLED";
+  // The server refuses a change of dates or room on a stay that is over (409): no button that can only fail.
+  const stayOver = stayOverNote(booking);
+  const canEditDates = canEdit && stayOver === null;
   const [editing, setEditing] = useState(false);
   // "Extend the stay" (the overstay notice, or the Today board's link with #extend-stay) opens the form at once with
   // the departure set to tomorrow; a plain "Change" opens it as it always did.
@@ -131,10 +136,11 @@ export default function BookingScheduleForm({
             </>
           )}
           {!canEdit && <p className="text-xs text-cream/40 mt-2">Changing dates/room requires a cashier account or above.</p>}
+          {canEdit && stayOver && <p className="text-xs text-cream/40 mt-2">{stayOver}</p>}
         </div>
       ) : (
         <div className="space-y-3">
-          <BookingScheduleEditor booking={booking} onSaved={handleSaved} suggestedCheckOut={suggestedCheckOut} />
+          <BookingScheduleEditor booking={booking} onSaved={handleSaved} mayBackdate={canManage} suggestedCheckOut={suggestedCheckOut} />
 
           {/* A room change without a date change: its own operation, see RoomUnitAssignmentEditor. Earlier or later
               parts of a relocated stay are changed on the booking calendar. */}

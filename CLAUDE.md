@@ -180,6 +180,8 @@ Show an order by `orderNumberLabel` ("#1234", `lib/posOrders.ts`) with `orderRef
 
 **"Undo this relocation" is not offered to a role below MANAGER for a move from a past date** (`mayUndoRelocation`; the server answers 403).
 
+**A stay that is over offers no change of dates or room, and a past arrival is a manager's** (`lib/stayChange.ts`, both the server's rules): the booking page and the calendar panel show `stayOverNote` in place of the controls; a drag of a departed bar (`CalendarBooking.checkedOut`), or onto one for a swap, ends in a sentence, not a dialog; below MANAGER the check-in date picker starts at today, or at the stay's own arrival once it has begun.
+
 **A stay that is over offers no check-in** (`Booking.checkInClosedReason`, the server's sentence, also on the night audit's rows): the booking page, a Today card and a night audit row show it with a link to the dates (`#stay-dates`) in place of the button. No screen compares the dates itself.
 
 **The price of a stay is labelled "Stay total"** wherever it stands beside what is owed (`lib/bookingList.ts#STAY_TOTAL_LABEL` and its hint): overstay nights and POS charges are the folio's, not part of it. **A moved guest's room is the one of the night shown**: `Booking.currentSegmentId` for today, `lib/bookingRooms.ts#roomOn` for a picker booking another date - never `Booking.room`/`roomUnit`, which are the last segment's.

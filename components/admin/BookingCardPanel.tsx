@@ -24,6 +24,7 @@ import { statusOptionsNote, needsCancellationConfirm, needsPaymentDialog, select
 import { useSavedNotice } from "@/lib/useSavedNotice";
 import GuestLinkEditor from "@/components/admin/GuestLinkEditor";
 import { BookingScheduleEditor, RoomUnitAssignmentEditor } from "@/components/admin/BookingScheduleEditor";
+import { stayOverNote } from "@/lib/stayChange";
 import type { Booking, BookingChannel, BookingScheduleQuote, Room, RoomUnit, AuditLogEntry } from "@/lib/types";
 import type { BookingPosOrder, Folio, FolioPaymentInput } from "@/lib/posTypes";
 import { describeAuditEntry } from "@/lib/auditDisplay";
@@ -500,6 +501,8 @@ function SegmentsSection({
 }) {
   const segments = booking.segments;
   const singleSegment = segments.length === 1;
+  // Nothing about a stay that is over can be changed (409): its rooms are shown, without the controls.
+  const stayOver = stayOverNote(booking);
 
   return (
     <div>
@@ -518,15 +521,21 @@ function SegmentsSection({
             <p className="text-xs text-cream/40 mt-1">
               {formatDateRange(segment.checkIn, segment.checkOut)}
             </p>
-            <div className="flex items-center flex-wrap gap-3 mt-1">
-              {i > 0 && <UndoRelocationButton bookingId={booking.id} splitDate={segment.checkIn} canManage={canManage} onSaved={onSaved} />}
-              {canManage && <RepriceSegmentButton bookingId={booking.id} segmentId={segment.id} onSaved={onSaved} />}
-            </div>
+            {!stayOver && (
+              <div className="flex items-center flex-wrap gap-3 mt-1">
+                {i > 0 && <UndoRelocationButton bookingId={booking.id} splitDate={segment.checkIn} canManage={canManage} onSaved={onSaved} />}
+                {canManage && <RepriceSegmentButton bookingId={booking.id} segmentId={segment.id} onSaved={onSaved} />}
+              </div>
+            )}
           </div>
         ))}
       </div>
 
-      <BookingScheduleEditor booking={booking} onSaved={onSaved} />
+      {stayOver ? (
+        <p className="text-xs text-cream/40">{stayOver}</p>
+      ) : (
+        <BookingScheduleEditor booking={booking} onSaved={onSaved} mayBackdate={canManage} />
+      )}
 
       {/* Room-unit reassignment without a date change only exists as a dedicated operation
           (PUT /bookings/{id}/room-unit) for a single-segment booking - see
@@ -535,13 +544,13 @@ function SegmentsSection({
           ambiguous (BookingWriter#resolveScheduleTarget), so swapping just the unit there means
           Undo, reassign (now single-segment), then Relocate again - more clicks, but honest
           about what this app can actually do unambiguously in one step. */}
-      {singleSegment && canManage && (
+      {!stayOver && singleSegment && canManage && (
         <div className="mt-2">
           <RoomUnitAssignmentEditor booking={booking} roomUnits={roomUnits} onSaved={onSaved} />
         </div>
       )}
 
-      <RelocateForm booking={booking} canManage={canManage} onSaved={onSaved} />
+      {!stayOver && <RelocateForm booking={booking} canManage={canManage} onSaved={onSaved} />}
     </div>
   );
 }

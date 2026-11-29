@@ -213,7 +213,7 @@ export default async function AdminBookingDetailPage({ params }: { params: { id:
           />
           {/* The target of "Extend the stay" in the overstay notice. */}
           <div id="stay-dates" className="scroll-mt-6" />
-          <BookingScheduleForm booking={booking} units={assignableUnits} canEdit={canEditSchedule} />
+          <BookingScheduleForm booking={booking} units={assignableUnits} canEdit={canEditSchedule} canManage={canManage} />
           {/* The calendar panel's relocation and per-segment actions - the page had only the dates
               form, so a stay could be moved to another room from the calendar but not from here. */}
           <BookingRoomsCard booking={booking} canEdit={canEditSchedule} canManage={canManage} />
