@@ -46,8 +46,12 @@ async function proxy(req: Request, path: string[]) {
   const res = await fetch(target, init);
   const body = await res.arrayBuffer();
   const outHeaders = new Headers({ "Content-Type": res.headers.get("content-type") ?? "application/json" });
-  const disposition = res.headers.get("content-disposition");
-  if (disposition) outHeaders.set("Content-Disposition", disposition);
+  // The headers that say how a file may be treated travel with it: a medical certificate is sent as an
+  // attachment, never stored by a cache, never type-sniffed.
+  for (const name of ["Content-Disposition", "Cache-Control", "X-Content-Type-Options"]) {
+    const value = res.headers.get(name);
+    if (value) outHeaders.set(name, value);
+  }
 
   return new NextResponse(body, { status: res.status, headers: outHeaders });
 }

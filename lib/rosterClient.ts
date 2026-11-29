@@ -90,6 +90,17 @@ export async function updateShiftCodeDisplayColor(id: string, input: ShiftCodeDi
   return { ok: true, data: result.data };
 }
 
+// Mutated in place like kind - see ShiftCode.requiresCertificate.
+export async function updateShiftCodeRequiresCertificate(id: string, requiresCertificate: boolean): Promise<Result<ShiftCode>> {
+  const result = await adminRequest<ShiftCode>(
+    `/shift-codes/${id}/requires-certificate`,
+    adminJsonInit("PATCH", { requiresCertificate }),
+    "Could not save this setting."
+  );
+  if (!result.ok) return { ok: false, error: result.error };
+  return { ok: true, data: result.data };
+}
+
 export async function listEmployeePatterns(): Promise<Result<EmployeePattern[]>> {
   const result = await adminRequest<EmployeePattern[]>("/employee-patterns", undefined, "Could not load employee patterns.");
   if (!result.ok) return { ok: false, error: result.error };

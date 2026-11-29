@@ -1,6 +1,11 @@
 "use client";
 
 import RosterEmptyMonth from "@/components/admin/RosterEmptyMonth";
+import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
+import SickLeaveDialog from "@/components/admin/SickLeaveDialog";
+import CertificatePanel from "@/components/admin/CertificatePanel";
+import { listMedicalCertificates } from "@/lib/medicalCertificateClient";
+import { isSickDay, sickCellActions, sickLeaveRange } from "@/lib/medicalLeave";
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
 import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
@@ -26,7 +31,16 @@ import {
   swapRosterEntries,
   updateUserStaffArea,
 } from "@/lib/rosterClient";
-import type { RosterCoverageWarning, RosterEmployee, RosterEntry, RosterMonth, ShiftChangeRequestType, ShiftCode, StaffArea } from "@/lib/types";
+import type {
+  MedicalCertificate,
+  RosterCoverageWarning,
+  RosterEmployee,
+  RosterEntry,
+  RosterMonth,
+  ShiftChangeRequestType,
+  ShiftCode,
+  StaffArea,
+} from "@/lib/types";
 import { formatDate } from "@/lib/formatDate";
 
 const WEEKDAY_ABBR = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -107,6 +121,46 @@ function PendingRequestMark({ requestId, type }: { requestId: string; type?: Shi
   );
 }
 
+// A sick day with its certificate: a paperclip that opens it. A shape in the chip's own text colour (the
+// palette is full). Like PendingRequestMark it sits inside a draggable cell and must not start a drag.
+function CertificateMark({ onOpen }: { onOpen: () => void }) {
+  return (
+    <button
+      type="button"
+      title="Medical certificate - open it"
+      aria-label="Medical certificate - open it"
+      onClick={(e) => {
+        e.stopPropagation();
+        onOpen();
+      }}
+      onDoubleClick={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
+      className="print:hidden inline-flex"
+    >
+      <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
+        <path
+          d="M8.5 3.5v5a2.5 2.5 0 0 1-5 0v-6a1.5 1.5 0 0 1 3 0v5.5a.5.5 0 0 1-1 0V3.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
+      </svg>
+    </button>
+  );
+}
+
+// A sick day without one: an empty dashed ring.
+function NoCertificateMark() {
+  return (
+    <span title="No certificate" role="img" aria-label="No certificate" className="print:hidden inline-flex">
+      <svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true">
+        <circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2 1.6" />
+      </svg>
+    </span>
+  );
+}
+
 function coverageWarningFor(warnings: RosterCoverageWarning[], staffArea: StaffArea, date: string) {
   return warnings.find((w) => w.staffArea === staffArea && w.date === date) ?? null;
 }
@@ -118,15 +172,21 @@ export default function RosterGrid({
   shiftCodes,
   isAdmin,
   readOnly = false,
+  canRecordSickLeave,
+  mayHandleCertificates,
+  mayDeleteCertificates,
 }: {
   data: RosterMonth;
   year: number;
   month: number;
   shiftCodes: ShiftCode[];
   isAdmin: boolean;
-  // The HR director reads the grid but changes nothing (the backend gives them GET /roster only): no drag, no
-  // assigning by clicking an empty day, no Lock/Remove - a shift can still be opened to read it.
+  // The HR director reads the grid: no drag, no assigning a shift, no Lock/Remove - a shift can still be
+  // opened to read it. Sick leave is their one write (canRecordSickLeave), offered on the same clicks.
   readOnly?: boolean;
+  canRecordSickLeave: boolean;
+  mayHandleCertificates: boolean;
+  mayDeleteCertificates: boolean;
 }) {
   const router = useRouter();
   const dates = datesOfMonth(year, month);
@@ -222,6 +282,50 @@ export default function RosterGrid({
   const [selectedEntry, setSelectedEntry] = useState<RosterEntry | null>(null);
   const [createTarget, setCreateTarget] = useState<{ employeeUserId: string; employeeName: string; date: string } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  // Sick leave: the dialog, the removal waiting for a yes, and the certificate being looked at. Each opens over
+  // whatever it was started from, and finishing closes both.
+  const [sickDialog, setSickDialog] = useState<{ mode: "record" | "certificate"; employeeUserId: string; from: string; to: string } | null>(null);
+  const [removeSick, setRemoveSick] = useState<RosterEntry | null>(null);
+  const [certificate, setCertificate] = useState<MedicalCertificate | null>(null);
+  const [certificateError, setCertificateError] = useState<string | null>(null);
+
+  function openSickDialog(mode: "record" | "certificate", employeeUserId: string, date: string) {
+    setSickDialog({ mode, employeeUserId, ...sickLeaveRange(data.entries, employeeUserId, date) });
+  }
+
+  async function openCertificate(entry: RosterEntry) {
+    setCertificateError(null);
+    const result = await listMedicalCertificates({ employeeUserId: entry.employeeUserId, from: entry.date, to: entry.date });
+    if (!result.ok) {
+      setCertificateError(result.error);
+      return;
+    }
+    const found = result.data.find((c) => c.id === entry.certificateId) ?? result.data[0];
+    if (!found) {
+      setCertificateError("That certificate is no longer there.");
+      router.refresh();
+      return;
+    }
+    setCertificate(found);
+  }
+
+  function sickSaved() {
+    setSickDialog(null);
+    setSelectedEntry(null);
+    setCreateTarget(null);
+    router.refresh();
+  }
+
+  const activeIds = new Set(data.employees.filter((e) => e.active).map((e) => e.id));
+  const selectedSick = selectedEntry
+    ? sickCellActions({
+        canRecord: canRecordSickLeave,
+        mayHandleFiles: mayHandleCertificates,
+        employeeActive: activeIds.has(selectedEntry.employeeUserId),
+        entry: selectedEntry,
+      })
+    : null;
 
   // Same rule the booking calendar and spa grid settled on (see the frontend CLAUDE.md's own
   // drag-notes section): a drag has an ambiguous drop point and nothing here shows an optimistic
@@ -472,6 +576,9 @@ export default function RosterGrid({
       {actionError && (
         <p className="print:hidden text-sm text-coral bg-coral/10 border border-coral/30 rounded-xl px-4 py-3 mb-4">{actionError}</p>
       )}
+      {certificateError && !selectedEntry && (
+        <p className="print:hidden text-sm text-coral bg-coral/10 border border-coral/30 rounded-xl px-4 py-3 mb-4">{certificateError}</p>
+      )}
 
       {monthIsEmpty && <RosterEmptyMonth year={year} month={month} canEdit={!readOnly} />}
 
@@ -634,7 +741,7 @@ export default function RosterGrid({
 
                       const borderClass = isToday ? "border-l-2 border-l-cream" : "border-cream/10";
 
-                      if (!entry && (!emp.active || readOnly)) {
+                      if (!entry && (!emp.active || (readOnly && !canRecordSickLeave))) {
                         return <td key={d} className={`h-11 border-l ${borderClass} ${isWeekend ? "bg-ink3/20" : ""}`} />;
                       }
 
@@ -656,7 +763,10 @@ export default function RosterGrid({
                         );
                       }
 
-                      const tapHandlers = bindTapOrDoubleClick(() => setSelectedEntry(entry));
+                      const tapHandlers = bindTapOrDoubleClick(() => {
+                        setCertificateError(null);
+                        setSelectedEntry(entry);
+                      });
                       const appearance = chipAppearanceFor(entry.shiftCode);
                       const dragProps = emp.active && !readOnly
                         ? {
@@ -677,7 +787,9 @@ export default function RosterGrid({
                           {...dragProps}
                           onClick={tapHandlers.onClick}
                           onDoubleClick={tapHandlers.onDoubleClick}
-                          title={`${entry.shiftCode.code} · ${describeShiftHours(entry.shiftCode)}${entry.note ? ` · ${entry.note}` : ""}`}
+                          title={`${entry.shiftCode.code} · ${describeShiftHours(entry.shiftCode)}${entry.note ? ` · ${entry.note}` : ""}${
+                            isSickDay(entry) && !entry.certificateId ? " · No certificate" : ""
+                          }`}
                           className={`h-11 border-l ${borderClass} text-center align-middle select-none ${isWeekend ? "bg-ink3/20" : ""} ${
                             // touch-none on every draggable chip, set statically (never inside
                             // onChipPointerDown): without it a finger drag pans the grid and fires
@@ -698,6 +810,8 @@ export default function RosterGrid({
                             {entry.pendingShiftRequestId && (
                               <PendingRequestMark requestId={entry.pendingShiftRequestId} type={entry.pendingShiftRequestType} />
                             )}
+                            {isSickDay(entry) &&
+                              (entry.certificateId ? <CertificateMark onOpen={() => openCertificate(entry)} /> : <NoCertificateMark />)}
                           </span>
                         </td>
                       );
@@ -770,6 +884,10 @@ export default function RosterGrid({
                 : " (OP)"}
             </p>
             {selectedEntry.note && <p className="text-cream/50 text-sm mb-1">Note: {selectedEntry.note}</p>}
+            {isSickDay(selectedEntry) && (
+              <p className="text-sm text-cream/70 mb-1">{selectedEntry.certificateId ? "Certificate on file" : "No certificate"}</p>
+            )}
+            {certificateError && <p className="text-sm text-coral mb-1">{certificateError}</p>}
             {selectedEntry.pendingShiftRequestId && (
               <p className="text-sm text-cream/70 mb-1">
                 A request to {selectedEntry.pendingShiftRequestType === "MOVE" ? "move this shift" : "take this day off"} is waiting.{" "}
@@ -778,7 +896,43 @@ export default function RosterGrid({
                 </Link>
               </p>
             )}
-            <div className="flex gap-3 mt-4">
+            <div className="flex flex-wrap gap-3 mt-4">
+              {selectedSick?.markSick && (
+                <button
+                  type="button"
+                  onClick={() => openSickDialog("record", selectedEntry.employeeUserId, selectedEntry.date)}
+                  className="rounded-full bg-cream/10 hover:bg-cream/20 transition-colors px-4 py-2 text-sm"
+                >
+                  Mark as MC (sick leave)
+                </button>
+              )}
+              {selectedSick?.attachCertificate && (
+                <button
+                  type="button"
+                  onClick={() => openSickDialog("certificate", selectedEntry.employeeUserId, selectedEntry.date)}
+                  className="rounded-full bg-cream/10 hover:bg-cream/20 transition-colors px-4 py-2 text-sm"
+                >
+                  Attach certificate
+                </button>
+              )}
+              {selectedSick?.viewCertificate && (
+                <button
+                  type="button"
+                  onClick={() => openCertificate(selectedEntry)}
+                  className="rounded-full bg-cream/10 hover:bg-cream/20 transition-colors px-4 py-2 text-sm"
+                >
+                  View certificate
+                </button>
+              )}
+              {selectedSick?.removeSick && (
+                <button
+                  type="button"
+                  onClick={() => setRemoveSick(selectedEntry)}
+                  className="rounded-full bg-coral/20 hover:bg-coral/30 text-coral transition-colors px-4 py-2 text-sm"
+                >
+                  Remove MC
+                </button>
+              )}
               {!readOnly && (
                 <button
                   type="button"
@@ -788,7 +942,7 @@ export default function RosterGrid({
                   {selectedEntry.locked ? "Unlock" : "Lock"}
                 </button>
               )}
-              {!readOnly && !selectedEntry.locked && (
+              {!readOnly && !selectedEntry.locked && !isSickDay(selectedEntry) && (
                 <button
                   type="button"
                   onClick={() => handleDelete(selectedEntry)}
@@ -810,26 +964,83 @@ export default function RosterGrid({
           <div className="bg-ink2 border border-cream/10 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
             <p className="eyebrow text-sea mb-1">{formatDate(createTarget.date)}</p>
             <h2 className="font-display italic text-2xl mb-4">{createTarget.employeeName}</h2>
-            <p className="eyebrow text-cream/60 mb-2">Assign a shift code</p>
-            <div className="flex flex-col gap-1 max-h-64 overflow-y-auto">
-              {shiftCodes
-                .filter((c) => c.active)
-                .map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => handleCreate(c.id)}
-                    className="text-left px-3 py-2 rounded-lg hover:bg-cream/10 transition-colors text-sm"
-                  >
-                    {c.code} <span className="text-cream/40">· {c.staffArea ? STAFF_AREA_LABELS[c.staffArea] : "Shared"}</span>
-                  </button>
-                ))}
-            </div>
+            {canRecordSickLeave && (
+              <button
+                type="button"
+                onClick={() => openSickDialog("record", createTarget.employeeUserId, createTarget.date)}
+                className="rounded-full bg-cream/10 hover:bg-cream/20 transition-colors px-4 py-2 text-sm mb-3"
+              >
+                Mark as MC (sick leave)
+              </button>
+            )}
+            {!readOnly && (
+              <>
+                <p className="eyebrow text-cream/60 mb-2">Assign a shift code</p>
+                <div className="flex flex-col gap-1 max-h-64 overflow-y-auto">
+                  {shiftCodes
+                    .filter((c) => c.active)
+                    .map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => handleCreate(c.id)}
+                        className="text-left px-3 py-2 rounded-lg hover:bg-cream/10 transition-colors text-sm"
+                      >
+                        {c.code} <span className="text-cream/40">· {c.staffArea ? STAFF_AREA_LABELS[c.staffArea] : "Shared"}</span>
+                      </button>
+                    ))}
+                </div>
+              </>
+            )}
             <button type="button" onClick={() => setCreateTarget(null)} className="text-sm text-cream/50 hover:text-cream transition-colors mt-4">
               Cancel
             </button>
           </div>
         </div>
+      )}
+
+      {certificate && (
+        <CertificatePanel
+          certificate={certificate}
+          mayHandleFiles={mayHandleCertificates}
+          mayDelete={mayDeleteCertificates}
+          onClose={() => setCertificate(null)}
+        />
+      )}
+
+      {sickDialog && (
+        <SickLeaveDialog
+          mode={sickDialog.mode}
+          employees={data.employees}
+          shiftCodes={shiftCodes}
+          initial={sickDialog}
+          mayHandleFiles={mayHandleCertificates}
+          onDone={sickSaved}
+          onBack={() => setSickDialog(null)}
+        />
+      )}
+
+      {removeSick && (
+        <ConfirmActionDialog
+          eyebrow="Remove MC"
+          title={`Remove ${removeSick.shiftCode.code} for ${removeSick.employeeName} on ${formatDate(removeSick.date)}?`}
+          confirmLabel="Remove MC"
+          busyLabel="Removing…"
+          action={async () => {
+            const result = await deleteRosterEntry(removeSick.id);
+            return result.ok ? null : result.error;
+          }}
+          onDone={() => {
+            setRemoveSick(null);
+            setSelectedEntry(null);
+            router.refresh();
+          }}
+          onBack={() => setRemoveSick(null)}
+        >
+          <p className="text-sm text-cream/60">
+            The day becomes a day off - the shift that was there before is not restored. A certificate stays on file.
+          </p>
+        </ConfirmActionDialog>
       )}
 
       {moveConfirm && (

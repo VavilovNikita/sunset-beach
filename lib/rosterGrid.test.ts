@@ -89,6 +89,7 @@ function code(overrides: Partial<ShiftCode> = {}): ShiftCode {
     suggestedKind: null,
     displayColor: null,
     suggestedColor: null,
+    requiresCertificate: false,
     ...overrides,
   };
 }

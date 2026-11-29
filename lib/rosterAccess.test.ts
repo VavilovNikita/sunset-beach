@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { ROSTER_TABS, canEditRoster, canOpenRoster, parseRosterTab, visibleRosterTabs } from "./rosterAccess";
+import {
+  ROSTER_TABS,
+  canDeleteCertificates,
+  canEditRoster,
+  canHandleCertificates,
+  canOpenRoster,
+  canRecordSickLeave,
+  parseRosterTab,
+  visibleRosterTabs,
+} from "./rosterAccess";
 
 describe("who may open and edit the roster", () => {
   it("lets MANAGER+ edit and everyone else only read", () => {
@@ -19,8 +28,25 @@ describe("who may open and edit the roster", () => {
 
   it("gives the HR director only the tabs the backend lets them read", () => {
     expect(visibleRosterTabs("MANAGER")).toBe(ROSTER_TABS);
-    expect(visibleRosterTabs("WAITER").map((t) => t.key)).toEqual(["grid", "attendance"]);
-    expect(visibleRosterTabs("CASHIER").map((t) => t.key)).toEqual(["grid", "attendance"]);
+    expect(visibleRosterTabs("WAITER").map((t) => t.key)).toEqual(["grid", "attendance", "certificates"]);
+    expect(visibleRosterTabs("CASHIER").map((t) => t.key)).toEqual(["grid", "attendance", "certificates"]);
+  });
+
+  it("gives the HR director sick leave and certificates, and no other edit", () => {
+    expect(canRecordSickLeave("WAITER", ["HR"])).toBe(true);
+    expect(canEditRoster("WAITER")).toBe(false);
+    expect(canHandleCertificates("WAITER", ["HR"])).toBe(true);
+    expect(canDeleteCertificates("CASHIER")).toBe(false);
+  });
+
+  it("lets a manager record sick leave but not open certificates, and only an admin delete them", () => {
+    expect(canRecordSickLeave("MANAGER", [])).toBe(true);
+    expect(canHandleCertificates("MANAGER", [])).toBe(false);
+    expect(canHandleCertificates("MANAGER", ["HR"])).toBe(true);
+    expect(canHandleCertificates("ADMIN", [])).toBe(true);
+    expect(canDeleteCertificates("ADMIN")).toBe(true);
+    expect(canDeleteCertificates("MANAGER")).toBe(false);
+    expect(canRecordSickLeave("CASHIER", ["THERAPIST"])).toBe(false);
   });
 
   it("sends a tab that is not offered to the grid, for that reader only", () => {

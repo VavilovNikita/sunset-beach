@@ -1325,7 +1325,15 @@ export type AuditAction =
   | "MENU_ITEM_CREATED"
   | "MENU_ITEM_UPDATED"
   | "MENU_ITEM_DELETED"
-  | "NIGHT_AUDIT_CLOSED";
+  | "NIGHT_AUDIT_CLOSED"
+  | "SHIFT_CODE_CERTIFICATE_CHANGED"
+  | "ROSTER_MEDICAL_LEAVE_RECORDED"
+  | "MEDICAL_CERTIFICATE_CREATED"
+  | "MEDICAL_CERTIFICATE_FILES_ADDED"
+  | "MEDICAL_CERTIFICATE_UPDATED"
+  | "MEDICAL_CERTIFICATE_DELETED"
+  | "MEDICAL_CERTIFICATE_FILE_DELETED"
+  | "MEDICAL_CERTIFICATE_FILE_DOWNLOADED";
 // NOTE: this union (and ACTIONS in app/admin/(dashboard)/history/page.tsx) is a hand-copied,
 // already-incomplete subset of the backend's real AuditAction enum - see that enum's own
 // openapi.yaml description. A value missing here only breaks the "Action" filter dropdown, not
@@ -1365,6 +1373,7 @@ export const AUDIT_ENTITY_TYPES = [
   "LEDGER_ACCOUNT",
   "SITEMINDER_ROOM_TYPE_MAPPING",
   "RESTAURANT_MAP",
+  "MEDICAL_CERTIFICATE",
 ] as const;
 
 export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
@@ -1451,6 +1460,9 @@ export type ShiftCode = {
   suggestedKind: ShiftCodeKind | null;
   displayColor: string | null;
   suggestedColor: string | null;
+  // A day with this code is sick leave a medical certificate is expected for ("MC"). ABSENCE codes only;
+  // changed in place like kind (updateShiftCodeRequiresCertificate).
+  requiresCertificate: boolean;
 };
 
 export type ShiftCodeCreateInput = {
@@ -1464,6 +1476,8 @@ export type ShiftCodeCreateInput = {
   countsAsWorked: boolean;
   isPaid: boolean;
   effectiveFrom: string;
+  // Omitted: kept from the code's previous version (false for a new one).
+  requiresCertificate?: boolean;
 };
 
 // Body of POST /shift-codes/{id}/versions - the edit action. staffArea and code stay the edited
@@ -1480,6 +1494,8 @@ export type ShiftCodeVersionInput = {
   countsAsWorked: boolean;
   isPaid: boolean;
   displayColor: string | null;
+  // The one field here whose omission keeps the current value (false for a non-absence kind).
+  requiresCertificate?: boolean;
 };
 
 // Body of PATCH /shift-codes/{id}/kind - see ShiftCode.kind's own comment for why this is the one
@@ -1544,8 +1560,50 @@ export type RosterEntry = {
   // A PENDING shift request on this entry (at most one); absent when there is none.
   pendingShiftRequestId?: string;
   pendingShiftRequestType?: ShiftChangeRequestType;
+  // GET /roster only, on a code that needs a certificate: the newest certificate covering this day.
+  certificateId?: string | null;
   createdAt: string;
   updatedAt: string;
+};
+
+// --- Medical certificates (/medical-certificates, POST /roster/medical-leave) ---
+
+// One file's metadata; the content is a separate download (HR director and administrators only).
+export type MedicalCertificateFile = {
+  id: string;
+  originalName: string;
+  contentType: string;
+  sizeBytes: number;
+  uploadedAt: string;
+};
+
+// A certificate for one employee and a period of hotel dates, both ends inclusive.
+export type MedicalCertificate = {
+  id: string;
+  employeeUserId: string;
+  employeeName: string;
+  fromDate: string;
+  toDate: string;
+  note?: string | null;
+  uploadedByUserId: string;
+  uploadedByName: string;
+  createdAt: string;
+  files: MedicalCertificateFile[];
+};
+
+// PATCH /medical-certificates/{id}: an omitted field is kept; note null clears it.
+export type MedicalCertificateUpdateInput = {
+  fromDate?: string;
+  toDate?: string;
+  note?: string | null;
+};
+
+export type RosterMedicalLeaveResult = {
+  createdDates: string[];
+  replacedDates: string[];
+  unchangedDates: string[];
+  unlockedDates: string[];
+  certificate?: MedicalCertificate | null;
 };
 
 export type RosterEntryCreateInput = {

@@ -2,7 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createShiftCode, createShiftCodeVersion, updateShiftCodeDisplayColor, updateShiftCodeKind } from "@/lib/rosterClient";
+import {
+  createShiftCode,
+  createShiftCodeVersion,
+  updateShiftCodeDisplayColor,
+  updateShiftCodeKind,
+  updateShiftCodeRequiresCertificate,
+} from "@/lib/rosterClient";
 import { STAFF_AREA_LABELS } from "@/lib/rosterGrid";
 import type { ShiftCode, ShiftCodeCreateInput, ShiftCodeKind, ShiftCodeVersionInput, StaffArea } from "@/lib/types";
 import { formatDate } from "@/lib/formatDate";
@@ -163,6 +169,41 @@ function DisplayColorRow({ code, onSaved }: { code: ShiftCode; onSaved: (updated
   );
 }
 
+// The third field mutated in place (ShiftCode.requiresCertificate): whether a day with this code is sick
+// leave a medical certificate is expected for. Shown for absence codes only - the server refuses any other.
+function CertificateRow({ code, onSaved }: { code: ShiftCode; onSaved: (updated: ShiftCode) => void }) {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleChange(checked: boolean) {
+    setSaving(true);
+    setError(null);
+    const result = await updateShiftCodeRequiresCertificate(code.id, checked);
+    setSaving(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    onSaved(result.data);
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 mt-1">
+      <label className="flex items-center gap-2 text-xs text-cream/60">
+        <input
+          type="checkbox"
+          checked={code.requiresCertificate}
+          disabled={saving}
+          onChange={(e) => handleChange(e.target.checked)}
+          className="accent-coral"
+        />
+        Needs medical certificate
+      </label>
+      {error && <span className="text-xs text-coral">{error}</span>}
+    </div>
+  );
+}
+
 // Edits an existing code's terms - the code text and area stay. Saved as a new version from the
 // chosen date (today by default), never an in-place change (see createShiftCodeVersion): entries
 // from that date on follow the new terms, earlier days keep the old ones.
@@ -179,6 +220,7 @@ function EditVersionForm({ code, onSaved, onCancel }: { code: ShiftCode; onSaved
     isPaid: code.isPaid,
     hasColor: code.displayColor != null,
     displayColor: code.displayColor ?? NEUTRAL_COLOR_DEFAULT,
+    requiresCertificate: code.requiresCertificate,
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -209,6 +251,8 @@ function EditVersionForm({ code, onSaved, onCancel }: { code: ShiftCode; onSaved
       countsAsWorked: form.countsAsWorked,
       isPaid: form.isPaid,
       displayColor: form.hasColor ? form.displayColor : null,
+      // Absence codes only; any other kind drops it on the server.
+      requiresCertificate: form.kind === "ABSENCE" ? form.requiresCertificate : undefined,
     };
     const result = await createShiftCodeVersion(code.id, input);
     setSaving(false);
@@ -298,6 +342,17 @@ function EditVersionForm({ code, onSaved, onCancel }: { code: ShiftCode; onSaved
             aria-label={`Colour for code ${code.code}`}
           />
         )}
+        {form.kind === "ABSENCE" && (
+          <label className="flex items-center gap-2 text-sm text-cream/70">
+            <input
+              type="checkbox"
+              checked={form.requiresCertificate}
+              onChange={(e) => setForm({ ...form, requiresCertificate: e.target.checked })}
+              className="accent-coral"
+            />
+            Needs medical certificate
+          </label>
+        )}
       </div>
       {form.effectiveFrom && form.effectiveFrom < todayKey && (
         <p className="text-xs text-amber-400">
@@ -344,6 +399,9 @@ export default function ShiftCodeManager({ initialCodes }: { initialCodes: Shift
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const visible = filterArea ? codes.filter((c) => c.staffArea === filterArea) : codes;
+  // What the new code would inherit if the box is left alone: the same code's current flag.
+  const inheritsCertificate =
+    codes.find((c) => c.code === form.code && (c.staffArea ?? null) === (form.staffArea ?? null))?.requiresCertificate ?? false;
   // This list is the raw, unresolved "every code as stored" view (see GET /shift-codes's own
   // description) - a shared and an area-scoped row for the same code both show up here, each in
   // its own group, which is the point: this screen is for seeing the collision, not resolving it
@@ -369,6 +427,7 @@ export default function ShiftCodeManager({ initialCodes }: { initialCodes: Shift
     const input: ShiftCodeCreateInput = {
       ...form,
       kind: form.kind,
+      requiresCertificate: form.kind === "ABSENCE" ? form.requiresCertificate : undefined,
       startTime1: form.startTime1 || null,
       endTime1: form.endTime1 || null,
       startTime2: form.startTime2 || null,
@@ -403,7 +462,7 @@ export default function ShiftCodeManager({ initialCodes }: { initialCodes: Shift
     router.refresh();
   }
 
-  // Same in-place row replacement as handleKindConfirmed - displayColor is the second field
+  // Same in-place row replacement as handleKindConfirmed - displayColor and requiresCertificate are also
   // mutated on an existing row rather than versioned (see ShiftCode.displayColor's own comment).
   function handleDisplayColorSaved(updated: ShiftCode) {
     setCodes((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
@@ -545,6 +604,17 @@ export default function ShiftCodeManager({ initialCodes }: { initialCodes: Shift
               <input type="checkbox" checked={form.isPaid} onChange={(e) => setForm({ ...form, isPaid: e.target.checked })} className="accent-coral" />
               Paid
             </label>
+            {form.kind === "ABSENCE" && (
+              <label className="flex items-center gap-2 text-sm text-cream/70">
+                <input
+                  type="checkbox"
+                  checked={form.requiresCertificate ?? inheritsCertificate}
+                  onChange={(e) => setForm({ ...form, requiresCertificate: e.target.checked })}
+                  className="accent-coral"
+                />
+                Needs medical certificate
+              </label>
+            )}
           </div>
           <div className="flex gap-3">
             <button
@@ -604,6 +674,7 @@ export default function ShiftCodeManager({ initialCodes }: { initialCodes: Shift
                       <>
                         {!c.kind && <KindConfirmRow code={c} onConfirmed={handleKindConfirmed} />}
                         <DisplayColorRow code={c} onSaved={handleDisplayColorSaved} />
+                        {c.active && c.kind === "ABSENCE" && <CertificateRow code={c} onSaved={handleDisplayColorSaved} />}
                       </>
                     )}
                   </div>
