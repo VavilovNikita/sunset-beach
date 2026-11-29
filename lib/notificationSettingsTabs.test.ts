@@ -83,6 +83,7 @@ const bot: StaffBotSettings = {
   summaryRooms: true,
   summaryStaff: true,
   summaryRequests: true,
+  summaryRoomConflicts: true,
   updatedAt: "2026-10-19T10:00:00Z",
 };
 

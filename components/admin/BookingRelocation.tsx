@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ADMIN_API_URL } from "@/lib/backend";
 import { quoteBookingRelocation, applyBookingRelocation, undoBookingRelocation } from "@/lib/bookingRelocationClient";
 import { quoteBookingReprice, applyBookingReprice } from "@/lib/bookingRepriceClient";
-import { defaultRelocationDate, relocationDateBounds } from "@/lib/bookingRelocationDefaults";
+import { mayUndoRelocation, defaultRelocationDate, relocationDateBounds } from "@/lib/bookingRelocationDefaults";
 import { describeDifference, figuresFor, rateChoices, rateModeToSend, relocationNeedsUnit } from "@/lib/bookingRelocation";
 import { hotelDateKey } from "@/lib/hotelDate";
 import { sortRoomsByName, sortUnitsByLabel } from "@/lib/sortRooms";
@@ -423,8 +423,19 @@ export function RelocationDialog({
   );
 }
 
-export function UndoRelocationButton({ bookingId, splitDate, onSaved }: { bookingId: string; splitDate: string; onSaved: () => void }) {
+export function UndoRelocationButton({
+  bookingId,
+  splitDate,
+  canManage,
+  onSaved,
+}: {
+  bookingId: string;
+  splitDate: string;
+  canManage: boolean;
+  onSaved: () => void;
+}) {
   const [asking, setAsking] = useState(false);
+  if (!mayUndoRelocation(hotelDateKey(new Date()), splitDate, canManage)) return null;
 
   return (
     <div className="mt-2">

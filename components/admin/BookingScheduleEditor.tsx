@@ -9,6 +9,7 @@ import { assignBookingSegmentRoomUnit } from "@/lib/bookingSegmentClient";
 import { formatDateRange } from "@/lib/formatDate";
 import PaidPriceNotice from "@/components/admin/PaidPriceNotice";
 import MoveFirstLink from "@/components/admin/MoveFirstLink";
+import ExtensionBlockers from "@/components/admin/ExtensionBlockers";
 import { moveFirstTarget } from "@/lib/moveFirst";
 import type { Booking, BookingScheduleQuote, RoomUnit } from "@/lib/types";
 import { formatBaht } from "@/lib/money";
@@ -155,6 +156,27 @@ export function BookingScheduleEditor({
       {status === "ready" && quote && quote.available && <PaidPriceNotice reopensPaid={quote.reopensPaid} paidWarning={quote.paidWarning} />}
       {status === "ready" && quote && !quote.available && <p className="text-xs text-coral">{quote.reason}</p>}
       {status === "ready" && quote && !quote.available && moveFirst && <MoveFirstLink bookingId={booking.id} target={moveFirst} />}
+      {/* What a rearranged extension would cost is read before its button, like any other change's. */}
+      {status === "ready" && quote && quote.canRearrange && (
+        <>
+          <p className="text-xs text-cream/60">
+            {quote.nights} night{quote.nights === 1 ? "" : "s"}, {formatBaht(quote.totalPrice)}
+          </p>
+          <PaidPriceNotice reopensPaid={quote.reopensPaid} paidWarning={quote.paidWarning} />
+        </>
+      )}
+      {status === "ready" && quote && !quote.available && (
+        <ExtensionBlockers
+          bookingId={booking.id}
+          input={{ checkIn, checkOut, roomUnitId: targetSegment.roomUnitId ?? null }}
+          quote={quote}
+          onDone={onSaved}
+          onRefused={(message) => {
+            setError(message);
+            setStatus("idle");
+          }}
+        />
+      )}
       {error && <p className="text-xs text-coral">{error}</p>}
 
       <div className="flex gap-2">

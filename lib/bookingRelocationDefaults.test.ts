@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultRelocationDate, relocationDateBounds } from "./bookingRelocationDefaults";
+import { mayUndoRelocation, defaultRelocationDate, relocationDateBounds } from "./bookingRelocationDefaults";
 
 describe("defaultRelocationDate", () => {
   it("is today when today is inside the stay", () => {
@@ -38,5 +38,17 @@ describe("relocationDateBounds", () => {
 
   it("does not run past the last night when the stay is over", () => {
     expect(relocationDateBounds("2026-10-30", "2026-10-10", "2026-10-15", false)).toEqual({ min: "2026-10-14", max: "2026-10-14" });
+  });
+});
+
+describe("mayUndoRelocation", () => {
+  it("leaves a move from a past date to a manager", () => {
+    expect(mayUndoRelocation("2034-03-10", "2034-03-09", false)).toBe(false);
+    expect(mayUndoRelocation("2034-03-10", "2034-03-09", true)).toBe(true);
+  });
+
+  it("offers everybody a move from today on", () => {
+    expect(mayUndoRelocation("2034-03-10", "2034-03-10", false)).toBe(true);
+    expect(mayUndoRelocation("2034-03-10", "2034-03-12", false)).toBe(true);
   });
 });

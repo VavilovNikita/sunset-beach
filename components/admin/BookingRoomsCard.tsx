@@ -30,7 +30,7 @@ export default function BookingRoomsCard({ booking, canEdit, canManage }: { book
             </div>
             <p className="text-xs text-cream/40 mt-1">{formatDateRange(segment.checkIn, segment.checkOut)}</p>
             <div className="flex items-center flex-wrap gap-3 mt-1">
-              {i > 0 && <UndoRelocationButton bookingId={booking.id} splitDate={segment.checkIn} onSaved={() => router.refresh()} />}
+              {i > 0 && <UndoRelocationButton bookingId={booking.id} splitDate={segment.checkIn} canManage={canManage} onSaved={() => router.refresh()} />}
               {canManage && <RepriceSegmentButton bookingId={booking.id} segmentId={segment.id} onSaved={() => router.refresh()} />}
             </div>
           </div>

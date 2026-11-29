@@ -20,6 +20,11 @@ export function defaultRelocationDate(todayKey: string, checkIn: string, checkOu
   return todayKey;
 }
 
+/** Undoing a move from a day before today is a MANAGER+'s call (the server answers 403); the button is not offered. */
+export function mayUndoRelocation(todayKey: string, splitDate: string, canBackdate: boolean): boolean {
+  return canBackdate || splitDate >= todayKey;
+}
+
 /** `min`/`max` of the date input. `min` is today for a CASHIER (never before the stay starts either). */
 export function relocationDateBounds(
   todayKey: string,

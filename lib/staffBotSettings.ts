@@ -173,6 +173,7 @@ export const BOT_GROUPS: BotGroup[] = [
       { key: "summaryRooms", label: "Rooms blocked and rooms to clean" },
       { key: "summaryStaff", label: "Staff on the roster, on shift, absent" },
       { key: "summaryRequests", label: "Shift requests waiting" },
+      { key: "summaryRoomConflicts", label: "Room conflicts", hint: "How many, with up to three room numbers - no guest names." },
     ],
     numbers: [],
     times: ["morningSummaryTime"],

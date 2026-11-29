@@ -14,6 +14,7 @@ import { overstayText } from "@/lib/bookingStatusLabel";
 import { overdueLabel } from "@/lib/overstay";
 import { roomOccupantWarning } from "@/lib/roomOccupant";
 import RoomStillHeldLine from "@/components/admin/RoomStillHeldLine";
+import RoomConflictsBlock from "@/components/admin/RoomConflictsBlock";
 import { currentRoomUnit, roomSegment } from "@/lib/bookingRooms";
 import { applyCheckedIn, applyCheckedOut, applyNoShow, todayMoney } from "@/lib/todayBoard";
 import type { CheckInResult, CheckOutResult, TodayBoard, TodayBoardEntry } from "@/lib/types";
@@ -89,6 +90,7 @@ export default function TodayBoardView({ initialBoard }: { initialBoard: TodayBo
           </button>
         </div>
       )}
+      <RoomConflictsBlock conflicts={board.roomConflicts ?? []} />
       <Section title="Arriving today" entries={board.arrivingToday} action="checkin" empty="No arrivals today." {...handlers} />
       <Section title="Departing today" entries={departing} action="checkout" empty="No departures today." {...handlers} />
       <Section title="In-house" entries={inHouse} action="checkout" empty="No one else is checked in." {...handlers} />

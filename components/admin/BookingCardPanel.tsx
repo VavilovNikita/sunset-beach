@@ -519,7 +519,7 @@ function SegmentsSection({
               {formatDateRange(segment.checkIn, segment.checkOut)}
             </p>
             <div className="flex items-center flex-wrap gap-3 mt-1">
-              {i > 0 && <UndoRelocationButton bookingId={booking.id} splitDate={segment.checkIn} onSaved={onSaved} />}
+              {i > 0 && <UndoRelocationButton bookingId={booking.id} splitDate={segment.checkIn} canManage={canManage} onSaved={onSaved} />}
               {canManage && <RepriceSegmentButton bookingId={booking.id} segmentId={segment.id} onSaved={onSaved} />}
             </div>
           </div>

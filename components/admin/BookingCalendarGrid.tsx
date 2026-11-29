@@ -23,6 +23,7 @@ import { quoteBookingSchedule, applyBookingSchedule } from "@/lib/bookingSchedul
 import { assignBookingSegmentRoomUnit, swapBookingSegmentRoomUnit } from "@/lib/bookingSegmentClient";
 import PaidPriceNotice from "@/components/admin/PaidPriceNotice";
 import MoveFirstLink from "@/components/admin/MoveFirstLink";
+import ExtensionBlockers from "@/components/admin/ExtensionBlockers";
 import { moveFirstTarget } from "@/lib/moveFirst";
 import { barAgreesWithCell, dropOutcomeMessage, findClash, findOccupant, grabDayOffset as grabOffsetDays, isLaterDeparture, isSwapPartner } from "@/lib/calendarDrop";
 import { useDragListeners } from "@/lib/useDragListeners";
@@ -1352,8 +1353,27 @@ export default function BookingCalendarGrid({
                 {!scheduleConfirm.quote.available && moveFirstTarget(scheduleConfirm.quote) && (
                   <MoveFirstLink bookingId={scheduleConfirm.bookingId} target={moveFirstTarget(scheduleConfirm.quote)!} />
                 )}
-                {scheduleConfirm.quote.available && (
+                {(scheduleConfirm.quote.available || scheduleConfirm.quote.canRearrange) && (
                   <PaidPriceNotice reopensPaid={scheduleConfirm.quote.reopensPaid} paidWarning={scheduleConfirm.quote.paidWarning} />
+                )}
+                {!scheduleConfirm.quote.available && (
+                  <ExtensionBlockers
+                    bookingId={scheduleConfirm.bookingId}
+                    input={{
+                      checkIn: scheduleConfirm.checkIn,
+                      checkOut: scheduleConfirm.checkOut,
+                      roomUnitId: scheduleConfirm.roomUnitId,
+                    }}
+                    quote={scheduleConfirm.quote}
+                    onDone={() => {
+                      setScheduleConfirm(null);
+                      router.refresh();
+                    }}
+                    onRefused={(error) => {
+                      setScheduleConfirm((prev) => (prev ? { ...prev, status: "error", error } : prev));
+                      router.refresh();
+                    }}
+                  />
                 )}
                 <div className="flex gap-3 flex-wrap">
                   <button

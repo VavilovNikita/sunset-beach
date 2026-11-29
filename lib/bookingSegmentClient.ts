@@ -43,5 +43,6 @@ export async function swapBookingSegmentRoomUnit(
     "Could not swap these rooms."
   );
   if (!result.ok) return { ok: false, error: result.error };
+  announceRoomMove(result.data.roomMoveNote);
   return { ok: true, booking: result.data };
 }

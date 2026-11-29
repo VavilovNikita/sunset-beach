@@ -960,12 +960,31 @@ export type TodayBoardEntry = {
 // only because their new room isn't picked - the way out is to pick it, not to check them out.
 export type RoomOccupant = { bookingId: string; guestName: string; overdueDays: number; awaitingRoom?: boolean };
 
+export type RoomConflictKind =
+  | "OVERSTAY_ARRIVAL"
+  | "ARRIVAL_ROOM_OCCUPIED"
+  | "MOVE_ROOM_OCCUPIED"
+  | "MOVE_WITHOUT_ROOM"
+  | "ARRIVAL_WITHOUT_ROOM"
+  | "ARRIVAL_AFTER_DEPARTURE";
+
+export type RoomConflict = {
+  kind: RoomConflictKind;
+  informational: boolean;
+  text: string;
+  bookingId: string;
+  roomLabel?: string | null;
+  roomName?: string | null;
+};
+
 // Response of GET /bookings/today — the front desk's daily working set. A booking appears in
 // exactly one list: arrivingToday (checkIn = today, occupancyStatus = EXPECTED), departingToday
 // (checkOut = today, occupancyStatus = CHECKED_IN), or inHouse (occupancyStatus = CHECKED_IN,
 // any date — departingToday is a same-day subset, not a separate population). A booking marked
 // NO_SHOW or already CHECKED_OUT appears in none of the three.
 export type TodayBoard = {
+  // The server's list of today's room conflicts, the ones to act on first; informational ones are an ordinary turnover.
+  roomConflicts?: RoomConflict[];
   arrivingToday: TodayBoardEntry[];
   departingToday: TodayBoardEntry[];
   inHouse: TodayBoardEntry[];
@@ -1123,10 +1142,35 @@ export type BookingScheduleQuote = {
   // Neither flag with "Ask a manager ...".
   relocateFirst?: boolean;
   roomUnitFirst?: boolean;
+  // Every booking in the way, while the room type still has space, each with what the server proposes; and whether
+  // all of them can be handled, so "Rearrange and extend" may be offered.
+  blockers?: BookingExtensionBlocker[];
+  canRearrange?: boolean;
   // Set only for a booking whose room is marked PAID, by the server (never worded here): the change
   // reopens it ("Room paid will be reopened: the guest will owe ฿X.") or leaves it paid with a credit.
   reopensPaid?: boolean;
   paidWarning?: string;
+};
+
+// A booking holding nights an extension would add. MOVE: not arrived, `roomUnitId` takes it. UNASSIGN: not arrived,
+// no single room is free, left without one. OPEN_BOOKING: that guest has arrived - a person opens the booking.
+export type BookingExtensionBlocker = {
+  bookingId: string;
+  segmentId: string;
+  guestName: string;
+  action: "MOVE" | "UNASSIGN" | "OPEN_BOOKING";
+  roomUnitId?: string | null;
+  // The server's line, e.g. "Move Ann's booking to Room 104".
+  text: string;
+};
+
+// Body of POST /bookings/{id}/schedule/rearrange: the quoted change and the blockers exactly as shown; the server
+// answers 409 and changes nothing if its plan is no longer that one.
+export type BookingRearrangeInput = {
+  checkIn: string;
+  checkOut: string;
+  roomUnitId: string;
+  steps: { segmentId: string; roomUnitId: string | null }[];
 };
 
 // What the moved nights cost (openapi RelocationRateMode). KEEP_RATE: exactly the prices they
@@ -2401,6 +2445,7 @@ export type StaffBotSettings = {
   summaryRooms: boolean;
   summaryStaff: boolean;
   summaryRequests: boolean;
+  summaryRoomConflicts: boolean;
   updatedAt: string;
 };
 
