@@ -125,6 +125,21 @@ export const STAFF_AREA_LABELS: Record<StaffArea, string> = {
   KITCHEN: "Kitchen",
 };
 
+export function staffAreaLabel(area: StaffArea | null): string {
+  return area ? STAFF_AREA_LABELS[area] : "No area set";
+}
+
+// People split by department for the month tables (Grid and Attendance): STAFF_AREAS order, those with no
+// area last, a department nobody belongs to left out. The order inside a department is the caller's (the
+// server sends names sorted).
+export function groupByStaffArea<E extends { staffArea: StaffArea | null }>(
+  employees: E[]
+): { area: StaffArea | null; employees: E[] }[] {
+  return [...STAFF_AREAS, null]
+    .map((area) => ({ area, employees: employees.filter((e) => e.staffArea === area) }))
+    .filter((g) => g.employees.length > 0);
+}
+
 // Mirrors ShiftCodeService#list's own resolution on the backend (GET /shift-codes?staffArea=X):
 // every area-scoped code for this area, plus every shared (staffArea: null) code whose `code`
 // string isn't also defined for this area - the area-scoped version wins and the shared one is

@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { getAttendanceSummary } from "@/lib/rosterClient";
 import type { AttendanceDaySummary, RosterEmployee } from "@/lib/types";
 import { attendanceCell, totalWorkedMinutes, type AttendanceCellTone } from "@/lib/attendanceMatrix";
-import { hotelDateKey, hotelYearMonth } from "@/lib/hotelDate";
-import { formatDate, formatMonth } from "@/lib/formatDate";
+import { groupByStaffArea } from "@/lib/rosterGrid";
+import { hotelDateKey } from "@/lib/hotelDate";
+import { formatDate } from "@/lib/formatDate";
 import AttendanceDayEditor from "@/components/admin/AttendanceDayEditor";
+import StaffAreaHeaderRow from "@/components/admin/StaffAreaHeaderRow";
 
 function minutesToHours(minutes: number) {
   const h = Math.floor(minutes / 60);
@@ -21,19 +23,28 @@ const TONE_CLASS: Record<AttendanceCellTone, string> = {
   missed: "text-coral italic",
 };
 
-// Every employee at once: rows are people, columns are days of the month, a cell holds that day's
-// punches (paired at read time - see AttendanceDaySummary's own description). One summary request
-// per employee, in parallel; one person failing to load is shown on their own row and doesn't
-// blank the table. Click a cell to correct that day (AttendanceDayEditor): the old punches are
-// voided and kept as history, never deleted. "Today" and the opening month are the hotel's
-// (Asia/Bangkok), not this device's.
+// Every employee at once: rows are people, grouped by department as on the Grid, columns are days of the
+// month, a cell holds that day's punches (paired at read time - see AttendanceDaySummary's own
+// description). The month is the page's (its address and Prev/Next) and the people are that month's from
+// GET /roster - the same list as the Grid and the export, someone since deactivated greyed out. The page
+// keys this component by month, so one month's figures are never shown under another. One summary request
+// per employee, in parallel; one person failing to load is shown on their own row and doesn't blank the
+// table. Click a cell to correct that day (AttendanceDayEditor): the old punches are voided and kept as
+// history, never deleted. "Today" is the hotel's (Asia/Bangkok), not this device's.
 //
 // `readOnly` (the HR director, who may read the summary but not correct a day): a cell shows the day and does not open
 // the editor.
-export default function AttendancePanel({ employees, readOnly = false }: { employees: RosterEmployee[]; readOnly?: boolean }) {
-  const [initial] = useState(() => hotelYearMonth(new Date()));
-  const [year, setYear] = useState(initial.year);
-  const [month, setMonth] = useState(initial.month);
+export default function AttendancePanel({
+  year,
+  month,
+  employees,
+  readOnly = false,
+}: {
+  year: number;
+  month: number;
+  employees: RosterEmployee[];
+  readOnly?: boolean;
+}) {
   const [editing, setEditing] = useState<{ employeeUserId: string; employeeName: string; date: string } | null>(null);
   const [summaries, setSummaries] = useState<Record<string, AttendanceDaySummary[]>>({});
   const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
@@ -66,45 +77,13 @@ export default function AttendancePanel({ employees, readOnly = false }: { emplo
 
   return (
     <div>
-      <div className="flex flex-wrap items-end gap-3 mb-4">
-        <button
-          type="button"
-          onClick={() => {
-            if (month === 1) {
-              setMonth(12);
-              setYear((y) => y - 1);
-            } else {
-              setMonth((m) => m - 1);
-            }
-          }}
-          className="text-sm text-sea hover:text-coral"
-        >
-          ← Prev
-        </button>
-        <p className="text-sm text-cream/70 tabular-nums">{formatMonth(`${year}-${String(month).padStart(2, "0")}`)}</p>
-        <button
-          type="button"
-          onClick={() => {
-            if (month === 12) {
-              setMonth(1);
-              setYear((y) => y + 1);
-            } else {
-              setMonth((m) => m + 1);
-            }
-          }}
-          className="text-sm text-sea hover:text-coral"
-        >
-          Next →
-        </button>
-      </div>
-
       {loading && <p className="text-cream/50 text-sm mb-2">Loading…</p>}
 
       <div className="overflow-auto max-h-[calc(100vh-16rem)] min-h-[16rem] print:max-h-none mb-2">
         <table className="text-xs border-collapse">
           <thead>
             <tr className="text-cream/40">
-              <th className="sticky top-0 left-0 z-30 bg-ink text-left py-2 pr-3 font-normal eyebrow">Employee</th>
+              <th className="sticky top-0 left-0 z-30 bg-ink text-left py-2 px-3 font-normal eyebrow">Employee</th>
               {Array.from({ length: daysInMonth }, (_, i) => {
                 const key = `${year}-${String(month).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`;
                 const weekday = new Date(Date.UTC(year, month - 1, i + 1)).getUTCDay();
@@ -119,54 +98,60 @@ export default function AttendancePanel({ employees, readOnly = false }: { emplo
             </tr>
           </thead>
           <tbody>
-            {employees.map((emp) => {
-              const days = summaries[emp.id];
-              const byDate = new Map((days ?? []).map((d) => [d.date, d]));
-              return (
-                <tr key={emp.id} className="border-t border-cream/10 align-top">
-                  <td className="sticky left-0 z-10 bg-ink py-1.5 pr-3 whitespace-nowrap text-sm">
-                    {emp.name}
-                  </td>
-                  {rowErrors[emp.id] ? (
-                    <td colSpan={daysInMonth + 1} className="py-1.5 text-coral">
-                      {rowErrors[emp.id]}
-                    </td>
-                  ) : (
-                    <>
-                      {Array.from({ length: daysInMonth }, (_, i) => {
-                        const key = `${year}-${String(month).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`;
-                        const cell = attendanceCell(byDate.get(key), today);
-                        return (
-                          // A fixed width on the cell itself: days after today render no content, and a column sized by its content was
-                          // narrower for them (23-30 against 1-22).
-                          <td key={key} className={`min-w-[3.25rem] p-0 text-center tabular-nums whitespace-nowrap ${TONE_CLASS[cell.tone]}`}>
-                            {key <= today && readOnly ? (
-                              <div className="min-w-[3.25rem] px-1.5 py-1.5 min-h-[2rem]">
-                                {cell.lines.map((line, n) => (
-                                  <div key={n}>{line}</div>
-                                ))}
-                              </div>
-                            ) : key <= today ? (
-                              <button
-                                type="button"
-                                onClick={() => setEditing({ employeeUserId: emp.id, employeeName: emp.name, date: key })}
-                                className="block w-full min-w-[3.25rem] px-1.5 py-1.5 hover:bg-cream/10 min-h-[2rem]"
-                                title={`Correct ${emp.name}, ${formatDate(key)}`}
-                              >
-                                {cell.lines.map((line, n) => (
-                                  <div key={n}>{line}</div>
-                                ))}
-                              </button>
-                            ) : null}
-                          </td>
-                        );
-                      })}
-                      <td className="px-2 py-1.5 text-right tabular-nums whitespace-nowrap">{days ? minutesToHours(totalWorkedMinutes(days)) : "—"}</td>
-                    </>
-                  )}
-                </tr>
-              );
-            })}
+            {groupByStaffArea(employees).map((group) => (
+              <Fragment key={group.area ?? "none"}>
+                <StaffAreaHeaderRow area={group.area} colSpan={daysInMonth + 2} />
+                {group.employees.map((emp) => {
+                  const days = summaries[emp.id];
+                  const byDate = new Map((days ?? []).map((d) => [d.date, d]));
+                  return (
+                    <tr key={emp.id} className={`border-t border-cream/10 align-top ${emp.active ? "" : "opacity-60"}`}>
+                      <td className="sticky left-0 z-10 bg-ink py-1.5 px-3 whitespace-nowrap text-sm" title={emp.active ? undefined : "Deactivated"}>
+                        {emp.name}
+                        {!emp.active && <span className="ml-1.5 text-xs italic text-cream/50">(deactivated)</span>}
+                      </td>
+                      {rowErrors[emp.id] ? (
+                        <td colSpan={daysInMonth + 1} className="py-1.5 text-coral">
+                          {rowErrors[emp.id]}
+                        </td>
+                      ) : (
+                        <>
+                          {Array.from({ length: daysInMonth }, (_, i) => {
+                            const key = `${year}-${String(month).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`;
+                            const cell = attendanceCell(byDate.get(key), today);
+                            return (
+                              // A fixed width on the cell itself: days after today render no content, and a column sized by its content was
+                              // narrower for them (23-30 against 1-22).
+                              <td key={key} className={`min-w-[3.25rem] p-0 text-center tabular-nums whitespace-nowrap ${TONE_CLASS[cell.tone]}`}>
+                                {key <= today && readOnly ? (
+                                  <div className="min-w-[3.25rem] px-1.5 py-1.5 min-h-[2rem]">
+                                    {cell.lines.map((line, n) => (
+                                      <div key={n}>{line}</div>
+                                    ))}
+                                  </div>
+                                ) : key <= today ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditing({ employeeUserId: emp.id, employeeName: emp.name, date: key })}
+                                    className="block w-full min-w-[3.25rem] px-1.5 py-1.5 hover:bg-cream/10 min-h-[2rem]"
+                                    title={`Correct ${emp.name}, ${formatDate(key)}`}
+                                  >
+                                    {cell.lines.map((line, n) => (
+                                      <div key={n}>{line}</div>
+                                    ))}
+                                  </button>
+                                ) : null}
+                              </td>
+                            );
+                          })}
+                          <td className="px-2 py-1.5 text-right tabular-nums whitespace-nowrap">{days ? minutesToHours(totalWorkedMinutes(days)) : "—"}</td>
+                        </>
+                      )}
+                    </tr>
+                  );
+                })}
+              </Fragment>
+            ))}
           </tbody>
         </table>
       </div>

@@ -17,6 +17,7 @@ import ShiftCodeManager from "@/components/admin/ShiftCodeManager";
 import EmployeePatternManager from "@/components/admin/EmployeePatternManager";
 import CoverageRuleManager from "@/components/admin/CoverageRuleManager";
 import AttendancePanel from "@/components/admin/AttendancePanel";
+import ExportActualsButton from "@/components/admin/ExportActualsButton";
 import TodayShiftBoard from "@/components/admin/TodayShiftBoard";
 import PayRateManager from "@/components/admin/PayRateManager";
 import type {
@@ -164,8 +165,24 @@ export default async function AdminRosterPage({
       </>
     );
   } else if (tab === "attendance") {
-    const employees = await backendJson<RosterEmployee[]>("/roster/employees", { auth: true });
-    content = <AttendancePanel employees={employees} readOnly={!canEdit} />;
+    // The month's own list, not /roster/employees: someone deactivated during the month is on the Grid and
+    // in the export, so they are here too.
+    const rosterMonth = await backendJson<RosterMonth>(`/roster?year=${year}&month=${month}`, { auth: true });
+    content = (
+      <>
+        <div className="flex flex-wrap items-center gap-6 mb-4">
+          {monthSwitcher}
+          {canEdit && <ExportActualsButton key={`${year}-${month}`} year={year} month={month} />}
+        </div>
+        <AttendancePanel
+          key={`${year}-${month}`}
+          year={year}
+          month={month}
+          employees={rosterMonth.employees}
+          readOnly={!canEdit}
+        />
+      </>
+    );
   } else {
     const employees = await backendJson<RosterEmployee[]>("/roster/employees", { auth: true });
     content = <PayRateManager employees={employees} />;

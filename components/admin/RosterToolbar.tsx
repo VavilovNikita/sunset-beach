@@ -2,16 +2,17 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { copyRosterMonth, exportRosterActualsXlsx, exportRosterGridXlsx, generateRosterMonth } from "@/lib/rosterClient";
+import { copyRosterMonth, exportRosterGridXlsx, generateRosterMonth } from "@/lib/rosterClient";
 import { previousMonthRange } from "@/lib/rosterGrid";
 import { formatDate } from "@/lib/formatDate";
+import ExportActualsButton from "@/components/admin/ExportActualsButton";
 
 // Generate seeds a month from every employee's pattern (never overwrites an existing entry - see
 // POST /roster/generate's own description), so it's safe to press again after adding a pattern
-// partway through setting up a month. Both exports download client-side: the backend returns the
-// .xlsx workbook's own binary content type directly, so this builds the download itself via a
-// Blob + a throwaway <a> rather than navigating to the URL (a manager stays on the grid, not
-// bounced to a raw file in a new tab).
+// partway through setting up a month. Both exports download client-side (the actuals one is its own
+// component, shared with the Attendance tab): the backend returns the .xlsx workbook's own binary
+// content type directly, so the download is built from a Blob + a throwaway <a> rather than by
+// navigating to the URL (a manager stays on the grid, not bounced to a raw file in a new tab).
 //
 // "Copy previous month" is the way to set a month up when nobody has a pattern for Generate to
 // work from: it copies an earlier stretch of the real roster by weekday (POST /roster/copy - a
@@ -20,7 +21,6 @@ import { formatDate } from "@/lib/formatDate";
 export default function RosterToolbar({ year, month, isAdmin }: { year: number; month: number; isAdmin: boolean }) {
   const router = useRouter();
   const [generating, setGenerating] = useState(false);
-  const [exporting, setExporting] = useState(false);
   const [exportingGrid, setExportingGrid] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const defaultSource = previousMonthRange(year, month);
@@ -63,25 +63,6 @@ export default function RosterToolbar({ year, month, isAdmin }: { year: number; 
     router.refresh();
   }
 
-  async function handleExport() {
-    setExporting(true);
-    setError(null);
-    const result = await exportRosterActualsXlsx(year, month);
-    setExporting(false);
-    if (!result.ok) {
-      setError(result.error);
-      return;
-    }
-    const url = URL.createObjectURL(result.data);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `roster-actuals-${year}-${String(month).padStart(2, "0")}.xlsx`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  }
-
   // ADMIN only on the backend - the button itself is hidden for a MANAGER (see isAdmin below),
   // so this only ever runs for someone the endpoint will actually accept.
   async function handleExportGrid() {
@@ -122,14 +103,7 @@ export default function RosterToolbar({ year, month, isAdmin }: { year: number; 
         >
           {generating ? "Generating…" : "Generate from patterns"}
         </button>
-        <button
-          type="button"
-          onClick={handleExport}
-          disabled={exporting}
-          className="rounded-full bg-cream/10 hover:bg-cream/20 transition-colors px-4 py-2 text-sm disabled:opacity-60"
-        >
-          {exporting ? "Exporting…" : "Export actuals (Excel)"}
-        </button>
+        <ExportActualsButton year={year} month={month} />
         {isAdmin && (
           <button
             type="button"

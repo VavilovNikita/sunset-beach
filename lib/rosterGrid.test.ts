@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { chipAppearanceFor, classifyRosterDrop, isValidSwapTarget, previousMonthRange, resolveShiftCodesForArea, rosterDisplayGroups, type RosterDragSource, type RosterDropTarget } from "./rosterGrid";
-import type { ShiftCode, ShiftCodeKind } from "./types";
+import { chipAppearanceFor, classifyRosterDrop, groupByStaffArea, isValidSwapTarget, previousMonthRange, resolveShiftCodesForArea, rosterDisplayGroups, staffAreaLabel, type RosterDragSource, type RosterDropTarget } from "./rosterGrid";
+import type { ShiftCode, ShiftCodeKind, StaffArea } from "./types";
 
 const source: RosterDragSource = { entryId: "e1", employeeUserId: "emp-1", date: "2026-09-10" };
 
@@ -176,6 +176,42 @@ describe("isValidSwapTarget", () => {
 
   it("false for the dragged entry's own cell", () => {
     expect(isValidSwapTarget(source, target({ entry: { id: "e1", locked: false } }))).toBe(false);
+  });
+});
+
+describe("groupByStaffArea", () => {
+  const person = (id: string, staffArea: StaffArea | null) => ({ id, staffArea });
+
+  it("departments in the Grid's order whatever order the people come in, 'No area set' last", () => {
+    const result = groupByStaffArea([
+      person("none", null),
+      person("kitchen", "KITCHEN"),
+      person("restaurant", "RESTAURANT"),
+      person("housekeeping", "HOUSEKEEPING"),
+      person("maintenance", "MAINTENANCE"),
+      person("front", "FRONT_OFFICE"),
+      person("admin", "ADMIN"),
+    ]);
+    expect(result.map((g) => staffAreaLabel(g.area))).toEqual([
+      "Admin",
+      "Front office",
+      "Maintenance",
+      "Housekeeping",
+      "Restaurant",
+      "Kitchen",
+      "No area set",
+    ]);
+  });
+
+  it("leaves out a department nobody belongs to, 'No area set' included", () => {
+    const result = groupByStaffArea([person("k", "KITCHEN"), person("a", "ADMIN")]);
+    expect(result.map((g) => g.area)).toEqual(["ADMIN", "KITCHEN"]);
+    expect(groupByStaffArea([])).toEqual([]);
+  });
+
+  it("keeps the given order inside a department", () => {
+    const result = groupByStaffArea([person("b", "KITCHEN"), person("x", null), person("a", "KITCHEN")]);
+    expect(result.map((g) => g.employees.map((e) => e.id))).toEqual([["b", "a"], ["x"]]);
   });
 });
 
