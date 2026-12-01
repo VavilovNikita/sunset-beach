@@ -9,13 +9,25 @@ import { formatMonth } from "@/lib/formatDate";
 // What the grid shows instead of a month of red coverage rows when nothing is rostered yet. The two buttons are the
 // toolbar's own calls (both only ever fill empty cells - they never overwrite), with the same defaults: patterns, or
 // the whole previous month by weekday. Anything finer (a narrower source range) stays in the toolbar.
-export default function RosterEmptyMonth({ year, month, canEdit }: { year: number; month: number; canEdit: boolean }) {
+export default function RosterEmptyMonth({
+  year,
+  month,
+  canEdit,
+  onStart,
+}: {
+  year: number;
+  month: number;
+  canEdit: boolean;
+  // Told when either button is pressed, so the grid drops an earlier action's error.
+  onStart: () => void;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState<"generate" | "copy" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const label = formatMonth(`${year}-${String(month).padStart(2, "0")}`);
 
   async function run(kind: "generate" | "copy") {
+    onStart();
     setBusy(kind);
     setError(null);
     const result =

@@ -233,6 +233,7 @@ export default function RosterGrid({
 
   async function handleBulkAssign() {
     if (!bulkArea || bulkSelected.size === 0) return;
+    clearGridErrors();
     setBulkSaving(true);
     setBulkError(null);
     const ids = Array.from(bulkSelected);
@@ -288,12 +289,23 @@ export default function RosterGrid({
   const [certificate, setCertificate] = useState<MedicalCertificate | null>(null);
   const [certificateError, setCertificateError] = useState<string | null>(null);
 
+  // The grid's own red lines (actionError, certificateError) are about the action just tried on the month on screen:
+  // the next action and another month start without them. Called when something has actually begun - never on
+  // pointerdown or on a click that may be half of a double-click, since the line sits above the table and removing
+  // it moves the grid under the pointer. Dialogs keep their errors to themselves.
+  function clearGridErrors() {
+    setActionError(null);
+    setCertificateError(null);
+  }
+  useEffect(clearGridErrors, [year, month]);
+
   function openSickDialog(mode: "record" | "certificate", employeeUserId: string, date: string) {
+    clearGridErrors();
     setSickDialog({ mode, employeeUserId, ...sickLeaveRange(data.entries, employeeUserId, date) });
   }
 
   async function openCertificate(entry: RosterEntry) {
-    setCertificateError(null);
+    clearGridErrors();
     const result = await listMedicalCertificates({ employeeUserId: entry.employeeUserId, from: entry.date, to: entry.date });
     if (!result.ok) {
       setCertificateError(result.error);
@@ -424,6 +436,7 @@ export default function RosterGrid({
 
     const sourceEntry = entriesByKey.get(`${source.employeeUserId}|${source.date}`);
     if (!sourceEntry) return;
+    clearGridErrors();
 
     if (classification.kind === "move") {
       setMoveConfirm({
@@ -526,6 +539,7 @@ export default function RosterGrid({
   }
 
   async function handleToggleLock(entry: RosterEntry) {
+    clearGridErrors();
     const result = await setRosterEntryLocked(entry.id, !entry.locked);
     if (!result.ok) {
       setActionError(result.error);
@@ -536,6 +550,7 @@ export default function RosterGrid({
   }
 
   async function handleDelete(entry: RosterEntry) {
+    clearGridErrors();
     const result = await deleteRosterEntry(entry.id);
     if (!result.ok) {
       setActionError(result.error);
@@ -547,6 +562,7 @@ export default function RosterGrid({
 
   async function handleCreate(shiftCodeId: string) {
     if (!createTarget) return;
+    clearGridErrors();
     const result = await createRosterEntry({ employeeUserId: createTarget.employeeUserId, date: createTarget.date, shiftCodeId });
     if (!result.ok) {
       setActionError(result.error);
@@ -579,7 +595,9 @@ export default function RosterGrid({
       )}
 
       {/* Keyed by month, as the toolbar is: a refusal said about one empty month must not stand over the next. */}
-      {monthIsEmpty && <RosterEmptyMonth key={`${year}-${month}`} year={year} month={month} canEdit={!readOnly} />}
+      {monthIsEmpty && (
+        <RosterEmptyMonth key={`${year}-${month}`} year={year} month={month} canEdit={!readOnly} onStart={clearGridErrors} />
+      )}
 
       <label
         className={`print:hidden inline-flex items-center gap-2 text-sm mb-3 rounded-lg px-3 py-2 ${
@@ -744,7 +762,10 @@ export default function RosterGrid({
                             onPointerMove={onDragPointerMove}
                             onPointerUp={onDragPointerUp}
                             onPointerCancel={onDragPointerCancel}
-                            onClick={() => setCreateTarget({ employeeUserId: emp.id, employeeName: emp.name, date: d })}
+                            onClick={() => {
+                              clearGridErrors();
+                              setCreateTarget({ employeeUserId: emp.id, employeeName: emp.name, date: d });
+                            }}
                             className={`h-11 border-l ${borderClass} cursor-cell hover:bg-cream/5 ${
                               isDropTarget && !dropIsSwap ? "bg-sea/10 ring-1 ring-inset ring-sea" : isWeekend ? "bg-ink3/20" : ""
                             }`}
@@ -753,7 +774,7 @@ export default function RosterGrid({
                       }
 
                       const tapHandlers = bindTapOrDoubleClick(() => {
-                        setCertificateError(null);
+                        clearGridErrors();
                         setSelectedEntry(entry);
                       });
                       const appearance = chipAppearanceFor(entry.shiftCode);
@@ -916,7 +937,10 @@ export default function RosterGrid({
               {selectedSick?.removeSick && (
                 <button
                   type="button"
-                  onClick={() => setRemoveSick(selectedEntry)}
+                  onClick={() => {
+                    clearGridErrors();
+                    setRemoveSick(selectedEntry);
+                  }}
                   className="rounded-full bg-coral/20 hover:bg-coral/30 text-coral transition-colors px-4 py-2 text-sm"
                 >
                   Remove MC
