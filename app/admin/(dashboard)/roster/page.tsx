@@ -100,7 +100,9 @@ export default async function AdminRosterPage({
         </p>
         <div className="print:hidden flex flex-wrap items-center justify-between gap-3 mb-4">
           {monthSwitcher}
-          {canEdit && <RosterToolbar year={year} month={month} isAdmin={sessionUser.role === "ADMIN"} />}
+          {/* Keyed by month: the copy form's source dates, its result and any error belong to the month on screen,
+              and Prev / Next alone would keep them (a search-param change does not remount a client component). */}
+          {canEdit && <RosterToolbar key={`${year}-${month}`} year={year} month={month} isAdmin={sessionUser.role === "ADMIN"} />}
         </div>
         <p className="print:hidden text-xs text-cream/40 mb-4 max-w-2xl">
           {canEdit

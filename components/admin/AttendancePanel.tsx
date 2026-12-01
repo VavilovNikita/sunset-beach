@@ -16,6 +16,11 @@ function minutesToHours(minutes: number) {
   return `${h}h${m ? ` ${m}m` : ""}`;
 }
 
+// Every day column is the width of its widest ordinary cell, "07:01–16:05" with its padding, whether or not the day
+// has punches yet. A minimum, so a wider line is never cut. Print keeps the narrow minimum: paper has no sideways
+// scroll, and equal wide columns would push more days off the page.
+const DAY_WIDTH = "min-w-[5.25rem] print:min-w-[3.25rem]";
+
 const TONE_CLASS: Record<AttendanceCellTone, string> = {
   empty: "",
   ok: "text-cream/80",
@@ -88,7 +93,7 @@ export default function AttendancePanel({
                 const key = `${year}-${String(month).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`;
                 const weekday = new Date(Date.UTC(year, month - 1, i + 1)).getUTCDay();
                 return (
-                  <th key={key} className={`sticky top-0 z-20 min-w-[3.25rem] px-1.5 py-2 text-center font-normal tabular-nums bg-ink ${key === today ? "text-sea" : ""} ${weekday === 0 || weekday === 6 ? "shadow-[inset_0_0_0_999px_rgba(255,255,255,0.05)]" : ""}`}>
+                  <th key={key} className={`sticky top-0 z-20 ${DAY_WIDTH} px-1.5 py-2 text-center font-normal tabular-nums bg-ink ${key === today ? "text-sea" : ""} ${weekday === 0 || weekday === 6 ? "shadow-[inset_0_0_0_999px_rgba(255,255,255,0.05)]" : ""}`}>
                     {i + 1}
                     <div className="text-[10px]">{["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"][weekday]}</div>
                   </th>
@@ -120,11 +125,10 @@ export default function AttendancePanel({
                             const key = `${year}-${String(month).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`;
                             const cell = attendanceCell(byDate.get(key), today);
                             return (
-                              // A fixed width on the cell itself: days after today render no content, and a column sized by its content was
-                              // narrower for them (23-30 against 1-22).
-                              <td key={key} className={`min-w-[3.25rem] p-0 text-center tabular-nums whitespace-nowrap ${TONE_CLASS[cell.tone]}`}>
+                              // The width is on the cell itself too: days after today render no content.
+                              <td key={key} className={`${DAY_WIDTH} p-0 text-center tabular-nums whitespace-nowrap ${TONE_CLASS[cell.tone]}`}>
                                 {key <= today && readOnly ? (
-                                  <div className="min-w-[3.25rem] px-1.5 py-1.5 min-h-[2rem]">
+                                  <div className={`${DAY_WIDTH} px-1.5 py-1.5 min-h-[2rem]`}>
                                     {cell.lines.map((line, n) => (
                                       <div key={n}>{line}</div>
                                     ))}
@@ -133,7 +137,7 @@ export default function AttendancePanel({
                                   <button
                                     type="button"
                                     onClick={() => setEditing({ employeeUserId: emp.id, employeeName: emp.name, date: key })}
-                                    className="block w-full min-w-[3.25rem] px-1.5 py-1.5 hover:bg-cream/10 min-h-[2rem]"
+                                    className={`block w-full ${DAY_WIDTH} px-1.5 py-1.5 hover:bg-cream/10 min-h-[2rem]`}
                                     title={`Correct ${emp.name}, ${formatDate(key)}`}
                                   >
                                     {cell.lines.map((line, n) => (
