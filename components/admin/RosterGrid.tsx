@@ -8,11 +8,12 @@ import CertificatePanel from "@/components/admin/CertificatePanel";
 import { listMedicalCertificates } from "@/lib/medicalCertificateClient";
 import { isSickDay, sickCellActions, sickLeaveRange } from "@/lib/medicalLeave";
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { hotelDateKey } from "@/lib/hotelDate";
 import { useTapOrDoubleClick } from "@/lib/useTapOrDoubleClick";
+import { useOnRosterAction } from "@/lib/rosterActionSignal";
 import {
   chipAppearanceFor,
   classifyRosterDrop,
@@ -162,6 +163,10 @@ function NoCertificateMark() {
   );
 }
 
+// Names the dialog on screen that has buttons of its own - the shift's panel or the assign dialog.
+const entryDialog = (entry: RosterEntry) => `entry|${entry.id}`;
+const createDialog = (target: { employeeUserId: string; date: string }) => `new|${target.employeeUserId}|${target.date}`;
+
 function coverageWarningFor(warnings: RosterCoverageWarning[], staffArea: StaffArea, date: string) {
   return warnings.find((w) => w.staffArea === staffArea && w.date === date) ?? null;
 }
@@ -287,33 +292,48 @@ export default function RosterGrid({
   const [sickDialog, setSickDialog] = useState<{ mode: "record" | "certificate"; employeeUserId: string; from: string; to: string } | null>(null);
   const [removeSick, setRemoveSick] = useState<RosterEntry | null>(null);
   const [certificate, setCertificate] = useState<MedicalCertificate | null>(null);
-  const [certificateError, setCertificateError] = useState<string | null>(null);
+  const [dialogError, setDialogError] = useState<string | null>(null);
 
-  // The grid's own red lines (actionError, certificateError) are about the action just tried on the month on screen:
-  // the next action and another month start without them. Called when something has actually begun - never on
-  // pointerdown or on a click that may be half of a double-click, since the line sits above the table and removing
-  // it moves the grid under the pointer. Dialogs keep their errors to themselves.
+  // A refusal is shown where its button is: in the shift's panel or the assign dialog (dialogError), otherwise
+  // above the table (actionError). Both are about the action just tried: the next one - a press in a dialog,
+  // opening one, a drop, the toolbar - starts without them, and so does another month. Called when something
+  // has actually begun - never on pointerdown or on a click that may be half of a double-click, since the line
+  // above the table moves the grid under the pointer when it goes.
   function clearGridErrors() {
     setActionError(null);
-    setCertificateError(null);
+    setDialogError(null);
   }
-  useEffect(clearGridErrors, [year, month]);
+  useEffect(() => {
+    clearGridErrors();
+    setBulkError(null);
+  }, [year, month]);
+  useOnRosterAction(clearGridErrors);
+
+  // Read when a refusal arrives: one whose dialog has been closed meanwhile goes above the table, not lost.
+  const openDialog = createTarget ? createDialog(createTarget) : selectedEntry ? entryDialog(selectedEntry) : null;
+  const openDialogRef = useRef(openDialog);
+  openDialogRef.current = openDialog;
+  function showRefusal(message: string, from: string | null) {
+    if (from !== null && openDialogRef.current === from) setDialogError(message);
+    else setActionError(message);
+  }
 
   function openSickDialog(mode: "record" | "certificate", employeeUserId: string, date: string) {
     clearGridErrors();
     setSickDialog({ mode, employeeUserId, ...sickLeaveRange(data.entries, employeeUserId, date) });
   }
 
-  async function openCertificate(entry: RosterEntry) {
+  // `from` is the dialog whose button asked; the paperclip on the grid has none.
+  async function openCertificate(entry: RosterEntry, from: string | null = null) {
     clearGridErrors();
     const result = await listMedicalCertificates({ employeeUserId: entry.employeeUserId, from: entry.date, to: entry.date });
     if (!result.ok) {
-      setCertificateError(result.error);
+      showRefusal(result.error, from);
       return;
     }
     const found = result.data.find((c) => c.id === entry.certificateId) ?? result.data[0];
     if (!found) {
-      setCertificateError("That certificate is no longer there.");
+      showRefusal("That certificate is no longer there.", from);
       router.refresh();
       return;
     }
@@ -542,7 +562,7 @@ export default function RosterGrid({
     clearGridErrors();
     const result = await setRosterEntryLocked(entry.id, !entry.locked);
     if (!result.ok) {
-      setActionError(result.error);
+      showRefusal(result.error, entryDialog(entry));
       return;
     }
     setSelectedEntry(result.data);
@@ -553,7 +573,7 @@ export default function RosterGrid({
     clearGridErrors();
     const result = await deleteRosterEntry(entry.id);
     if (!result.ok) {
-      setActionError(result.error);
+      showRefusal(result.error, entryDialog(entry));
       return;
     }
     setSelectedEntry(null);
@@ -563,9 +583,10 @@ export default function RosterGrid({
   async function handleCreate(shiftCodeId: string) {
     if (!createTarget) return;
     clearGridErrors();
+    const from = createDialog(createTarget);
     const result = await createRosterEntry({ employeeUserId: createTarget.employeeUserId, date: createTarget.date, shiftCodeId });
     if (!result.ok) {
-      setActionError(result.error);
+      showRefusal(result.error, from);
       return;
     }
     setCreateTarget(null);
@@ -589,9 +610,6 @@ export default function RosterGrid({
     <div>
       {actionError && (
         <p className="print:hidden text-sm text-coral bg-coral/10 border border-coral/30 rounded-xl px-4 py-3 mb-4">{actionError}</p>
-      )}
-      {certificateError && !selectedEntry && (
-        <p className="print:hidden text-sm text-coral bg-coral/10 border border-coral/30 rounded-xl px-4 py-3 mb-4">{certificateError}</p>
       )}
 
       {/* Keyed by month, as the toolbar is: a refusal said about one empty month must not stand over the next. */}
@@ -897,7 +915,6 @@ export default function RosterGrid({
             {isSickDay(selectedEntry) && (
               <p className="text-sm text-cream/70 mb-1">{selectedEntry.certificateId ? "Certificate on file" : "No certificate"}</p>
             )}
-            {certificateError && <p className="text-sm text-coral mb-1">{certificateError}</p>}
             {selectedEntry.pendingShiftRequestId && (
               <p className="text-sm text-cream/70 mb-1">
                 A request to {selectedEntry.pendingShiftRequestType === "MOVE" ? "move this shift" : "take this day off"} is waiting.{" "}
@@ -928,7 +945,7 @@ export default function RosterGrid({
               {selectedSick?.viewCertificate && (
                 <button
                   type="button"
-                  onClick={() => openCertificate(selectedEntry)}
+                  onClick={() => openCertificate(selectedEntry, entryDialog(selectedEntry))}
                   className="rounded-full bg-cream/10 hover:bg-cream/20 transition-colors px-4 py-2 text-sm"
                 >
                   View certificate
@@ -968,6 +985,7 @@ export default function RosterGrid({
                 Close
               </button>
             </div>
+            {dialogError && <p role="alert" className="text-sm text-coral mt-3">{dialogError}</p>}
           </div>
         </div>
       )}
@@ -1005,6 +1023,7 @@ export default function RosterGrid({
                 </div>
               </>
             )}
+            {dialogError && <p role="alert" className="text-sm text-coral mt-3">{dialogError}</p>}
             <button type="button" onClick={() => setCreateTarget(null)} className="text-sm text-cream/50 hover:text-cream transition-colors mt-4">
               Cancel
             </button>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { copyRosterMonth, exportRosterGridXlsx, generateRosterMonth } from "@/lib/rosterClient";
 import { previousMonthRange } from "@/lib/rosterGrid";
+import { announceRosterAction } from "@/lib/rosterActionSignal";
 import { formatDate } from "@/lib/formatDate";
 import ExportActualsButton from "@/components/admin/ExportActualsButton";
 
@@ -31,6 +32,7 @@ export default function RosterToolbar({ year, month, isAdmin }: { year: number; 
   const [copyResult, setCopyResult] = useState<string | null>(null);
 
   async function handleCopy() {
+    announceRosterAction();
     setCopying(true);
     setError(null);
     setCopyResult(null);
@@ -52,6 +54,7 @@ export default function RosterToolbar({ year, month, isAdmin }: { year: number; 
   }
 
   async function handleGenerate() {
+    announceRosterAction();
     setGenerating(true);
     setError(null);
     const result = await generateRosterMonth(year, month);
@@ -89,7 +92,10 @@ export default function RosterToolbar({ year, month, isAdmin }: { year: number; 
       <div className="flex items-center gap-3 flex-wrap">
         <button
           type="button"
-          onClick={() => setCopyOpen((v) => !v)}
+          onClick={() => {
+            announceRosterAction();
+            setCopyOpen((v) => !v);
+          }}
           disabled={copying}
           className="rounded-full bg-cream/10 hover:bg-cream/20 transition-colors px-4 py-2 text-sm disabled:opacity-60"
         >
