@@ -578,7 +578,8 @@ export default function RosterGrid({
         <p className="print:hidden text-sm text-coral bg-coral/10 border border-coral/30 rounded-xl px-4 py-3 mb-4">{certificateError}</p>
       )}
 
-      {monthIsEmpty && <RosterEmptyMonth year={year} month={month} canEdit={!readOnly} />}
+      {/* Keyed by month, as the toolbar is: a refusal said about one empty month must not stand over the next. */}
+      {monthIsEmpty && <RosterEmptyMonth key={`${year}-${month}`} year={year} month={month} canEdit={!readOnly} />}
 
       <label
         className={`print:hidden inline-flex items-center gap-2 text-sm mb-3 rounded-lg px-3 py-2 ${

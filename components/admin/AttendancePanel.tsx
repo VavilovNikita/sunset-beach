@@ -19,7 +19,7 @@ function minutesToHours(minutes: number) {
 // Every day column is the width of its widest ordinary cell, "07:01–16:05" with its padding, whether or not the day
 // has punches yet. A minimum, so a wider line is never cut. Print keeps the narrow minimum: paper has no sideways
 // scroll, and equal wide columns would push more days off the page.
-const DAY_WIDTH = "min-w-[5.25rem] print:min-w-[3.25rem]";
+const DAY_WIDTH = "min-w-[5.5rem] print:min-w-[3.25rem]";
 
 const TONE_CLASS: Record<AttendanceCellTone, string> = {
   empty: "",
@@ -137,7 +137,8 @@ export default function AttendancePanel({
                                   <button
                                     type="button"
                                     onClick={() => setEditing({ employeeUserId: emp.id, employeeName: emp.name, date: key })}
-                                    className={`block w-full ${DAY_WIDTH} px-1.5 py-1.5 hover:bg-cream/10 min-h-[2rem]`}
+                                    // tabular-nums again: a button does not inherit it, and proportional digits differ in width.
+                                    className={`block w-full ${DAY_WIDTH} px-1.5 py-1.5 tabular-nums hover:bg-cream/10 min-h-[2rem]`}
                                     title={`Correct ${emp.name}, ${formatDate(key)}`}
                                   >
                                     {cell.lines.map((line, n) => (

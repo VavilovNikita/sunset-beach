@@ -268,7 +268,7 @@ Spa tables are ordinary POS `Table` rows (`zone: "SPA"`), and a spa appointment 
 
 **Attendance lists the people the Grid and the exports list** - `employees` of `GET /roster?year&month` (someone deactivated during a month stays, greyed out), never `/roster/employees` (active only). Its month is the page's `?year=&month=` and Prev/Next, like Grid and Medical certificates; the panel holds no month of its own and is keyed by it. Both tables split people with `lib/rosterGrid.ts#groupByStaffArea` under `StaffAreaHeaderRow`; Attendance has no Coverage row and hides nobody. "Export actuals (Excel)" is one component (`ExportActualsButton`) on both tabs, MANAGER+ only (the server's rule - not the HR director).
 
-**Prev / Next does not remount anything.** A change of `?year=&month=` keeps client state, so a component whose state belongs to one month (a form's default dates, a result message, an error, loaded figures) is keyed by month in `roster/page.tsx` - `RosterToolbar` once kept the first month's "Copy previous month" source and would have copied it into a later one.
+**Prev / Next does not remount anything.** A change of `?year=&month=` keeps client state, so a component whose state belongs to one month (a form's default dates, a result message, an error, loaded figures) is keyed by month where it is rendered - `RosterToolbar` once kept the first month's "Copy previous month" source and would have copied it into a later one.
 
 ## Sick leave and medical certificates (Roster)
 
