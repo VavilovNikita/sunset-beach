@@ -270,6 +270,8 @@ Spa tables are ordinary POS `Table` rows (`zone: "SPA"`), and a spa appointment 
 
 **Prev / Next does not remount anything.** A change of `?year=&month=` keeps client state, so a component whose state belongs to one month (a form's default dates, a result message, an error, loaded figures) is keyed by month where it is rendered - `RosterToolbar` once kept the first month's "Copy previous month" source and would have copied it into a later one. `RosterGrid` itself is not keyed (it keeps "show employees with no shifts"), so it resets its errors itself on a month change.
 
+**The shift's panel and the assign dialog wait for their request** (`RosterGrid#askFromDialog`): their action buttons are disabled until the answer (Close and Cancel are not), and what the answer may do is `lib/rosterDialogAnswer.ts` - after its dialog is gone it opens and closes nothing, a success only refreshes the grid. A new button that asks the server from either dialog goes through it; a new way to open one uses `openShift`/`openAssign`.
+
 **A roster grid refusal is shown where its button is** (`RosterGrid#showRefusal`): the shift's panel and the assign dialog show it inside (`dialogError`; one that arrives after the dialog was closed goes above the table), what no dialog started (the paperclip) above the table. `clearGridErrors` drops both when the next action begins - never on `pointerdown` or the first click of a double-click (the line above the table moves the grid, see the drag rules). A new action on the grid calls it; one outside the grid (the toolbar) says so with `announceRosterAction` (`lib/rosterActionSignal.ts`).
 
 ## Sick leave and medical certificates (Roster)

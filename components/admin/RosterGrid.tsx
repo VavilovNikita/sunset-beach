@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import { hotelDateKey } from "@/lib/hotelDate";
 import { useTapOrDoubleClick } from "@/lib/useTapOrDoubleClick";
 import { useOnRosterAction } from "@/lib/rosterActionSignal";
+import { rosterDialogAnswer, type RosterDialogAnswer } from "@/lib/rosterDialogAnswer";
 import {
   chipAppearanceFor,
   classifyRosterDrop,
@@ -163,10 +164,6 @@ function NoCertificateMark() {
   );
 }
 
-// Names the dialog on screen that has buttons of its own - the shift's panel or the assign dialog.
-const entryDialog = (entry: RosterEntry) => `entry|${entry.id}`;
-const createDialog = (target: { employeeUserId: string; date: string }) => `new|${target.employeeUserId}|${target.date}`;
-
 function coverageWarningFor(warnings: RosterCoverageWarning[], staffArea: StaffArea, date: string) {
   return warnings.find((w) => w.staffArea === staffArea && w.date === date) ?? null;
 }
@@ -309,13 +306,55 @@ export default function RosterGrid({
   }, [year, month]);
   useOnRosterAction(clearGridErrors);
 
-  // Read when a refusal arrives: one whose dialog has been closed meanwhile goes above the table, not lost.
-  const openDialog = createTarget ? createDialog(createTarget) : selectedEntry ? entryDialog(selectedEntry) : null;
+  // The dialog with buttons of its own on screen - the shift's panel or the assign dialog. Each opening takes
+  // the next number, so an answer can tell its dialog from one closed or opened since (lib/rosterDialogAnswer).
+  const dialogNumberRef = useRef(0);
+  const openDialog = selectedEntry || createTarget ? dialogNumberRef.current : null;
   const openDialogRef = useRef(openDialog);
   openDialogRef.current = openDialog;
-  function showRefusal(message: string, from: string | null) {
-    if (from !== null && openDialogRef.current === from) setDialogError(message);
+  // The request a button of a dialog is waiting for: that dialog's action buttons are held until the answer.
+  // `button` is "lock", "remove", "certificate" or the shift code being assigned.
+  const [pending, setPending] = useState<{ dialog: number; button: string } | null>(null);
+  const waitingFor = pending && pending.dialog === openDialog ? pending.button : null;
+  const held = waitingFor !== null;
+
+  function openShift(entry: RosterEntry) {
+    clearGridErrors();
+    dialogNumberRef.current += 1;
+    setSelectedEntry(entry);
+  }
+
+  function openAssign(target: { employeeUserId: string; employeeName: string; date: string }) {
+    clearGridErrors();
+    dialogNumberRef.current += 1;
+    setCreateTarget(target);
+  }
+
+  function showRefusal(message: string, answer: RosterDialogAnswer) {
+    if (answer === "refusalInDialog") setDialogError(message);
     else setActionError(message);
+  }
+
+  // One request from a button of the open dialog. `apply` is what a success does to that dialog; it is skipped
+  // when the dialog is gone, and the grid is refreshed either way.
+  async function askFromDialog<T>(
+    button: string,
+    request: () => Promise<{ ok: true; data: T } | { ok: false; error: string }>,
+    apply: (data: T) => void
+  ) {
+    const from = openDialogRef.current;
+    if (from === null) return;
+    clearGridErrors();
+    setPending({ dialog: from, button });
+    const result = await request();
+    setPending((p) => (p?.dialog === from ? null : p));
+    const answer = rosterDialogAnswer(from, openDialogRef.current, !result.ok);
+    if (!result.ok) {
+      showRefusal(result.error, answer);
+      return;
+    }
+    if (answer === "apply") apply(result.data);
+    router.refresh();
   }
 
   function openSickDialog(mode: "record" | "certificate", employeeUserId: string, date: string) {
@@ -324,20 +363,19 @@ export default function RosterGrid({
   }
 
   // `from` is the dialog whose button asked; the paperclip on the grid has none.
-  async function openCertificate(entry: RosterEntry, from: string | null = null) {
+  async function openCertificate(entry: RosterEntry, from: number | null = null) {
     clearGridErrors();
+    if (from !== null) setPending({ dialog: from, button: "certificate" });
     const result = await listMedicalCertificates({ employeeUserId: entry.employeeUserId, from: entry.date, to: entry.date });
-    if (!result.ok) {
-      showRefusal(result.error, from);
-      return;
-    }
-    const found = result.data.find((c) => c.id === entry.certificateId) ?? result.data[0];
+    if (from !== null) setPending((p) => (p?.dialog === from ? null : p));
+    const found = result.ok ? (result.data.find((c) => c.id === entry.certificateId) ?? result.data[0]) : undefined;
+    const answer = rosterDialogAnswer(from, openDialogRef.current, !found);
     if (!found) {
-      showRefusal("That certificate is no longer there.", from);
-      router.refresh();
+      showRefusal(result.ok ? "That certificate is no longer there." : result.error, answer);
+      if (result.ok) router.refresh();
       return;
     }
-    setCertificate(found);
+    if (answer === "apply") setCertificate(found);
   }
 
   function sickSaved() {
@@ -558,39 +596,18 @@ export default function RosterGrid({
     router.refresh();
   }
 
-  async function handleToggleLock(entry: RosterEntry) {
-    clearGridErrors();
-    const result = await setRosterEntryLocked(entry.id, !entry.locked);
-    if (!result.ok) {
-      showRefusal(result.error, entryDialog(entry));
-      return;
-    }
-    setSelectedEntry(result.data);
-    router.refresh();
+  function handleToggleLock(entry: RosterEntry) {
+    return askFromDialog("lock", () => setRosterEntryLocked(entry.id, !entry.locked), setSelectedEntry);
   }
 
-  async function handleDelete(entry: RosterEntry) {
-    clearGridErrors();
-    const result = await deleteRosterEntry(entry.id);
-    if (!result.ok) {
-      showRefusal(result.error, entryDialog(entry));
-      return;
-    }
-    setSelectedEntry(null);
-    router.refresh();
+  function handleDelete(entry: RosterEntry) {
+    return askFromDialog("remove", () => deleteRosterEntry(entry.id), () => setSelectedEntry(null));
   }
 
-  async function handleCreate(shiftCodeId: string) {
+  function handleCreate(shiftCodeId: string) {
     if (!createTarget) return;
-    clearGridErrors();
-    const from = createDialog(createTarget);
-    const result = await createRosterEntry({ employeeUserId: createTarget.employeeUserId, date: createTarget.date, shiftCodeId });
-    if (!result.ok) {
-      showRefusal(result.error, from);
-      return;
-    }
-    setCreateTarget(null);
-    router.refresh();
+    const { employeeUserId, date } = createTarget;
+    return askFromDialog(shiftCodeId, () => createRosterEntry({ employeeUserId, date, shiftCodeId }), () => setCreateTarget(null));
   }
 
   // Back closes an open dialog instead of leaving the roster; a running request keeps its confirm open.
@@ -780,10 +797,7 @@ export default function RosterGrid({
                             onPointerMove={onDragPointerMove}
                             onPointerUp={onDragPointerUp}
                             onPointerCancel={onDragPointerCancel}
-                            onClick={() => {
-                              clearGridErrors();
-                              setCreateTarget({ employeeUserId: emp.id, employeeName: emp.name, date: d });
-                            }}
+                            onClick={() => openAssign({ employeeUserId: emp.id, employeeName: emp.name, date: d })}
                             className={`h-11 border-l ${borderClass} cursor-cell hover:bg-cream/5 ${
                               isDropTarget && !dropIsSwap ? "bg-sea/10 ring-1 ring-inset ring-sea" : isWeekend ? "bg-ink3/20" : ""
                             }`}
@@ -791,10 +805,7 @@ export default function RosterGrid({
                         );
                       }
 
-                      const tapHandlers = bindTapOrDoubleClick(() => {
-                        clearGridErrors();
-                        setSelectedEntry(entry);
-                      });
+                      const tapHandlers = bindTapOrDoubleClick(() => openShift(entry));
                       const appearance = chipAppearanceFor(entry.shiftCode);
                       const dragProps = emp.active && !readOnly
                         ? {
@@ -928,7 +939,8 @@ export default function RosterGrid({
                 <button
                   type="button"
                   onClick={() => openSickDialog("record", selectedEntry.employeeUserId, selectedEntry.date)}
-                  className="rounded-full bg-cream/10 hover:bg-cream/20 transition-colors px-4 py-2 text-sm"
+                  disabled={held}
+                  className="rounded-full bg-cream/10 hover:bg-cream/20 transition-colors px-4 py-2 text-sm disabled:opacity-60"
                 >
                   Mark as MC (sick leave)
                 </button>
@@ -937,7 +949,8 @@ export default function RosterGrid({
                 <button
                   type="button"
                   onClick={() => openSickDialog("certificate", selectedEntry.employeeUserId, selectedEntry.date)}
-                  className="rounded-full bg-cream/10 hover:bg-cream/20 transition-colors px-4 py-2 text-sm"
+                  disabled={held}
+                  className="rounded-full bg-cream/10 hover:bg-cream/20 transition-colors px-4 py-2 text-sm disabled:opacity-60"
                 >
                   Attach certificate
                 </button>
@@ -945,10 +958,11 @@ export default function RosterGrid({
               {selectedSick?.viewCertificate && (
                 <button
                   type="button"
-                  onClick={() => openCertificate(selectedEntry, entryDialog(selectedEntry))}
-                  className="rounded-full bg-cream/10 hover:bg-cream/20 transition-colors px-4 py-2 text-sm"
+                  onClick={() => openCertificate(selectedEntry, openDialog)}
+                  disabled={held}
+                  className="rounded-full bg-cream/10 hover:bg-cream/20 transition-colors px-4 py-2 text-sm disabled:opacity-60"
                 >
-                  View certificate
+                  {waitingFor === "certificate" ? "Opening…" : "View certificate"}
                 </button>
               )}
               {selectedSick?.removeSick && (
@@ -958,7 +972,8 @@ export default function RosterGrid({
                     clearGridErrors();
                     setRemoveSick(selectedEntry);
                   }}
-                  className="rounded-full bg-coral/20 hover:bg-coral/30 text-coral transition-colors px-4 py-2 text-sm"
+                  disabled={held}
+                  className="rounded-full bg-coral/20 hover:bg-coral/30 text-coral transition-colors px-4 py-2 text-sm disabled:opacity-60"
                 >
                   Remove MC
                 </button>
@@ -967,18 +982,26 @@ export default function RosterGrid({
                 <button
                   type="button"
                   onClick={() => handleToggleLock(selectedEntry)}
-                  className="rounded-full bg-cream/10 hover:bg-cream/20 transition-colors px-4 py-2 text-sm"
+                  disabled={held}
+                  className="rounded-full bg-cream/10 hover:bg-cream/20 transition-colors px-4 py-2 text-sm disabled:opacity-60"
                 >
-                  {selectedEntry.locked ? "Unlock" : "Lock"}
+                  {waitingFor === "lock"
+                    ? selectedEntry.locked
+                      ? "Unlocking…"
+                      : "Locking…"
+                    : selectedEntry.locked
+                      ? "Unlock"
+                      : "Lock"}
                 </button>
               )}
               {!readOnly && !selectedEntry.locked && !isSickDay(selectedEntry) && (
                 <button
                   type="button"
                   onClick={() => handleDelete(selectedEntry)}
-                  className="rounded-full bg-coral/20 hover:bg-coral/30 text-coral transition-colors px-4 py-2 text-sm"
+                  disabled={held}
+                  className="rounded-full bg-coral/20 hover:bg-coral/30 text-coral transition-colors px-4 py-2 text-sm disabled:opacity-60"
                 >
-                  Remove
+                  {waitingFor === "remove" ? "Removing…" : "Remove"}
                 </button>
               )}
               <button type="button" onClick={() => setSelectedEntry(null)} className="text-sm text-cream/50 hover:text-cream transition-colors ml-auto">
@@ -999,7 +1022,8 @@ export default function RosterGrid({
               <button
                 type="button"
                 onClick={() => openSickDialog("record", createTarget.employeeUserId, createTarget.date)}
-                className="rounded-full bg-cream/10 hover:bg-cream/20 transition-colors px-4 py-2 text-sm mb-3"
+                disabled={held}
+                className="rounded-full bg-cream/10 hover:bg-cream/20 transition-colors px-4 py-2 text-sm mb-3 disabled:opacity-60"
               >
                 Mark as MC (sick leave)
               </button>
@@ -1015,9 +1039,13 @@ export default function RosterGrid({
                         key={c.id}
                         type="button"
                         onClick={() => handleCreate(c.id)}
-                        className="text-left px-3 py-2 rounded-lg hover:bg-cream/10 transition-colors text-sm"
+                        disabled={held}
+                        className="text-left px-3 py-2 rounded-lg hover:bg-cream/10 transition-colors text-sm disabled:opacity-60"
                       >
-                        {c.code} <span className="text-cream/40">· {c.staffArea ? STAFF_AREA_LABELS[c.staffArea] : "Shared"}</span>
+                        {c.code}{" "}
+                        <span className="text-cream/40">
+                          · {waitingFor === c.id ? "Assigning…" : c.staffArea ? STAFF_AREA_LABELS[c.staffArea] : "Shared"}
+                        </span>
                       </button>
                     ))}
                 </div>
