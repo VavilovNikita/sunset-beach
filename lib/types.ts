@@ -2703,7 +2703,8 @@ export type RoomStillHeld = { bookingId: string; guestName: string; state: RoomS
 export type PropertyMapArrivalWithoutRoom = { bookingId: string; guestName: string; roomNeeded: CheckInRoomNeeded };
 
 // ---- Payslips (Staff -> Payslips; ADMIN or the HR function) ----------------------------------------------------
-// Mirrors openapi.yaml's Payslip* schemas. Every total is the server's - the client never sums.
+// Mirrors openapi.yaml's Payslip* schemas. Every total is the server's - the client never sums. An optional field the
+// server has no value for arrives as null (not absent), hence "| null".
 
 export type PayslipSide = "INCOME" | "DEDUCTION";
 export type PayslipStatus = "DRAFT" | "ISSUED" | "VOID";
@@ -2716,7 +2717,7 @@ export type PayslipLine = {
   label: string;
   displayLabel: string;
   allowsNote: boolean;
-  note?: string;
+  note?: string | null;
   amount: string;
 };
 
@@ -2725,10 +2726,10 @@ export type Payslip = {
   employeeUserId: string;
   period: string; // YYYY-MM
   employeeName: string;
-  department?: string;
-  position?: string;
-  joinDate?: string; // YYYY-MM-DD
-  codeName?: string;
+  department?: string | null;
+  position?: string | null;
+  joinDate?: string | null; // YYYY-MM-DD
+  codeName?: string | null;
   title: string;
   companyNameTh: string;
   addressTh: string;
@@ -2738,11 +2739,11 @@ export type Payslip = {
   totalIncome: string;
   totalDeduction: string;
   netIncome: string;
-  issuedAt?: string;
-  issuedByName?: string;
-  voidedAt?: string;
-  voidedByName?: string;
-  voidReason?: string;
+  issuedAt?: string | null;
+  issuedByName?: string | null;
+  voidedAt?: string | null;
+  voidedByName?: string | null;
+  voidReason?: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -2751,11 +2752,11 @@ export type PayslipSummary = {
   id: string;
   employeeUserId: string;
   employeeName: string;
-  department?: string;
+  department?: string | null;
   period: string;
   status: PayslipStatus;
   netIncome: string;
-  issuedAt?: string;
+  issuedAt?: string | null;
 };
 
 export type PayslipTemplateLine = { label: string; allowsNote: boolean };
