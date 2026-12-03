@@ -28,7 +28,7 @@ const FULL_ORDER = ["Front desk", "Rooms", "Restaurant", "Spa", "Gym & lighting"
 const labels = (group: NavGroup | undefined) => (group ? groupLinks(group).map((l) => l.label) : []);
 const byTitle = (role: Role, functions: JobFunction[] = []) =>
   Object.fromEntries(visibleNavGroups(role, functions).map((g) => [g.title, labels(g)]));
-const allLabels = (role: Role) => Object.values(byTitle(role)).flat();
+const allLabels = (role: Role, functions: JobFunction[] = []) => Object.values(byTitle(role, functions)).flat();
 
 describe("no empty group or section, for any role or function", () => {
   it.each(ROLES.flatMap((role) => FUNCTION_SETS.map((fns) => [role, fns] as const)))("%s with %j", (role, fns) => {
@@ -72,11 +72,25 @@ describe("visibleNavGroups with a job function", () => {
     for (const role of ["WAITER", "CASHIER"] as const) {
       const groups = visibleNavGroups(role, ["HR"]);
       assertNothingEmpty(groups);
-      expect(labels(groups.find((g) => g.title === "Staff"))).toEqual(["My schedule", "Roster", "Shift requests"]);
+      expect(labels(groups.find((g) => g.title === "Staff"))).toEqual(["My schedule", "Roster", "Shift requests", "Payslips"]);
     }
-    // The function opens those two links only: not the notification log, the terminals or the users.
+    // The function opens those links only: not the notification log, the terminals or the users.
     expect(allLabels("WAITER")).not.toContain("Shift requests");
     expect(byTitle("WAITER", ["HR"])["Staff"]).not.toContain("Notifications");
+  });
+
+  it("shows Payslips to ADMIN and to the HR function whatever the role - and never to a manager without HR (salaries)", () => {
+    for (const role of ["WAITER", "CASHIER", "MANAGER", "ADMIN"] as const) {
+      expect(allLabels(role, ["HR"])).toContain("Payslips");
+    }
+    expect(allLabels("ADMIN")).toContain("Payslips");
+    for (const role of ["WAITER", "CASHIER", "MANAGER"] as const) {
+      expect(allLabels(role)).not.toContain("Payslips");
+      expect(allLabels(role, ["ENGINEER", "HOUSEKEEPER", "THERAPIST"])).not.toContain("Payslips");
+    }
+    // The template is the administrators' alone - the HR function does not open it.
+    expect(allLabels("MANAGER", ["HR"])).not.toContain("Payslip template");
+    expect(allLabels("ADMIN")).toContain("Payslip template");
   });
 
   it("adds Housekeeping to a WAITER who is a HOUSEKEEPER, and nothing else", () => {
@@ -141,8 +155,8 @@ describe("visibleNavGroups", () => {
     expect(t["Front desk"]).toEqual(["Today", "Calendar", "Bookings", "Guests", "Property map", "In house", "Night audit", "Guest emails"]);
     expect(t["Gym & lighting"]).toEqual(["Gym schedule", "Gym", "Lighting", "Gym devices", "Lighting devices"]);
     expect(t["Staff"]).toEqual([
-      "My schedule", "Roster", "Shift requests", "Notifications", "Notification channels",
-      "Fingerprint terminals", "Import schedule", "Users", "Notification settings",
+      "My schedule", "Roster", "Shift requests", "Payslips", "Notifications", "Notification channels",
+      "Fingerprint terminals", "Import schedule", "Users", "Notification settings", "Payslip template",
     ]);
     expect(t["Restaurant"]).toEqual(["POS", "Print queue", "Shifts", "Menu", "Printers", "Print layouts"]);
     expect(t["Reports"]).toEqual(["Dashboard", "Reports", "History", "Tax rates"]);
@@ -157,7 +171,7 @@ describe("visibleNavGroups", () => {
       Restaurant: ["Printers", "Print layouts"],
       Spa: ["Tables"],
       "Gym & lighting": ["Gym devices", "Lighting devices"],
-      Staff: ["Fingerprint terminals", "Import schedule", "Users", "Notification settings"],
+      Staff: ["Fingerprint terminals", "Import schedule", "Users", "Notification settings", "Payslip template"],
       Reports: ["Tax rates"],
     });
     expect(NAV_GROUPS.map((g) => g.title)).not.toContain("Setup");

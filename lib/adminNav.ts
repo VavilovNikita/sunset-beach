@@ -157,6 +157,10 @@ export const NAV_GROUPS: NavGroup[] = [
       // Employees' requests to move a shift or take a day off (filed in the staff Telegram bot). Read: MANAGER+ or the HR
       // function; the HR director (or an administrator on the fallback) decides - the page shows the buttons only to them.
       { href: "/admin/shift-requests", label: "Shift requests", minRole: "MANAGER", orFunction: "HR" },
+      // Payslips typed in by the HR director or an administrator: GET/POST /payslips* is "ADMIN or FUNCTION_HR" on the
+      // backend - NOT "MANAGER+ or HR", a salary being more sensitive than a certificate. So a manager without HR sees
+      // no link (ADMIN floor, HR function opens it whatever the role).
+      { href: "/admin/payslips", label: "Payslips", minRole: "ADMIN", orFunction: "HR" },
       // Messages to staff over Telegram. The log and the channel list (linking a chat needs no login, so managers
       // do it; GET /notifications/** is MANAGER+) sit with the people who read them; the settings are ADMIN-only
       // like every /settings route. Longest-href matching keeps just one of the three highlighted.
@@ -168,6 +172,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/roster/import", label: "Import schedule", minRole: "ADMIN" },
       { href: "/admin/users", label: "Users", minRole: "ADMIN" },
       { href: "/admin/settings/notifications", label: "Notification settings", minRole: "ADMIN" },
+      // The texts and the line labels a NEW payslip copies (GET/PUT /settings/payslip): ADMIN-only like every /settings route.
+      { href: "/admin/settings/payslip", label: "Payslip template", minRole: "ADMIN" },
     ],
   },
   {

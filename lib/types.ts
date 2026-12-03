@@ -2701,3 +2701,72 @@ export type RoomStillHeldState = "PAST_CHECK_OUT" | "AWAITING_ROOM" | "DUE_OUT_T
 export type RoomStillHeld = { bookingId: string; guestName: string; state: RoomStillHeldState; reason: string };
 
 export type PropertyMapArrivalWithoutRoom = { bookingId: string; guestName: string; roomNeeded: CheckInRoomNeeded };
+
+// ---- Payslips (Staff -> Payslips; ADMIN or the HR function) ----------------------------------------------------
+// Mirrors openapi.yaml's Payslip* schemas. Every total is the server's - the client never sums.
+
+export type PayslipSide = "INCOME" | "DEDUCTION";
+export type PayslipStatus = "DRAFT" | "ISSUED" | "VOID";
+
+export type PayslipLine = {
+  id: string;
+  side: PayslipSide;
+  position: number;
+  // A frozen copy of the template's label; displayLabel is what is printed ("Other (uniform)").
+  label: string;
+  displayLabel: string;
+  allowsNote: boolean;
+  note?: string;
+  amount: string;
+};
+
+export type Payslip = {
+  id: string;
+  employeeUserId: string;
+  period: string; // YYYY-MM
+  employeeName: string;
+  department?: string;
+  position?: string;
+  joinDate?: string; // YYYY-MM-DD
+  codeName?: string;
+  title: string;
+  companyNameTh: string;
+  addressTh: string;
+  addressEn: string;
+  status: PayslipStatus;
+  lines: PayslipLine[];
+  totalIncome: string;
+  totalDeduction: string;
+  netIncome: string;
+  issuedAt?: string;
+  issuedByName?: string;
+  voidedAt?: string;
+  voidedByName?: string;
+  voidReason?: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type PayslipSummary = {
+  id: string;
+  employeeUserId: string;
+  employeeName: string;
+  department?: string;
+  period: string;
+  status: PayslipStatus;
+  netIncome: string;
+  issuedAt?: string;
+};
+
+export type PayslipTemplateLine = { label: string; allowsNote: boolean };
+
+// GET/PUT /settings/payslip (ADMIN): what a NEW payslip copies.
+export type PayslipSettings = {
+  title: string;
+  companyNameTh: string;
+  addressTh: string;
+  addressEn: string;
+  incomeLines: PayslipTemplateLine[];
+  deductionLines: PayslipTemplateLine[];
+  updatedAt: string;
+};
