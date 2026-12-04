@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
+import PayslipDefaultsDialog from "@/components/admin/PayslipDefaultsDialog";
 import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
 import { formatTimestamp, formatTimestampDate } from "@/lib/formatDate";
 import { normalizeMoneyInput } from "@/lib/moneyInput";
+import { PREFILL_TEXT } from "@/lib/payslipProfiles";
 import {
   STATUS_LABEL,
   STATUS_MARK,
@@ -21,17 +23,26 @@ import {
   updateBody,
   type PayslipForm,
 } from "@/lib/payslips";
-import type { Payslip, PayslipLine, PayslipSummary } from "@/lib/types";
+import type { Payslip, PayslipLine, PayslipPrefillSource, PayslipSummary } from "@/lib/types";
 
 // One payslip. A draft is edited here and saved whole; the totals under the lines are the SERVER's, from the last save -
 // while anything typed has not been saved the box says so instead of showing a stale or a made-up figure. An issued slip
 // is read only: it is voided (reason required) or corrected (void + a new draft prefilled from it). A refused save
 // keeps what was typed and puts the server's sentence beside the field it names.
-type Dialog = "issue" | "delete" | "void" | "correct" | null;
+type Dialog = "issue" | "delete" | "void" | "correct" | "defaults" | null;
 
 const INPUT = "bg-ink border border-cream/20 rounded-lg px-3 py-2 text-sm w-full disabled:opacity-60";
 
-export default function PayslipEditor({ initial, history }: { initial: Payslip; history: PayslipSummary[] | null }) {
+export default function PayslipEditor({
+  initial,
+  history,
+  prefilledFrom = null,
+}: {
+  initial: Payslip;
+  history: PayslipSummary[] | null;
+  // Set only when this page was opened by creating the draft: where its content came from.
+  prefilledFrom?: PayslipPrefillSource | null;
+}) {
   const router = useRouter();
   const [slip, setSlip] = useState(initial);
   const [saved, setSaved] = useState<PayslipForm>(() => formFromPayslip(initial));
@@ -138,6 +149,8 @@ export default function PayslipEditor({ initial, history }: { initial: Payslip; 
         )}
       </div>
 
+      {prefilledFrom && slip.status === "DRAFT" && <p className="text-xs text-cream/50">Prefilled from: {PREFILL_TEXT[prefilledFrom]}.</p>}
+
       <section className="rounded-xl border border-cream/10 bg-ink2/40 p-5">
         <p className="eyebrow text-cream/60 mb-3">Employee</p>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -224,6 +237,17 @@ export default function PayslipEditor({ initial, history }: { initial: Payslip; 
         <Link href={`/admin/payslips/${slip.id}/print`} className="rounded-full border border-cream/20 hover:border-cream/50 transition-colors px-5 py-2.5 text-sm">
           Print / Save as PDF
         </Link>
+        {slip.status !== "VOID" && (
+          <button
+            type="button"
+            onClick={() => setDialog("defaults")}
+            disabled={saving || unsaved}
+            title={unsaved ? "Save your changes first" : "Keep the details that do not change, and the fixed amounts, on the employee"}
+            className="rounded-full border border-cream/20 hover:border-cream/50 transition-colors px-5 py-2.5 text-sm disabled:opacity-40"
+          >
+            Save as employee defaults
+          </button>
+        )}
         {unsaved && <span className="text-xs text-cream/50">Printing shows the saved version.</span>}
         {notice && <span role="status" className="text-xs text-cream/70">✓ {notice}</span>}
       </div>
@@ -274,6 +298,16 @@ export default function PayslipEditor({ initial, history }: { initial: Payslip; 
           busyLabel="Deleting…"
           action={remove}
           onDone={() => setDialog(null)}
+          onBack={() => setDialog(null)}
+        />
+      )}
+      {dialog === "defaults" && (
+        <PayslipDefaultsDialog
+          slip={slip}
+          onSaved={(message) => {
+            setNotice(message);
+            setDialog(null);
+          }}
           onBack={() => setDialog(null)}
         />
       )}

@@ -48,7 +48,9 @@ export default function PayslipsBoard({
       setCreateError(result.error);
       return;
     }
-    router.push(`/admin/payslips/${result.data.id}`);
+    // Where the draft came from is said once on the editor it opens (a query, so a reload does not repeat it as news).
+    const from = result.data.prefilledFrom ? `?prefilled=${result.data.prefilledFrom}` : "";
+    router.push(`/admin/payslips/${result.data.id}${from}`);
   }
 
   async function prepareMonth() {
@@ -72,8 +74,8 @@ export default function PayslipsBoard({
             tone: "ok",
             text:
               created === 0
-                ? "Nothing to prepare: everyone who had a payslip last month already has one for this month."
-                : `${created} draft${created === 1 ? "" : "s"} created from last month's payslips.`,
+                ? "Nothing to prepare: everyone who had a payslip last month or has employee defaults already has one for this month."
+                : `${created} draft${created === 1 ? "" : "s"} created from last month's payslips and employee defaults.`,
           }
     );
   }
@@ -161,7 +163,8 @@ export default function PayslipsBoard({
         )}
         {createError && <p role="alert" className="text-sm text-coral mt-2">{createError}</p>}
         <p className="text-xs text-cream/40 mt-2">
-          The new draft starts from the employee&rsquo;s latest payslip (details and amounts), or from the user record with zero amounts.
+          The new draft starts from the employee&rsquo;s defaults (Employees tab), then their latest payslip, then the user record. With fixed amounts
+          saved it takes those and leaves every other line empty; otherwise it takes the latest payslip&rsquo;s amounts.
         </p>
       </section>
 

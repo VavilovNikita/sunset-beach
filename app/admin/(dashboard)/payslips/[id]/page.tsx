@@ -3,10 +3,11 @@ import { BackendError } from "@/lib/backend";
 import { backendJson, backendJsonOrDefault } from "@/lib/backendServer";
 import { requireRoleAtLeastOrFunction } from "@/lib/rbac";
 import PayslipEditor from "@/components/admin/PayslipEditor";
+import { isPrefillSource } from "@/lib/payslipProfiles";
 import type { Payslip, PayslipSummary } from "@/lib/types";
 
 // One slip: the editor for a draft, a read-only view with Void / Correct for an issued one. ADMIN or the HR function.
-export default async function PayslipPage({ params }: { params: { id: string } }) {
+export default async function PayslipPage({ params, searchParams }: { params: { id: string }; searchParams: { prefilled?: string } }) {
   await requireRoleAtLeastOrFunction("ADMIN", "HR");
   let slip: Payslip;
   try {
@@ -20,7 +21,7 @@ export default async function PayslipPage({ params }: { params: { id: string } }
 
   return (
     <div className="max-w-5xl">
-      <PayslipEditor initial={slip} history={history} />
+      <PayslipEditor initial={slip} history={history} prefilledFrom={isPrefillSource(searchParams.prefilled) ? searchParams.prefilled : null} />
     </div>
   );
 }

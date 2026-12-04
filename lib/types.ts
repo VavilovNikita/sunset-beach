@@ -2746,7 +2746,11 @@ export type Payslip = {
   voidReason?: string | null;
   createdAt: string;
   updatedAt: string;
+  // Only on the response of POST /payslips: where the new draft's content came from.
+  prefilledFrom?: PayslipPrefillSource | null;
 };
+
+export type PayslipPrefillSource = "EMPLOYEE_DEFAULTS" | "PREVIOUS_SLIP" | "EMPLOYEE_RECORD";
 
 export type PayslipSummary = {
   id: string;
@@ -2760,6 +2764,35 @@ export type PayslipSummary = {
 };
 
 export type PayslipTemplateLine = { label: string; allowsNote: boolean };
+
+// GET /payslips/profiles, PUT /payslips/profiles/{employeeUserId}, POST /payslips/{id}/save-as-profile: what stays
+// the same from one payslip of an employee to the next. Standard amounts are inputs, not totals - nothing here is summed.
+export type PayslipProfileLine = {
+  side: PayslipSide;
+  label: string;
+  amount: string;
+  // False when the template no longer has this label: the amount is ignored when a slip is made.
+  inTemplate: boolean;
+};
+
+export type PayslipProfile = {
+  employeeUserId: string;
+  employeeName: string; // the user record's name
+  active: boolean;
+  hasProfile: boolean;
+  displayName?: string | null;
+  department?: string | null;
+  position?: string | null;
+  joinDate?: string | null; // YYYY-MM-DD
+  codeName?: string | null;
+  standardLines: PayslipProfileLine[];
+};
+
+export type PayslipProfileOverview = {
+  incomeLines: PayslipTemplateLine[];
+  deductionLines: PayslipTemplateLine[];
+  employees: PayslipProfile[];
+};
 
 // GET/PUT /settings/payslip (ADMIN): what a NEW payslip copies.
 export type PayslipSettings = {

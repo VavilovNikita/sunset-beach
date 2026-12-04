@@ -1,24 +1,36 @@
 import { backendJson, backendJsonOrDefault } from "@/lib/backendServer";
 import { requireRoleAtLeastOrFunction } from "@/lib/rbac";
+import Link from "next/link";
 import PayslipsBoard from "@/components/admin/PayslipsBoard";
+import PayslipEmployeesTab from "@/components/admin/PayslipEmployeesTab";
 import { hotelDateKey } from "@/lib/hotelDate";
+import { PROFILE_TABS, parsePayslipTab } from "@/lib/payslipProfiles";
 import { isValidPeriod } from "@/lib/payslips";
-import type { PayslipSummary, RosterEmployee } from "@/lib/types";
+import type { PayslipProfileOverview, PayslipSummary, RosterEmployee } from "@/lib/types";
 
 // ADMIN or the HR job function - not "MANAGER+ or HR": a salary is more sensitive than a medical certificate, and the
 // server answers 403 to a manager without HR on every payslip route. Sent away here too (a hidden link is not access control).
-export default async function PayslipsPage({ searchParams }: { searchParams: { period?: string } }) {
+export default async function PayslipsPage({ searchParams }: { searchParams: { period?: string; tab?: string } }) {
   await requireRoleAtLeastOrFunction("ADMIN", "HR");
 
   const currentPeriod = hotelDateKey(new Date()).slice(0, 7);
   const period = isValidPeriod(searchParams.period) ? searchParams.period : currentPeriod;
 
+  const tab = parsePayslipTab(searchParams.tab);
+
+  // The Employees tab: every employee's payroll profile and the template's lines (GET /settings/payslip is ADMIN-only,
+  // so the server sends them with the profiles). A failure here is the page's failure - said, never an empty table.
+  const profiles = tab === "employees" ? await backendJson<PayslipProfileOverview>("/payslips/profiles", { auth: true }) : null;
+
   // GET /roster/employees is readable by the HR function as well as MANAGER+. It feeds the "New payslip" picker only,
   // so a failure there costs the picker's choices, not the page.
-  const [slips, employees] = await Promise.all([
-    backendJson<PayslipSummary[]>(`/payslips?period=${encodeURIComponent(period)}`, { auth: true }),
-    backendJsonOrDefault<RosterEmployee[] | null>("/roster/employees", null, { auth: true }),
-  ]);
+  const [slips, employees] =
+    tab === "slips"
+      ? await Promise.all([
+          backendJson<PayslipSummary[]>(`/payslips?period=${encodeURIComponent(period)}`, { auth: true }),
+          backendJsonOrDefault<RosterEmployee[] | null>("/roster/employees", null, { auth: true }),
+        ])
+      : [null, null];
 
   return (
     <div className="max-w-5xl">
@@ -30,13 +42,30 @@ export default async function PayslipsPage({ searchParams }: { searchParams: { p
           again exactly as it was. Nothing is worked out from the roster or attendance.
         </p>
       </div>
-      <PayslipsBoard
-        key={period}
-        period={period}
-        currentPeriod={currentPeriod}
-        initialSlips={slips}
-        employees={employees === null ? null : employees.map((e) => ({ id: e.id, name: e.name }))}
-      />
+      <div className="flex gap-1 border-b border-cream/10 mb-6">
+        {PROFILE_TABS.map((t) => (
+          <Link
+            key={t.key}
+            href={t.key === "slips" ? `/admin/payslips?period=${period}` : "/admin/payslips?tab=employees"}
+            className={`px-4 py-2 text-sm rounded-t-lg transition-colors ${tab === t.key ? "bg-ink2 text-coral" : "text-cream/60 hover:text-cream"}`}
+          >
+            {t.label}
+          </Link>
+        ))}
+      </div>
+      {tab === "employees" && profiles ? (
+        <PayslipEmployeesTab initial={profiles} />
+      ) : (
+        slips && (
+          <PayslipsBoard
+            key={period}
+            period={period}
+            currentPeriod={currentPeriod}
+            initialSlips={slips}
+            employees={employees === null ? null : employees.map((e) => ({ id: e.id, name: e.name }))}
+          />
+        )
+      )}
     </div>
   );
 }
