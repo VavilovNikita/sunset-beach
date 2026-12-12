@@ -374,3 +374,10 @@ export async function commitRosterGridImport(input: RosterGridImportCommitInput)
   if (!result.ok) return { ok: false, error: result.error };
   return { ok: true, data: result.data };
 }
+
+// The copy ran but wrote nothing: say why, in words, instead of leaving the grid as it was.
+export function nothingToCopy(r: RosterCopyResult): string {
+  if (r.skippedExisting > 0) return "Nothing to copy: every day that source period would fill is already filled.";
+  if (r.skippedNoCurrentCode > 0) return "Nothing to copy: the shift codes used in that period are not in force on the new dates.";
+  return "Nothing to copy: the source period has no shifts.";
+}

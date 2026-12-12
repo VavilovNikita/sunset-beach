@@ -3,6 +3,7 @@
 import { cashTender } from "@/lib/cashTender";
 import { formatBaht } from "@/lib/money";
 import MoneyField from "@/components/MoneyField";
+import { moneyProblem } from "@/lib/moneyInput";
 
 // "Received from guest" + the change to hand back, shown before a CASH close is confirmed - on the
 // desktop till and the phone alike (components/OrderTicket.tsx, shared by both).
@@ -41,7 +42,7 @@ export default function CashTenderFields({
         </p>
       ) : (
         value.trim() !== "" ? (
-          <p className="text-sm text-amber-400">Enter an amount like 500 or 500.50.</p>
+          <p className="text-sm text-coral" role="alert">{moneyProblem([value]) ?? "Enter an amount like 500 or 500.50."}</p>
         ) : (
           // Says why the close button is still disabled, before anyone wonders.
           <p className="text-sm text-cream/50">

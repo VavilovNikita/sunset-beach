@@ -47,3 +47,12 @@ export function normalizeMoneyInput(raw: string): string {
 export function typingMoneyText(raw: string): string {
   return raw.replace(/[^0-9.,]/g, "");
 }
+
+// The sentence beside a form's submit button while any of its money fields cannot be sent, or null. A form disables its
+// button on it: the field's own error stays under the field, this says why the button is off. `values` are the form's
+// money strings as it holds them (the figure `parseMoneyInput` gave, which keeps an excess decimal rather than cut it).
+export const MONEY_FIX_FIRST = "Fix the highlighted amount first: at most 2 decimals.";
+
+export function moneyProblem(values: ReadonlyArray<string | null | undefined>): string | null {
+  return values.some((v) => !!v && parseMoneyInput(v).error !== null) ? MONEY_FIX_FIRST : null;
+}

@@ -106,8 +106,8 @@ export default async function AdminRosterPage({
         </div>
         <p className="print:hidden text-xs text-cream/40 mb-4 max-w-2xl">
           {canEdit
-            ? "Drag a shift onto an empty day for the same person to move it, onto an empty day for someone else to give it to them, or onto another person’s shift to swap. Click an empty day to assign a shift; click a shift to lock, unlock, or remove it. A coral coverage figure means that area is below its minimum that day - a warning, not a block."
-            : "Read only, except sick leave: click a day to mark it as MC, and click a sick day to remove it or attach its certificate. You can see the schedule and the waiting shift requests. A coral coverage figure means that area is below its minimum that day - a warning, not a block."}{" "}
+            ? "Drag a shift onto an empty day for the same person to move it, onto an empty day for someone else to give it to them, or onto another person’s shift to swap. Click an empty day to assign a shift; double-click a shift (tap it on a touch screen) to lock, unlock, or remove it. A coral coverage figure means that area is below its minimum that day - a warning, not a block."
+            : "Read only, except sick leave: click an empty day to mark it as MC, and double-click a sick day (tap it on a touch screen) to remove it or attach its certificate. You can see the schedule and the waiting shift requests. A coral coverage figure means that area is below its minimum that day - a warning, not a block."}{" "}
           On a sick day a paperclip opens its certificate; a dashed ring means there is none.
         </p>
         <RosterGrid

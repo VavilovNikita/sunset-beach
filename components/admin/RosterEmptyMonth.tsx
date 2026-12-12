@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { copyRosterMonth, generateRosterMonth } from "@/lib/rosterClient";
+import { copyRosterMonth, generateRosterMonth, nothingToCopy } from "@/lib/rosterClient";
 import { previousMonthRange } from "@/lib/rosterGrid";
 import { formatMonth } from "@/lib/formatDate";
 
@@ -37,6 +37,10 @@ export default function RosterEmptyMonth({
     setBusy(null);
     if (!result.ok) {
       setError(result.error);
+      return;
+    }
+    if (kind === "copy" && "created" in result.data && result.data.created === 0) {
+      setError(nothingToCopy(result.data));
       return;
     }
     router.refresh();

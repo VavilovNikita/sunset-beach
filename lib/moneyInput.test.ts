@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MONEY_DECIMALS_ERROR, normalizeMoneyInput, parseMoneyInput, typingMoneyText } from "@/lib/moneyInput";
+import { MONEY_DECIMALS_ERROR, MONEY_FIX_FIRST, moneyProblem, normalizeMoneyInput, parseMoneyInput, typingMoneyText } from "@/lib/moneyInput";
 
 describe("normalizeMoneyInput", () => {
   it("accepts a comma as the decimal separator and always shows a dot", () => {
@@ -39,5 +39,14 @@ describe("normalizeMoneyInput", () => {
   it("leaves the typed text alone apart from characters a money field never takes", () => {
     expect(typingMoneyText("12,345.50")).toBe("12,345.50");
     expect(typingMoneyText("1 2a")).toBe("12");
+  });
+});
+
+describe("moneyProblem", () => {
+  it("names the problem while any amount has too many decimals, and nothing otherwise", () => {
+    expect(moneyProblem(["12.345"])).toBe(MONEY_FIX_FIRST);
+    expect(moneyProblem(["100", "", undefined, "7000.5", "12.345"])).toBe(MONEY_FIX_FIRST);
+    expect(moneyProblem(["100", "", null, "7000.50", "12345"])).toBeNull();
+    expect(moneyProblem([])).toBeNull();
   });
 });

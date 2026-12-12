@@ -20,7 +20,8 @@ export default function MoneyField({ value, onValueChange, showHint = true, onBl
   // The parent changed the figure on its own (a reset, a balance that moved): the box follows it.
   if (parseMoneyInput(text).value !== value) setText(value);
   const parsed = parseMoneyInput(text);
-  const differs = text !== "" && parsed.value !== text && parsed.error === null && /\d/.test(parsed.value);
+  // Any amount that can be read is echoed ("= ฿7,000.50" for 7000.5 too), so the person sees the figure that will be used.
+  const understood = text !== "" && parsed.error === null && /\d/.test(parsed.value);
   return (
     <>
       <input
@@ -41,9 +42,12 @@ export default function MoneyField({ value, onValueChange, showHint = true, onBl
         }}
         className={className}
       />
-      {showHint && parsed.error && <span className="block text-xs text-coral mt-1">{parsed.error}</span>}
-      {showHint && !parsed.error && differs && (
-        <span className="block text-xs text-cream/60 mt-1">= {formatBaht(parsed.value)}</span>
+      {/* The line is always there (empty when there is nothing to say): a hint that appeared and went away moved the
+          button below it between the press and the release of a click. */}
+      {showHint && (
+        <span className={`block text-xs mt-1 min-h-[1rem] leading-4 ${parsed.error ? "text-coral" : "text-cream/60"}`} aria-live="polite">
+          {parsed.error ?? (understood ? `= ${formatBaht(parsed.value)}` : "")}
+        </span>
       )}
     </>
   );

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
 import { formatDate } from "@/lib/formatDate";
 import MoneyField from "@/components/MoneyField";
-import { normalizeMoneyInput } from "@/lib/moneyInput";
+import { normalizeMoneyInput, moneyProblem } from "@/lib/moneyInput";
 import { fixedAmountsSummary, formFromProfile, profileDirty, profileInput, profileRows, type ProfileForm, type ProfileRow } from "@/lib/payslipProfiles";
 import { payslipFieldErrors } from "@/lib/payslips";
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
@@ -118,7 +118,10 @@ function ProfilePanel({
     });
   }
 
+  const moneyBlocked = moneyProblem(Object.values(form.amounts));
+
   async function save() {
+    if (moneyBlocked) return;
     setSaving(true);
     setFormError(null);
     setFieldErrors({});
@@ -181,7 +184,7 @@ function ProfilePanel({
           <button
             type="button"
             onClick={save}
-            disabled={saving || !dirty}
+            disabled={saving || !dirty || moneyBlocked !== null}
             className="rounded-full bg-coral hover:bg-coraldeep transition-colors px-5 py-2.5 text-sm font-medium disabled:opacity-50"
           >
             {saving ? "Saving…" : "Save"}
@@ -191,6 +194,7 @@ function ProfilePanel({
           </button>
           {notice && <span role="status" className="text-xs text-cream/70">✓ {notice}</span>}
         </div>
+        {moneyBlocked && <p role="alert" className="text-sm text-coral mt-3">{moneyBlocked}</p>}
         {formError && <p role="alert" className="text-sm text-coral mt-3">{formError}</p>}
       </div>
     </div>

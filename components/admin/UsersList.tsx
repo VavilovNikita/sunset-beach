@@ -142,7 +142,7 @@ export default function UsersList({ users, sessionUserId }: { users: User[]; ses
 
                         <span className="eyebrow text-cream/40">Login</span>
                         <div>
-                          {u.email ? <ResetPasswordButton userId={u.id} /> : <GrantCredentialsButton userId={u.id} name={u.name} />}
+                          {u.email ? <ResetPasswordButton userId={u.id} email={u.email} /> : <GrantCredentialsButton userId={u.id} name={u.name} />}
                         </div>
 
                         <span className="eyebrow text-cream/40">Account</span>

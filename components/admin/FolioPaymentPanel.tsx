@@ -1,6 +1,7 @@
 "use client";
 
 import MoneyField from "@/components/MoneyField";
+import { moneyProblem } from "@/lib/moneyInput";
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -41,9 +42,11 @@ export default function FolioPaymentPanel({
   const sending = useRef(false);
   const [error, setError] = useState<string | null>(null);
 
+  const moneyBlocked = moneyProblem([amount]);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (sending.current) return;
+    if (sending.current || moneyBlocked) return;
     sending.current = true;
     setSaving(true);
     setError(null);
@@ -103,13 +106,14 @@ export default function FolioPaymentPanel({
           </div>
           <button
             type="submit"
-            disabled={saving || refreshing}
+            disabled={saving || refreshing || moneyBlocked !== null}
             className="rounded-full bg-coral hover:bg-coraldeep transition-colors px-5 py-2 text-sm font-medium disabled:opacity-60"
           >
             {saving ? "Recording…" : "Record payment"}
           </button>
         </form>
       )}
+      {moneyBlocked && owed > 0 && <p className="text-sm text-coral" role="alert">{moneyBlocked}</p>}
       {error && <p className="text-sm text-coral">{error}</p>}
     </div>
   );

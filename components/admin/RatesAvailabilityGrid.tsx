@@ -24,6 +24,7 @@ import type { AvailabilityDay, PricingResponse } from "@/lib/types";
 import { formatDate } from "@/lib/formatDate";
 import { formatBaht } from "@/lib/money";
 import MoneyField from "@/components/MoneyField";
+import { moneyProblem } from "@/lib/moneyInput";
 
 type Room = { id: string; name: string };
 
@@ -145,7 +146,7 @@ export default function RatesAvailabilityGrid({
     if (!editing) return;
     const price = parsePriceInput(editing.value);
     if (price === null) {
-      setEditing({ ...editing, error: "Enter a price above 0." });
+      setEditing({ ...editing, error: moneyProblem([editing.value]) ?? "Enter a price above 0." });
       return;
     }
     setEditing({ ...editing, saving: true, error: null });
@@ -568,9 +569,12 @@ function PriceRangeForm({
   // Follow the table's room-type filter while the form is untouched.
   useEffect(() => setRoomId(defaultRoomId), [defaultRoomId]);
 
+  const priceBlocked = moneyProblem([price]);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSavedNote(null);
+    if (priceBlocked) return;
     const rangeError = validatePriceRange(from, to);
     const parsed = parsePriceInput(price);
     if (rangeError) return setError(rangeError);
@@ -644,12 +648,13 @@ function PriceRangeForm({
             />
           </div>
 
+          {priceBlocked && <p className="text-sm text-coral" role="alert">{priceBlocked}</p>}
           {error && <p className="text-sm text-coral">{error}</p>}
           {savedNote && <p className="text-sm text-sea">{savedNote}</p>}
 
           <button
             type="submit"
-            disabled={saving || !roomId}
+            disabled={saving || !roomId || priceBlocked !== null}
             className="w-full rounded-full bg-coral hover:bg-coraldeep transition-colors py-2.5 text-sm font-medium disabled:opacity-60"
           >
             {saving ? "Saving…" : "Apply to range"}

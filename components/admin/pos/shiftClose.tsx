@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { moneyProblem } from "@/lib/moneyInput";
 import Link from "next/link";
 import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
 import MoneyField from "@/components/MoneyField";
@@ -25,8 +26,10 @@ export function useShiftClose(shift: ShiftSummary | null, onClosed: (closed: { i
   const unsettled = useUnsettledOrders(adminRequest, shift?.status === "OPEN");
   const closeBlocked = splitUnsettledOrders(unsettled ?? [], shift?.openedByUserId).blocking.length > 0;
 
+  const moneyBlocked = moneyProblem([counted]);
+
   async function submit() {
-    if (!shift) return;
+    if (!shift || moneyBlocked) return;
     if (closeNoteMissing(reconcileCash(shift, counted).discrepancy, notes)) {
       setError("The counted cash differs from the expected amount - write a note saying why before closing the shift.");
       return;
@@ -57,7 +60,7 @@ export function useShiftClose(shift: ShiftSummary | null, onClosed: (closed: { i
     onClosed({ id: result.data.id, warning: result.data.warning ?? null });
   }
 
-  return { counted, setCounted, notes, setNotes, submitting, error, blockedMessage, unsettled, closeBlocked, submit };
+  return { counted, setCounted, notes, setNotes, submitting, error, blockedMessage, unsettled, closeBlocked, moneyBlocked, submit };
 }
 
 export function DiscrepancyBlock({ expectedCash, counted, discrepancy }: { expectedCash: number; counted: number | null; discrepancy: number | null }) {

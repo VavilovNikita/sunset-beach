@@ -1,6 +1,7 @@
 "use client";
 
 import MoneyField from "@/components/MoneyField";
+import { moneyProblem } from "@/lib/moneyInput";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -103,8 +104,11 @@ export default function ShiftPanel({ canExport }: { canExport: boolean }) {
     router.refresh();
   });
 
+  const openBlocked = moneyProblem([openingFloat]);
+
   async function handleOpen(e: React.FormEvent) {
     e.preventDefault();
+    if (openBlocked) return;
     setSubmitting(true);
     setError(null);
 
@@ -143,9 +147,10 @@ export default function ShiftPanel({ canExport }: { canExport: boolean }) {
           <p className="text-xs text-cream/40 mt-1">Cash in the drawer before the first sale — the close is counted against it.</p>
         </div>
         {error && <p className="text-sm text-coral">{error}</p>}
+        {openBlocked && <p className="text-sm text-coral" role="alert">{openBlocked}</p>}
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || openBlocked !== null}
           className="w-full rounded-full bg-coral hover:bg-coraldeep transition-colors py-2.5 text-sm font-medium disabled:opacity-60"
         >
           {submitting ? "Opening…" : "Open shift"}
@@ -196,11 +201,12 @@ export default function ShiftPanel({ canExport }: { canExport: boolean }) {
           <ShiftCloseFields shift={shift} close={close} />
           <button
             type="submit"
-            disabled={close.submitting || close.closeBlocked}
+            disabled={close.submitting || close.closeBlocked || close.moneyBlocked !== null}
             className="rounded-full bg-coral hover:bg-coraldeep transition-colors px-6 py-2.5 text-sm font-medium disabled:opacity-60"
           >
             {close.submitting ? "Closing…" : "Close shift"}
           </button>
+          {close.moneyBlocked && <p className="text-sm text-coral" role="alert">{close.moneyBlocked}</p>}
         </form>
       ) : (
         <div className="space-y-3">

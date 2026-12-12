@@ -9,6 +9,7 @@ import PayslipDefaultsDialog from "@/components/admin/PayslipDefaultsDialog";
 import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
 import { formatTimestamp, formatTimestampDate } from "@/lib/formatDate";
 import MoneyField from "@/components/MoneyField";
+import { moneyProblem } from "@/lib/moneyInput";
 import { PREFILL_TEXT } from "@/lib/payslipProfiles";
 import {
   STATUS_LABEL,
@@ -82,7 +83,10 @@ export default function PayslipEditor({
     });
   }
 
+  const moneyBlocked = moneyProblem(Object.values(form.lines).map((l) => l.amount));
+
   async function save() {
+    if (moneyBlocked) return;
     setSaving(true);
     setFormError(null);
     setFieldErrors({});
@@ -192,11 +196,12 @@ export default function PayslipEditor({
             <button
               type="button"
               onClick={save}
-              disabled={saving || !unsaved}
+              disabled={saving || !unsaved || moneyBlocked !== null}
               className="rounded-full bg-coral hover:bg-coraldeep transition-colors px-5 py-2.5 text-sm font-medium disabled:opacity-50"
             >
               {saving ? "Saving…" : "Save"}
             </button>
+            {moneyBlocked && <span role="alert" className="text-sm text-coral">{moneyBlocked}</span>}
             <button
               type="button"
               onClick={() => setDialog("issue")}

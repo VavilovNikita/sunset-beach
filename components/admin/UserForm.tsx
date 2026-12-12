@@ -93,6 +93,8 @@ export default function UserForm() {
             <label className="eyebrow text-cream/60 block mb-1">Email</label>
             <input
               type="email"
+              name="new-user-email"
+              autoComplete="off"
               required={canLogIn}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -104,6 +106,7 @@ export default function UserForm() {
             <div className="flex items-center gap-3">
               <input
                 type={showPassword ? "text" : "password"}
+                name="new-user-password"
                 autoComplete="new-password"
                 required={canLogIn}
                 minLength={8}

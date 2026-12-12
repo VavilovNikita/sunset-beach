@@ -1,5 +1,6 @@
 "use client";
 
+import { moneyProblem } from "@/lib/moneyInput";
 import MoneyField from "@/components/MoneyField";
 
 import { useEffect, useState } from "react";
@@ -37,8 +38,11 @@ export default function PayRateManager({ employees }: { employees: RosterEmploye
     });
   }, [employeeUserId]);
 
+  const moneyBlocked = moneyProblem([dailyRate]);
+
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
+    if (moneyBlocked) return;
     setSubmitting(true);
     setError(null);
     const result = await createEmployeePayRate({ employeeUserId, dailyRate, effectiveFrom });
@@ -105,12 +109,13 @@ export default function PayRateManager({ employees }: { employees: RosterEmploye
           </div>
           <button
             type="submit"
-            disabled={submitting || !employeeUserId}
+            disabled={submitting || !employeeUserId || moneyBlocked !== null}
             className="rounded-full bg-coral hover:bg-coraldeep transition-colors px-5 py-2 text-sm font-medium disabled:opacity-60"
           >
             {submitting ? "Saving…" : "Add rate"}
           </button>
         </div>
+        {moneyBlocked && <p className="text-xs text-coral">{moneyBlocked}</p>}
         {error && <p className="text-sm text-coral">{error}</p>}
       </form>
     </div>

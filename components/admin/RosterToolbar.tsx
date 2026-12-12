@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { copyRosterMonth, exportRosterGridXlsx, generateRosterMonth } from "@/lib/rosterClient";
+import { copyRosterMonth, exportRosterGridXlsx, generateRosterMonth, nothingToCopy } from "@/lib/rosterClient";
 import { previousMonthRange } from "@/lib/rosterGrid";
 import { announceRosterAction } from "@/lib/rosterActionSignal";
 import { formatDate } from "@/lib/formatDate";
@@ -43,6 +43,10 @@ export default function RosterToolbar({ year, month, isAdmin }: { year: number; 
       return;
     }
     const r = result.data;
+    if (r.created === 0) {
+      setError(nothingToCopy(r));
+      return;
+    }
     setCopyResult(
       `Copied ${r.created} shift${r.created === 1 ? "" : "s"} from ${formatDate(r.sourceFrom)} – ${formatDate(r.sourceTo)}` +
         (r.skippedExisting > 0 ? `; ${r.skippedExisting} already-filled cell${r.skippedExisting === 1 ? "" : "s"} left as they were` : "") +

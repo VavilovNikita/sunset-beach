@@ -9,7 +9,7 @@ export default async function AdminAccountPage() {
       <p className="eyebrow text-sea mb-2">Account</p>
       <h1 className="font-display italic text-3xl mb-1">{user.email}</h1>
       <p className="text-sm text-cream/50 mb-8">{user.role}</p>
-      <ChangePasswordForm />
+      <ChangePasswordForm email={user.email} />
     </div>
   );
 }

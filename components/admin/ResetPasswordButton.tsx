@@ -8,7 +8,7 @@ import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
 // Admin-forced reset for when the current password can't be trusted (lost device, suspected
 // compromise) or as the other half of closing access for someone who just left, alongside
 // UserActiveToggle — no current-password check, unlike the self-service form on /admin/account.
-export default function ResetPasswordButton({ userId }: { userId: string }) {
+export default function ResetPasswordButton({ userId, email }: { userId: string; email?: string | null }) {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -67,8 +67,12 @@ export default function ResetPasswordButton({ userId }: { userId: string }) {
         >
           <label className="block text-sm text-cream/70">
             New password (at least 8 characters)
+            {/* Names the account being changed, so the browser neither fills the signed-in administrator's
+                saved password nor offers to replace it with this one. */}
+            <input type="text" name="username" autoComplete="username" value={email ?? ""} readOnly hidden tabIndex={-1} aria-hidden="true" />
             <input
               type="password"
+              name="reset-new-password"
               autoFocus
               autoComplete="new-password"
               value={newPassword}

@@ -3,6 +3,7 @@
 import { hotelDateKey } from "@/lib/hotelDate";
 import { earliestArrival } from "@/lib/stayChange";
 import MoneyField from "@/components/MoneyField";
+import { moneyProblem } from "@/lib/moneyInput";
 import { bookingStatusLabel } from "@/lib/bookingStatusLabel";
 import { NOTES_MAX_LENGTH, NOTES_PLACEHOLDER, notesCounter, notesError, notesForCreate } from "@/lib/bookingNotes";
 import Link from "next/link";
@@ -126,12 +127,20 @@ export default function BookingCreateFromGridModal({
   const [price, setPrice] = useState<ManualPriceState>(NO_MANUAL_PRICE);
   const [priceServerError, setPriceServerError] = useState<string | null>(null);
 
+  // A past arrival typed by hand is told at once (not only after a save attempt), and no quote is asked for it:
+  // the server would answer about busy dates, not about who may enter a back-dated booking.
+  const pastArrival =
+    earliestCheckIn !== undefined && /^\d{4}-\d{2}-\d{2}$/.test(checkIn) && checkIn < earliestCheckIn
+      ? "Only a manager can create a booking that starts in the past."
+      : undefined;
   const fieldErrors: StaffBookingFormErrors = useMemo(
     () =>
       submitAttempted
         ? validateStaffBookingForm({ guestName, guestEmail, guestPhone, checkIn, checkOut, channel, adults, children }, earliestCheckIn)
-        : {},
-    [submitAttempted, guestName, guestEmail, guestPhone, checkIn, checkOut, channel, adults, children, earliestCheckIn],
+        : pastArrival
+          ? { checkIn: pastArrival }
+          : {},
+    [submitAttempted, pastArrival, guestName, guestEmail, guestPhone, checkIn, checkOut, channel, adults, children, earliestCheckIn],
   );
   // Shown once the amount has been edited or a save was tried, so the box doesn't open already red.
   const priceError =
@@ -139,7 +148,8 @@ export default function BookingCreateFromGridModal({
   const notesProblem = submitAttempted || notes.length > NOTES_MAX_LENGTH ? notesError(notes) : null;
   const hasFieldErrors = Object.keys(fieldErrors).length > 0 || priceError !== null || notesProblem !== null;
 
-  const datesValid = staffBookingDatesValid(checkIn, checkOut);
+  const datesValid = staffBookingDatesValid(checkIn, checkOut) && !pastArrival;
+  const manualMoneyBlocked = price.manual ? moneyProblem([price.amount]) : null;
   const nights = datesValid ? getNights(checkIn, checkOut).length : 0;
   const headline = priceHeadline(price, quote?.totalPrice ?? null);
 
@@ -183,6 +193,7 @@ export default function BookingCreateFromGridModal({
     setError(null);
     const errors = validateStaffBookingForm({ guestName, guestEmail, guestPhone, checkIn, checkOut, channel, adults, children }, earliestCheckIn);
     if (Object.keys(errors).length > 0 || !channel) return;
+    if (manualMoneyBlocked) return;
     if (price.manual && validateManualPrice(price.amount)) return; // shown under the amount
     if (notesError(notes)) return; // shown under the notes
     const party = parsePartySize(adults, children);
@@ -449,11 +460,12 @@ export default function BookingCreateFromGridModal({
 
             {hasFieldErrors && <p className="text-sm text-coral">Fix the highlighted fields.</p>}
             {error && <p className="text-sm text-coral">{error}</p>}
+            {manualMoneyBlocked && <p className="text-sm text-coral" role="alert">{manualMoneyBlocked}</p>}
 
             <div className="flex gap-3">
               <button
                 type="submit"
-                disabled={saving}
+                disabled={saving || manualMoneyBlocked !== null}
                 className="rounded-full bg-coral hover:bg-coraldeep transition-colors px-5 py-2.5 text-sm font-medium disabled:opacity-60"
               >
                 {saving ? "Creating…" : "Create booking"}

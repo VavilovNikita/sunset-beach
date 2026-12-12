@@ -32,6 +32,7 @@ import { useSavedNotice } from "@/lib/useSavedNotice";
 import type { BookingTrackerMonth, BookingTrackerReport, BookingTrackerSnapshot } from "@/lib/types";
 import { BarChart, LineChart } from "@/components/admin/reports/TrackerCharts";
 import MoneyField from "@/components/MoneyField";
+import { moneyProblem } from "@/lib/moneyInput";
 
 // The Booking tracker tab: the hotel's Excel workbook on real data. The server sends every figure; this only lays them
 // out, takes the typed targets and notes, and keeps the last good figures on screen when a reload fails.
@@ -347,7 +348,10 @@ function InputsRow({ month, onSaved }: { month: BookingTrackerMonth; onSaved: ()
   const parsed = parseTargetsForm(form);
   const fieldErrors = parsed.ok ? {} : parsed.errors;
 
+  const moneyBlocked = moneyProblem([form.baselineNet]);
+
   async function save() {
+    if (moneyBlocked) return;
     if (!parsed.ok) {
       setError(Object.values(parsed.errors)[0] ?? "Check the figures.");
       return;
@@ -387,9 +391,10 @@ function InputsRow({ month, onSaved }: { month: BookingTrackerMonth; onSaved: ()
       <td className={td}>{input("baselineNights", "Baseline room nights", "w-24")}</td>
       <td className={td}>{input("baselineNet", "Baseline net revenue", "w-32")}</td>
       <td className={`${td} whitespace-nowrap`}>
-        <button type="button" onClick={save} disabled={!dirty || saving} className={buttonClass}>
+        <button type="button" onClick={save} disabled={!dirty || saving || moneyBlocked !== null} className={buttonClass}>
           {saving ? "Saving…" : "Save"}
         </button>
+        {moneyBlocked && <p role="alert" className="text-xs text-coral mt-1 max-w-[16rem] whitespace-normal">{moneyBlocked}</p>}
         {notice && <span role="status" className="text-xs text-cream/60 ml-2">✓ {notice}</span>}
         {error && <p role="alert" className="text-xs text-coral mt-1 max-w-[16rem] whitespace-normal">{error}</p>}
       </td>

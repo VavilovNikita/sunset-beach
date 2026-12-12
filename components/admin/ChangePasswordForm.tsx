@@ -7,7 +7,7 @@ import { newPasswordProblem, PASSWORD_HINT, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LE
 
 const INPUT = "w-full bg-transparent border-b border-cream/25 py-2 text-cream focus:outline-none focus:border-coral";
 
-export default function ChangePasswordForm() {
+export default function ChangePasswordForm({ email }: { email?: string | null }) {
   const router = useRouter();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -60,6 +60,7 @@ export default function ChangePasswordForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 max-w-md">
+      <input type="text" name="username" autoComplete="username" defaultValue={email ?? ""} readOnly hidden tabIndex={-1} aria-hidden="true" />
       <div>
         <label className="eyebrow text-cream/60 block mb-1">Current password</label>
         <input

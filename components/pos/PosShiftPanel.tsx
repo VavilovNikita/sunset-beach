@@ -1,6 +1,7 @@
 "use client";
 
 import MoneyField from "@/components/MoneyField";
+import { moneyProblem } from "@/lib/moneyInput";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -138,8 +139,12 @@ export default function PosShiftPanel({ actorEmail, actorRole }: { actorEmail: s
   const unsettled = useUnsettledOrders(posRequest, shift?.status === "OPEN");
   const closeBlocked = splitUnsettledOrders(unsettled ?? [], shift?.openedByUserId).blocking.length > 0;
 
+  const openBlocked = moneyProblem([openingFloat]);
+  const closeMoneyBlocked = moneyProblem([closingCounted]);
+
   async function handleOpen(e: React.FormEvent) {
     e.preventDefault();
+    if (openBlocked) return;
     setSubmitting(true);
     setError(null);
     const result = await openShift({ openingCashFloat: openingFloat ? Number(openingFloat) : undefined });
@@ -155,6 +160,7 @@ export default function PosShiftPanel({ actorEmail, actorRole }: { actorEmail: s
 
   function handleReviewClose(e: React.FormEvent) {
     e.preventDefault();
+    if (closeMoneyBlocked) return;
     setError(null);
     setBlockedMessage(null);
     if (shift && closeNoteMissing(reconcileCash(shift, closingCounted).discrepancy, notes)) {
@@ -207,9 +213,10 @@ export default function PosShiftPanel({ actorEmail, actorRole }: { actorEmail: s
           <p className="text-xs text-cream/40 mt-1">Cash in the drawer before the first sale — the close is counted against it.</p>
         </div>
         {error && <p className="text-sm text-coral">{error}</p>}
+        {openBlocked && <p className="text-sm text-coral" role="alert">{openBlocked}</p>}
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || openBlocked !== null}
           className="w-full rounded-xl bg-coral active:bg-coraldeep transition-colors py-3.5 text-base font-medium disabled:opacity-60"
         >
           {submitting ? "Opening…" : "Open shift"}
@@ -290,9 +297,10 @@ export default function PosShiftPanel({ actorEmail, actorRole }: { actorEmail: s
               />
             </div>
             {unsettled && <UnsettledOrdersNotice orders={unsettled} shiftOpenerId={shift?.openedByUserId} orderHref={(id) => `/pos/orders/${id}`} />}
+            {closeMoneyBlocked && <p className="text-sm text-coral" role="alert">{closeMoneyBlocked}</p>}
             <button
               type="submit"
-              disabled={closeBlocked}
+              disabled={closeBlocked || closeMoneyBlocked !== null}
               className="w-full rounded-xl bg-coral active:bg-coraldeep transition-colors py-3.5 text-base font-medium disabled:opacity-50"
             >
               Review &amp; close
