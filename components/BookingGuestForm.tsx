@@ -89,7 +89,7 @@ export default function BookingGuestForm({
           <input id="guestEmail" type="email" name="guestEmail" defaultValue={defaults.guestEmail} autoComplete="email" required className={FIELD} />
         </div>
         <div>
-          <label htmlFor="guestPhone" className={LABEL}>Phone</label>
+          <label htmlFor="guestPhone" className={LABEL}>Phone <span className="text-coral" aria-hidden="true">*</span></label>
           <input id="guestPhone" type="tel" name="guestPhone" autoComplete="tel" placeholder="+66 …" minLength={5} required className={FIELD} />
         </div>
       </div>

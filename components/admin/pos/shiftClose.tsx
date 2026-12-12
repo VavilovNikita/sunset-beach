@@ -7,7 +7,7 @@ import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
 import MoneyField from "@/components/MoneyField";
 import UnsettledOrdersNotice, { useUnsettledOrders } from "@/components/pos/UnsettledOrdersNotice";
 import { splitUnsettledOrders } from "@/lib/shiftOrders";
-import { closeNoteMissing, closeNoteRequired, reconcileCash } from "@/lib/shiftReconciliation";
+import { CLOSE_NOTE_MISSING, closeNoteMissing, closeNoteRequired, reconcileCash } from "@/lib/shiftReconciliation";
 import type { ShiftSummary } from "@/lib/posTypes";
 import { formatBaht } from "@/lib/money";
 
@@ -27,11 +27,12 @@ export function useShiftClose(shift: ShiftSummary | null, onClosed: (closed: { i
   const closeBlocked = splitUnsettledOrders(unsettled ?? [], shift?.openedByUserId).blocking.length > 0;
 
   const moneyBlocked = moneyProblem([counted]);
+  const [noteProblem, setNoteProblem] = useState<string | null>(null);
 
   async function submit() {
     if (!shift || moneyBlocked) return;
     if (closeNoteMissing(reconcileCash(shift, counted).discrepancy, notes)) {
-      setError("The counted cash differs from the expected amount - write a note saying why before closing the shift.");
+      setNoteProblem(CLOSE_NOTE_MISSING);
       return;
     }
     setSubmitting(true);
@@ -60,7 +61,7 @@ export function useShiftClose(shift: ShiftSummary | null, onClosed: (closed: { i
     onClosed({ id: result.data.id, warning: result.data.warning ?? null });
   }
 
-  return { counted, setCounted, notes, setNotes, submitting, error, blockedMessage, unsettled, closeBlocked, moneyBlocked, submit };
+  return { counted, setCounted, notes, setNotes, submitting, error, blockedMessage, unsettled, closeBlocked, moneyBlocked, noteProblem, setNoteProblem, submit };
 }
 
 export function DiscrepancyBlock({ expectedCash, counted, discrepancy }: { expectedCash: number; counted: number | null; discrepancy: number | null }) {
@@ -121,9 +122,14 @@ export function ShiftCloseFields({
           required={closeNoteRequired(reconciled.discrepancy)}
           aria-required={closeNoteRequired(reconciled.discrepancy)}
           value={close.notes}
-          onChange={(e) => close.setNotes(e.target.value)}
-          className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral resize-none"
+          onChange={(e) => {
+            close.setNotes(e.target.value);
+            close.setNoteProblem(null);
+          }}
+          aria-invalid={close.noteProblem ? true : undefined}
+          className={`w-full bg-transparent border-b py-2 text-cream text-sm focus:outline-none focus:border-coral resize-none ${close.noteProblem ? "border-coral" : "border-cream/25"}`}
         />
+        {close.noteProblem && <p className="text-sm text-coral mt-1" role="alert">{close.noteProblem}</p>}
       </div>
       {close.unsettled && (
         <UnsettledOrdersNotice

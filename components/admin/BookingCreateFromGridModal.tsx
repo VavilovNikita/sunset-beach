@@ -307,7 +307,11 @@ export default function BookingCreateFromGridModal({
                 the server's quote for these dates. */}
             <div className="bg-ink border border-cream/10 rounded-lg px-3 py-2 text-sm">
               {!datesValid ? (
-                <span className="text-cream/50">Pick a check-out after check-in to see the price.</span>
+                pastArrival ? (
+                  <span className="text-cream/50">Choose a check-in that is not in the past to see the price.</span>
+                ) : (
+                  <span className="text-cream/50">Pick a check-out after check-in to see the price.</span>
+                )
               ) : quoting ? (
                 <span className="text-cream/50">
                   {nights} night{nights === 1 ? "" : "s"} · pricing…

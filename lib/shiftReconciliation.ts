@@ -2,6 +2,7 @@ import { STALE_AFTER_HOURS } from "@/lib/staleWork";
 import type { ShiftSummary } from "@/lib/posTypes";
 import { formatTimestamp } from "@/lib/formatDate";
 import { formatBaht } from "@/lib/money";
+import { moneyProblem } from "@/lib/moneyInput";
 
 // expectedCash/discrepancy are never returned by the API - the backend computes the same
 // arithmetic (openingFloat + POS cash + folio cash taken at reception, counted - expected) several times
@@ -23,7 +24,9 @@ export type ReconciledCash = { expectedCash: number; counted: number | null; dis
 
 export function reconcileCash(shift: ShiftSummary, countedInput: string): ReconciledCash {
   const expectedCash = Number(shift.openingCashFloat ?? 0) + Number(shift.totals.cash) + Number(shift.totals.folioCash ?? 0);
-  const counted = shift.closingCashCounted != null ? Number(shift.closingCashCounted) : countedInput ? Number(countedInput) : null;
+  // An amount with an error (three decimals, not a number) is not counted: no "Counted" figure, no discrepancy.
+  const typed = countedInput && moneyProblem([countedInput]) === null ? Number(countedInput) : null;
+  const counted = shift.closingCashCounted != null ? Number(shift.closingCashCounted) : typed;
   const discrepancy = counted !== null ? counted - expectedCash : null;
   return { expectedCash, counted, discrepancy };
 }
@@ -35,6 +38,9 @@ export function reconcileCash(shift: ShiftSummary, countedInput: string): Reconc
 export function closeNoteRequired(discrepancy: number | null): boolean {
   return discrepancy !== null && discrepancy !== 0;
 }
+
+// What the Notes field says when the close is pressed without the required note.
+export const CLOSE_NOTE_MISSING = "Write a note saying why the drawer does not match before closing the shift.";
 
 export function closeNoteMissing(discrepancy: number | null, notes: string): boolean {
   return closeNoteRequired(discrepancy) && notes.replace(/[\s\u200B-\u200D\u2060\uFEFF]/g, "") === "";

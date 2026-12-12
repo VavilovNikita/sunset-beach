@@ -11,7 +11,7 @@ import { posRequest } from "@/lib/pos/posFetch";
 import UnsettledOrdersNotice, { useUnsettledOrders } from "@/components/pos/UnsettledOrdersNotice";
 import { splitUnsettledOrders } from "@/lib/shiftOrders";
 import { fetchCurrentShift, fetchShift, openShift, closeShift } from "@/lib/pos/shiftsClient";
-import { closeNoteMissing, closeNoteRequired, isLongOpenShift, reconcileCash, shiftOpeningFacts } from "@/lib/shiftReconciliation";
+import { CLOSE_NOTE_MISSING, closeNoteMissing, closeNoteRequired, isLongOpenShift, reconcileCash, shiftOpeningFacts } from "@/lib/shiftReconciliation";
 import { longOpenLabel } from "@/lib/posOrders";
 import PosAttributedConfirm from "@/components/pos/PosAttributedConfirm";
 import type { Role } from "@/lib/session";
@@ -93,6 +93,7 @@ export default function PosShiftPanel({ actorEmail, actorRole }: { actorEmail: s
   const [openingFloat, setOpeningFloat] = useState("");
   const [closingCounted, setClosingCounted] = useState("");
   const [notes, setNotes] = useState("");
+  const [noteProblem, setNoteProblem] = useState<string | null>(null);
   const [reviewingClose, setReviewingClose] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -164,9 +165,10 @@ export default function PosShiftPanel({ actorEmail, actorRole }: { actorEmail: s
     setError(null);
     setBlockedMessage(null);
     if (shift && closeNoteMissing(reconcileCash(shift, closingCounted).discrepancy, notes)) {
-      setError("The counted cash differs from the expected amount - write a note saying why before closing the shift.");
+      setNoteProblem(CLOSE_NOTE_MISSING);
       return;
     }
+    setNoteProblem(null);
     setReviewingClose(true);
   }
 
@@ -292,9 +294,14 @@ export default function PosShiftPanel({ actorEmail, actorRole }: { actorEmail: s
                 required={closeNoteRequired(reconciled.discrepancy)}
                 aria-required={closeNoteRequired(reconciled.discrepancy)}
                 value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                className="w-full bg-ink2 border border-cream/20 rounded-xl px-4 py-3 text-cream text-base focus:outline-none focus:border-coral resize-none"
+                onChange={(e) => {
+                  setNotes(e.target.value);
+                  setNoteProblem(null);
+                }}
+                aria-invalid={noteProblem ? true : undefined}
+                className={`w-full bg-ink2 border rounded-xl px-4 py-3 text-cream text-base focus:outline-none focus:border-coral resize-none ${noteProblem ? "border-coral" : "border-cream/20"}`}
               />
+              {noteProblem && <p className="text-sm text-coral mt-1" role="alert">{noteProblem}</p>}
             </div>
             {unsettled && <UnsettledOrdersNotice orders={unsettled} shiftOpenerId={shift?.openedByUserId} orderHref={(id) => `/pos/orders/${id}`} />}
             {closeMoneyBlocked && <p className="text-sm text-coral" role="alert">{closeMoneyBlocked}</p>}

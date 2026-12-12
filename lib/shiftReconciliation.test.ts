@@ -141,3 +141,11 @@ describe("history table labels", () => {
     expect(discrepancyLabel({ status: "OPEN", closingCashCounted: null, discrepancy: null })).toBe("—");
   });
 });
+
+describe("reconcileCash with an amount that has an error", () => {
+  it("counts nothing for three decimals, so there is no counted figure and no discrepancy", () => {
+    const result = reconcileCash(shift({ openingCashFloat: "1000.00", totals: { cash: "500.00", card: "0", roomCharge: "0", other: "0", paymentCount: 1 } }), "12.345");
+    expect(result.counted).toBeNull();
+    expect(result.discrepancy).toBeNull();
+  });
+});

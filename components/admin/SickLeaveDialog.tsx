@@ -126,6 +126,7 @@ export default function SickLeaveDialog({
     onDone();
   }
 
+  const livePeriod = periodProblem(from, to);
   const beside = (field: MedicalFormField) => (error?.field === field ? <p className="text-sm text-coral mt-1">{error.message}</p> : null);
   const input = "w-full bg-ink2 border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral";
 
@@ -169,8 +170,11 @@ export default function SickLeaveDialog({
             <label className="eyebrow text-cream/60 block mb-1" htmlFor="sick-to">
               To
             </label>
-            <input id="sick-to" type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} className={input} />
-            {beside("toDate")}
+            {/* No `min`: while a date is typed by hand the field passes through earlier dates ("1" before "17"), and a
+                browser that treats those as out of range can leave the last day on its old value. The period is
+                checked here, in words, instead. */}
+            <input id="sick-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-invalid={livePeriod?.field === "toDate" ? true : undefined} className={input} />
+            {beside("toDate") ?? (livePeriod?.field === "toDate" && /^\d{4}-\d{2}-\d{2}$/.test(to) ? <p className="text-sm text-coral mt-1">{livePeriod.message}</p> : null)}
           </div>
         </div>
 
