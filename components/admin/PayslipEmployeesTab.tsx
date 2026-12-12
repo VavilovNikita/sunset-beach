@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
 import { formatDate } from "@/lib/formatDate";
+import MoneyField from "@/components/MoneyField";
 import { normalizeMoneyInput } from "@/lib/moneyInput";
 import { fixedAmountsSummary, formFromProfile, profileDirty, profileInput, profileRows, type ProfileForm, type ProfileRow } from "@/lib/payslipProfiles";
 import { payslipFieldErrors } from "@/lib/payslips";
@@ -241,14 +242,15 @@ function AmountsColumn({
               {row.label}
               {!row.inTemplate && <span className="block text-xs text-amber-400">not in the template - ignored</span>}
             </label>
-            <input
-              id={`std-${row.key}`}
-              inputMode="decimal"
-              value={form.amounts[row.key] ?? ""}
-              placeholder="-"
-              onChange={(e) => onChange(row.key, e.target.value)}
-              className="bg-ink border border-cream/20 rounded-lg px-3 py-2 text-sm w-full text-right tabular-nums"
-            />
+            <div>
+              <MoneyField
+                id={`std-${row.key}`}
+                value={form.amounts[row.key] ?? ""}
+                placeholder="-"
+                onValueChange={(v) => onChange(row.key, v)}
+                className="bg-ink border border-cream/20 rounded-lg px-3 py-2 text-sm w-full text-right tabular-nums"
+              />
+            </div>
           </li>
         ))}
       </ul>

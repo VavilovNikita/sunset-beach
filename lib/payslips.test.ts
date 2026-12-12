@@ -90,9 +90,9 @@ describe("formatSlipAmount", () => {
 });
 
 describe("unsaved edits -> no totals", () => {
-  it("is not unsaved right after a load, and a zero line shows empty", () => {
+  it("is not unsaved right after a load, and a zero line shows 0.00 (a fixed zero from the defaults is not lost)", () => {
     const form = formFromPayslip(slip());
-    expect(form.lines.l2.amount).toBe("");
+    expect(form.lines.l2.amount).toBe("0.00");
     expect(hasUnsavedEdits(form, formFromPayslip(slip()))).toBe(false);
   });
 

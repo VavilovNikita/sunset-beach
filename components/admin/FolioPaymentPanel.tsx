@@ -1,14 +1,14 @@
 "use client";
 
-import { normalizeMoneyInput } from "@/lib/moneyInput";
+import MoneyField from "@/components/MoneyField";
 
-import { useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { recordFolioPayment } from "@/lib/folioPaymentClient";
 import type { FolioPayment, FolioPaymentMethod } from "@/lib/posTypes";
 import { formatTimestamp } from "@/lib/formatDate";
 import { formatBaht } from "@/lib/money";
-import { followOutstanding, startFolioAmount, typeFolioAmount } from "@/lib/folioAmount";
+import { afterFolioPayment, followOutstanding, startFolioAmount, typeFolioAmount } from "@/lib/folioAmount";
 
 const METHODS: FolioPaymentMethod[] = ["CASH", "CARD", "OTHER"];
 
@@ -36,19 +36,29 @@ export default function FolioPaymentPanel({
   const amount = current.amount;
   const [method, setMethod] = useState<FolioPaymentMethod>("CASH");
   const [saving, setSaving] = useState(false);
+  const [refreshing, startRefresh] = useTransition();
+  // Held from the click until the refreshed page has arrived, so a double click cannot send one payment twice.
+  const sending = useRef(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (sending.current) return;
+    sending.current = true;
     setSaving(true);
     setError(null);
     const result = await recordFolioPayment(bookingId, { method, amount });
     setSaving(false);
     if (!result.ok) {
+      sending.current = false;
       setError(result.error);
       return;
     }
-    router.refresh();
+    setBox(afterFolioPayment(current));
+    startRefresh(() => {
+      router.refresh();
+    });
+    sending.current = false;
   }
 
   return (
@@ -70,12 +80,10 @@ export default function FolioPaymentPanel({
         <form onSubmit={handleSubmit} className="flex items-end gap-2 flex-wrap">
           <div>
             <label className="eyebrow text-cream/50 block mb-1 text-[0.65rem]">Amount collected</label>
-            <input
-              type="text"
-              inputMode="decimal"
+            <MoneyField
               required
               value={amount}
-              onChange={(e) => setBox(typeFolioAmount(current, normalizeMoneyInput(e.target.value)))}
+              onValueChange={(v) => setBox(typeFolioAmount(current, v))}
               className="w-28 bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
             />
           </div>
@@ -95,7 +103,7 @@ export default function FolioPaymentPanel({
           </div>
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || refreshing}
             className="rounded-full bg-coral hover:bg-coraldeep transition-colors px-5 py-2 text-sm font-medium disabled:opacity-60"
           >
             {saving ? "Recording…" : "Record payment"}

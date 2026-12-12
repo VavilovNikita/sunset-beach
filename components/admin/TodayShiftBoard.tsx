@@ -110,7 +110,7 @@ export default function TodayShiftBoard({ initialStatuses }: { initialStatuses: 
 
   usePolling(refetch, POLL_INTERVAL_MS);
 
-  const sorted = [...statuses].sort((a, b) => a.employeeName.localeCompare(b.employeeName));
+  const sorted = [...statuses].sort((a, b) => a.employeeName.localeCompare(b.employeeName, "en", { sensitivity: "base" }));
 
   return (
     <div>

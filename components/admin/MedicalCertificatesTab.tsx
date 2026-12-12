@@ -30,7 +30,7 @@ export default function MedicalCertificatesTab({
   // The people of the month's grid, plus anyone a certificate names who is not on it.
   const names = new Map(roster.employees.map((e) => [e.id, e.name]));
   for (const c of certificates) if (!names.has(c.employeeUserId)) names.set(c.employeeUserId, c.employeeName);
-  const filterable = [...names.entries()].sort((a, b) => a[1].localeCompare(b[1]));
+  const filterable = [...names.entries()].sort((a, b) => a[1].localeCompare(b[1], "en", { sensitivity: "base" }));
 
   const shown = certificates.filter((c) => !employeeUserId || c.employeeUserId === employeeUserId);
   const uncovered = uncoveredSickDays(roster.entries).filter((row) => !employeeUserId || row.employeeUserId === employeeUserId);

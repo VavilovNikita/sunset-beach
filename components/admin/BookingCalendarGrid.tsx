@@ -25,7 +25,7 @@ import PaidPriceNotice from "@/components/admin/PaidPriceNotice";
 import MoveFirstLink from "@/components/admin/MoveFirstLink";
 import ExtensionBlockers from "@/components/admin/ExtensionBlockers";
 import { moveFirstTarget } from "@/lib/moveFirst";
-import { barAgreesWithCell, dropOutcomeMessage, findClash, findOccupant, grabDayOffset as grabOffsetDays, isLaterDeparture, isSwapPartner } from "@/lib/calendarDrop";
+import { barAgreesWithCell, dropOutcomeMessage, findClash, findOccupant, grabDayOffset as grabOffsetDays, grabDayOffsetFromNight as grabOffsetFromNight, isLaterDeparture, isSwapPartner } from "@/lib/calendarDrop";
 import { useDragListeners } from "@/lib/useDragListeners";
 import type { DragPoint, DragPress } from "@/lib/dragPress";
 import { roomDropIntent } from "@/lib/bookingRelocation";
@@ -430,7 +430,11 @@ export default function BookingCalendarGrid({
     startPress(e);
     const rect = e.currentTarget.getBoundingClientRect();
     // From the stay's real first night, not the visible left edge: a bar that began before the grid is clipped.
-    const grabDayOffset = grabOffsetDays(e.clientX, rect.left - BAR_INSET_PX, dayWidth, booking.checkIn, toDateKey(gridFrom));
+    // The night under the pointer says which night was grabbed; the pixel arithmetic is only the fallback.
+    const grabbedNight = cellUnderPointer(e);
+    const grabDayOffset =
+      (grabbedNight ? grabOffsetFromNight(booking.checkIn, toDateKey(grabbedNight.date)) : null) ??
+      grabOffsetDays(e.clientX, rect.left - BAR_INSET_PX, dayWidth, booking.checkIn, toDateKey(gridFrom));
     const checkIn = dateOnlyUTC(booking.checkIn);
     const checkOut = dateOnlyUTC(booking.checkOut);
     setDragState({

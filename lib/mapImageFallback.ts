@@ -42,3 +42,13 @@ export function mapImageNotice(state: MapImageState, canUpload: boolean, what = 
       : `The ${what} image could not be loaded. Everything is listed below; ask a manager to upload it again.`,
   };
 }
+
+// A plan that did not load is tried again, so one failed request (a session that was renewed, a server restarting, a slow
+// 5 MB download) never hides it for good: after 3 s, 10 s, 30 s, then every minute for as long as the screen is open.
+// The file is only "missing" while the retries keep failing.
+const RETRY_DELAYS_MS = [3_000, 10_000, 30_000];
+export const MAP_IMAGE_RETRY_MAX_MS = 60_000;
+
+export function mapImageRetryDelayMs(failedAttempts: number): number {
+  return RETRY_DELAYS_MS[Math.max(0, failedAttempts)] ?? MAP_IMAGE_RETRY_MAX_MS;
+}

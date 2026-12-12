@@ -1,15 +1,43 @@
 import { describe, expect, it } from "vitest";
-import { normalizeMoneyInput } from "@/lib/moneyInput";
+import { MONEY_DECIMALS_ERROR, normalizeMoneyInput, parseMoneyInput, typingMoneyText } from "@/lib/moneyInput";
 
 describe("normalizeMoneyInput", () => {
   it("accepts a comma as the decimal separator and always shows a dot", () => {
     expect(normalizeMoneyInput("7000,00")).toBe("7000.00");
     expect(normalizeMoneyInput("7000.50")).toBe("7000.50");
+    expect(normalizeMoneyInput("7000,5")).toBe("7000.5");
+    expect(normalizeMoneyInput("7000,50")).toBe("7000.50");
+    expect(normalizeMoneyInput("0,5")).toBe("0.5");
+    expect(normalizeMoneyInput("7000,")).toBe("7000.");
   });
   it("drops spaces, letters and a second decimal point", () => {
     expect(normalizeMoneyInput("7 000")).toBe("7000");
     expect(normalizeMoneyInput("12abc")).toBe("12");
     expect(normalizeMoneyInput("1.2.3")).toBe("1.23");
     expect(normalizeMoneyInput("")).toBe("");
+  });
+  it("reads a comma followed by exactly three digits as a thousands separator", () => {
+    expect(normalizeMoneyInput("12,345")).toBe("12345");
+    expect(normalizeMoneyInput("1,234,567")).toBe("1234567");
+    expect(normalizeMoneyInput("1,234,567.50")).toBe("1234567.50");
+  });
+  it("reads every comma as thousands when there is a point", () => {
+    expect(normalizeMoneyInput("12,345.50")).toBe("12345.50");
+    expect(normalizeMoneyInput("1,2.5")).toBe("12.5");
+  });
+  it("does not cut a third decimal: it keeps the figure and reports it", () => {
+    expect(parseMoneyInput("12.345")).toEqual({ value: "12.345", error: MONEY_DECIMALS_ERROR });
+    expect(parseMoneyInput("7000,5555")).toEqual({ value: "7000.5555", error: MONEY_DECIMALS_ERROR });
+    expect(parseMoneyInput("12,345.5")).toEqual({ value: "12345.5", error: null });
+    expect(parseMoneyInput("12,345").error).toBeNull();
+  });
+  it("types in steps without losing the thousands comma", () => {
+    for (const [typed, value] of [["12", "12"], ["12,", "12."], ["12,3", "12.3"], ["12,34", "12.34"], ["12,345", "12345"], ["12,345.", "12345."], ["12,345.5", "12345.5"]]) {
+      expect(normalizeMoneyInput(typed)).toBe(value);
+    }
+  });
+  it("leaves the typed text alone apart from characters a money field never takes", () => {
+    expect(typingMoneyText("12,345.50")).toBe("12,345.50");
+    expect(typingMoneyText("1 2a")).toBe("12");
   });
 });

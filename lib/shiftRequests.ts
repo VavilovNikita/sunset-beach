@@ -89,7 +89,7 @@ export function requestEmployeeOptions(
 ): { id: string; name: string }[] {
   const byId = new Map(employees.map((e) => [e.id, e.name]));
   for (const r of requests) if (!byId.has(r.employeeUserId)) byId.set(r.employeeUserId, r.employeeName);
-  return Array.from(byId, ([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
+  return Array.from(byId, ([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
 }
 
 // The line under a settled request: who and when, and the comment.

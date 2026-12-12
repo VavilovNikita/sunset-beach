@@ -46,6 +46,19 @@ export function grabDayOffset(pointerX: number, barLeft: number, dayWidth: numbe
   return visible + clipped;
 }
 
+/**
+ * The same offset read from the night under the pointer instead of from pixels: how many days after the stay's
+ * real check-in the grabbed night is. Whatever is clipped, scrolled or rounded on screen, the cell under the pointer
+ * says which night was grabbed, so the drop (`date under the pointer - offset`) puts the arrival where the bar's own
+ * grabbed night lands. Null when the dates cannot be read.
+ */
+export function grabDayOffsetFromNight(checkInKey: string, grabbedNightKey: string): number | null {
+  const from = Date.parse(`${checkInKey}T00:00:00Z`);
+  const to = Date.parse(`${grabbedNightKey}T00:00:00Z`);
+  if (!Number.isFinite(from) || !Number.isFinite(to)) return null;
+  return Math.round((to - from) / 86_400_000);
+}
+
 export type DropOutcome =
   | "gone"
   | "departed"

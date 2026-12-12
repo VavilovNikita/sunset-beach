@@ -74,8 +74,9 @@ export type PayslipForm = {
   lines: Record<string, { amount: string; note: string }>;
 };
 
-// What the editor shows for a slip as the server holds it. A zero amount is shown empty - a field of "0.00" under
-// every unused line is noise, and the server reads empty as zero.
+// What the editor shows for a slip as the server holds it, a zero included: a line is never "empty" on the server
+// (the amount is NOT NULL), so a fixed 0 from the employee's defaults and an untouched line are the same "0.00", and
+// hiding it made the default look lost. The server still reads an emptied field as zero.
 export function formFromPayslip(slip: Payslip): PayslipForm {
   return {
     employeeName: slip.employeeName,
@@ -83,7 +84,7 @@ export function formFromPayslip(slip: Payslip): PayslipForm {
     position: slip.position ?? "",
     joinDate: slip.joinDate ?? "",
     codeName: slip.codeName ?? "",
-    lines: Object.fromEntries(slip.lines.map((l) => [l.id, { amount: Number(l.amount) === 0 ? "" : l.amount, note: l.note ?? "" }])),
+    lines: Object.fromEntries(slip.lines.map((l) => [l.id, { amount: l.amount, note: l.note ?? "" }])),
   };
 }
 

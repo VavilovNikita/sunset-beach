@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { followOutstanding, startFolioAmount, typeFolioAmount } from "@/lib/folioAmount";
+import { afterFolioPayment, followOutstanding, startFolioAmount, typeFolioAmount } from "@/lib/folioAmount";
 
 describe("the folio amount box", () => {
   it("follows a new balance while untouched", () => {
@@ -18,5 +18,14 @@ describe("the folio amount box", () => {
   it("is the same object when nothing changed", () => {
     const s = startFolioAmount("100.00");
     expect(followOutstanding(s, "100.00")).toBe(s);
+  });
+});
+
+describe("afterFolioPayment", () => {
+  it("empties a typed amount and then follows the new balance from the server", () => {
+    const typed = typeFolioAmount(startFolioAmount("10000.00"), "3000");
+    const paid = afterFolioPayment(typed);
+    expect(paid.amount).toBe("");
+    expect(followOutstanding(paid, "7000.00")).toEqual({ amount: "7000.00", touched: false, outstanding: "7000.00" });
   });
 });

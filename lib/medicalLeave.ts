@@ -185,7 +185,7 @@ export function uncoveredSickDays(
   }
   return [...byEmployee.values()]
     .map((row) => ({ ...row, days: [...row.days].sort((a, b) => a.date.localeCompare(b.date)) }))
-    .sort((a, b) => a.employeeName.localeCompare(b.employeeName));
+    .sort((a, b) => a.employeeName.localeCompare(b.employeeName, "en", { sensitivity: "base" }));
 }
 
 export function fileCountLabel(count: number): string {

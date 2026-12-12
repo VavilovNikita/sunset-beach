@@ -8,6 +8,7 @@ import { hotelDateKey } from "@/lib/hotelDate";
 import { saveRoomUnitPositions, uploadPropertyMapImage } from "@/lib/propertyMapClient";
 import { resolveUnitDisplay, type UnitBadge, type UnitFill } from "@/lib/propertyMapDisplay";
 import { mapImageState, showsTileGrid } from "@/lib/mapImageFallback";
+import { useMapImage } from "@/lib/useMapImage";
 import MapImage from "@/components/admin/MapImage";
 import MapImageNotice from "@/components/admin/MapImageNotice";
 import type { PropertyMap, PropertyMapUnit, RoomUnitPositionInput, PropertyMapArrivalWithoutRoom } from "@/lib/types";
@@ -139,7 +140,6 @@ export default function PropertyMapView({ initialMap, canManage }: { initialMap:
   const [uploadError, setUploadError] = useState<string | null>(null);
   // The plan's file is missing or did not load (the path is in the database, the file is not).
   // Keyed by the URL, so a re-upload (new ?v=) gets a fresh chance without any reset.
-  const [failedImageSrc, setFailedImageSrc] = useState<string | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const imageWrapperRef = useRef<HTMLDivElement>(null);
@@ -158,7 +158,8 @@ export default function PropertyMapView({ initialMap, canManage }: { initialMap:
   }
 
   const imageSrc = initialMap.imagePath ? `/api/admin-proxy/property-map/image?v=${encodeURIComponent(initialMap.imageUpdatedAt ?? "")}` : null;
-  const imageState = mapImageState(imageSrc !== null, imageSrc !== null && failedImageSrc === imageSrc);
+  const mapImage = useMapImage(imageSrc ?? null);
+  const imageState = mapImageState(imageSrc !== null, mapImage.failed);
   const placedUnits = initialMap.units.filter((u) => effectivePosition(u).positionX !== null);
   const unplacedUnits = initialMap.units.filter((u) => effectivePosition(u).positionX === null);
   const pendingCount = Object.keys(pending).length;
@@ -284,7 +285,7 @@ export default function PropertyMapView({ initialMap, canManage }: { initialMap:
                 src={imageSrc}
                 alt="Property map"
                 className="block w-[960px] max-w-none rounded-xl border border-cream/10"
-                onFailed={() => setFailedImageSrc(imageSrc)}
+                onFailed={mapImage.onFailed}
               />
               {placedUnits.map((unit) => {
                 const pos = effectivePosition(unit);

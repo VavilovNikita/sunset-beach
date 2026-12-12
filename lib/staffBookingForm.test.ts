@@ -12,6 +12,15 @@ const valid: StaffBookingFormFields = {
   children: "0",
 };
 
+describe("validateStaffBookingForm - arrival in the past", () => {
+  it("refuses an arrival before the earliest one the caller may enter, and nothing when there is none", () => {
+    const f: StaffBookingFormFields = { guestName: "Anna", guestEmail: "", guestPhone: "", checkIn: "2026-12-10", checkOut: "2026-12-12", channel: "WALK_IN", adults: "1", children: "0" };
+    expect(validateStaffBookingForm(f, "2026-12-12").checkIn).toBe("Only a manager can create a booking that starts in the past.");
+    expect(validateStaffBookingForm(f, "2026-12-10").checkIn).toBeUndefined();
+    expect(validateStaffBookingForm(f, undefined).checkIn).toBeUndefined();
+  });
+});
+
 describe("validateStaffBookingForm", () => {
   it("accepts a complete walk-in with no contact details", () => {
     expect(validateStaffBookingForm(valid)).toEqual({});

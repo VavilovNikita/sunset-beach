@@ -69,6 +69,7 @@ export function BookingScheduleEditor({
     setCheckIn(bookingCheckInKey);
     setCheckOut(suggestedCheckOut ?? bookingCheckOutKey);
     setQuote(null);
+    setError(null);
     setStatus("idle");
   }, [bookingCheckInKey, bookingCheckOutKey, suggestedCheckOut]);
 
@@ -126,6 +127,7 @@ export function BookingScheduleEditor({
             disabled={multiSegment && checkOutChanged}
             onChange={(e) => {
               setCheckIn(e.target.value);
+              setError(null);
               setStatus("idle");
             }}
             className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm disabled:opacity-50"
@@ -140,6 +142,7 @@ export function BookingScheduleEditor({
             disabled={multiSegment && checkInChanged}
             onChange={(e) => {
               setCheckOut(e.target.value);
+              setError(null);
               setStatus("idle");
             }}
             className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm disabled:opacity-50"

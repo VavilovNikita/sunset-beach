@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapImageNotice, mapImageState, showsTileGrid } from "@/lib/mapImageFallback";
+import { mapImageNotice, mapImageRetryDelayMs, mapImageState, showsTileGrid } from "@/lib/mapImageFallback";
 
 describe("mapImageState", () => {
   it("is the plan when one is recorded and loads", () => {
@@ -46,5 +46,11 @@ describe("mapImageNotice", () => {
   it("treats 'never uploaded' as information, not as a fault", () => {
     expect(mapImageNotice("never-uploaded", true)?.tone).toBe("info");
     expect(mapImageNotice("never-uploaded", false)?.text).toBe("No map image has been uploaded yet.");
+  });
+});
+
+describe("mapImageRetryDelayMs", () => {
+  it("backs off and then keeps trying every minute - a failed load is never final", () => {
+    expect([0, 1, 2, 3, 4, 50].map(mapImageRetryDelayMs)).toEqual([3_000, 10_000, 30_000, 60_000, 60_000, 60_000]);
   });
 });

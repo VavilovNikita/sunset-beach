@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
-import { normalizeMoneyInput } from "@/lib/moneyInput";
+import MoneyField from "@/components/MoneyField";
 import UnsettledOrdersNotice, { useUnsettledOrders } from "@/components/pos/UnsettledOrdersNotice";
 import { splitUnsettledOrders } from "@/lib/shiftOrders";
 import { closeNoteMissing, closeNoteRequired, reconcileCash } from "@/lib/shiftReconciliation";
@@ -98,12 +98,10 @@ export function ShiftCloseFields({
     <>
       <div>
         <label className="eyebrow text-cream/60 block mb-1">Counted cash (฿)</label>
-        <input
-          type="text"
-          inputMode="decimal"
+        <MoneyField
           aria-label="Counted cash"
           value={close.counted}
-          onChange={(e) => close.setCounted(normalizeMoneyInput(e.target.value))}
+          onValueChange={close.setCounted}
           className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
         />
       </div>

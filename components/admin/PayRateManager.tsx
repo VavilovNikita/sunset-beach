@@ -1,6 +1,6 @@
 "use client";
 
-import { normalizeMoneyInput } from "@/lib/moneyInput";
+import MoneyField from "@/components/MoneyField";
 
 import { useEffect, useState } from "react";
 import { createEmployeePayRate, listEmployeePayRates } from "@/lib/rosterClient";
@@ -86,12 +86,10 @@ export default function PayRateManager({ employees }: { employees: RosterEmploye
         <div className="grid sm:grid-cols-3 gap-3 items-end">
           <div>
             <label className="eyebrow text-cream/60 block mb-1">Daily rate (฿)</label>
-            <input
-              type="text"
-              inputMode="decimal"
+            <MoneyField
               required
               value={dailyRate}
-              onChange={(e) => setDailyRate(normalizeMoneyInput(e.target.value))}
+              onValueChange={setDailyRate}
               className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
             />
           </div>

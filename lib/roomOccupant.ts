@@ -14,3 +14,9 @@ export function roomOccupantWarning(
   const state = occupant.overdueDays > 0 ? "is still checked in, past check-out" : "is due out today and still checked in";
   return `${room} is occupied: ${occupant.guestName} ${state}. Check them out or move this arrival to another room first.`;
 }
+
+// The server's refusal of a check-in into an occupied room says what the warning above it already says (it names the
+// same guest). The dialog then shows one sentence - the server's, the later and more exact answer - never both.
+export function refusalRepeatsOccupant(error: string | null, occupant: Pick<RoomOccupant, "guestName"> | null): boolean {
+  return !!error && !!occupant && occupant.guestName.trim() !== "" && error.includes(occupant.guestName) && /occupied/i.test(error);
+}

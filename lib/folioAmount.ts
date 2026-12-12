@@ -15,3 +15,9 @@ export function followOutstanding(state: FolioAmountState, outstanding: string):
   if (outstanding === state.outstanding) return state;
   return state.touched ? { ...state, outstanding } : { amount: outstanding, touched: false, outstanding };
 }
+
+// A payment went through: the box no longer holds a figure that was just collected. It is empty and untouched until
+// the refreshed page brings the new balance, which it then follows (and nothing, when no balance is left).
+export function afterFolioPayment(state: FolioAmountState): FolioAmountState {
+  return { amount: "", touched: false, outstanding: state.outstanding };
+}

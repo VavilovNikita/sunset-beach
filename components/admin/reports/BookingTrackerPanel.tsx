@@ -31,7 +31,7 @@ import { reportsHref, type ReportsState } from "@/lib/reportsTabs";
 import { useSavedNotice } from "@/lib/useSavedNotice";
 import type { BookingTrackerMonth, BookingTrackerReport, BookingTrackerSnapshot } from "@/lib/types";
 import { BarChart, LineChart } from "@/components/admin/reports/TrackerCharts";
-import { normalizeMoneyInput } from "@/lib/moneyInput";
+import MoneyField from "@/components/MoneyField";
 
 // The Booking tracker tab: the hotel's Excel workbook on real data. The server sends every figure; this only lays them
 // out, takes the typed targets and notes, and keeps the last good figures on screen when a reload fails.
@@ -366,13 +366,13 @@ function InputsRow({ month, onSaved }: { month: BookingTrackerMonth; onSaved: ()
   }
 
   const input = (name: keyof TargetsForm, label: string, width: string) => (
-    <input
+    <MoneyField
       aria-label={`${label} for ${monthLabel(key)}`}
       aria-invalid={fieldErrors[name] ? true : undefined}
       title={fieldErrors[name]}
-      inputMode="decimal"
+      showHint={false}
       value={form[name]}
-      onChange={(e) => setForm({ ...form, [name]: normalizeMoneyInput(e.target.value) })}
+      onValueChange={(v) => setForm({ ...form, [name]: v })}
       className={`${fieldClass} ${width} ${fieldErrors[name] ? "border-coral" : ""}`}
     />
   );

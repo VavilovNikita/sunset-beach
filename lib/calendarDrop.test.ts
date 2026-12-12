@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barAgreesWithCell, dropOutcomeMessage, findClash, findOccupant, grabDayOffset, isLaterDeparture, isSwapPartner } from "./calendarDrop";
+import { barAgreesWithCell, dropOutcomeMessage, findClash, findOccupant, grabDayOffset, grabDayOffsetFromNight, isLaterDeparture, isSwapPartner } from "./calendarDrop";
 
 describe("isSwapPartner", () => {
   it("is true for a booking in another room", () => {
@@ -49,6 +49,25 @@ describe("grabDayOffset", () => {
     // Checked in on the 19th, the grid opens on the 21st: grabbing the first visible column is day 2 of the stay.
     expect(grabDayOffset(120, 100, 88, "2026-11-19", "2026-11-21")).toBe(2);
     expect(grabDayOffset(300, 100, 88, "2026-11-19", "2026-11-21")).toBe(4);
+  });
+});
+
+describe("grabDayOffsetFromNight", () => {
+  it("is the number of days from the real check-in to the grabbed night, however much of the bar is clipped", () => {
+    expect(grabDayOffsetFromNight("2026-12-09", "2026-12-09")).toBe(0);
+    // A stay from the 9th, the grid opens on the 10th: grabbing the first visible column is the stay's second night.
+    expect(grabDayOffsetFromNight("2026-12-09", "2026-12-10")).toBe(1);
+    expect(grabDayOffsetFromNight("2026-11-28", "2026-12-02")).toBe(4);
+  });
+
+  it("puts a drop on the 14th at 14 -> 15 for a one-night stay grabbed on its own night", () => {
+    const offset = grabDayOffsetFromNight("2026-12-09", "2026-12-09")!;
+    const checkIn = Date.parse("2026-12-14T00:00:00Z") - offset * 86_400_000;
+    expect(new Date(checkIn).toISOString().slice(0, 10)).toBe("2026-12-14");
+  });
+
+  it("is null for unreadable dates", () => {
+    expect(grabDayOffsetFromNight("", "2026-12-09")).toBeNull();
   });
 });
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { normalizeMoneyInput } from "@/lib/moneyInput";
+import MoneyField from "@/components/MoneyField";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -135,11 +135,9 @@ export default function ShiftPanel({ canExport }: { canExport: boolean }) {
         <p className="eyebrow text-cream/60">Open a shift</p>
         <div>
           <label className="eyebrow text-cream/60 block mb-1">Opening cash float (฿)</label>
-          <input
-            type="text"
-            inputMode="decimal"
+          <MoneyField
             value={openingFloat}
-            onChange={(e) => setOpeningFloat(normalizeMoneyInput(e.target.value))}
+            onValueChange={setOpeningFloat}
             className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
           />
           <p className="text-xs text-cream/40 mt-1">Cash in the drawer before the first sale — the close is counted against it.</p>

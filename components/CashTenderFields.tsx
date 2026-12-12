@@ -2,7 +2,7 @@
 
 import { cashTender } from "@/lib/cashTender";
 import { formatBaht } from "@/lib/money";
-import { normalizeMoneyInput } from "@/lib/moneyInput";
+import MoneyField from "@/components/MoneyField";
 
 // "Received from guest" + the change to hand back, shown before a CASH close is confirmed - on the
 // desktop till and the phone alike (components/OrderTicket.tsx, shared by both).
@@ -23,12 +23,10 @@ export default function CashTenderFields({
   return (
     <div className="space-y-2">
       <label className="eyebrow text-cream/60 block">Received from guest (฿)</label>
-      <input
-        type="text"
-        inputMode="decimal"
+      <MoneyField
         autoFocus
         value={value}
-        onChange={(e) => onChange(normalizeMoneyInput(e.target.value))}
+        onValueChange={onChange}
         // The total as a hint, styled so it can't pass for an amount already typed in.
         placeholder={`at least ${formatBaht(total)}`}
         className={`${inputClassName} placeholder:text-cream/25 placeholder:italic`}

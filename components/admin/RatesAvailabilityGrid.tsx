@@ -23,7 +23,7 @@ import {
 import type { AvailabilityDay, PricingResponse } from "@/lib/types";
 import { formatDate } from "@/lib/formatDate";
 import { formatBaht } from "@/lib/money";
-import { normalizeMoneyInput } from "@/lib/moneyInput";
+import MoneyField from "@/components/MoneyField";
 
 type Room = { id: string; name: string };
 
@@ -313,7 +313,7 @@ export default function RatesAvailabilityGrid({
                       selected={view === "availability" && selectedDay?.roomId === room.id && selectedDay.date === cell.date}
                       editing={editing && editing.roomId === room.id && editing.date === cell.date ? editing : null}
                       onClick={() => onCellClick(room.id, cell)}
-                      onEditChange={(value) => setEditing((e) => (e ? { ...e, value: normalizeMoneyInput(value), error: null } : e))}
+                      onEditChange={(value) => setEditing((e) => (e ? { ...e, value, error: null } : e))}
                       onEditSave={saveInlinePrice}
                       onEditCancel={() => setEditing(null)}
                     />
@@ -409,12 +409,12 @@ function RateCellView({
   if (editing) {
     return (
       <td className="relative p-0.5 align-middle" style={{ width: DAY_COL_PX }}>
-        <input
+        <MoneyField
           autoFocus
-          inputMode="decimal"
+          showHint={false}
           value={editing.value}
           disabled={editing.saving}
-          onChange={(e) => onEditChange(e.target.value)}
+          onValueChange={onEditChange}
           onKeyDown={(e) => {
             if (e.key === "Enter") onEditSave();
             if (e.key === "Escape") onEditCancel();

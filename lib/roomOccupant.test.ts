@@ -22,3 +22,15 @@ describe("roomOccupantWarning", () => {
     expect(roomOccupantWarning({ guestName: "A", overdueDays: 1 }, null)).toMatch(/^The room is occupied/);
   });
 });
+
+import { refusalRepeatsOccupant } from "@/lib/roomOccupant";
+describe("refusalRepeatsOccupant", () => {
+  it("is true when the server's refusal names the occupant the warning already names", () => {
+    expect(refusalRepeatsOccupant("Room 101 is still occupied by Anna (checked in, due out today). Check them out first.", { guestName: "Anna" })).toBe(true);
+  });
+  it("is false for another reason, no error or no occupant", () => {
+    expect(refusalRepeatsOccupant("This stay ended on 3 Dec 2026.", { guestName: "Anna" })).toBe(false);
+    expect(refusalRepeatsOccupant(null, { guestName: "Anna" })).toBe(false);
+    expect(refusalRepeatsOccupant("Room 101 is still occupied by Anna", null)).toBe(false);
+  });
+});

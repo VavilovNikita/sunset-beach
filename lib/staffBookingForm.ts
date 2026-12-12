@@ -36,7 +36,9 @@ export function staffBookingDatesValid(checkIn: string, checkOut: string): boole
   }
 }
 
-export function validateStaffBookingForm(f: StaffBookingFormFields): StaffBookingFormErrors {
+// `earliestCheckIn` is the earliest arrival this caller may enter (lib/stayChange.ts#earliestArrival: today below
+// MANAGER, undefined = any), the server's own refusal of a booking that starts in the past.
+export function validateStaffBookingForm(f: StaffBookingFormFields, earliestCheckIn?: string): StaffBookingFormErrors {
   const errors: StaffBookingFormErrors = {};
   const name = f.guestName.trim();
   if (name.length < 2) errors.guestName = "Enter the guest's name (at least 2 characters).";
@@ -54,6 +56,9 @@ export function validateStaffBookingForm(f: StaffBookingFormFields): StaffBookin
   } catch {
     checkInOk = false;
     errors.checkIn = "Choose a check-in date.";
+  }
+  if (checkInOk && earliestCheckIn !== undefined && f.checkIn < earliestCheckIn) {
+    errors.checkIn = "Only a manager can create a booking that starts in the past.";
   }
   let checkOutOk = true;
   try {

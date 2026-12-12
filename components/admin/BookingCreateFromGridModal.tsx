@@ -1,5 +1,8 @@
 "use client";
 
+import { hotelDateKey } from "@/lib/hotelDate";
+import { earliestArrival } from "@/lib/stayChange";
+import MoneyField from "@/components/MoneyField";
 import { bookingStatusLabel } from "@/lib/bookingStatusLabel";
 import { NOTES_MAX_LENGTH, NOTES_PLACEHOLDER, notesCounter, notesError, notesForCreate } from "@/lib/bookingNotes";
 import Link from "next/link";
@@ -86,6 +89,9 @@ export default function BookingCreateFromGridModal({
   onCreated: () => void;
 }) {
   const [checkIn, setCheckIn] = useState(initialCheckIn);
+  // Below MANAGER a booking cannot start before today (the server's 403): the same rule as the dates form of a booking.
+  const todayKey = hotelDateKey(new Date());
+  const earliestCheckIn = earliestArrival(todayKey, todayKey, canSetPrice);
   const [checkOut, setCheckOut] = useState(initialCheckOut);
   const [pickedGuest, setPickedGuest] = useState<Guest | null>(null);
   const [guestName, setGuestName] = useState("");
@@ -123,9 +129,9 @@ export default function BookingCreateFromGridModal({
   const fieldErrors: StaffBookingFormErrors = useMemo(
     () =>
       submitAttempted
-        ? validateStaffBookingForm({ guestName, guestEmail, guestPhone, checkIn, checkOut, channel, adults, children })
+        ? validateStaffBookingForm({ guestName, guestEmail, guestPhone, checkIn, checkOut, channel, adults, children }, earliestCheckIn)
         : {},
-    [submitAttempted, guestName, guestEmail, guestPhone, checkIn, checkOut, channel, adults, children],
+    [submitAttempted, guestName, guestEmail, guestPhone, checkIn, checkOut, channel, adults, children, earliestCheckIn],
   );
   // Shown once the amount has been edited or a save was tried, so the box doesn't open already red.
   const priceError =
@@ -175,7 +181,7 @@ export default function BookingCreateFromGridModal({
     e.preventDefault();
     setSubmitAttempted(true);
     setError(null);
-    const errors = validateStaffBookingForm({ guestName, guestEmail, guestPhone, checkIn, checkOut, channel, adults, children });
+    const errors = validateStaffBookingForm({ guestName, guestEmail, guestPhone, checkIn, checkOut, channel, adults, children }, earliestCheckIn);
     if (Object.keys(errors).length > 0 || !channel) return;
     if (price.manual && validateManualPrice(price.amount)) return; // shown under the amount
     if (notesError(notes)) return; // shown under the notes
@@ -272,7 +278,7 @@ export default function BookingCreateFromGridModal({
                 <label className="eyebrow text-cream/60 block mb-1">
                   Check-in <span className="text-coral">*</span>
                 </label>
-                <input type="date" value={checkIn} onChange={(e) => setCheckIn(e.target.value)} className={inputClass("checkIn")} />
+                <input type="date" value={checkIn} min={earliestCheckIn} onChange={(e) => setCheckIn(e.target.value)} className={inputClass("checkIn")} />
                 {fieldError("checkIn")}
               </div>
               <div className="flex-1">
@@ -329,12 +335,10 @@ export default function BookingCreateFromGridModal({
                         </button>
                       </div>
                       <label className="eyebrow text-cream/60 block">Price for the whole stay (฿)</label>
-                      <input
-                        type="text"
-                        inputMode="decimal"
+                      <MoneyField
                         value={price.amount}
-                        onChange={(e) => {
-                          setPrice(editManualPrice(price, e.target.value));
+                        onValueChange={(v) => {
+                          setPrice(editManualPrice(price, v));
                           setPriceServerError(null);
                         }}
                         className={`w-full bg-ink border rounded-lg px-3 py-2 text-sm ${priceError ? "border-coral" : "border-cream/20"}`}

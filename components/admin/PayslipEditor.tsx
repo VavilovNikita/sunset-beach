@@ -8,7 +8,7 @@ import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import PayslipDefaultsDialog from "@/components/admin/PayslipDefaultsDialog";
 import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
 import { formatTimestamp, formatTimestampDate } from "@/lib/formatDate";
-import { normalizeMoneyInput } from "@/lib/moneyInput";
+import MoneyField from "@/components/MoneyField";
 import { PREFILL_TEXT } from "@/lib/payslipProfiles";
 import {
   STATUS_LABEL,
@@ -465,15 +465,16 @@ function LinesColumn({
                   />
                 )}
               </div>
-              <input
-                id={`amount-${line.id}`}
-                inputMode="decimal"
-                value={typed.amount}
-                placeholder="-"
-                disabled={!editable}
-                onChange={(e) => onChange(line.id, { amount: normalizeMoneyInput(e.target.value) })}
-                className="bg-ink border border-cream/20 rounded-lg px-3 py-2 text-sm w-full text-right tabular-nums disabled:opacity-60"
-              />
+              <div>
+                <MoneyField
+                  id={`amount-${line.id}`}
+                  value={typed.amount}
+                  placeholder="-"
+                  disabled={!editable}
+                  onValueChange={(v) => onChange(line.id, { amount: v })}
+                  className="bg-ink border border-cream/20 rounded-lg px-3 py-2 text-sm w-full text-right tabular-nums disabled:opacity-60"
+                />
+              </div>
             </li>
           );
         })}

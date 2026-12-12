@@ -7,6 +7,7 @@ import { saveTablePositions } from "@/lib/tablePositionsClient";
 import { useTapOrDoubleClick } from "@/lib/useTapOrDoubleClick";
 import { useSavedNotice } from "@/lib/useSavedNotice";
 import { mapImageState, showsTileGrid } from "@/lib/mapImageFallback";
+import { useMapImage } from "@/lib/useMapImage";
 import MapImage from "@/components/admin/MapImage";
 import MapImageNotice from "@/components/admin/MapImageNotice";
 import type { TablePositionInput, TableShape } from "@/lib/posTypes";
@@ -106,7 +107,6 @@ export default function TableFloorPlan({
   const [uploadError, setUploadError] = useState<string | null>(null);
   // The plan's file is missing or did not load (the path is in the database, the file is not).
   // Keyed by the URL, so a re-upload (new ?v=) gets a fresh chance without any reset.
-  const [failedImageSrc, setFailedImageSrc] = useState<string | null>(null);
   // "Layout saved." after Save layout - the save bar itself disappears with the pending changes,
   // so without this nothing on screen said whether the save went through.
   const [savedNotice, showSavedNotice] = useSavedNotice();
@@ -136,7 +136,8 @@ export default function TableFloorPlan({
     return pending[table.tableId] ?? { positionX: table.positionX, positionY: table.positionY };
   }
 
-  const imageState = mapImageState(Boolean(imageSrc), imageSrc !== null && failedImageSrc === imageSrc);
+  const mapImage = useMapImage(imageSrc ?? null);
+  const imageState = mapImageState(Boolean(imageSrc), mapImage.failed);
   const placedTables = tables.filter((t) => effectivePosition(t).positionX !== null);
   const unplacedTables = tables.filter((t) => effectivePosition(t).positionX === null);
 
@@ -265,7 +266,7 @@ export default function TableFloorPlan({
                 src={imageSrc!}
                 alt={imageAlt}
                 className="block w-full h-auto rounded-xl border border-cream/10"
-                onFailed={() => setFailedImageSrc(imageSrc)}
+                onFailed={mapImage.onFailed}
               />
               {placedTables.map((table) => {
                 const pos = effectivePosition(table);

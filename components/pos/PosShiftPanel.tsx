@@ -1,6 +1,6 @@
 "use client";
 
-import { normalizeMoneyInput } from "@/lib/moneyInput";
+import MoneyField from "@/components/MoneyField";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -199,11 +199,9 @@ export default function PosShiftPanel({ actorEmail, actorRole }: { actorEmail: s
         <p className="eyebrow text-cream/60">Open a shift</p>
         <div>
           <label className="eyebrow text-cream/60 block mb-1">Opening cash float (฿)</label>
-          <input
-            type="text"
-            inputMode="decimal"
+          <MoneyField
             value={openingFloat}
-            onChange={(e) => setOpeningFloat(normalizeMoneyInput(e.target.value))}
+            onValueChange={setOpeningFloat}
             className="w-full bg-ink2 border border-cream/20 rounded-xl px-4 py-3 text-cream text-base focus:outline-none focus:border-coral"
           />
           <p className="text-xs text-cream/40 mt-1">Cash in the drawer before the first sale — the close is counted against it.</p>
@@ -269,11 +267,9 @@ export default function PosShiftPanel({ actorEmail, actorRole }: { actorEmail: s
             <p className="eyebrow text-cream/60">Close shift</p>
             <div>
               <label className="eyebrow text-cream/60 block mb-1">Counted cash (฿)</label>
-              <input
-                type="text"
-                inputMode="decimal"
+              <MoneyField
                 value={closingCounted}
-                onChange={(e) => setClosingCounted(normalizeMoneyInput(e.target.value))}
+                onValueChange={setClosingCounted}
                 className="w-full bg-ink2 border border-cream/20 rounded-xl px-4 py-3 text-cream text-base focus:outline-none focus:border-coral"
               />
             </div>

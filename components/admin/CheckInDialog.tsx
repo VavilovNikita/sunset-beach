@@ -3,7 +3,7 @@
 import { useState } from "react";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { checkInBooking } from "@/lib/bookingOccupancyClient";
-import { roomOccupantWarning } from "@/lib/roomOccupant";
+import { refusalRepeatsOccupant, roomOccupantWarning } from "@/lib/roomOccupant";
 import type { CheckInResult, RoomOccupant } from "@/lib/types";
 
 // The question asked BEFORE a guest is checked into a room that is not marked clean. The backend
@@ -47,6 +47,7 @@ export default function CheckInDialog({
     onDone(result.result);
   }
 
+  const repeated = refusalRepeatsOccupant(error, occupant);
   return (
     <ConfirmDialog
       eyebrow="Check in"
@@ -54,12 +55,12 @@ export default function CheckInDialog({
       confirmLabel={occupant ? "Check in" : "Check in anyway"}
       busyLabel="Checking in…"
       busy={busy}
-      error={error}
+      error={repeated ? null : error}
       onConfirm={handleConfirm}
       onBack={onBack}
     >
       {occupant && (
-        <p className={`text-sm ${occupant.overdueDays > 0 ? "text-coral" : "text-amber-400"}`}>{roomOccupantWarning(occupant, roomLabel)}</p>
+        <p className={`text-sm ${occupant.overdueDays > 0 ? "text-coral" : "text-amber-400"}`}>{repeated ? error : roomOccupantWarning(occupant, roomLabel)}</p>
       )}
       {roomDirty && (
         <p className="text-sm text-amber-400">
