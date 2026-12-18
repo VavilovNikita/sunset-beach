@@ -315,11 +315,15 @@ export async function exportRosterGridXlsx(year: number, month: number): Promise
 // mapping), name-mappings/color-mappings each resolve one unresolved item and are remembered from
 // then on, commit re-derives everything fresh from the staged file and writes it.
 
-export async function previewRosterImport(file: File, year: number, month: number): Promise<Result<RosterImportPreview>> {
+export async function previewRosterImport(
+  file: File, year: number, month: number, replaceMonth = false
+): Promise<Result<RosterImportPreview>> {
   const formData = new FormData();
   formData.append("file", file);
   formData.append("year", String(year));
   formData.append("month", String(month));
+  // The server keeps the mode with the staged file; commit uses the one the preview was made with.
+  if (replaceMonth) formData.append("replaceMonth", "true");
   const result = await adminRequest<RosterImportPreview>(
     "/roster/import/preview", { method: "POST", body: formData }, "Could not read this file."
   );

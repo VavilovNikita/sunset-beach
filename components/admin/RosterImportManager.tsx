@@ -21,6 +21,8 @@ import type {
 } from "@/lib/types";
 import { formatDate } from "@/lib/formatDate";
 import { hotelYearMonth } from "@/lib/hotelDate";
+import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
+import { keptReasonLabel, replaceQuestion, replaceResultText, replaceSummary } from "@/lib/rosterImportReplace";
 
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December",
@@ -263,6 +265,22 @@ function ColorMappingRow({
   );
 }
 
+// A shape per reason (the palette is full): a padlock for a locked day, a cross for sick leave.
+function KeptIcon({ reason }: { reason: "LOCKED" | "SICK_LEAVE" }) {
+  return (
+    <svg viewBox="0 0 16 16" className="w-4 h-4 mt-0.5 shrink-0 text-amber-400" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      {reason === "LOCKED" ? (
+        <>
+          <rect x="3.5" y="7" width="9" height="6.5" rx="1" />
+          <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+        </>
+      ) : (
+        <path d="M6 2h4v4h4v4h-4v4H6v-4H2V6h4z" />
+      )}
+    </svg>
+  );
+}
+
 export default function RosterImportManager({ initialEmployees }: { initialEmployees: EmployeeOption[] }) {
   const [initial] = useState(() => hotelYearMonth(new Date()));
   const [file, setFile] = useState<File | null>(null);
@@ -282,11 +300,16 @@ export default function RosterImportManager({ initialEmployees }: { initialEmplo
   const [committing, setCommitting] = useState(false);
   const [commitError, setCommitError] = useState<string | null>(null);
   const [commitResult, setCommitResult] = useState<RosterImportResult | null>(null);
+  // "Replace this month with the file" - the mode is chosen before the preview and kept by the
+  // server with the staged file, so changing it throws the preview away (see handleReplaceChange).
+  const [replaceMonth, setReplaceMonth] = useState(false);
+  const [confirmingReplace, setConfirmingReplace] = useState(false);
+  const [resultIsReplace, setResultIsReplace] = useState(false);
 
   async function refreshPreview(currentFile: File) {
     setLoading(true);
     setError(null);
-    const result = await previewRosterImport(currentFile, year, month);
+    const result = await previewRosterImport(currentFile, year, month, replaceMonth);
     setLoading(false);
     if (!result.ok) {
       setError(result.error);
@@ -301,6 +324,14 @@ export default function RosterImportManager({ initialEmployees }: { initialEmplo
     setCommitResult(null);
     setCommitError(null);
     await refreshPreview(file);
+  }
+
+  function handleReplaceChange(checked: boolean) {
+    setReplaceMonth(checked);
+    // The numbers on screen belong to the other mode: a new preview is needed before Confirm.
+    setPreview(null);
+    setConfirmingReplace(false);
+    setCommitError(null);
   }
 
   async function handleResolved() {
@@ -337,9 +368,22 @@ export default function RosterImportManager({ initialEmployees }: { initialEmplo
       setCommitError(result.error);
       return;
     }
+    setResultIsReplace(false);
     setCommitResult(result.data);
     setPreview(null);
     setFile(null);
+  }
+
+  // The replace dialog's action: the server's refusal stays in the dialog, which stays open.
+  async function replaceAction(): Promise<string | null> {
+    if (!preview) return "Read the file again first.";
+    const result = await commitRosterImport(preview.importId);
+    if (!result.ok) return result.error;
+    setResultIsReplace(true);
+    setCommitResult(result.data);
+    setPreview(null);
+    setFile(null);
+    return null;
   }
 
   return (
@@ -392,6 +436,22 @@ export default function RosterImportManager({ initialEmployees }: { initialEmplo
             />
           </div>
         </div>
+        <div>
+          <label className="flex items-center gap-2 text-sm text-cream/80 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={replaceMonth}
+              onChange={(e) => handleReplaceChange(e.target.checked)}
+              disabled={loading || committing}
+              className="accent-coral"
+            />
+            Replace this month with the file
+          </label>
+          <p className="text-xs text-cream/50 mt-1 ml-6">
+            Shifts of the people in the file that differ from it are removed. Locked days and sick leave (MC) stay. Staff get no
+            Telegram message.
+          </p>
+        </div>
         <button
           type="submit"
           disabled={!file || loading}
@@ -404,13 +464,19 @@ export default function RosterImportManager({ initialEmployees }: { initialEmplo
 
       {commitResult && (
         <div className="bg-ink2/40 border border-sea/40 rounded-xl p-4 mb-6 text-sm">
-          <p className="text-sea font-medium mb-1">
-            Imported {MONTH_NAMES[commitResult.month - 1]} {commitResult.year}
-          </p>
-          <p className="text-cream/70">
-            {commitResult.created} entr{commitResult.created === 1 ? "y" : "ies"} created
-            {commitResult.skippedCollisions > 0 && `, ${commitResult.skippedCollisions} skipped (already scheduled)`}.
-          </p>
+          {resultIsReplace ? (
+            <p className="text-sea font-medium">{replaceResultText(commitResult)}</p>
+          ) : (
+            <>
+              <p className="text-sea font-medium mb-1">
+                Imported {MONTH_NAMES[commitResult.month - 1]} {commitResult.year}
+              </p>
+              <p className="text-cream/70">
+                {commitResult.created} entr{commitResult.created === 1 ? "y" : "ies"} created
+                {commitResult.skippedCollisions > 0 && `, ${commitResult.skippedCollisions} skipped (already scheduled)`}.
+              </p>
+            </>
+          )}
         </div>
       )}
 
@@ -454,7 +520,23 @@ export default function RosterImportManager({ initialEmployees }: { initialEmplo
             </ul>
           </div>
 
-          {preview.collisions.length > 0 && (
+          {preview.replaceMonth && preview.kept.length > 0 && (
+            <div className="bg-ink2/40 border border-amber-400/40 rounded-xl p-4">
+              <p className="eyebrow text-amber-400 mb-2">Kept (locked or sick leave) ({preview.kept.length})</p>
+              <ul className="space-y-1 text-sm text-cream/70">
+                {preview.kept.map((k, i) => (
+                  <li key={i} className="flex items-start gap-2">
+                    <KeptIcon reason={k.reason} />
+                    <span>
+                      {k.employeeName} on {formatDate(k.date)}: keeps &ldquo;{k.existingShiftCode}&rdquo; ({keptReasonLabel(k.reason).toLowerCase()})
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {!preview.replaceMonth && preview.collisions.length > 0 && (
             <div className="bg-ink2/40 border border-amber-400/40 rounded-xl p-4">
               <p className="eyebrow text-amber-400 mb-2">Already scheduled - will be skipped ({preview.collisions.length})</p>
               <ul className="space-y-1 text-sm text-cream/70">
@@ -469,20 +551,52 @@ export default function RosterImportManager({ initialEmployees }: { initialEmplo
 
           <div className="flex items-center justify-between bg-ink2/40 border border-cream/10 rounded-xl p-4">
             <p className="text-sm text-cream/70">
-              {preview.entriesToCreate} entr{preview.entriesToCreate === 1 ? "y" : "ies"} would be created
+              {preview.replaceMonth ? (
+                replaceSummary(preview)
+              ) : (
+                <>
+                  {preview.entriesToCreate} entr{preview.entriesToCreate === 1 ? "y" : "ies"} would be created
+                </>
+              )}
               {!preview.canCommit && " - resolve everything above first"}.
             </p>
-            <button
-              type="button"
-              onClick={handleCommit}
-              disabled={!preview.canCommit || committing}
-              className="rounded-full bg-coral hover:bg-coraldeep transition-colors px-5 py-2 text-sm font-medium disabled:opacity-40"
-            >
-              {committing ? "Importing…" : "Confirm import"}
-            </button>
+            {preview.replaceMonth ? (
+              <button
+                type="button"
+                onClick={() => setConfirmingReplace(true)}
+                disabled={!preview.canCommit || committing}
+                className="rounded-full bg-coral hover:bg-coraldeep transition-colors px-5 py-2 text-sm font-medium disabled:opacity-40"
+              >
+                Replace month
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleCommit}
+                disabled={!preview.canCommit || committing}
+                className="rounded-full bg-coral hover:bg-coraldeep transition-colors px-5 py-2 text-sm font-medium disabled:opacity-40"
+              >
+                {committing ? "Importing…" : "Confirm import"}
+              </button>
+            )}
           </div>
           {commitError && <p className="text-sm text-coral">{commitError}</p>}
         </div>
+      )}
+      {confirmingReplace && preview && (
+        <ConfirmActionDialog
+          eyebrow="Replace month"
+          title={replaceQuestion(preview)}
+          confirmLabel="Replace month"
+          busyLabel="Replacing…"
+          action={replaceAction}
+          onDone={() => setConfirmingReplace(false)}
+          onBack={() => setConfirmingReplace(false)}
+        >
+          <p className="text-sm text-cream/60">
+            Locked days and sick leave stay. Staff get no Telegram message. The scanner&rsquo;s punches don&rsquo;t change.
+          </p>
+        </ConfirmActionDialog>
       )}
     </div>
   );

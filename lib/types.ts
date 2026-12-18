@@ -1709,6 +1709,16 @@ export type RosterImportCollision = {
   newShiftCodeDescription: string;
 };
 
+// An existing entry "Replace this month" leaves although the file says something else for that
+// day: locked, or sick leave (a code that needs a medical certificate, with or without one).
+export type RosterImportKeptEntry = {
+  employeeName: string;
+  date: string;
+  existingShiftCode: string;
+  existingShiftCodeDescription: string;
+  reason: "LOCKED" | "SICK_LEAVE";
+};
+
 // Response of POST /roster/import/preview - a dry run, writes nothing. canCommit is true only
 // once every name is mapped, every "9" colour is resolved, and issues is empty.
 export type RosterImportPreview = {
@@ -1719,8 +1729,15 @@ export type RosterImportPreview = {
   codes: RosterImportCodeEntry[];
   issues: RosterImportIssue[];
   collisions: RosterImportCollision[];
+  // With replaceMonth it counts the new days and the replacements of a different code.
   entriesToCreate: number;
   canCommit: boolean;
+  // The mode the upload was made with (the server keeps it with the staged file). The next three
+  // are 0 / empty unless it is true, and collisions is empty then.
+  replaceMonth: boolean;
+  entriesToRemove: number;
+  entriesUnchanged: number;
+  kept: RosterImportKeptEntry[];
 };
 
 // Body of POST /roster/import/name-mappings - exactly one of employeeUserId or newEmployeeName.
@@ -1759,6 +1776,10 @@ export type RosterImportResult = {
   month: number;
   created: number;
   skippedCollisions: number;
+  // Replace mode only; 0 in the ordinary one.
+  removed: number;
+  unchanged: number;
+  kept: number;
 };
 
 // --- Roster grid re-import (ADMIN only) - re-imports a file THIS app's own GET /roster/export
