@@ -1716,7 +1716,7 @@ export type RosterImportKeptEntry = {
   date: string;
   existingShiftCode: string;
   existingShiftCodeDescription: string;
-  reason: "LOCKED" | "SICK_LEAVE";
+  reason: "LOCKED" | "SICK_LEAVE" | "INACTIVE";
 };
 
 // Response of POST /roster/import/preview - a dry run, writes nothing. canCommit is true only

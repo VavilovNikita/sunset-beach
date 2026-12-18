@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keptReasonLabel, peopleInFile, replaceQuestion, replaceResultText, replaceSummary } from "@/lib/rosterImportReplace";
+import { keptReasonLabel, occurrencesLabel, peopleInFile, replaceQuestion, replaceResultText, replaceSummary } from "@/lib/rosterImportReplace";
 import type { RosterImportPreview, RosterImportResult } from "@/lib/types";
 
 const names = [
@@ -43,5 +43,11 @@ describe("replace month wording", () => {
   it("names the reasons", () => {
     expect(keptReasonLabel("LOCKED")).toBe("Locked");
     expect(keptReasonLabel("SICK_LEAVE")).toBe("Sick leave");
+    expect(keptReasonLabel("INACTIVE")).toBe("Deactivated");
+  });
+
+  it("says no shifts for a name with an empty row", () => {
+    expect(occurrencesLabel(0)).toBe("no shifts this month");
+    expect(occurrencesLabel(12)).toBe("× 12");
   });
 });

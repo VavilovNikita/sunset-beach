@@ -35,6 +35,12 @@ export function replaceResultText(r: RosterImportResult): string {
   return `Replaced ${MONTHS_LONG[r.month - 1]} ${r.year}: ${r.created} created, ${r.removed} removed, ${r.unchanged} unchanged, ${r.kept} kept`;
 }
 
+// "× 20", or "no shifts this month" for a person whose row in the file is empty all month.
+export function occurrencesLabel(occurrences: number): string {
+  return occurrences === 0 ? "no shifts this month" : `× ${occurrences}`;
+}
+
 export function keptReasonLabel(reason: RosterImportKeptEntry["reason"]): string {
-  return reason === "LOCKED" ? "Locked" : "Sick leave";
+  if (reason === "LOCKED") return "Locked";
+  return reason === "SICK_LEAVE" ? "Sick leave" : "Deactivated";
 }

@@ -22,7 +22,7 @@ import type {
 import { formatDate } from "@/lib/formatDate";
 import { hotelYearMonth } from "@/lib/hotelDate";
 import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
-import { keptReasonLabel, replaceQuestion, replaceResultText, replaceSummary } from "@/lib/rosterImportReplace";
+import { keptReasonLabel, occurrencesLabel, replaceQuestion, replaceResultText, replaceSummary } from "@/lib/rosterImportReplace";
 
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December",
@@ -62,7 +62,7 @@ export function NameMappingRow({
     return (
       <li className="flex items-center justify-between gap-3 py-2 border-b border-cream/10 text-sm">
         <span>
-          {entry.rawName} <span className="text-cream/40">× {entry.occurrences}</span>
+          {entry.rawName} <span className="text-cream/40">{occurrencesLabel(entry.occurrences)}</span>
         </span>
         <span className="text-sea">→ {entry.employeeName}</span>
       </li>
@@ -97,7 +97,7 @@ export function NameMappingRow({
     <li className="py-2 border-b border-cream/10">
       <div className="flex items-center justify-between gap-3 text-sm mb-1.5">
         <span>
-          {entry.rawName} <span className="text-cream/40">× {entry.occurrences}</span>
+          {entry.rawName} <span className="text-cream/40">{occurrencesLabel(entry.occurrences)}</span>
         </span>
         {entry.suggestedStaffArea && (
           <span className="text-xs text-cream/40">under {STAFF_AREA_LABELS[entry.suggestedStaffArea]}</span>
@@ -265,8 +265,8 @@ function ColorMappingRow({
   );
 }
 
-// A shape per reason (the palette is full): a padlock for a locked day, a cross for sick leave.
-function KeptIcon({ reason }: { reason: "LOCKED" | "SICK_LEAVE" }) {
+// A shape per reason (the palette is full): a padlock for a locked day, a cross for sick leave, a struck-through person for a deactivated employee.
+function KeptIcon({ reason }: { reason: "LOCKED" | "SICK_LEAVE" | "INACTIVE" }) {
   return (
     <svg viewBox="0 0 16 16" className="w-4 h-4 mt-0.5 shrink-0 text-amber-400" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
       {reason === "LOCKED" ? (
@@ -274,8 +274,13 @@ function KeptIcon({ reason }: { reason: "LOCKED" | "SICK_LEAVE" }) {
           <rect x="3.5" y="7" width="9" height="6.5" rx="1" />
           <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
         </>
-      ) : (
+      ) : reason === "SICK_LEAVE" ? (
         <path d="M6 2h4v4h4v4h-4v4H6v-4H2V6h4z" />
+      ) : (
+        <>
+          <circle cx="8" cy="5.5" r="2.5" />
+          <path d="M3 14c0-3 2.2-4.5 5-4.5s5 1.5 5 4.5M2.5 2.5l11 11" />
+        </>
       )}
     </svg>
   );
@@ -522,7 +527,7 @@ export default function RosterImportManager({ initialEmployees }: { initialEmplo
 
           {preview.replaceMonth && preview.kept.length > 0 && (
             <div className="bg-ink2/40 border border-amber-400/40 rounded-xl p-4">
-              <p className="eyebrow text-amber-400 mb-2">Kept (locked or sick leave) ({preview.kept.length})</p>
+              <p className="eyebrow text-amber-400 mb-2">Kept (locked, sick leave or deactivated) ({preview.kept.length})</p>
               <ul className="space-y-1 text-sm text-cream/70">
                 {preview.kept.map((k, i) => (
                   <li key={i} className="flex items-start gap-2">
