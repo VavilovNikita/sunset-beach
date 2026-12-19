@@ -28,6 +28,24 @@ const contentSecurityPolicy = [
 const nextConfig = {
   reactStrictMode: true,
   output: "standalone",
+  // Uploaded photos (room, menu) are requested as same-origin /api/uploads/... (lib/backend.ts
+  // resolveImageUrl) so the CSP's img-src 'self' holds. In production nginx sends /api/ to the
+  // backend before Next ever sees it, so this rewrite is only reached where nothing sits in front
+  // (the local stand, `npm run dev`/`next start`): it hands the path to the backend, server-side,
+  // so an internal hostname works. The pattern lets nothing through but /uploads/** : every segment
+  // is made of letters, digits, _ . - and may not start with a dot, so ".." (and its encoded forms,
+  // which Next decodes before matching) never matches. Medical certificates are not under /uploads
+  // on the backend at all and stay that way. BACKEND_API_URL is read when the config loads: set it
+  // at build time for `next start`.
+  async rewrites() {
+    const backend = process.env.BACKEND_API_URL ?? "http://localhost:8080/api";
+    return [
+      {
+        source: "/api/uploads/:path((?:(?!\\.)[A-Za-z0-9_.-]+/)*(?!\\.)[A-Za-z0-9_.-]+)",
+        destination: `${backend}/uploads/:path`,
+      },
+    ];
+  },
   async headers() {
     return [
       {

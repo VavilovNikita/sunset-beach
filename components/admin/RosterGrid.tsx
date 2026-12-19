@@ -415,7 +415,21 @@ export default function RosterGrid({
 
   function onChipPointerDown(e: React.PointerEvent<HTMLDivElement>, entry: RosterEntry) {
     notePointerType(e);
-    if (entry.locked) return;
+    if (entry.locked) {
+      // A locked shift does not drag (the server refuses it too). Say why when the press turns into a
+      // drag attempt - not on the press itself, which is also the first half of a click.
+      const start = { x: e.clientX, y: e.clientY };
+      const onUp = (up: PointerEvent) => {
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+        if (Math.hypot(up.clientX - start.x, up.clientY - start.y) > 8) {
+          setActionError("This shift is locked and can't be moved. Open it and press Unlock first.");
+        }
+      };
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
+      return;
+    }
     e.currentTarget.setPointerCapture(e.pointerId);
     setDragState({
       source: { entryId: entry.id, employeeUserId: entry.employeeUserId, date: entry.date },
@@ -1158,16 +1172,16 @@ export default function RosterGrid({
               <p className="text-cream">
                 {swapConfirm.employeeAName}
                 <span className="text-cream/40"> · </span>
-                {swapConfirm.dateA} · {swapConfirm.shiftCodeA}
+                {formatDate(swapConfirm.dateA)} · {swapConfirm.shiftCodeA}
                 <span className="text-cream/40"> → </span>
-                {swapConfirm.dateB} · {swapConfirm.shiftCodeB}
+                {formatDate(swapConfirm.dateB)} · {swapConfirm.shiftCodeB}
               </p>
               <p className="text-cream">
                 {swapConfirm.employeeBName}
                 <span className="text-cream/40"> · </span>
-                {swapConfirm.dateB} · {swapConfirm.shiftCodeB}
+                {formatDate(swapConfirm.dateB)} · {swapConfirm.shiftCodeB}
                 <span className="text-cream/40"> → </span>
-                {swapConfirm.dateA} · {swapConfirm.shiftCodeA}
+                {formatDate(swapConfirm.dateA)} · {swapConfirm.shiftCodeA}
               </p>
             </div>
 

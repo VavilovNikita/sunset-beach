@@ -14,9 +14,8 @@ export const BACKEND_URL = process.env.BACKEND_API_URL ?? "http://localhost:8080
 // request to a cross-origin PUBLIC_BACKEND_URL outright, which is exactly
 // what broke the guest booking form (see PUBLIC_PROXY_URL below, and
 // app/api/public-proxy/[...path]/route.ts's comment for the full story).
-// img-src is 'self' too, so this <img> case has the same CSP exposure —
-// left as-is since only PUBLIC_PROXY_URL's callers were in scope for that
-// fix, but it means sunset still needs to be browser-reachable for photos.
+// img-src is 'self' too: uploaded photos therefore no longer use this URL at all -
+// resolveImageUrl returns a same-origin /api/uploads/... path (see below).
 export const PUBLIC_BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_API_URL ?? BACKEND_URL;
 
 // Client Components that need to make an *authenticated* write/read against
@@ -54,9 +53,12 @@ export class BackendError extends Error {
 // Room.images mixes two kinds of paths: statically-bundled seed photos
 // (`/images/rooms/...`, served by this Next.js app's own /public folder) and
 // staff-uploaded photos (`/uploads/rooms/{id}/...`, served by the Java app).
-// Only the latter needs to be pointed at the backend origin. `path` is
+// Only the latter needs the /api prefix that routes it to the backend. `path` is
 // undefined whenever a room has no images yet (Room.images: []).
 export function resolveImageUrl(path: string | undefined) {
   if (!path) return path;
-  return path.startsWith("/uploads/") ? `${PUBLIC_BACKEND_URL}${path}` : path;
+  // Same origin, always: the CSP's img-src is 'self', and a cross-origin backend URL (the local stand's
+  // http://localhost:8080/api) made the browser block every uploaded photo. In production nginx
+  // answers /api/ itself; elsewhere next.config.js rewrites /api/uploads/** to the backend.
+  return path.startsWith("/uploads/") ? `/api${path}` : path;
 }

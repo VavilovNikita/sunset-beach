@@ -41,6 +41,13 @@ export default function FolioPaymentPanel({
   // Held from the click until the refreshed page has arrived, so a double click cannot send one payment twice.
   const sending = useRef(false);
   const [error, setError] = useState<string | null>(null);
+  // A refusal is about the balance it was refused against: when the page's balance or payments move
+  // (this form's own success, a mark-paid, a relocation, another desk), the refusal is out of date.
+  const [errorFor, setErrorFor] = useState(`${outstanding}|${payments.length}`);
+  if (errorFor !== `${outstanding}|${payments.length}`) {
+    setErrorFor(`${outstanding}|${payments.length}`);
+    if (error) setError(null);
+  }
 
   const moneyBlocked = moneyProblem([amount]);
 
@@ -57,6 +64,7 @@ export default function FolioPaymentPanel({
       setError(result.error);
       return;
     }
+    setError(null);
     setBox(afterFolioPayment(current));
     startRefresh(() => {
       router.refresh();
@@ -86,7 +94,10 @@ export default function FolioPaymentPanel({
             <MoneyField
               required
               value={amount}
-              onValueChange={(v) => setBox(typeFolioAmount(current, v))}
+              onValueChange={(v) => {
+                setError(null);
+                setBox(typeFolioAmount(current, v));
+              }}
               className="w-28 bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
             />
           </div>
@@ -94,7 +105,10 @@ export default function FolioPaymentPanel({
             <label className="eyebrow text-cream/50 block mb-1 text-[0.65rem]">Method</label>
             <select
               value={method}
-              onChange={(e) => setMethod(e.target.value as FolioPaymentMethod)}
+              onChange={(e) => {
+                setError(null);
+                setMethod(e.target.value as FolioPaymentMethod);
+              }}
               className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
             >
               {METHODS.map((m) => (
@@ -114,7 +128,7 @@ export default function FolioPaymentPanel({
         </form>
       )}
       {moneyBlocked && owed > 0 && <p className="text-sm text-coral" role="alert">{moneyBlocked}</p>}
-      {error && <p className="text-sm text-coral">{error}</p>}
+      {error && <p className="text-sm text-coral" role="alert">{error}</p>}
     </div>
   );
 }
