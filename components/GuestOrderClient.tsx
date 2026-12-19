@@ -9,6 +9,7 @@ import { addToCart, cartItemCount, cartToItems, removeFromCart, removeOneFromCar
 import type { MenuItem } from "@/lib/posTypes";
 import type { GuestOrderView } from "@/lib/guestOrderTypes";
 import { formatBaht } from "@/lib/money";
+import MenuThumb from "@/components/MenuThumb";
 
 const STATUS_LABELS: Record<GuestOrderView["status"], string> = {
   OPEN: "Open",
@@ -250,10 +251,13 @@ export default function GuestOrderClient({ orderId, token }: { orderId: string; 
                 type="button"
                 disabled={sending}
                 onClick={() => setCart((c) => addToCart(c, item.id))}
-                className="rounded-xl bg-ink2 border border-cream/10 active:bg-sea/15 active:border-sea/40 transition-colors min-h-[44px] px-3 py-2.5 text-left disabled:opacity-50"
+                className="rounded-xl bg-ink2 border border-cream/10 active:bg-sea/15 active:border-sea/40 transition-colors min-h-[44px] px-3 py-2.5 text-left disabled:opacity-50 flex items-center gap-2.5"
               >
-                <p className="text-cream text-sm leading-snug">{item.name}</p>
-                <p className="text-cream/50 text-xs mt-0.5">{formatBaht(item.price)}</p>
+                <MenuThumb imagePath={item.imagePath} alt="" className="w-10 h-10" sizes="40px" />
+                <div className="min-w-0">
+                  <p className="text-cream text-sm leading-snug">{item.name}</p>
+                  <p className="text-cream/50 text-xs mt-0.5">{formatBaht(item.price)}</p>
+                </div>
               </button>
             ))}
             {visibleMenuItems.length === 0 && <p className="col-span-2 text-cream/50 text-sm py-2">No items in this category.</p>}

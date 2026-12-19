@@ -7,6 +7,7 @@ import type { MenuItem } from "@/lib/posTypes";
 import type { GuestOrderView } from "@/lib/guestOrderTypes";
 import type { GuestBooking } from "@/lib/guestSession";
 import { formatBaht } from "@/lib/money";
+import MenuThumb from "@/components/MenuThumb";
 
 const STATUS_LABELS: Record<GuestOrderView["status"], string> = {
   OPEN: "Open",
@@ -164,10 +165,13 @@ export default function GuestRoomServiceClient({ bookings }: { bookings: GuestBo
             type="button"
             disabled={addingId === item.id}
             onClick={() => handleAdd(item)}
-            className="rounded-xl bg-ink2 border border-cream/10 active:bg-sea/15 active:border-sea/40 transition-colors px-3 py-2.5 text-left disabled:opacity-50"
+            className="rounded-xl bg-ink2 border border-cream/10 active:bg-sea/15 active:border-sea/40 transition-colors px-3 py-2.5 text-left disabled:opacity-50 flex items-center gap-2.5"
           >
-            <p className="text-cream text-sm leading-snug">{item.name}</p>
-            <p className="text-cream/50 text-xs mt-0.5">{addingId === item.id ? "Adding…" : `${formatBaht(item.price)}`}</p>
+            <MenuThumb imagePath={item.imagePath} alt="" className="w-10 h-10" sizes="40px" />
+            <div className="min-w-0">
+              <p className="text-cream text-sm leading-snug">{item.name}</p>
+              <p className="text-cream/50 text-xs mt-0.5">{addingId === item.id ? "Adding…" : `${formatBaht(item.price)}`}</p>
+            </div>
           </button>
         ))}
         {menu && visibleMenuItems.length === 0 && <p className="col-span-2 text-cream/50 text-sm py-2">No items in this category.</p>}

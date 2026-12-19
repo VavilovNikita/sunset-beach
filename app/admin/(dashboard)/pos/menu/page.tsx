@@ -7,6 +7,8 @@ import DeleteButton from "@/components/admin/DeleteButton";
 import { filterMenuByName, menuCategoryTabs, resolveSelectedCategory } from "@/lib/menuCategories";
 import type { MenuItem } from "@/lib/posTypes";
 import { formatBaht } from "@/lib/money";
+import MenuThumb from "@/components/MenuThumb";
+import MenuGuestQr from "@/components/admin/MenuGuestQr";
 
 export default async function AdminMenuPage({ searchParams }: { searchParams: { category?: string; q?: string } }) {
   const [user, allItems] = await Promise.all([
@@ -44,6 +46,8 @@ export default async function AdminMenuPage({ searchParams }: { searchParams: { 
           </Link>
         )}
       </div>
+
+      {canManage && <MenuGuestQr />}
 
       <form method="get" className="flex flex-wrap items-center gap-3 mb-5" role="search">
         <input
@@ -95,6 +99,7 @@ export default async function AdminMenuPage({ searchParams }: { searchParams: { 
             key={item.id}
             className="flex items-center gap-4 bg-ink2/40 border border-cream/10 rounded-xl p-4"
           >
+            <MenuThumb imagePath={item.imagePath} alt={item.name} variant="admin" className="w-14 h-14" sizes="56px" />
             <div className="flex-1 min-w-0">
               <p className="font-display text-lg truncate">{item.name}</p>
               <p className="text-sm text-cream/60">

@@ -11,6 +11,7 @@ const links = [
   { href: "/", label: "Hotel" },
   { href: "/rooms", label: "Rooms & Villas" },
   { href: "/restaurant", label: "Restaurant" },
+  { href: "/menu", label: "Menu" },
   { href: "/spa", label: "Spa" },
   { href: "/weddings", label: "Weddings & Events" },
   { href: "/contact", label: "Contact" },

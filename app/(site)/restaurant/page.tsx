@@ -1,5 +1,6 @@
 import BookingBar from "@/components/BookingBar";
 import Horizon from "@/components/Horizon";
+import Link from "next/link";
 import ArtBlock from "@/components/ArtBlock";
 
 export const metadata = { title: "Restaurant — The Sunset Beach Resort & Spa" };
@@ -22,6 +23,12 @@ export default function RestaurantPage() {
             Lilavadee Bar for a drink and a bite to eat, or drop into L&rsquo;Ananas for a meal —
             or let us arrange a private dinner for two on the beach.
           </p>
+          <Link
+            href="/menu"
+            className="mt-6 inline-block rounded-full bg-coral hover:bg-coraldeep transition-colors px-6 py-3 text-sm font-medium"
+          >
+            See the menu
+          </Link>
           <div className="mt-8 grid sm:grid-cols-3 gap-4">
             <ArtBlock src="/images/restaurants-bar/01.jpg" alt="L'Ananas Restaurant & Bar" tone="warm" />
             <ArtBlock src="/images/restaurants-bar/02.jpg" alt="L'Ananas Restaurant & Bar" tone="deep" />

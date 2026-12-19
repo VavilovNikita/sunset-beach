@@ -4,6 +4,7 @@ import { menuCategoryTabs } from "@/lib/menuCategories";
 import { BackendError } from "@/lib/backend";
 import { requireRoleAtLeast } from "@/lib/rbac";
 import MenuItemForm from "@/components/admin/pos/MenuItemForm";
+import MenuItemPhoto from "@/components/admin/MenuItemPhoto";
 import type { MenuItem } from "@/lib/posTypes";
 
 export default async function EditMenuItemPage({ params }: { params: { id: string } }) {
@@ -42,6 +43,7 @@ export default async function EditMenuItemPage({ params }: { params: { id: strin
           isAvailable: item.isAvailable,
         }}
       />
+      <MenuItemPhoto key={item.imagePath ?? "none"} item={item} />
     </div>
   );
 }

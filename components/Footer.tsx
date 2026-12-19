@@ -2,6 +2,7 @@ import Link from "next/link";
 
 const links = [
   { href: "/about", label: "About Us" },
+  { href: "/menu", label: "Menu" },
   { href: "/terms", label: "Terms & Conditions" },
   { href: "/privacy", label: "Privacy & Policies" },
   { href: "/koh-samui", label: "Koh Samui" },

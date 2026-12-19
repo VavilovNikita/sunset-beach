@@ -29,6 +29,12 @@ export type MenuItem = {
   // Minutes a scheduled treatment takes - null for every ordinary food/drink item. Frozen onto
   // SpaAppointment.durationMinutes at creation, not read live afterward - see that field.
   durationMinutes: number | null;
+  // The item's photo (/uploads/menu/{id}/...) and where it comes from. Absent - not null - when there is none;
+  // a photo of the hotel's own has no credit/licence/source.
+  imagePath?: string | null;
+  imageCredit?: string | null;
+  imageLicense?: string | null;
+  imageSourceUrl?: string | null;
   createdAt: string;
 };
 
