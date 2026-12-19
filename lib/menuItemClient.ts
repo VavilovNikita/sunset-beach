@@ -12,7 +12,7 @@ export type MenuItemInput = {
   durationMinutes: null;
 };
 
-export type SaveMenuItemResult = { ok: true; item: MenuItem } | { ok: false; error: string };
+type SaveMenuItemResult = { ok: true; item: MenuItem } | { ok: false; error: string };
 
 export async function createMenuItem(input: MenuItemInput): Promise<SaveMenuItemResult> {
   const result = await adminRequest<MenuItem>("/menu", adminJsonInit("POST", input), "Something went wrong.");

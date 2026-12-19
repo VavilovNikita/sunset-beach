@@ -109,7 +109,7 @@ export type SettingsForm = {
   manualUpdatesEnabled: boolean;
 };
 
-export type SettingsField = keyof SettingsForm | "form";
+type SettingsField = keyof SettingsForm | "form";
 export type SettingsFieldErrors = Partial<Record<SettingsField, string>>;
 
 export function toSettingsForm(s: NotificationSettings): SettingsForm {
@@ -148,7 +148,7 @@ function lateGraceError(minGrace: number): string {
   return `A whole number of minutes from ${minGrace} to 240 - the attendance terminal is read every ${minGrace} minutes.`;
 }
 
-export type SettingsValidation = { ok: true; input: NotificationSettingsUpdateInput } | { ok: false; errors: SettingsFieldErrors };
+type SettingsValidation = { ok: true; input: NotificationSettingsUpdateInput } | { ok: false; errors: SettingsFieldErrors };
 
 // Every rule the server enforces on PUT /settings/notifications, each message under its own control.
 // minGrace is the server's floor for the late grace (the terminal's poll interval).

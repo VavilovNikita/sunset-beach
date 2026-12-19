@@ -7,7 +7,7 @@
 import { adminRequest } from "@/lib/adminFetch";
 import type { Booking } from "@/lib/types";
 
-export type GuestLinkResult = { ok: true; booking: Booking } | { ok: false; error: string };
+type GuestLinkResult = { ok: true; booking: Booking } | { ok: false; error: string };
 
 export async function assignBookingGuest(bookingId: string, guestId: string | null): Promise<GuestLinkResult> {
   const result = await adminRequest<Booking>(

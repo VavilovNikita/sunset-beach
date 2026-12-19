@@ -21,7 +21,7 @@ export type StaffBookingFormFields = {
   children: string;
 };
 
-export type StaffBookingFormField = keyof StaffBookingFormFields;
+type StaffBookingFormField = keyof StaffBookingFormFields;
 export type StaffBookingFormErrors = Partial<Record<StaffBookingFormField, string>>;
 
 // Not a full RFC 5322 check - the server's @Email has the last word. This only catches the

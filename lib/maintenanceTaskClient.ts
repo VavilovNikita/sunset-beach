@@ -7,9 +7,9 @@ import { ADMIN_API_URL } from "@/lib/backend";
 import { extractApiError } from "@/lib/apiError";
 import type { MaintenanceTask, MaintenanceTaskBlockResult, MaintenanceTaskStatus, RoomUnitBlockInput } from "@/lib/types";
 
-export type CreateMaintenanceTaskResult = { ok: true; task: MaintenanceTask } | { ok: false; error: string };
-export type AddMaintenanceTaskBlockResult = { ok: true; result: MaintenanceTaskBlockResult } | { ok: false; error: string };
-export type UpdateMaintenanceTaskStatusResult = { ok: true; task: MaintenanceTask } | { ok: false; error: string };
+type CreateMaintenanceTaskResult = { ok: true; task: MaintenanceTask } | { ok: false; error: string };
+type AddMaintenanceTaskBlockResult = { ok: true; result: MaintenanceTaskBlockResult } | { ok: false; error: string };
+type UpdateMaintenanceTaskStatusResult = { ok: true; task: MaintenanceTask } | { ok: false; error: string };
 
 // Photos are optional (zero or more) - not every problem is photographable.
 export async function createMaintenanceTask(

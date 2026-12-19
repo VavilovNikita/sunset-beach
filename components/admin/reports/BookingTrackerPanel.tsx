@@ -21,7 +21,6 @@ import {
   validateTrackerParams,
   type NotesForm,
   type TargetsForm,
-  type TrackerParams,
 } from "@/lib/bookingTracker";
 import { downloadTrackerExport, saveMonthTargets, saveSnapshotNotes } from "@/lib/bookingTrackerClient";
 import { BOOKING_CHANNEL_LABELS } from "@/lib/bookingChannel";

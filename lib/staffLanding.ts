@@ -18,7 +18,7 @@ const FUNCTION_LANDING: { fn: JobFunction; href: string }[] = [
   { fn: "HR", href: "/admin/shift-requests" },
 ];
 
-export const DEFAULT_LANDING = "/admin";
+const DEFAULT_LANDING = "/admin";
 
 export function staffLanding(role: string | null | undefined, functions: readonly string[] | null | undefined): string {
   const roleLanding = role ? ROLE_LANDING[role as Role] : undefined;

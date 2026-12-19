@@ -3,7 +3,7 @@
 // goes through the two client calls that announce it here, and one notice on the admin layout shows it - the picker
 // itself is usually gone once the screen refreshes.
 
-export const ROOM_MOVE_NOTE_EVENT = "sunset:room-move-note";
+const ROOM_MOVE_NOTE_EVENT = "sunset:room-move-note";
 
 /** Passes the server's sentence on, if the response carried one. */
 export function announceRoomMove(

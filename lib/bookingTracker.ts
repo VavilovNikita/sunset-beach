@@ -10,12 +10,12 @@ import type {
 // bookingTracker.test.ts. Nothing here computes a money figure - every amount, share and total is the server's and is
 // only formatted. The one number turned into a position is a chart's scale, which is drawing, not accounting.
 
-export const MAX_TRACKER_MONTHS = 12;
+const MAX_TRACKER_MONTHS = 12;
 
 const MONTH_KEY = /^(\d{4})-(0[1-9]|1[0-2])$/;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-export function isMonthKey(value: string | undefined | null): value is string {
+function isMonthKey(value: string | undefined | null): value is string {
   return !!value && MONTH_KEY.test(value);
 }
 
@@ -47,21 +47,10 @@ export function monthLabel(key: string): string {
   return m ? `${MONTHS[Number(m[2]) - 1]} ${m[1]}` : key;
 }
 
-// The hotel's season is November to April. The one that contains today, or - May to October, when none does - the
-// one that starts next. The server applies the same rule when no range is sent; this is for the form to start from and
-// for "Current season" to link to. today is the hotel-local date key (hotelDateKey), passed in so this stays pure.
-export function defaultSeason(today: string): { from: string; to: string } {
-  const year = Number(today.slice(0, 4));
-  const month = Number(today.slice(5, 7));
-  const startYear = month <= 4 ? year - 1 : year;
-  const from = `${String(startYear).padStart(4, "0")}-11`;
-  return { from, to: addMonths(from, 5) };
-}
-
 // What the address carries. Absent means "not chosen": the server's default season (and every month) applies.
 export type TrackerParams = { fromMonth?: string; toMonth?: string; stayMonth?: string };
 
-export type TrackerParamsResult = { ok: true; params: TrackerParams } | { ok: false; error: string };
+type TrackerParamsResult = { ok: true; params: TrackerParams } | { ok: false; error: string };
 
 // One check for the form and the address. A range needs both ends, in order, at most 12 months; the stay month must lie
 // inside it. Nothing at all is the default and is fine.
@@ -116,7 +105,7 @@ export function targetsFormFrom(month: Pick<BookingTrackerMonth, "targetRoomNigh
   };
 }
 
-export type TargetsParse =
+type TargetsParse =
   | { ok: true; input: BookingTrackerMonthTargetsInput }
   | { ok: false; errors: Partial<Record<keyof TargetsForm, string>> };
 
@@ -241,7 +230,7 @@ export function axisTicks(top: number, count = 4): number[] {
   return Array.from({ length: count + 1 }, (_, i) => (top * i) / count);
 }
 
-export type BarShape = { x: number; y: number; width: number; height: number };
+type BarShape = { x: number; y: number; width: number; height: number };
 
 // One column per value, evenly spaced, the first at the left; heights scale to niceMax over the plot area.
 export function barLayout(values: Array<number | string>, box: ChartBox = DEFAULT_CHART_BOX): { top: number; bars: BarShape[] } {
@@ -260,7 +249,7 @@ export function barLayout(values: Array<number | string>, box: ChartBox = DEFAUL
   };
 }
 
-export type LinePoint = { x: number; y: number };
+type LinePoint = { x: number; y: number };
 
 // One point per value, spread across the plot width (a single value sits in the middle).
 export function lineLayout(values: Array<number | string>, box: ChartBox = DEFAULT_CHART_BOX): { top: number; points: LinePoint[] } {

@@ -6,7 +6,6 @@ import {
   isFutureRangeInverted,
   parseFutureRange,
   parseFutureStatuses,
-  toggleFutureStatus,
 } from "@/lib/futureBookings";
 
 describe("future bookings statuses", () => {
@@ -17,11 +16,6 @@ describe("future bookings statuses", () => {
   it("reads a comma list and repeated values, in the server's order", () => {
     expect(parseFutureStatuses("PAID,NEW")).toEqual(["NEW", "PAID"]);
     expect(parseFutureStatuses(["CONFIRMED", "PAID"])).toEqual(["CONFIRMED", "PAID"]);
-  });
-  it("never lets the last status be switched off", () => {
-    expect(toggleFutureStatus(["NEW", "CONFIRMED", "PAID"], "PAID")).toEqual(["NEW", "CONFIRMED"]);
-    expect(toggleFutureStatus(["CONFIRMED"], "CONFIRMED")).toEqual(["CONFIRMED"]);
-    expect(toggleFutureStatus(["CONFIRMED"], "NEW")).toEqual(["NEW", "CONFIRMED"]);
   });
   it("puts a status list in the address only when it narrows", () => {
     expect(futureStatusesParam(["NEW", "CONFIRMED", "PAID"])).toBeUndefined();

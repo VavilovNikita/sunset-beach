@@ -7,7 +7,7 @@ import type { BreakfastRate } from "@/lib/types";
 export const BREAKFAST_RATES: BreakfastRate[] = [250, 350];
 
 // Typed as strings (an emptied field is "", i.e. none).
-export type BreakfastForm = { guests: string; rate: string };
+type BreakfastForm = { guests: string; rate: string };
 
 export function breakfastFormFrom(b: { breakfastGuests?: number | null; breakfastRate?: BreakfastRate | null }): BreakfastForm {
   return {
@@ -16,7 +16,7 @@ export function breakfastFormFrom(b: { breakfastGuests?: number | null; breakfas
   };
 }
 
-export type BreakfastParse =
+type BreakfastParse =
   | { ok: true; breakfastGuests: number | null; breakfastRate: BreakfastRate | null }
   | { ok: false; error: string };
 

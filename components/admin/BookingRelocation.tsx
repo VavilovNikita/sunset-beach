@@ -41,7 +41,7 @@ import { listenForMoveFirst } from "@/lib/moveFirst";
 /** A room (and unit) already chosen elsewhere - the calendar drop - so the pickers are not shown. */
 export type RelocationPreset = { effectiveDate: string; roomId: string; roomUnitId: string; roomUnitLabel: string };
 
-export function RelocationPanel({
+function RelocationPanel({
   booking,
   canManage,
   preset,

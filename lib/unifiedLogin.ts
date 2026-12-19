@@ -2,7 +2,7 @@ import { extractApiError } from "@/lib/apiError";
 import { staffLanding } from "@/lib/staffLanding";
 import { safeCallbackUrl } from "@/lib/loginRedirect";
 
-export type StaffLoginOutcome =
+type StaffLoginOutcome =
   | { action: "redirect-admin"; destination: string }
   | { action: "try-guest" }
   | { action: "error"; message: string };
@@ -29,7 +29,7 @@ export function decideAfterStaffLogin(ok: boolean, status: number, body: unknown
   return { action: "error", message: extractApiError(body, "Something went wrong. Please try again.") };
 }
 
-export type GuestLoginOutcome =
+type GuestLoginOutcome =
   | { action: "redirect-guest" }
   | { action: "unverified"; message: string }
   | { action: "error"; message: string };

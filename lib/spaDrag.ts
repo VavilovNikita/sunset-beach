@@ -40,7 +40,7 @@ export function spaDragBlock(appointment: Pick<SpaAppointment, "status" | "guest
   }
 }
 
-export type SpaDropMiss =
+type SpaDropMiss =
   | { kind: "outside" }
   | { kind: "interrupted" }
   | { kind: "occupied"; otherGuestName: string }
@@ -60,7 +60,7 @@ export function spaDropMessage(miss: SpaDropMiss, guestName: string): string {
   }
 }
 
-export type SpaDrop<T> =
+type SpaDrop<T> =
   // Released where it started: nothing to ask and nothing to say.
   | { kind: "stay" }
   | { kind: "move"; cell: SpaCell }

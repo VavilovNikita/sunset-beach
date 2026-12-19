@@ -32,7 +32,7 @@ export async function load<T>(path: string): Promise<Loaded<T>> {
   }
 }
 
-export function SectionHeader({ title, hint }: { title: string; hint: string }) {
+function SectionHeader({ title, hint }: { title: string; hint: string }) {
   return (
     <>
       <h2 className="font-display italic text-xl mb-1">{title}</h2>

@@ -4,7 +4,7 @@
 import type { OccupancyStatus, RelocationQuote, RelocationRateMode } from "@/lib/types";
 import { formatBaht } from "@/lib/money";
 
-export type RateChoice = {
+type RateChoice = {
   mode: RelocationRateMode;
   /** Whole booking's total under this rate, from the server. */
   total: string;
@@ -45,7 +45,7 @@ export function figuresFor(quote: RelocationQuote, mode: RelocationRateMode | un
   return { total: quote.keepRateTotalPrice, difference: quote.keepRatePriceDifference };
 }
 
-export type DifferenceText = { text: string; tone: "up" | "down" | "none" };
+type DifferenceText = { text: string; tone: "up" | "down" | "none" };
 
 /** "+฿1,200" / "−฿500" / "No change" from the server's signed decimal string. Formatting only. */
 export function describeDifference(difference: string): DifferenceText {
@@ -67,7 +67,7 @@ export function relocationNeedsUnit(occupancy: OccupancyStatus, effectiveDate: s
 
 // --- A bar dropped on another room's row ------------------------------------------------------
 
-export type RoomDropIntent =
+type RoomDropIntent =
   | { kind: "relocate"; effectiveDate: string } // open the room-move dialog from this night
   | { kind: "schedule" } // the ordinary quote-then-confirm schedule change (same type, nobody in the room)
   | { kind: "segment-unit" } // a segment of an already-relocated stay, same type, nobody in the room

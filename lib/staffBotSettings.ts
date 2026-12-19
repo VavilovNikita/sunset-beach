@@ -23,7 +23,7 @@ export type BotToggleKey = Exclude<keyof StaffBotSettingsUpdateInput, BotNumberK
 
 export type BotSettingsForm = { [K in BotToggleKey]: boolean } & { [K in BotNumberKey]: string } & { [K in BotTimeKey]: string };
 
-export type BotSettingsField = keyof BotSettingsForm | "form";
+type BotSettingsField = keyof BotSettingsForm | "form";
 export type BotSettingsFieldErrors = Partial<Record<BotSettingsField, string>>;
 
 // The ranges are the server's (openapi: StaffBotSettings).
@@ -190,7 +190,7 @@ export function toBotSettingsForm(s: StaffBotSettings): BotSettingsForm {
   return form as BotSettingsForm;
 }
 
-export type BotSettingsValidation = { ok: true; input: StaffBotSettingsUpdateInput } | { ok: false; errors: BotSettingsFieldErrors };
+type BotSettingsValidation = { ok: true; input: StaffBotSettingsUpdateInput } | { ok: false; errors: BotSettingsFieldErrors };
 
 // Every rule the server enforces on PUT /settings/staff-bot, each message under its own control.
 export function validateBotSettingsForm(form: BotSettingsForm): BotSettingsValidation {
@@ -231,11 +231,6 @@ export function dirtyBotSettingsFields(form: BotSettingsForm, saved: StaffBotSet
     }
   }
   return changed;
-}
-
-// So Save is enabled by a real change only.
-export function botSettingsFormDirty(form: BotSettingsForm, saved: StaffBotSettings): boolean {
-  return dirtyBotSettingsFields(form, saved).length > 0;
 }
 
 const FIELDS: BotSettingsField[] = [...BOT_NUMBER_FIELDS.map((f) => f.key as BotSettingsField), ...BOT_TIME_FIELDS.map((t) => t.key as BotSettingsField)];

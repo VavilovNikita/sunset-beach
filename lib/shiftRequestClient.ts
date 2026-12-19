@@ -27,14 +27,6 @@ export function decideShiftRequest(id: string, input: ShiftChangeDecisionInput):
   );
 }
 
-export function cancelShiftRequest(id: string): Promise<AdminResult<ShiftChangeRequest>> {
-  return adminRequest<ShiftChangeRequest>(`/shift-change-requests/${encodeURIComponent(id)}/cancel`, adminJsonInit("POST"), "Could not withdraw the request.");
-}
-
-export function fetchShiftRequestDeciders(): Promise<AdminResult<ShiftRequestDeciders>> {
-  return adminRequest<ShiftRequestDeciders>("/shift-change-requests/deciders", undefined, "Could not load who decides.");
-}
-
 export function saveHrVacation(input: HrVacationInput): Promise<AdminResult<ShiftRequestDeciders>> {
   return adminRequest<ShiftRequestDeciders>("/shift-change-requests/hr-vacation", adminJsonInit("PUT", input), "Could not save the leave.");
 }

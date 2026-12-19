@@ -16,7 +16,7 @@ function toHHMM(minutes: number): string {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
-export type SpaClash = { appointmentId: string; guestName: string; from: string; to: string };
+type SpaClash = { appointmentId: string; guestName: string; from: string; to: string };
 
 type Occupant = Pick<SpaAppointment, "id" | "guestName" | "startTime" | "durationMinutes" | "status">;
 

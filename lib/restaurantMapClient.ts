@@ -4,7 +4,7 @@
 import { adminRequest } from "@/lib/adminFetch";
 import type { RestaurantMap } from "@/lib/posTypes";
 
-export type RestaurantMapResult = { ok: true; map: RestaurantMap } | { ok: false; error: string };
+type RestaurantMapResult = { ok: true; map: RestaurantMap } | { ok: false; error: string };
 
 export async function getRestaurantMap(): Promise<RestaurantMapResult> {
   const result = await adminRequest<RestaurantMap>("/restaurant-map", undefined, "Could not load the restaurant map.");

@@ -2,8 +2,8 @@
 import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
 import type { Printer, PrinterInput, PrintJob } from "@/lib/posTypes";
 
-export type SavePrinterResult = { ok: true; printer: Printer } | { ok: false; error: string };
-export type TestPrintResult = { ok: true; job: PrintJob } | { ok: false; error: string };
+type SavePrinterResult = { ok: true; printer: Printer } | { ok: false; error: string };
+type TestPrintResult = { ok: true; job: PrintJob } | { ok: false; error: string };
 
 export async function createPrinter(input: PrinterInput): Promise<SavePrinterResult> {
   const result = await adminRequest<Printer>("/printers", adminJsonInit("POST", input), "Could not create printer.");

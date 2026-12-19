@@ -17,7 +17,6 @@ import {
   vacationChanged,
   vacationFormError,
   vacationInput,
-  waitingCount,
 } from "./shiftRequests";
 import type { ShiftChangeRequest, ShiftRequestDeciders } from "./types";
 
@@ -115,9 +114,6 @@ describe("what a request says", () => {
     expect(requestStatusClass("CANCELLED")).toContain("cream");
   });
 
-  it("counts the waiting ones", () => {
-    expect(waitingCount([request(), request({ status: "APPROVED" }), request({ status: "PENDING" })])).toBe(2);
-  });
 });
 
 describe("filters", () => {

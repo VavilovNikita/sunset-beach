@@ -2,13 +2,11 @@ import { describe, expect, it } from "vitest";
 import { dateOnlyUTC, toDateKey } from "./bookings";
 import {
   buildDayColumns,
-  isSameUTCDate,
   columnSpan,
   mergeBlocksByUnit,
   assignLanes,
   fitDayWidth,
   layoutRow,
-  groupBookingsByUnit,
   resolveEdgeDragTarget,
 } from "./calendarLayout";
 import type { RoomUnitBlock, CalendarBooking } from "./types";
@@ -56,16 +54,6 @@ describe("buildDayColumns", () => {
   it("spans a month boundary", () => {
     const days = buildDayColumns("2026-01-30", "2026-02-02");
     expect(days.map(toDateKey)).toEqual(["2026-01-30", "2026-01-31", "2026-02-01"]);
-  });
-});
-
-describe("isSameUTCDate", () => {
-  it("is true for the same calendar day", () => {
-    expect(isSameUTCDate(dateOnlyUTC("2026-06-10"), dateOnlyUTC("2026-06-10"))).toBe(true);
-  });
-
-  it("is false for different days", () => {
-    expect(isSameUTCDate(dateOnlyUTC("2026-06-10"), dateOnlyUTC("2026-06-11"))).toBe(false);
   });
 });
 
@@ -363,19 +351,3 @@ describe("resolveEdgeDragTarget", () => {
   });
 });
 
-describe("groupBookingsByUnit", () => {
-  it("groups bookings by their roomUnitId", () => {
-    const result = groupBookingsByUnit([
-      booking({ bookingId: "b1", roomUnitId: "unit-1" }),
-      booking({ bookingId: "b2", roomUnitId: "unit-1" }),
-      booking({ bookingId: "b3", roomUnitId: "unit-2" }),
-    ]);
-    expect(result.get("unit-1")).toHaveLength(2);
-    expect(result.get("unit-2")).toHaveLength(1);
-  });
-
-  it("buckets a booking with no assigned unit under the empty-string key", () => {
-    const result = groupBookingsByUnit([booking({ bookingId: "b1", roomUnitId: null })]);
-    expect(result.get("")).toHaveLength(1);
-  });
-});

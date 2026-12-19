@@ -2,7 +2,7 @@
 // most two decimals, 0 to 99.99 - the same limits the server enforces on PUT /settings/vat and /settings/service-charge.
 // Typed as text and sent as a number; the server answers with its own two-decimal string. Pure, tested in taxRates.test.ts.
 
-export type RateParse = { ok: true; rate: number } | { ok: false; error: string };
+type RateParse = { ok: true; rate: number } | { ok: false; error: string };
 
 export function parseRate(text: string, label: string): RateParse {
   const t = text.trim().replace(",", ".");

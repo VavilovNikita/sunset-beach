@@ -17,6 +17,6 @@ export async function getRoomQuote(roomId: string, checkIn: string, checkOut: st
 }
 
 // See lib/clientIp.ts for where the address comes from and why only X-Real-IP is trusted.
-export async function clientIpHeaders(): Promise<Record<string, string>> {
+async function clientIpHeaders(): Promise<Record<string, string>> {
   return forwardedIpHeaders(await headers());
 }

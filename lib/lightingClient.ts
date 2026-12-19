@@ -15,7 +15,7 @@ import type {
   LightingStateInput,
 } from "@/lib/types";
 
-export type LightingResult<T> = { ok: true; data: T } | { ok: false; error: string; status: number; body?: unknown };
+type LightingResult<T> = { ok: true; data: T } | { ok: false; error: string; status: number; body?: unknown };
 
 async function call<T>(path: string, init: RequestInit | undefined, fallback: string): Promise<LightingResult<T>> {
   const result = await adminRequest<T>(path, init, fallback);

@@ -3,7 +3,6 @@ import {
   addMonths,
   axisTicks,
   barLayout,
-  defaultSeason,
   DEFAULT_CHART_BOX,
   lineLayout,
   monthLabel,
@@ -22,19 +21,6 @@ import {
   trackerQuery,
   validateTrackerParams,
 } from "./bookingTracker";
-
-describe("defaultSeason", () => {
-  it("is the November-April season that contains today", () => {
-    expect(defaultSeason("2026-11-18")).toEqual({ from: "2026-11", to: "2027-04" });
-    expect(defaultSeason("2026-12-31")).toEqual({ from: "2026-11", to: "2027-04" });
-    expect(defaultSeason("2027-01-01")).toEqual({ from: "2026-11", to: "2027-04" });
-    expect(defaultSeason("2027-04-30")).toEqual({ from: "2026-11", to: "2027-04" });
-  });
-  it("is the coming season from May to October", () => {
-    expect(defaultSeason("2027-05-01")).toEqual({ from: "2027-11", to: "2028-04" });
-    expect(defaultSeason("2027-10-31")).toEqual({ from: "2027-11", to: "2028-04" });
-  });
-});
 
 describe("month arithmetic", () => {
   it("adds across a year end and lists a range inclusively", () => {

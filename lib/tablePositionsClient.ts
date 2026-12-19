@@ -3,7 +3,7 @@
 import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
 import type { Table, TablePositionInput } from "@/lib/posTypes";
 
-export type SaveTablePositionsResult = { ok: true; tables: Table[] } | { ok: false; error: string };
+type SaveTablePositionsResult = { ok: true; tables: Table[] } | { ok: false; error: string };
 
 export async function saveTablePositions(inputs: TablePositionInput[]): Promise<SaveTablePositionsResult> {
   const result = await adminRequest<Table[]>("/tables/positions", adminJsonInit("PATCH", inputs), "Could not save table positions.");

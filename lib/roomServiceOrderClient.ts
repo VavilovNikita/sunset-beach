@@ -47,6 +47,3 @@ export function addRoomServiceOrderItems(orderId: string, items: OrderItemInput[
   );
 }
 
-export function fetchRoomServiceOrder(orderId: string): Promise<GuestResult<GuestOrderView>> {
-  return guestProxyRequest<GuestOrderView>(`/orders/${orderId}`, undefined, "Could not load your order.");
-}

@@ -8,7 +8,7 @@
 import { adminRequest } from "@/lib/adminFetch";
 import type { AvailabilityResponse } from "@/lib/types";
 
-export type FetchAvailabilityResult = { ok: true; days: AvailabilityResponse["days"] } | { ok: false; error: string };
+type FetchAvailabilityResult = { ok: true; days: AvailabilityResponse["days"] } | { ok: false; error: string };
 
 export async function fetchAvailability(roomId: string, month: string): Promise<FetchAvailabilityResult> {
   const result = await adminRequest<AvailabilityResponse>(

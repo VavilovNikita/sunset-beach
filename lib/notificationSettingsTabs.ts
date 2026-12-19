@@ -131,7 +131,7 @@ export function unsavedSummary(tabs: readonly SettingsTabId[]): string {
 
 // ---- Save --------------------------------------------------------------------------------------
 
-export type PreparedSave =
+type PreparedSave =
   | { ok: true; alerts: NotificationSettingsUpdateInput | null; bot: StaffBotSettingsUpdateInput | null }
   | { ok: false; alertErrors: SettingsFieldErrors; botErrors: BotSettingsFieldErrors; tab: SettingsTabId };
 
@@ -158,7 +158,7 @@ export function prepareSave(
 
 // ---- Overview ----------------------------------------------------------------------------------
 
-export type OverviewRow = {
+type OverviewRow = {
   label: string;
   // The bot switch behind the row (none for the alert settings); the tab must be the one that holds it.
   botKey?: BotToggleKey;

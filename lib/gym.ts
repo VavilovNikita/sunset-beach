@@ -55,11 +55,11 @@ export function lastKnownOn(device: Pick<GymDevice, "lastCommand">): boolean {
   return device.lastCommand?.power === 1;
 }
 
-export function modeLabel(mode: number): string {
+function modeLabel(mode: number): string {
   return AC_MODES.find((m) => m.value === mode)?.label ?? `mode ${mode}`;
 }
 
-export function windLabel(wind: number): string {
+function windLabel(wind: number): string {
   return wind === 0 ? "fan auto" : `fan ${wind}`;
 }
 

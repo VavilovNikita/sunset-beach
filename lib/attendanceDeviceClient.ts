@@ -3,7 +3,7 @@
 import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
 import type { AttendanceDevice, AttendanceDeviceInput } from "@/lib/types";
 
-export type SaveAttendanceDeviceResult = { ok: true; device: AttendanceDevice } | { ok: false; error: string };
+type SaveAttendanceDeviceResult = { ok: true; device: AttendanceDevice } | { ok: false; error: string };
 
 export async function createAttendanceDevice(input: AttendanceDeviceInput): Promise<SaveAttendanceDeviceResult> {
   const result = await adminRequest<AttendanceDevice>("/attendance/devices", adminJsonInit("POST", input), "Could not register the device.");

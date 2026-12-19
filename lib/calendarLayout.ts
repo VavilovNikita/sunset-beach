@@ -64,10 +64,6 @@ export function buildDayColumns(from: string, to: string): Date[] {
   return days;
 }
 
-export function isSameUTCDate(a: Date, b: Date) {
-  return a.getTime() === b.getTime();
-}
-
 // Column span [startCol, startCol + colSpan) for a half-open date range, clipped to the grid's
 // visible bounds — a stay/block that starts before `gridFrom` or ends after the last visible
 // column is drawn cut off at the edge instead of producing a negative width or overflowing the
@@ -78,7 +74,7 @@ export function columnSpan(rangeStart: Date, rangeEndExclusive: Date, gridFrom: 
   return { startCol, colSpan: Math.max(endCol - startCol, 0) };
 }
 
-export type MergedBlockSegment = {
+type MergedBlockSegment = {
   roomUnitId: string;
   /** Inclusive, same convention as RoomUnitBlock.fromDate/toDate. */
   fromDate: Date;
@@ -124,7 +120,7 @@ export function mergeBlocksByUnit(blocks: RoomUnitBlock[]): Map<string, MergedBl
   return result;
 }
 
-export type BookingLane = { booking: CalendarBooking; lane: number };
+type BookingLane = { booking: CalendarBooking; lane: number };
 
 /**
  * SERIALIZABLE transactions stop two overlapping bookings from being assigned the same unit
@@ -186,7 +182,7 @@ export function layoutRow(atRest: CalendarBooking[], shown: CalendarBooking[]): 
   return { lanes: shown.map((booking) => ({ booking, lane: laneOf.get(booking.segmentId) ?? 0 })), laneCount };
 }
 
-export type EdgeDragTarget = {
+type EdgeDragTarget = {
   canDragStart: boolean;
   canDragEnd: boolean;
   // The booking's real overall bounds — the non-moving side of a one-edge PATCH must be sent as
@@ -251,17 +247,3 @@ export function resolveEdgeDragTarget(
   };
 }
 
-// Groups a room type's bookings by physical unit for rendering one row per unit, plus a pinned
-// "unassigned" bucket (key "") for bookings occupying the type but with no roomUnitId yet - see
-// BookingCalendarResponse's doc comment for why this is a single list with a nullable field
-// rather than a parallel array.
-export function groupBookingsByUnit(bookings: CalendarBooking[]): Map<string, CalendarBooking[]> {
-  const byUnit = new Map<string, CalendarBooking[]>();
-  for (const booking of bookings) {
-    const key = booking.roomUnitId ?? "";
-    const list = byUnit.get(key) ?? [];
-    list.push(booking);
-    byUnit.set(key, list);
-  }
-  return byUnit;
-}

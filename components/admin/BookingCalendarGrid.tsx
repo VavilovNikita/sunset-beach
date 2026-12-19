@@ -10,7 +10,6 @@ import { hotelDateKey } from "@/lib/hotelDate";
 import {
   buildDayColumns,
   columnSpan,
-  groupBookingsByUnit,
   mergeBlocksByUnit,
   assignLanes,
   layoutRow,

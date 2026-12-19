@@ -2,7 +2,7 @@ import { extractApiError } from "@/lib/apiError";
 import { ADMIN_API_URL } from "@/lib/backend";
 import { filenameFromDisposition } from "@/lib/bookingTrackerClient";
 
-export type CsvResult = { ok: true } | { ok: false; error: string };
+type CsvResult = { ok: true } | { ok: false; error: string };
 
 // GET /reports/future-bookings/export, saved as a download. A failure comes back as text for the button's own error
 // line (a plain link would have shown the browser a JSON error page instead).

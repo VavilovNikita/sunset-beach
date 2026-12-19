@@ -15,7 +15,7 @@ export function parseBahtToSatang(input: string): number | null {
   return Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
 }
 
-export type CashTender =
+type CashTender =
   | { ok: true; tendered: string; change: string } // both as plain decimal strings, e.g. "500.00"
   | { ok: false; reason: "invalid" | "insufficient"; short?: string };
 
@@ -27,6 +27,6 @@ export function cashTender(orderTotal: string, tenderedInput: string): CashTende
   return { ok: true, tendered: satangToDecimal(tendered), change: satangToDecimal(tendered - total) };
 }
 
-export function satangToDecimal(satang: number): string {
+function satangToDecimal(satang: number): string {
   return `${Math.floor(satang / 100)}.${String(satang % 100).padStart(2, "0")}`;
 }

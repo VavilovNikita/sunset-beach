@@ -31,7 +31,7 @@ import type { TablePositionInput, TableShape } from "@/lib/posTypes";
 // canManage has no drag at all, so their tile only ever gets the open gesture.
 const CLICK_THRESHOLD_PX = 6;
 
-export type FloorPlanFill = "inactive" | "busy" | "free";
+type FloorPlanFill = "inactive" | "busy" | "free";
 
 export type FloorPlanTable = {
   tableId: string;
@@ -71,7 +71,7 @@ const FILL_CLASS: Record<FloorPlanFill, string> = {
   free: "bg-sea text-ink border-sea",
 };
 
-export type UploadResult = { ok: true } | { ok: false; error: string };
+type UploadResult = { ok: true } | { ok: false; error: string };
 
 export default function TableFloorPlan({
   tables,

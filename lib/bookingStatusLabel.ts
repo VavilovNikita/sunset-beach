@@ -15,7 +15,7 @@ export function bookingStatusLabel(status: BookingStatus): string {
   return STATUS_LABELS[status] ?? status;
 }
 
-export type SettlementChip = { text: string; tone: "owes" | "credit" | "settled" };
+type SettlementChip = { text: string; tone: "owes" | "credit" | "settled" };
 
 const baht = (v: string | number) => `${formatBaht(v)}`;
 

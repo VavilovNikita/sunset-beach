@@ -8,7 +8,7 @@
 import { adminRequest } from "@/lib/adminFetch";
 import type { Order, Table } from "@/lib/posTypes";
 
-export type FetchBoardResult = { ok: true; tables: Table[]; orders: Order[] } | { ok: false; error: string };
+type FetchBoardResult = { ok: true; tables: Table[]; orders: Order[] } | { ok: false; error: string };
 
 // Active orders are fetched as two single-status calls (status=OPEN, status=SENT) rather than
 // one call for "everything ever" - the contract only documents a single `status` value per

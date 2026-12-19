@@ -3,7 +3,7 @@
 import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
 import type { NightAuditCloseInput, NightAuditClosure } from "@/lib/types";
 
-export type CloseNightAuditResult = { ok: true; closure: NightAuditClosure } | { ok: false; error: string };
+type CloseNightAuditResult = { ok: true; closure: NightAuditClosure } | { ok: false; error: string };
 
 export async function closeNightAudit(input: NightAuditCloseInput): Promise<CloseNightAuditResult> {
   const result = await adminRequest<NightAuditClosure>("/night-audit/close", adminJsonInit("POST", input), "Could not close the day.");

@@ -5,7 +5,7 @@
 import { adminRequest } from "@/lib/adminFetch";
 import type { HousekeepingStatus, RoomUnit } from "@/lib/types";
 
-export type UpdateHousekeepingResult = { ok: true; roomUnit: RoomUnit } | { ok: false; error: string };
+type UpdateHousekeepingResult = { ok: true; roomUnit: RoomUnit } | { ok: false; error: string };
 
 export async function updateRoomUnitHousekeeping(roomUnitId: string, housekeepingStatus: HousekeepingStatus): Promise<UpdateHousekeepingResult> {
   const result = await adminRequest<RoomUnit>(

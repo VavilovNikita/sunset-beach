@@ -7,8 +7,8 @@
 import { adminRequest } from "@/lib/adminFetch";
 import type { SpaMap } from "@/lib/posTypes";
 
-export type SpaMapResult = { ok: true; map: SpaMap } | { ok: false; error: string };
-export type UploadSpaMapImageResult = { ok: true; map: SpaMap } | { ok: false; error: string };
+type SpaMapResult = { ok: true; map: SpaMap } | { ok: false; error: string };
+type UploadSpaMapImageResult = { ok: true; map: SpaMap } | { ok: false; error: string };
 
 export async function getSpaMap(): Promise<SpaMapResult> {
   const result = await adminRequest<SpaMap>("/spa-map", undefined, "Could not load the spa map.");

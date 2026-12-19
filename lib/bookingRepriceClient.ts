@@ -6,8 +6,8 @@
 import { adminRequest } from "@/lib/adminFetch";
 import type { Booking, RepriceInput, RepriceQuote } from "@/lib/types";
 
-export type RepriceQuoteResult = { ok: true; quote: RepriceQuote } | { ok: false; error: string };
-export type RepriceApplyResult = { ok: true; booking: Booking } | { ok: false; error: string };
+type RepriceQuoteResult = { ok: true; quote: RepriceQuote } | { ok: false; error: string };
+type RepriceApplyResult = { ok: true; booking: Booking } | { ok: false; error: string };
 
 export async function quoteBookingReprice(bookingId: string, input: RepriceInput): Promise<RepriceQuoteResult> {
   const result = await adminRequest<RepriceQuote>(

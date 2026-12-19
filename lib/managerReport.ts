@@ -10,7 +10,7 @@ import type { ManagerReportDay } from "@/lib/types";
 // a manager reads - no field names, API paths or legacy report codes. If a limitation changes
 // there, change the sentence here too.
 
-export type ManagerReportRow = {
+type ManagerReportRow = {
   label: string;
   value: (day: ManagerReportDay) => string;
 };

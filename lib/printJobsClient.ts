@@ -6,9 +6,9 @@ import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
 import { mergePrintJobLists, statusesForFilter, type PrintQueueFilter } from "@/lib/printQueue";
 import type { DismissPrintJobsInput, PrintJob, PrintDocumentType } from "@/lib/posTypes";
 
-export type FetchPrintJobsResult = { ok: true; jobs: PrintJob[] } | { ok: false; error: string };
-export type RetryPrintJobResult = { ok: true; job: PrintJob } | { ok: false; error: string };
-export type DismissPrintJobsResult = { ok: true; jobs: PrintJob[] } | { ok: false; error: string };
+type FetchPrintJobsResult = { ok: true; jobs: PrintJob[] } | { ok: false; error: string };
+type RetryPrintJobResult = { ok: true; job: PrintJob } | { ok: false; error: string };
+type DismissPrintJobsResult = { ok: true; jobs: PrintJob[] } | { ok: false; error: string };
 
 // One request per status the filter covers ("Not printed" is FAILED + PENDING - see
 // lib/printQueue.ts), merged; any one failing fails the whole fetch rather than showing half a list.

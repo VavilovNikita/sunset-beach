@@ -3,7 +3,7 @@
 import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
 import type { Table, TableInput } from "@/lib/posTypes";
 
-export type SaveTableResult = { ok: true; table: Table } | { ok: false; error: string };
+type SaveTableResult = { ok: true; table: Table } | { ok: false; error: string };
 
 export async function createTable(input: TableInput): Promise<SaveTableResult> {
   const result = await adminRequest<Table>("/tables", adminJsonInit("POST", input), "Could not create table.");

@@ -3,7 +3,7 @@
 import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
 import type { LifecycleEmailSettings, LifecycleEmailSettingsUpdateInput } from "@/lib/types";
 
-export type SaveLifecycleEmailSettingsResult = { ok: true; settings: LifecycleEmailSettings } | { ok: false; error: string };
+type SaveLifecycleEmailSettingsResult = { ok: true; settings: LifecycleEmailSettings } | { ok: false; error: string };
 
 export async function saveLifecycleEmailSettings(input: LifecycleEmailSettingsUpdateInput): Promise<SaveLifecycleEmailSettingsResult> {
   const result = await adminRequest<LifecycleEmailSettings>(

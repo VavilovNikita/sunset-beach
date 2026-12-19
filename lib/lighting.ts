@@ -4,7 +4,7 @@
 // that decide what gets sent to a real controller are tested (lighting.test.ts).
 import type { LightingDevice, LightingDeviceConfig, LightingDeviceUpdateInput, LightingPreset } from "@/lib/types";
 
-export const BRIGHTNESS_MAX = 255;
+const BRIGHTNESS_MAX = 255;
 
 // WLED's bri is 0-255; the slider shows 0-100 %. Both directions clamp, so a value the server
 // would refuse (-1, 256, NaN) is never built.
@@ -30,7 +30,7 @@ export function brightnessChanged(currentBri: number | undefined, percent: numbe
 // (or while the whole list is refreshing) gets none; one that answered the command but whose state
 // could not be confirmed (online, no brightness) can still be switched and given a preset, only the
 // slider has nothing to start from.
-export type CardControls = { power: boolean; brightness: boolean; preset: boolean };
+type CardControls = { power: boolean; brightness: boolean; preset: boolean };
 
 export function cardControls(device: Pick<LightingDevice, "online" | "brightness" | "presets">, busy: boolean): CardControls {
   const usable = device.online && !busy;

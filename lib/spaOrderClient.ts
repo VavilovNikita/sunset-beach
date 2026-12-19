@@ -15,7 +15,7 @@ import type { Order, SpaAppointment } from "@/lib/posTypes";
 // the order actually carries the treatment. So `itemAdded: false` is its own outcome, not folded
 // into failure or silently dropped: the order was opened (and is linked - see orderId), the line
 // just isn't on it yet. The caller must say so plainly, not just proceed as if nothing happened.
-export type BillSpaAppointmentResult =
+type BillSpaAppointmentResult =
   | { ok: true; orderId: string; itemAdded: true }
   | { ok: true; orderId: string; itemAdded: false; itemError: string }
   | { ok: false; error: string };

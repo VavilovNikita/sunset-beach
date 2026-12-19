@@ -19,7 +19,7 @@ import {
 } from "@/lib/staffBotSettings";
 import type { ShiftRequestDeciders } from "@/lib/types";
 
-export type BotPanelProps = {
+type BotPanelProps = {
   tab: SettingsTabId;
   form: BotSettingsForm;
   set: <K extends keyof BotSettingsForm>(key: K, value: BotSettingsForm[K]) => void;

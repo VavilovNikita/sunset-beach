@@ -11,7 +11,7 @@ const LABELS: Record<StayStatus, string> = {
   NO_SHOW: "No-show",
 };
 
-export function stayStatusOf(b: Pick<Booking, "status" | "occupancyStatus" | "stayStatus">): StayStatus {
+function stayStatusOf(b: Pick<Booking, "status" | "occupancyStatus" | "stayStatus">): StayStatus {
   if (b.stayStatus) return b.stayStatus;
   if (b.status === "CANCELLED") return "CANCELLED";
   switch (b.occupancyStatus) {

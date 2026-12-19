@@ -130,13 +130,13 @@ export function durationLabel(minutes: number): string {
 // rather than "not switched on yet", which reads like something that is still going to happen.
 export type GymSetup = { tuyaConfigured: boolean; automatedDeviceCount: number };
 
-export function automationNotSetUp(setup: GymSetup | null | undefined): boolean {
+function automationNotSetUp(setup: GymSetup | null | undefined): boolean {
   return setup != null && (!setup.tuyaConfigured || setup.automatedDeviceCount === 0);
 }
 
 export type AutomationTone = "neutral" | "pending" | "ok" | "warn" | "bad";
 
-export type AutomationSummary = {
+type AutomationSummary = {
   tone: AutomationTone;
   label: string;
   // One line per device that did not do what was needed (name and the reason) - empty when all is well.

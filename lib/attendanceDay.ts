@@ -30,7 +30,7 @@ export function sameTimes(a: string[], b: string[]): boolean {
 // A correction is known by what it voided (voidedByCorrectionId) and by what it recorded (correctionId): a correction
 // of an empty day voids nothing, and grouping voided punches alone called such a day "never corrected". Its entry has
 // no times - the day was empty.
-export type ReplacedVersion = { id: string; correctedAt: string; correctedByEmail: string | null; reason: string; times: string[] };
+type ReplacedVersion = { id: string; correctedAt: string; correctedByEmail: string | null; reason: string; times: string[] };
 
 export function replacedVersions(history: AttendancePunch[]): ReplacedVersion[] {
   const corrections = new Map<string, { voided: AttendancePunch[]; recorded: AttendancePunch[] }>();

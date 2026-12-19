@@ -17,7 +17,7 @@ export function needsCancellationConfirm(current: BookingStatus, next: BookingSt
 // shortening the stay if they leave early, instead). A booking that is already CANCELLED is never
 // moved out of it (409 too: its room may have been sold since) - the dropdown offers only its own
 // status, and the way back is a new booking.
-export const BOOKING_STATUSES: readonly BookingStatus[] = ["NEW", "CONFIRMED", "PAID", "CANCELLED"];
+const BOOKING_STATUSES: readonly BookingStatus[] = ["NEW", "CONFIRMED", "PAID", "CANCELLED"];
 
 export function canCancelBooking(status: BookingStatus, occupancyStatus: OccupancyStatus): boolean {
   if (status === "CANCELLED") return false;

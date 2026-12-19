@@ -141,7 +141,7 @@ export const PROFILE_TABS = [
   { key: "slips", label: "Payslips" },
   { key: "employees", label: "Employees" },
 ] as const;
-export type PayslipTabKey = (typeof PROFILE_TABS)[number]["key"];
+type PayslipTabKey = (typeof PROFILE_TABS)[number]["key"];
 
 export function parsePayslipTab(value: string | null | undefined): PayslipTabKey {
   return value === "employees" ? "employees" : "slips";

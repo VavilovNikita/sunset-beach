@@ -5,7 +5,7 @@
 //   - free     : the existing "sea = available".
 import type { RestaurantMapTable } from "@/lib/posTypes";
 
-export type RestaurantTableFill = "inactive" | "busy" | "free";
+type RestaurantTableFill = "inactive" | "busy" | "free";
 
 export function resolveRestaurantTableFill(table: RestaurantMapTable): RestaurantTableFill {
   if (!table.isActive) return "inactive";
@@ -17,7 +17,7 @@ export function resolveRestaurantTableFill(table: RestaurantMapTable): Restauran
 // the list never disagree about a table: one open order opens it, several ask which, none starts
 // a new one - except on a deactivated table, which never gets a new order (its existing orders
 // still open normally, so a deactivated table never strands one).
-export type RestaurantTableAction =
+type RestaurantTableAction =
   | { kind: "open"; orderId: string }
   | { kind: "pick"; orderIds: string[] }
   | { kind: "start" }

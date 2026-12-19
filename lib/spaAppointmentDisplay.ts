@@ -12,7 +12,7 @@ export function billTreatmentsLabel(treatmentCount: number): string {
 // A cancelled or no-show block keeps its place on the grid (reception needs to see it happened)
 // but must not read as an ordinary appointment that has simply passed. The palette is full, so it
 // is told apart by shape - an icon, a dashed outline and hatching - not by a new colour.
-export type SpaBlockMark = { icon: string; label: string };
+type SpaBlockMark = { icon: string; label: string };
 
 export function spaBlockMark(status: SpaAppointmentStatus): SpaBlockMark | null {
   if (status === "CANCELLED") return { icon: "✕", label: "Cancelled" };

@@ -2,7 +2,7 @@
 // OrderMenuPicker already shows staff on the floor - one tab per distinct free-text `category`,
 // sorted - kept here as a pure function so the "which tab is selected" fallback is testable.
 
-export type MenuCategoryTab = { category: string; count: number };
+type MenuCategoryTab = { category: string; count: number };
 
 export function menuCategoryTabs(items: { category: string }[]): MenuCategoryTab[] {
   const counts = new Map<string, number>();

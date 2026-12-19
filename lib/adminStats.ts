@@ -35,7 +35,7 @@ async function getPosSummary(from: string, to: string): Promise<DashboardPosSumm
 // pass found: getDashboardStats() used to await these unconditionally, so a plain 403 became an
 // uncaught rejection during the page's server render — a 500 for the whole route, not just a
 // missing widget.
-export type DashboardRoomStats =
+type DashboardRoomStats =
   | {
       status: "ok";
       bookingsToday: number;

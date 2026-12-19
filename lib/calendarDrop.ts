@@ -7,7 +7,7 @@
 //   a date shift: the nights under the pointer are the new dates, and if another booking holds
 //   them the desk is told which one.
 
-export type DropBar = { bookingId: string; roomUnitId: string };
+type DropBar = { bookingId: string; roomUnitId: string };
 
 /** True when `hoveredBar` is a booking this one can swap rooms with. */
 export function isSwapPartner(hoveredBar: DropBar | null, draggedBookingId: string, originalRoomUnitId: string): boolean {
@@ -15,7 +15,7 @@ export function isSwapPartner(hoveredBar: DropBar | null, draggedBookingId: stri
   return hoveredBar.bookingId !== draggedBookingId && hoveredBar.roomUnitId !== originalRoomUnitId;
 }
 
-export type OccupyingBooking = { bookingId: string; roomUnitId: string | null; checkIn: string; checkOut: string };
+type OccupyingBooking = { bookingId: string; roomUnitId: string | null; checkIn: string; checkOut: string };
 
 /**
  * Another booking holding `roomUnitId` on any night of [checkIn, checkOut) - dates are
@@ -59,7 +59,7 @@ export function grabDayOffsetFromNight(checkInKey: string, grabbedNightKey: stri
   return Math.round((to - from) / 86_400_000);
 }
 
-export type DropOutcome =
+type DropOutcome =
   | "gone"
   | "departed"
   | "swap-departed"
@@ -95,7 +95,7 @@ export function dropOutcomeMessage(kind: DropOutcome, guestName: string, otherGu
   }
 }
 
-export type OccupantBar = { bookingId: string; segmentId: string; roomId: string; roomUnitId: string | null; guestName: string; checkIn: string; checkOut: string };
+type OccupantBar = { bookingId: string; segmentId: string; roomId: string; roomUnitId: string | null; guestName: string; checkIn: string; checkOut: string };
 
 /**
  * The booking that holds `roomUnitId` on the night `dateKey` (its departure day is free), other than the

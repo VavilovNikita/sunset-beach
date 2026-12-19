@@ -47,7 +47,7 @@ export function mapImageNotice(state: MapImageState, canUpload: boolean, what = 
 // 5 MB download) never hides it for good: after 3 s, 10 s, 30 s, then every minute for as long as the screen is open.
 // The file is only "missing" while the retries keep failing.
 const RETRY_DELAYS_MS = [3_000, 10_000, 30_000];
-export const MAP_IMAGE_RETRY_MAX_MS = 60_000;
+const MAP_IMAGE_RETRY_MAX_MS = 60_000;
 
 export function mapImageRetryDelayMs(failedAttempts: number): number {
   return RETRY_DELAYS_MS[Math.max(0, failedAttempts)] ?? MAP_IMAGE_RETRY_MAX_MS;

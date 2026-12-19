@@ -11,11 +11,11 @@ export function licenseRequiresCredit(license: string | null | undefined): boole
   return /^cc[\s-]*by(?![a-z])/i.test(license.trim());
 }
 
-export function isHttpUrl(value: string | null | undefined): value is string {
+function isHttpUrl(value: string | null | undefined): value is string {
   return !!value && /^https?:\/\//i.test(value.trim());
 }
 
-export type PhotoCredit = { text: string; href: string | null };
+type PhotoCredit = { text: string; href: string | null };
 
 // The small credit line under a guest-facing photo - only where the licence requires one.
 export function guestPhotoCredit(item: PhotoFields): PhotoCredit | null {
@@ -35,7 +35,7 @@ export function adminPhotoOrigin(item: PhotoFields): string {
   return parts.length === 0 ? "The hotel's own photo" : parts.join(" · ");
 }
 
-export type GuestMenuSection = { id: string; category: string; items: MenuItem[] };
+type GuestMenuSection = { id: string; category: string; items: MenuItem[] };
 
 // The public menu page: food before drinks (the kitchen's categories first, then the bar's), each group by name,
 // items by name; a category is placed by the earliest department among its items. Anchors are positional ("cat-0"):

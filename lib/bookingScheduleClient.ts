@@ -6,8 +6,8 @@ import { adminRequest } from "@/lib/adminFetch";
 import { announceRoomMove } from "@/lib/roomMoveNote";
 import type { Booking, BookingRearrangeInput, BookingScheduleInput, BookingScheduleQuote } from "@/lib/types";
 
-export type ScheduleQuoteResult = { ok: true; quote: BookingScheduleQuote } | { ok: false; error: string };
-export type ScheduleApplyResult = { ok: true; booking: Booking } | { ok: false; error: string };
+type ScheduleQuoteResult = { ok: true; quote: BookingScheduleQuote } | { ok: false; error: string };
+type ScheduleApplyResult = { ok: true; booking: Booking } | { ok: false; error: string };
 
 export async function quoteBookingSchedule(bookingId: string, input: BookingScheduleInput): Promise<ScheduleQuoteResult> {
   const result = await adminRequest<BookingScheduleQuote>(

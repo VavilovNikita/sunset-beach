@@ -4,7 +4,7 @@
 import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
 import type { JobFunction, User, UserUpdateResult } from "@/lib/types";
 
-export type UpdateUserFunctionsResult = { ok: true; user: User; warning: string | null } | { ok: false; error: string };
+type UpdateUserFunctionsResult = { ok: true; user: User; warning: string | null } | { ok: false; error: string };
 
 export async function updateUserFunctions(userId: string, functions: JobFunction[]): Promise<UpdateUserFunctionsResult> {
   const result = await adminRequest<UserUpdateResult>(

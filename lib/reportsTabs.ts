@@ -22,7 +22,7 @@ export function parseManagerSection(raw: string | undefined): ManagerSectionKey 
   return MANAGER_REPORT_SECTIONS.find((s) => s.key === raw)?.key ?? MANAGER_REPORT_SECTIONS[0].key;
 }
 
-export type ReportTabKey = (typeof REPORT_TABS)[number]["key"];
+type ReportTabKey = (typeof REPORT_TABS)[number]["key"];
 
 export function parseReportTab(raw: string | undefined): ReportTabKey {
   return REPORT_TABS.find((t) => t.key === raw)?.key ?? REPORT_TABS[0].key;

@@ -6,10 +6,10 @@ import { resolveShiftCodesForArea } from "@/lib/rosterGrid";
 import type { RosterEntry, ShiftCode, StaffArea } from "@/lib/types";
 
 // The server's own limits (MedicalCertificateService, MedicalCertificateStorage).
-export const MAX_PERIOD_DAYS = 90;
-export const MAX_NOTE_LENGTH = 300;
-export const MAX_FILES_PER_UPLOAD = 5;
-export const MAX_FILE_BYTES = 10 * 1024 * 1024;
+const MAX_PERIOD_DAYS = 90;
+const MAX_NOTE_LENGTH = 300;
+const MAX_FILES_PER_UPLOAD = 5;
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
 export const CERTIFICATE_ACCEPT = ".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png";
 
 // What an MC day is: its code is one a certificate is expected for.
@@ -17,7 +17,7 @@ export function isSickDay(entry: Pick<RosterEntry, "shiftCode">): boolean {
   return entry.shiftCode.requiresCertificate === true;
 }
 
-export type SickCellActions = {
+type SickCellActions = {
   markSick: boolean;
   removeSick: boolean;
   attachCertificate: boolean;
@@ -108,7 +108,7 @@ export function monthsOfPeriod(from: string, to: string): { year: number; month:
   return months;
 }
 
-export type SickLeaveDay =
+type SickLeaveDay =
   | { date: string; change: "new" }
   | { date: string; change: "replace"; code: string; locked: boolean }
   | { date: string; change: "same" };
@@ -132,7 +132,7 @@ export function sickLeavePreview(
   });
 }
 
-export type ChosenFile = { name: string; size: number; type: string };
+type ChosenFile = { name: string; size: number; type: string };
 
 // A check before the upload, so a 40 MB photo is refused without being sent. The server reads the bytes and
 // decides; this only knows the name and what the browser says the type is.
@@ -170,7 +170,7 @@ export function medicalFormError(error: string, body: unknown): MedicalFormError
   return { field: null, message: error };
 }
 
-export type UncoveredEmployee = { employeeUserId: string; employeeName: string; days: { date: string; code: string }[] };
+type UncoveredEmployee = { employeeUserId: string; employeeName: string; days: { date: string; code: string }[] };
 
 // The month's sick days with no certificate, per employee - read off the roster already loaded.
 export function uncoveredSickDays(

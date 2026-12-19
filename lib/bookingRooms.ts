@@ -8,7 +8,7 @@ import type { Booking, BookingSegment } from "@/lib/types";
 // ends in 102 (Standard Room), so a "Room: Standard Room" label read as if the whole stay had
 // been a Standard. These helpers say the whole thing. Pure, tested in bookingRooms.test.ts.
 
-export type RoomStop = { roomTypeName: string; unitLabels: string[] };
+type RoomStop = { roomTypeName: string; unitLabels: string[] };
 
 // Consecutive segments in the same room type collapse into one stop (201 → 202 are both Deluxe
 // Suite: one stop, two rooms). A never-relocated booking is exactly one stop.
@@ -51,7 +51,7 @@ export function currentSegment(booking: Pick<Booking, "segments" | "currentSegme
 // The segment holding the night of `date` (YYYY-MM-DD), for a picker that books something on another day; outside the
 // stay the nearest one - the last from the departure day on. The server's rule (OverstayRule#currentSegment), which it
 // sends only for today (currentSegmentId). Segments arrive ordered by check-in.
-export function segmentOn(booking: Pick<Booking, "segments">, date: string): BookingSegment | undefined {
+function segmentOn(booking: Pick<Booking, "segments">, date: string): BookingSegment | undefined {
   const { segments } = booking;
   const holding = segments.find((s) => s.checkIn <= date && date < s.checkOut);
   if (holding) return holding;

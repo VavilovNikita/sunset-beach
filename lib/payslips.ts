@@ -30,7 +30,7 @@ export function periodLabel(period: string): string {
   return p ? `${MONTH_NAMES[p.month - 1]} ${p.year}` : period;
 }
 
-export function periodKey(year: number, month: number): string {
+function periodKey(year: number, month: number): string {
   return `${year}-${String(month).padStart(2, "0")}`;
 }
 
@@ -60,9 +60,6 @@ export function formatSlipAmount(amount: string | null | undefined): string {
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   return `${n < 0 ? "-" : ""}${grouped}.${fraction.padEnd(2, "0").slice(0, 2)}`;
 }
-
-// The totals rows print "-" for zero too (an empty slip), the same way the lines do.
-export const formatSlipTotal = formatSlipAmount;
 
 export type PayslipForm = {
   employeeName: string;
@@ -116,7 +113,7 @@ export function hasUnsavedEdits(saved: PayslipForm, typed: PayslipForm): boolean
   return false;
 }
 
-export type TotalsView = { kind: "totals"; totalIncome: string; totalDeduction: string; netIncome: string } | { kind: "unsaved" };
+type TotalsView = { kind: "totals"; totalIncome: string; totalDeduction: string; netIncome: string } | { kind: "unsaved" };
 
 // What the totals box shows: the server's figures from the last save, or - while there are edits the server has not
 // seen - the sentence that says so. Never a figure made here.

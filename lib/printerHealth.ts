@@ -9,10 +9,10 @@ import { formatTimestamp } from "@/lib/formatDate";
 
 export type PrinterHealthState = "online" | "offline" | "quiet" | "unknown";
 
-export type PrinterHealth = { state: PrinterHealthState; label: string };
+type PrinterHealth = { state: PrinterHealthState; label: string };
 
 // Past this, a last successful print says little about now (a printer can be unplugged overnight).
-export const PRINTER_QUIET_AFTER_MS = 24 * 60 * 60 * 1000;
+const PRINTER_QUIET_AFTER_MS = 24 * 60 * 60 * 1000;
 
 export function printerHealth(printer: Pick<Printer, "lastSentAt" | "lastFailedAt">, now: Date): PrinterHealth {
   const sent = printer.lastSentAt ? Date.parse(printer.lastSentAt) : null;

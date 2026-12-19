@@ -6,7 +6,7 @@ import type { HrVacationInput, ShiftChangeRequest, ShiftChangeRequestStatus, Shi
 // authority on every rule here (who decides, whether a request still applies, the coverage figures);
 // this only decides what to show and spares a round trip.
 
-export const MAX_COMMENT_LENGTH = 300;
+const MAX_COMMENT_LENGTH = 300;
 
 // A real calendar day written YYYY-MM-DD (2026-02-30 is not one). Round-trips through UTC so no zone can move it.
 export function isValidDateKey(key: string): boolean {
@@ -54,7 +54,7 @@ export function requestHeadline(r: Pick<ShiftChangeRequest, "type" | "shiftDate"
   return `Day off ${formatDate(r.shiftDate)} (${shift})`;
 }
 
-export type CoverageSentence = { text: string; warn: boolean };
+type CoverageSentence = { text: string; warn: boolean };
 
 // One sentence per day concerned. A day below the minimum is flagged (coral on screen) - the server
 // never blocks on it, so neither does the screen.
@@ -134,10 +134,6 @@ export function requestFiltersError(filters: RequestFilters): string | null {
   return null;
 }
 
-export function waitingCount(requests: readonly ShiftChangeRequest[]): number {
-  return requests.filter((r) => r.status === "PENDING").length;
-}
-
 // ---- the HR director's leave ---------------------------------------------------------------------
 
 // Both dates or neither (neither clears the leave); the last day not before the first. Dates are the
@@ -178,6 +174,3 @@ export function canReadShiftRequests(role: Role, functions: readonly JobFunction
   return role === "MANAGER" || role === "ADMIN" || functions.includes("HR");
 }
 
-export function isManagerOrAbove(role: Role): boolean {
-  return role === "MANAGER" || role === "ADMIN";
-}

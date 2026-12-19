@@ -22,7 +22,7 @@ export const MAX_DAY_WIDTH_PX = 120;
 // density existed.
 export const DEFAULT_DAY_WIDTH_PX = 88;
 
-export type StoredPeriod = { from: string; to: string };
+type StoredPeriod = { from: string; to: string };
 
 // Where the calendar opens when nothing in the URL says otherwise: on today (the hotel's date -
 // pass hotelDateKey(new Date()), lib/hotelDate.ts), never on the 1st of the month, so reception

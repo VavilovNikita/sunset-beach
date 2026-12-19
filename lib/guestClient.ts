@@ -2,13 +2,12 @@
 // list (optional q filter via URLSearchParams), get-by-id, create, update, delete, all through
 // adminRequest/adminJsonInit.
 import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
-import type { Guest, GuestCreateInput, GuestDetail, GuestUpdateInput } from "@/lib/types";
+import type { Guest, GuestCreateInput, GuestUpdateInput } from "@/lib/types";
 
-export type SearchGuestsResult = { ok: true; guests: Guest[] } | { ok: false; error: string };
-export type GetGuestResult = { ok: true; guest: GuestDetail } | { ok: false; error: string };
-export type CreateGuestResult = { ok: true; guest: Guest } | { ok: false; error: string };
-export type UpdateGuestResult = { ok: true; guest: Guest } | { ok: false; error: string };
-export type DeleteGuestResult = { ok: true } | { ok: false; error: string };
+type SearchGuestsResult = { ok: true; guests: Guest[] } | { ok: false; error: string };
+type CreateGuestResult = { ok: true; guest: Guest } | { ok: false; error: string };
+type UpdateGuestResult = { ok: true; guest: Guest } | { ok: false; error: string };
+type DeleteGuestResult = { ok: true } | { ok: false; error: string };
 
 // q blank/omitted returns every guest, newest first — same "no query means everything" precedent
 // as GET /bookings?guestName=.
@@ -19,12 +18,6 @@ export async function searchGuests(q?: string): Promise<SearchGuestsResult> {
   const result = await adminRequest<Guest[]>(`/guests${query ? `?${query}` : ""}`, undefined, "Could not search guests.");
   if (!result.ok) return { ok: false, error: result.error };
   return { ok: true, guests: result.data };
-}
-
-export async function getGuest(id: string): Promise<GetGuestResult> {
-  const result = await adminRequest<GuestDetail>(`/guests/${id}`, undefined, "Could not load this guest.");
-  if (!result.ok) return { ok: false, error: result.error };
-  return { ok: true, guest: result.data };
 }
 
 export async function createGuest(input: GuestCreateInput): Promise<CreateGuestResult> {

@@ -25,10 +25,9 @@ import { useSavedNotice } from "@/lib/useSavedNotice";
 import GuestLinkEditor from "@/components/admin/GuestLinkEditor";
 import { BookingScheduleEditor, RoomUnitAssignmentEditor } from "@/components/admin/BookingScheduleEditor";
 import { stayOverNote } from "@/lib/stayChange";
-import type { Booking, BookingChannel, BookingScheduleQuote, Room, RoomUnit, AuditLogEntry } from "@/lib/types";
+import type { Booking, BookingChannel, RoomUnit, AuditLogEntry } from "@/lib/types";
 import type { BookingPosOrder, Folio, FolioPaymentInput } from "@/lib/posTypes";
 import { describeAuditEntry } from "@/lib/auditDisplay";
-import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
 import { formatBaht } from "@/lib/money";
 
 // Slide-in panel opened by clicking a bar on the booking calendar grid - deliberately a fixed-

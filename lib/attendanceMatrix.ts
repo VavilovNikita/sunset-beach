@@ -6,7 +6,7 @@ import { formatTimestampTime } from "@/lib/formatDate";
 
 export type AttendanceCellTone = "empty" | "ok" | "incomplete" | "missed";
 
-export type AttendanceCell = { lines: string[]; tone: AttendanceCellTone };
+type AttendanceCell = { lines: string[]; tone: AttendanceCellTone };
 
 const EMPTY: AttendanceCell = { lines: [], tone: "empty" };
 

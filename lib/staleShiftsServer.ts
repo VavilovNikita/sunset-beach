@@ -5,7 +5,7 @@ import { isStale } from "@/lib/staleWork";
 import type { ShiftListItem, ShiftSummary } from "@/lib/posTypes";
 import type { SessionUser } from "@/lib/session";
 
-export type StaleShiftsView = {
+type StaleShiftsView = {
   now: Date;
   // Open for more than a day: every shift for a manager, the viewer's own for a cashier.
   shifts: (ShiftListItem | ShiftSummary)[];

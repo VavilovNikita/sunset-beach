@@ -15,7 +15,7 @@ import type { Role } from "@/lib/session";
 // SessionUser was missing `createdAt` until now; re-exporting one definition
 // means that kind of drift can only happen once instead of twice.
 export type { SessionUser as User } from "@/lib/session";
-import type { JobFunction, SessionUser } from "@/lib/session";
+import type { SessionUser } from "@/lib/session";
 import type { MenuDepartment } from "@/lib/posTypes";
 export type BookingStatus = "NEW" | "CONFIRMED" | "PAID" | "CANCELLED";
 
@@ -74,21 +74,6 @@ export type UserCreateInput = {
   staffArea?: StaffArea;
 };
 
-// Body of PATCH /users/{id}/staff-area. Same nullable-but-required-presence shape as the
-// backend's own UserStaffAreaUpdateInput (see its openapi.yaml description) - null clears it,
-// omitting the field entirely is rejected server-side.
-export type UserStaffAreaUpdateInput = {
-  staffArea: StaffArea | null;
-};
-
-// Body of PATCH /users/{id}/credentials - turns a no-login account into one that can
-// authenticate (see UserCreateInput). Both fields required; only valid while the target has no
-// email yet.
-export type UserCredentialsInput = {
-  email: string;
-  password: string;
-};
-
 export type Room = {
   id: string;
   name: string;
@@ -124,12 +109,8 @@ export type RoomUnit = {
 // for a written reason: maintenance, renovation). A DIRTY room is still sellable/assignable;
 // checking a guest into one warns front desk rather than blocking them. Set via
 // PATCH /room-units/{id}/housekeeping, CASHIER+ (a lower bar than the rest of /room-units,
-// which stays MANAGER+) — see HousekeepingStatusInput.
+// which stays MANAGER+).
 export type HousekeepingStatus = "DIRTY" | "CLEAN";
-
-export type HousekeepingStatusInput = {
-  housekeepingStatus: HousekeepingStatus;
-};
 
 // Body of POST /room-units (openapi.yaml). GET /room-units — including the
 // read used to populate any picker built from it — requires MANAGER or
@@ -167,7 +148,7 @@ export type BlockResponsibleFunction = "ENGINEER" | "HOUSEKEEPER";
 
 // The maintenance task this block exists to cover, if any — a block can also be raised directly
 // (RoomUnitBlocksPanel.tsx), with no task behind it, which is the null case.
-export type RoomUnitBlockMaintenanceTask = {
+type RoomUnitBlockMaintenanceTask = {
   taskId: string;
   description: string;
   status: MaintenanceTaskStatus;
@@ -187,7 +168,7 @@ export type RoomUnitBlockInput = {
 // and link to the booking, not the full Booking object. checkIn/checkOut/status are the booking's
 // own derived-from-segments fields, not necessarily this unit's specific segment (see
 // RoomUnitBlockResult).
-export type RoomUnitBlockAffectedBooking = {
+type RoomUnitBlockAffectedBooking = {
   bookingId: string;
   guestName: string;
   checkIn: string; // YYYY-MM-DD
@@ -277,7 +258,7 @@ export type PropertyMapCurrentBooking = {
 // for a reason (RoomUnitBlocksPanel) and will return on its own once toDate passes. Both fields
 // are always present and must not be collapsed into one "unavailable" flag - see
 // lib/propertyMapDisplay.ts for the display rule that keeps them visually distinct.
-export type PropertyMapActiveBlock = {
+type PropertyMapActiveBlock = {
   reason: string;
   fromDate: string; // YYYY-MM-DD
   toDate: string; // YYYY-MM-DD
@@ -287,7 +268,7 @@ export type PropertyMapActiveBlock = {
 // PropertyMapUnit.openMaintenanceTask. blockExpired=true is the one state this exists to catch:
 // a linked block's toDate has already passed while the task is still open, so the room has
 // silently returned to sale while still broken.
-export type PropertyMapMaintenanceTask = {
+type PropertyMapMaintenanceTask = {
   taskId: string;
   description: string;
   status: MaintenanceTaskStatus;
@@ -371,7 +352,7 @@ export type GuestDetail = Guest & {
   emailHistory: GuestEmailHistoryEntry[];
 };
 
-export type GuestAccountLinkSummary = {
+type GuestAccountLinkSummary = {
   emailVerified: boolean;
   // True once the guest unsubscribed from lifecycle emails (GET /guest-auth/unsubscribe).
   marketingEmailsOptOut: boolean;
@@ -379,7 +360,7 @@ export type GuestAccountLinkSummary = {
 
 export type LifecycleEmailType = "PRE_ARRIVAL" | "POST_STAY" | "WIN_BACK";
 
-export type GuestEmailHistoryEntry = {
+type GuestEmailHistoryEntry = {
   type: LifecycleEmailType;
   subject: string;
   // date-time with the hotel's own +07:00 offset.
@@ -411,8 +392,8 @@ export type LifecycleEmailSettingsUpdateInput = Omit<LifecycleEmailSettings, "up
 // optionally bold. Every layout carries every field; which ones a document actually reads is
 // listed in lib/printLayout.ts (and in PrintLayoutInput's description in openapi.yaml).
 export type PrintLayoutDocument = "RECEIPT" | "PREBILL" | "KITCHEN_TICKET" | "BAR_TICKET" | "Z_REPORT";
-export type PrintPaperWidth = "MM58" | "MM80";
-export type PrintBodyFont = "A" | "B";
+type PrintPaperWidth = "MM58" | "MM80";
+type PrintBodyFont = "A" | "B";
 export type PrintGlyphSize = 1 | 2;
 
 export type PrintLayoutInput = {
@@ -451,7 +432,7 @@ export type PrintLayouts = {
 };
 
 // One printed line as the server's renderer laid it out - the same code builds the real bytes.
-export type PrintPreviewLine = {
+type PrintPreviewLine = {
   text: string;
   center: boolean;
   bold: boolean;
@@ -498,7 +479,7 @@ export type OccupancyReport = {
 // GET /reports/pos-sales-mix (MANAGER+). Items of PAID orders whose payment falls in the range,
 // ROOM_CHARGE included. revenue uses each line's frozen price; name/category/department are the
 // menu item's current ones. Every list is sorted by revenue, highest first.
-export type PosSalesMixItem = {
+type PosSalesMixItem = {
   menuItemId: string;
   name: string;
   category: string;
@@ -507,9 +488,9 @@ export type PosSalesMixItem = {
   revenue: string;
 };
 
-export type PosSalesMixCategory = { category: string; quantity: number; revenue: string };
+type PosSalesMixCategory = { category: string; quantity: number; revenue: string };
 
-export type PosSalesMixDepartment = { department: MenuDepartment; quantity: number; revenue: string };
+type PosSalesMixDepartment = { department: MenuDepartment; quantity: number; revenue: string };
 
 export type PosSalesMixReport = {
   from: string;
@@ -524,7 +505,7 @@ export type PosSalesMixReport = {
 // GET /reports/guest-ltv (MANAGER+). Lifetime, no date range. Non-cancelled bookings linked to a
 // guest card, ranked by roomRevenue (room price only). roomChargesTotal is POS spend charged to
 // the room, reported alongside, not part of the ranking. lastCheckIn can be in the future.
-export type GuestLtvRow = {
+type GuestLtvRow = {
   guestId: string;
   name: string;
   email: string | null;
@@ -542,7 +523,7 @@ export type GuestLtvReport = { guests: GuestLtvRow[] };
 // most room-nights first. producer is a BookingChannel value, or COMPLIMENTARY / HOUSE_USE for a
 // booking with that purpose (whatever its channel); producer/label are null on the total row.
 // Same room-night population and prorated revenue as GET /reports/occupancy.
-export type TopProductionRow = {
+type TopProductionRow = {
   producer: string | null;
   label: string | null;
   roomNights: number;
@@ -672,7 +653,7 @@ export type InHouseRow = {
   overdueDays?: number;
 };
 
-export type InHouseTotal = {
+type InHouseTotal = {
   rooms: number;
   adults: number;
   children: number;
@@ -696,7 +677,7 @@ export type ManagerReportDay = {
   tomorrow: ManagerForecast;
 };
 
-export type ManagerRoomStatistic = {
+type ManagerRoomStatistic = {
   totalRooms: number;
   outOfOrder: number;
   availableForSale: number;
@@ -709,7 +690,7 @@ export type ManagerRoomStatistic = {
   averageRevenuePerAvailableRoom: string | null;
 };
 
-export type ManagerGuestStatistic = {
+type ManagerGuestStatistic = {
   adultsInHouse: number;
   childrenInHouse: number;
   guestsInHouse: number;
@@ -720,7 +701,7 @@ export type ManagerGuestStatistic = {
   houseUseGuests: number;
 };
 
-export type ManagerAccountCount = {
+type ManagerAccountCount = {
   arrivals: number;
   departures: number;
   cancellations: number;
@@ -728,12 +709,12 @@ export type ManagerAccountCount = {
   walkInRooms: number;
 };
 
-export type ManagerRevenue = {
+type ManagerRevenue = {
   roomRevenue: string;
   averageRevenuePerInHouseGuest: string | null;
 };
 
-export type ManagerForecast = {
+type ManagerForecast = {
   date: string;
   arrivals: number;
   departures: number;
@@ -960,7 +941,7 @@ export type TodayBoardEntry = {
 // only because their new room isn't picked - the way out is to pick it, not to check them out.
 export type RoomOccupant = { bookingId: string; guestName: string; overdueDays: number; awaitingRoom?: boolean };
 
-export type RoomConflictKind =
+type RoomConflictKind =
   | "OVERSTAY_ARRIVAL"
   | "ARRIVAL_ROOM_OCCUPIED"
   | "MOVE_ROOM_OCCUPIED"
@@ -1027,9 +1008,6 @@ export type AvailabilityDay = {
 };
 export type AvailabilityResponse = { days: AvailabilityDay[] };
 
-export type PublicAvailabilityDay = { date: string; isBlocked: boolean };
-export type PublicAvailabilityResponse = { days: PublicAvailabilityDay[] };
-
 // --- Booking calendar grid (GET /bookings/calendar) ---
 //
 // A deliberately different read model from AvailabilityResponse above, not a
@@ -1045,9 +1023,9 @@ export type PublicAvailabilityResponse = { days: PublicAvailabilityDay[] };
 // negative value means more bookings/blocks than currently-active units
 // (e.g. after a unit was deactivated) — render it as a distinct warning
 // state, never floor it to 0 or show it as an ordinary number.
-export type RoomTypeDailyAvailability = { date: string; availableCount: number };
+type RoomTypeDailyAvailability = { date: string; availableCount: number };
 
-export type RoomTypeCalendar = {
+type RoomTypeCalendar = {
   roomId: string;
   roomName: string;
   roomUnits: RoomUnit[];
@@ -1156,7 +1134,7 @@ export type BookingScheduleQuote = {
 
 // A booking holding nights an extension would add. MOVE: not arrived, `roomUnitId` takes it. UNASSIGN: not arrived,
 // no single room is free, left without one. OPEN_BOOKING: that guest has arrived - a person opens the booking.
-export type BookingExtensionBlocker = {
+type BookingExtensionBlocker = {
   bookingId: string;
   segmentId: string;
   guestName: string;
@@ -1378,7 +1356,7 @@ export const AUDIT_ENTITY_TYPES = [
   "MEDICAL_CERTIFICATE",
 ] as const;
 
-export type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
+type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
 
 export type AuditLogEntry = {
   id: string;
@@ -1415,9 +1393,9 @@ export type StaffArea = "ADMIN" | "FRONT_OFFICE" | "MAINTENANCE" | "HOUSEKEEPING
 
 export type Weekday = "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
 
-export type PunchDirection = "IN" | "OUT";
+type PunchDirection = "IN" | "OUT";
 
-export type PunchSource = "MANUAL" | "SCANNER";
+type PunchSource = "MANUAL" | "SCANNER";
 
 // What a shift code actually is, named rather than re-derived from countsAsWorked/isPaid/interval
 // shape (or, worse, from `code` itself - the roster grid's own daily totals used to match
@@ -1498,12 +1476,6 @@ export type ShiftCodeVersionInput = {
   displayColor: string | null;
   // The one field here whose omission keeps the current value (false for a non-absence kind).
   requiresCertificate?: boolean;
-};
-
-// Body of PATCH /shift-codes/{id}/kind - see ShiftCode.kind's own comment for why this is the one
-// in-place mutation on an otherwise-versioned row.
-export type ShiftCodeKindUpdateInput = {
-  kind: ShiftCodeKind;
 };
 
 // Body of PATCH /shift-codes/{id}/display-color - unlike kind, displayColor may be omitted or
@@ -1621,8 +1593,6 @@ export type RosterEntryCreateInput = {
 export type RosterMoveInput = { date: string };
 export type RosterReassignInput = { employeeUserId: string };
 export type RosterSwapInput = { otherEntryId: string };
-export type RosterLockInput = { locked: boolean };
-
 // One (staffArea, date) below its StaffAreaCoverageRule.minimumWorking - a warning, never a
 // reason a roster can't be saved.
 export type RosterCoverageWarning = {
@@ -1667,7 +1637,7 @@ export type StaffAreaCoverageRule = {
 // --- Excel schedule import ------------------------------------------------
 // Two shifts are both written "9" in the hotel's own file - yellow (single) or light blue
 // (split), the fill is the only thing telling them apart. See the backend's FillColor doc.
-export type FillColor = "YELLOW" | "BLUE";
+type FillColor = "YELLOW" | "BLUE";
 
 // One distinct name found in the sheet. mapped:false means POST /roster/import/name-mappings
 // must resolve it (to an existing account or a new no-login one) before commit can succeed.
@@ -1694,7 +1664,7 @@ export type RosterImportCodeEntry = {
   shiftCodeDescription?: string;
 };
 
-export type RosterImportIssue = {
+type RosterImportIssue = {
   cellRef?: string;
   message: string;
 };
@@ -1702,7 +1672,7 @@ export type RosterImportIssue = {
 // A cell whose date already has a RosterEntry for that employee - always skipped, never
 // overwritten. Resolving one (if the new value should win) means clearing the existing entry by
 // hand first and re-running the import.
-export type RosterImportCollision = {
+type RosterImportCollision = {
   employeeName: string;
   date: string;
   existingShiftCodeDescription: string;
@@ -1900,7 +1870,7 @@ export type RosterGridImportUnknownCodeResolution = {
   displayColor?: string | null;
 };
 
-export type RosterGridImportExcludedCell = {
+type RosterGridImportExcludedCell = {
   employeeUserId: string;
   date: string;
 };
@@ -1964,14 +1934,7 @@ export type AttendanceDayCorrectionInput = {
   reason: string;
 };
 
-export type AttendancePunchCreateInput = {
-  employeeUserId: string;
-  punchAt: string;
-  direction: PunchDirection;
-  note?: string | null;
-};
-
-export type ShiftInterval = { startTime: string; endTime: string };
+type ShiftInterval = { startTime: string; endTime: string };
 
 // One day of GET /attendance/summary. shiftCode is null on a day with no RosterEntry (a day off)
 // - distinct from OP, which has a shiftCode but an empty plannedIntervals, so a genuinely open day
@@ -2158,7 +2121,7 @@ export type GymTuyaUsage = { month: string; calls: number; quotaHint: number };
 // ---- Gym reservations (GET /gym/reservations, /guest/gym/**) ----
 // A hotel booking reserves the exclusive gym for a 30-minute-grid slot; the equipment is switched
 // around it by the backend's automation (GymAutomation says what it did).
-export type GymReservationStatus = "BOOKED" | "COMPLETED" | "CANCELLED";
+type GymReservationStatus = "BOOKED" | "COMPLETED" | "CANCELLED";
 
 export type GymAutomationDeviceResult = {
   deviceName: string;
@@ -2223,7 +2186,7 @@ export type GymHallSettings = {
 // outside them and the request was not forced; `outsideHours` lists them either way.
 export type GymHallSettingsResult = { settings: GymHallSettings; saved: boolean; outsideHours: GymReservation[] };
 
-export type GymGuestStay = { bookingId: string; roomLabel: string | null; checkIn: string; checkOut: string };
+type GymGuestStay = { bookingId: string; roomLabel: string | null; checkIn: string; checkOut: string };
 
 export type GymGuestInfo = {
   eligible: boolean;
@@ -2316,7 +2279,7 @@ export type LightingDeviceUpdateInput = { name?: string; host?: string; port?: n
 
 export type LightingDeviceCheckInput = { host: string; port?: number };
 
-export type LightingDeviceInfo = { name: string; version: string; ledCount: number; mac: string };
+type LightingDeviceInfo = { name: string; version: string; ledCount: number; mac: string };
 
 export type LightingDeviceCheckResult = { reachable: boolean; error?: string; info?: LightingDeviceInfo };
 
@@ -2427,7 +2390,7 @@ export type NotificationLogEntry = {
 
 export type ShiftChangeRequestType = "MOVE" | "DELETE";
 export type ShiftChangeRequestStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED" | "EXPIRED";
-export type ShiftChangeRequestChannel = "TELEGRAM" | "ADMIN_UI";
+type ShiftChangeRequestChannel = "TELEGRAM" | "ADMIN_UI";
 
 // How many of the employee's department would still work on the day(s) concerned. Present only while the
 // request is PENDING and only when the department has a minimum. A warning, never a block.
@@ -2562,7 +2525,7 @@ export type BookingTrackerMonth = {
   pickupVsBaseline: number | null;
 };
 
-export type BookingTrackerChannelRow = {
+type BookingTrackerChannelRow = {
   channel: BookingChannel | null; // null on the total row
   roomNights: number;
   netRoomRevenue: string;
@@ -2571,14 +2534,14 @@ export type BookingTrackerChannelRow = {
   revenueSharePercent: string | null;
 };
 
-export type BookingTrackerChannelRank = {
+type BookingTrackerChannelRank = {
   rank: number;
   channel: BookingChannel;
   netRoomRevenue: string;
   roomNights: number;
 };
 
-export type BookingTrackerBucket = {
+type BookingTrackerBucket = {
   label: string;
   fromDays: number;
   toDays: number | null;
@@ -2587,7 +2550,7 @@ export type BookingTrackerBucket = {
   roomNightSharePercent: string | null;
 };
 
-export type BookingTrackerWeek = {
+type BookingTrackerWeek = {
   weekStart: string;
   roomNights: number;
   netRoomRevenue: string;
@@ -2648,7 +2611,7 @@ export type ServiceChargeSettings = { serviceChargeRate: string; updatedAt: stri
 export type VatSettings = { vatRate: string; updatedAt: string };
 
 // GET /reports/future-bookings (MANAGER+): arrivals in a date range by status. Every figure is the server's.
-export type FutureBookingRow = {
+type FutureBookingRow = {
   bookingId: string;
   guestName: string;
   // The room type and physical room of the booking's first night.
@@ -2666,7 +2629,7 @@ export type FutureBookingRow = {
   notes: string | null;
 };
 
-export type FutureBookingsStatusSummary = {
+type FutureBookingsStatusSummary = {
   status: BookingStatus;
   bookings: number;
   nights: number;
@@ -2710,15 +2673,15 @@ export type SegmentNeedingRoom = {
   reason: string;
 };
 
-export type CheckInRoomNeeded = SegmentNeedingRoom & { night: string };
+type CheckInRoomNeeded = SegmentNeedingRoom & { night: string };
 
 // Booking.pendingRoomMove: a guest in the house whose move took effect with no room picked. `reason` is the line to
 // show; `stayingInRoom` the room they are still in.
-export type PendingRoomMove = SegmentNeedingRoom & { stayingInRoom?: string | null };
+type PendingRoomMove = SegmentNeedingRoom & { stayingInRoom?: string | null };
 
 // The warning on a guest a planned move put into a room an earlier guest has not left: `reason` is the line to show,
 // `bookingId` that earlier guest's, `state` why they are still there.
-export type RoomStillHeldState = "PAST_CHECK_OUT" | "AWAITING_ROOM" | "DUE_OUT_TODAY";
+type RoomStillHeldState = "PAST_CHECK_OUT" | "AWAITING_ROOM" | "DUE_OUT_TODAY";
 export type RoomStillHeld = { bookingId: string; guestName: string; state: RoomStillHeldState; reason: string };
 
 export type PropertyMapArrivalWithoutRoom = { bookingId: string; guestName: string; roomNeeded: CheckInRoomNeeded };
@@ -2788,7 +2751,7 @@ export type PayslipTemplateLine = { label: string; allowsNote: boolean };
 
 // GET /payslips/profiles, PUT /payslips/profiles/{employeeUserId}, POST /payslips/{id}/save-as-profile: what stays
 // the same from one payslip of an employee to the next. Standard amounts are inputs, not totals - nothing here is summed.
-export type PayslipProfileLine = {
+type PayslipProfileLine = {
   side: PayslipSide;
   label: string;
   amount: string;

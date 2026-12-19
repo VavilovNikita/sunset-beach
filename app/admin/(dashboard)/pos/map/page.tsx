@@ -1,5 +1,4 @@
 import SubpageBackLink from "@/components/admin/SubpageBackLink";
-import Link from "next/link";
 import { backendJson } from "@/lib/backendServer";
 import { getSessionUser, hasRoleAtLeast } from "@/lib/rbac";
 import RestaurantTableMapView from "@/components/admin/pos/RestaurantTableMapView";

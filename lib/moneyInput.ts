@@ -11,7 +11,7 @@
 //  - more than two digits after the decimal separator is not cut off: the value is kept as typed and `error` says so.
 // Several commas with no point are all thousands separators (an odd grouping like "1,23,456" reads as 123456).
 
-export type MoneyParse = { value: string; error: string | null };
+type MoneyParse = { value: string; error: string | null };
 
 export const MONEY_DECIMALS_ERROR = "At most 2 decimals (satang).";
 

@@ -5,7 +5,6 @@ import { EXTEND_STAY_EVENT, EXTEND_STAY_HASH, extendedCheckOut } from "@/lib/ext
 import { listenForMoveFirst } from "@/lib/moveFirst";
 import { currentSegment } from "@/lib/bookingRooms";
 import { useRouter } from "next/navigation";
-import { dateOnlyUTC, toDateKey } from "@/lib/bookings";
 import { BookingScheduleEditor, RoomUnitAssignmentEditor } from "@/components/admin/BookingScheduleEditor";
 import type { Booking, RoomUnit } from "@/lib/types";
 import { formatDateRange } from "@/lib/formatDate";

@@ -4,7 +4,7 @@ export type DragPoint = { clientX: number; clientY: number };
 export type DragPress = { pointerId: number; clientX: number; clientY: number };
 
 // A hand that shakes a few pixels on a click has not dragged anything.
-export const DRAG_SLOP_PX = 4;
+const DRAG_SLOP_PX = 4;
 
 export function pressMoved(press: DragPoint, now: DragPoint): boolean {
   return Math.hypot(now.clientX - press.clientX, now.clientY - press.clientY) > DRAG_SLOP_PX;

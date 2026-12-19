@@ -21,11 +21,11 @@ async function load<T, R>(path: string, compute: (raw: T) => R): Promise<Dashboa
   }
 }
 
-export type ShiftBoardSummary = { onShift: number; late: number; missed: number; scheduledToday: number };
+type ShiftBoardSummary = { onShift: number; late: number; missed: number; scheduledToday: number };
 
 // Counts from GET /attendance/today (the same feed as the roster page's Today tab). Only employees
 // with a working roster entry today appear there at all, so scheduledToday is "rostered today".
-export function summarizeShiftBoard(statuses: TodayShiftStatus[]): ShiftBoardSummary {
+function summarizeShiftBoard(statuses: TodayShiftStatus[]): ShiftBoardSummary {
   return {
     onShift: statuses.filter((s) => s.state === "ON_SHIFT").length,
     late: statuses.filter((s) => s.state === "LATE").length,
@@ -40,7 +40,7 @@ export function coverageWarningsOn(warnings: RosterCoverageWarning[], dateKey: s
   return warnings.filter((w) => w.date === dateKey);
 }
 
-export type DeviceHealthSummary = { active: number; quiet: { name: string; neverReached: boolean }[] };
+type DeviceHealthSummary = { active: number; quiet: { name: string; neverReached: boolean }[] };
 
 // Only active devices count - an inactive one is deliberately not polled, so its silence means
 // nothing. Same staleness rule as the attendance-devices screen itself.
@@ -52,7 +52,7 @@ export function summarizeDeviceHealth(devices: AttendanceDevice[], nowMs: number
   };
 }
 
-export type MaintenanceSummary = { open: number; inProgress: number; blockingRooms: number };
+type MaintenanceSummary = { open: number; inProgress: number; blockingRooms: number };
 
 export function summarizeMaintenance(tasks: MaintenanceTask[]): MaintenanceSummary {
   const notDone = tasks.filter((t) => t.status !== "DONE");

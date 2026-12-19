@@ -11,32 +11,16 @@ import type {
   SpaAppointmentScheduleInput,
   SpaAppointmentStatusUpdateInput,
   SpaAppointmentTreatmentCreateInput,
-  SpaSchedule,
-  SpaTherapist,
   SwapSpaAppointmentTableInput,
 } from "@/lib/posTypes";
 
-export type SpaScheduleResult = { ok: true; schedule: SpaSchedule } | { ok: false; error: string };
-export type SpaTherapistsResult = { ok: true; therapists: SpaTherapist[] } | { ok: false; error: string };
-export type CreateSpaAppointmentResult = { ok: true; result: SpaAppointmentResult } | { ok: false; error: string };
-export type UpdateSpaAppointmentStatusResult = { ok: true; appointment: SpaAppointment } | { ok: false; error: string };
+type CreateSpaAppointmentResult = { ok: true; result: SpaAppointmentResult } | { ok: false; error: string };
+type UpdateSpaAppointmentStatusResult = { ok: true; appointment: SpaAppointment } | { ok: false; error: string };
 // status carried alongside the error so a caller can tell a 409 (room/therapist conflict - the
 // drag's own loser case) apart from any other failure without re-parsing the message text.
-export type UpdateSpaAppointmentScheduleResult =
+type UpdateSpaAppointmentScheduleResult =
   | { ok: true; appointment: SpaAppointment }
   | { ok: false; error: string; status: number };
-
-export async function getSpaSchedule(date: string): Promise<SpaScheduleResult> {
-  const result = await adminRequest<SpaSchedule>(`/spa-appointments?date=${date}`, undefined, "Could not load the spa schedule.");
-  if (!result.ok) return { ok: false, error: result.error };
-  return { ok: true, schedule: result.data };
-}
-
-export async function listSpaTherapists(): Promise<SpaTherapistsResult> {
-  const result = await adminRequest<SpaTherapist[]>("/spa-appointments/therapists", undefined, "Could not load therapists.");
-  if (!result.ok) return { ok: false, error: result.error };
-  return { ok: true, therapists: result.data };
-}
 
 export async function createSpaAppointment(input: SpaAppointmentCreateInput): Promise<CreateSpaAppointmentResult> {
   const result = await adminRequest<SpaAppointmentResult>("/spa-appointments", adminJsonInit("POST", input), "Could not book this appointment.");
@@ -62,7 +46,7 @@ export async function updateSpaAppointmentSchedule(
 // status carried alongside the error so a caller can tell a genuine table conflict (409 - a
 // third appointment already on the target table) apart from any other failure, same reasoning as
 // UpdateSpaAppointmentScheduleResult above.
-export type SwapSpaAppointmentTableResult = { ok: true; appointment: SpaAppointment } | { ok: false; error: string; status: number };
+type SwapSpaAppointmentTableResult = { ok: true; appointment: SpaAppointment } | { ok: false; error: string; status: number };
 
 export async function swapSpaAppointmentTable(id: string, input: SwapSpaAppointmentTableInput): Promise<SwapSpaAppointmentTableResult> {
   const result = await adminRequest<SpaAppointment>(`/spa-appointments/${id}/swap-table`, adminJsonInit("POST", input), "Could not swap tables.");
@@ -73,8 +57,8 @@ export async function swapSpaAppointmentTable(id: string, input: SwapSpaAppointm
 // status carried alongside the error so a caller can tell a 409 (adding this treatment would
 // overlap the next appointment) apart from any other failure without re-parsing the message text -
 // same reasoning as UpdateSpaAppointmentScheduleResult above.
-export type AddSpaAppointmentTreatmentResult = { ok: true; appointment: SpaAppointment } | { ok: false; error: string; status: number };
-export type RemoveSpaAppointmentTreatmentResult = { ok: true; appointment: SpaAppointment } | { ok: false; error: string };
+type AddSpaAppointmentTreatmentResult = { ok: true; appointment: SpaAppointment } | { ok: false; error: string; status: number };
+type RemoveSpaAppointmentTreatmentResult = { ok: true; appointment: SpaAppointment } | { ok: false; error: string };
 
 export async function addSpaAppointmentTreatment(
   appointmentId: string,
@@ -99,7 +83,7 @@ export async function removeSpaAppointmentTreatment(appointmentId: string, treat
   return { ok: true, appointment: result.data };
 }
 
-export type BillMissingSpaTreatmentsResult = { ok: true; appointment: SpaAppointment } | { ok: false; error: string };
+type BillMissingSpaTreatmentsResult = { ok: true; appointment: SpaAppointment } | { ok: false; error: string };
 
 // POST /spa-appointments/{id}/bill-missing-treatments - adds exactly the treatments the linked
 // order doesn't carry to that same order, in one action (live menu prices, like any POS line).

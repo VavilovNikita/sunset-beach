@@ -24,7 +24,7 @@ export type StaleShiftInput = {
   openedByEmail?: string | null;
 };
 
-export type StaleShiftNote = {
+type StaleShiftNote = {
   id: string;
   mine: boolean;
   who: string;

@@ -5,15 +5,8 @@
 import { adminRequest } from "@/lib/adminFetch";
 import type { PropertyMap, RoomUnit, RoomUnitPositionInput } from "@/lib/types";
 
-export type PropertyMapResult = { ok: true; map: PropertyMap } | { ok: false; error: string };
-export type SavePositionsResult = { ok: true; units: RoomUnit[] } | { ok: false; error: string };
-export type UploadPropertyMapImageResult = { ok: true; map: PropertyMap } | { ok: false; error: string };
-
-export async function getPropertyMap(): Promise<PropertyMapResult> {
-  const result = await adminRequest<PropertyMap>("/property-map", undefined, "Could not load the property map.");
-  if (!result.ok) return { ok: false, error: result.error };
-  return { ok: true, map: result.data };
-}
+type SavePositionsResult = { ok: true; units: RoomUnit[] } | { ok: false; error: string };
+type UploadPropertyMapImageResult = { ok: true; map: PropertyMap } | { ok: false; error: string };
 
 export async function saveRoomUnitPositions(items: RoomUnitPositionInput[]): Promise<SavePositionsResult> {
   const result = await adminRequest<RoomUnit[]>(

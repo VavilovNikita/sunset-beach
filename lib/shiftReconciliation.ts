@@ -20,7 +20,7 @@ import { moneyProblem } from "@/lib/moneyInput";
 // exactly the combination this project's own testing rule exists to catch ("anything in lib/
 // that computes a number... should be tested, because a wrong result there is invisible on
 // screen"). Extracted here once, tested once, imported by both.
-export type ReconciledCash = { expectedCash: number; counted: number | null; discrepancy: number | null };
+type ReconciledCash = { expectedCash: number; counted: number | null; discrepancy: number | null };
 
 export function reconcileCash(shift: ShiftSummary, countedInput: string): ReconciledCash {
   const expectedCash = Number(shift.openingCashFloat ?? 0) + Number(shift.totals.cash) + Number(shift.totals.folioCash ?? 0);
@@ -49,7 +49,7 @@ export function closeNoteMissing(discrepancy: number | null, notes: string): boo
 // The "who opened this drawer, when, with how much" facts shown at the top of an open or closed
 // shift on every shift screen (admin panel, phone panel, shift report). Display only - the float
 // is the server's own figure, never re-derived.
-export type ShiftOpeningFacts = { openedBy: string; openedAt: string; openingFloat: string };
+type ShiftOpeningFacts = { openedBy: string; openedAt: string; openingFloat: string };
 
 export function shiftOpeningFacts(shift: Pick<ShiftSummary, "openedByEmail" | "openedAt" | "openingCashFloat">): ShiftOpeningFacts {
   return {

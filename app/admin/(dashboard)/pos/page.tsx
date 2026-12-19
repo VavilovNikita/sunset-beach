@@ -33,7 +33,6 @@ export default async function AdminPosPage() {
 
   // A cash shift left open for over a day (lib/staleWork.ts) - whose it is and what to do is said by the notice itself.
   const stale = user ? await loadStaleShifts(user) : null;
-  const isManager = !!user && hasRoleAtLeast(user.role, "MANAGER");
 
   return (
     <div>

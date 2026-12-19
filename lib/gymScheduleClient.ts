@@ -59,10 +59,6 @@ export async function loadBookingsForDate(date: string): Promise<Result<Booking[
 
 // ---- hall settings (ADMIN) ----
 
-export function loadGymHallSettings() {
-  return call<GymHallSettings>("/gym/settings/hall", undefined, "Could not load the gym settings.");
-}
-
 // Without `force`, hours that would leave future reservations outside them are not saved: the answer has
 // saved=false and the reservations, for the owner to confirm (then the same call with force=true).
 export function saveGymHallSettings(input: GymHallSettings, force = false) {

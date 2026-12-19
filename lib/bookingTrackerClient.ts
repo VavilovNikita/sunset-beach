@@ -33,7 +33,7 @@ export function filenameFromDisposition(header: string | null): string {
   return match ? decodeURIComponent(match[1]) : "booking-tracker.xlsx";
 }
 
-export type ExportResult = { ok: true } | { ok: false; error: string };
+type ExportResult = { ok: true } | { ok: false; error: string };
 
 // GET /reports/booking-tracker/export, saved as a download. A failure comes back as text for the button's own error line
 // (a plain link would have shown the browser a JSON error page instead).

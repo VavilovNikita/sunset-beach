@@ -6,8 +6,8 @@
 import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
 import type { PricingResponse } from "@/lib/types";
 
-export type FetchPricingResult = { ok: true; pricing: PricingResponse } | { ok: false; error: string };
-export type SetPriceRangeResult = { ok: true; updated: number } | { ok: false; error: string };
+type FetchPricingResult = { ok: true; pricing: PricingResponse } | { ok: false; error: string };
+type SetPriceRangeResult = { ok: true; updated: number } | { ok: false; error: string };
 
 export async function fetchPricing(roomId: string, month: string): Promise<FetchPricingResult> {
   const result = await adminRequest<PricingResponse>(`/pricing/${roomId}?month=${month}`, undefined, "Could not load prices.");

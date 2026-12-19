@@ -65,7 +65,7 @@ function contrastTextFor([r, g, b]: [number, number, number]) {
   return luminance > 150 ? "#0F262B" : "#FBF6EC";
 }
 
-export type ChipAppearance = { style: CSSProperties; textColor: string; glyph?: string };
+type ChipAppearance = { style: CSSProperties; textColor: string; glyph?: string };
 
 // Null kind = a row that predates this field and hasn't been confirmed yet (see ShiftCode.kind's
 // own comment) - today's plain bg-ink2/60 chip, unstyled here, until someone confirms one on the
@@ -179,7 +179,7 @@ export const WEEKDAY_LABELS: Record<Weekday, string> = {
 // "a miss cancels" rule the calendar/spa grids already settled on for their own drags.
 
 export type RosterDragSource = { entryId: string; employeeUserId: string; date: string };
-export type RosterDropTargetEntry = { id: string; locked: boolean };
+type RosterDropTargetEntry = { id: string; locked: boolean };
 export type RosterDropTarget = { employeeUserId: string; date: string; entry: RosterDropTargetEntry | null };
 
 // A locked entry is not a valid swap partner at all - not "a swap attempt that will be refused",
@@ -190,7 +190,7 @@ export function isValidSwapTarget(source: RosterDragSource, target: RosterDropTa
   return target.entry !== null && target.entry.id !== source.entryId && !target.entry.locked;
 }
 
-export type RosterDropClassification =
+type RosterDropClassification =
   | { kind: "cancel" }
   | { kind: "move"; entryId: string; date: string }
   | { kind: "reassign"; entryId: string; employeeUserId: string }
@@ -224,7 +224,7 @@ export function classifyRosterDrop(source: RosterDragSource, target: RosterDropT
 // so a month nobody had filled in yet looked like a broken, empty table with no explanation. It
 // now stays, with `employees` empty and `hiddenEmployeeCount` saying why - the grid renders that
 // as an explicit "no shifts assigned" row. Only a department with no employees at all is dropped.
-export type RosterDisplayGroup<E> = { area: StaffArea | null; employees: E[]; hiddenEmployeeCount: number };
+type RosterDisplayGroup<E> = { area: StaffArea | null; employees: E[]; hiddenEmployeeCount: number };
 
 export function rosterDisplayGroups<E extends { id: string }>(
   groups: { area: StaffArea | null; employees: E[] }[],

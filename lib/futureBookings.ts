@@ -7,7 +7,7 @@ import type { BookingStatus } from "@/lib/types";
 
 // The statuses the report can show, in the order the server lists them. A cancelled booking is never in it.
 export const FUTURE_STATUSES: readonly BookingStatus[] = ["NEW", "CONFIRMED", "PAID"];
-export const FUTURE_DEFAULT_DAYS = 90;
+const FUTURE_DEFAULT_DAYS = 90;
 
 // ?status= may arrive as a comma list ("NEW,CONFIRMED"), repeated, or both. Unknown values are dropped; none left (or
 // nothing chosen) means all three - the form cannot end up with every status switched off.
@@ -21,12 +21,6 @@ export function parseFutureStatuses(raw: string | string[] | undefined): Booking
 export function futureStatusesParam(selected: readonly BookingStatus[]): string | undefined {
   const chosen = FUTURE_STATUSES.filter((s) => selected.includes(s));
   return chosen.length === 0 || chosen.length === FUTURE_STATUSES.length ? undefined : chosen.join(",");
-}
-
-// Switching one status; the last one on cannot be switched off.
-export function toggleFutureStatus(selected: readonly BookingStatus[], status: BookingStatus): BookingStatus[] {
-  const next = selected.includes(status) ? selected.filter((s) => s !== status) : [...selected, status];
-  return next.length === 0 ? [...selected] : FUTURE_STATUSES.filter((s) => next.includes(s));
 }
 
 // Arrival dates: today .. today + 90 days, the server's own default, shown in the form. today is the hotel day

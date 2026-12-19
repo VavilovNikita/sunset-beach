@@ -52,7 +52,7 @@ const ROLE_LABELS: Record<Role, string> = {
 };
 
 // Same short reference the POS shows next to an order number (lib/posOrders.ts#orderRefLabel).
-export function shortRef(id: string): string {
+function shortRef(id: string): string {
   return id.slice(0, 8).toUpperCase();
 }
 

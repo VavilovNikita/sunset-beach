@@ -11,8 +11,8 @@ import { adminRequest } from "@/lib/adminFetch";
 import { announceRoomMove } from "@/lib/roomMoveNote";
 import type { Booking } from "@/lib/types";
 
-export type SegmentRoomUnitAssignResult = { ok: true; booking: Booking } | { ok: false; error: string };
-export type SegmentSwapResult = { ok: true; booking: Booking } | { ok: false; error: string };
+type SegmentRoomUnitAssignResult = { ok: true; booking: Booking } | { ok: false; error: string };
+type SegmentSwapResult = { ok: true; booking: Booking } | { ok: false; error: string };
 
 export async function assignBookingSegmentRoomUnit(
   bookingId: string,

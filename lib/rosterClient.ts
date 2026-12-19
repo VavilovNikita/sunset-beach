@@ -1,7 +1,7 @@
 // Shared client-side calls for the staff roster module (shift codes, patterns, the roster grid
 // and its editing, coverage rules, attendance, pay rates, the actuals export) - mirrors
 // lib/maintenanceTaskClient.ts's exact pattern (adminRequest + adminJsonInit for JSON bodies).
-// All of this is MANAGER+ on the backend except listShiftCodes and getMyRoster, which any
+// All of this is MANAGER+ on the backend except listShiftCodes, which any
 // authenticated staff member may call - see each function's own comment.
 import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
 import { ADMIN_API_URL } from "@/lib/backend";
@@ -12,12 +12,10 @@ import type {
   AttendanceDayCorrectionInput,
   AttendanceDaySummary,
   AttendancePunch,
-  AttendancePunchCreateInput,
   EmployeePattern,
   EmployeePatternInput,
   EmployeePayRate,
   EmployeePayRateCreateInput,
-  RosterEmployee,
   RosterEntry,
   RosterEntryCreateInput,
   RosterImportColorMappingInput,
@@ -101,12 +99,6 @@ export async function updateShiftCodeRequiresCertificate(id: string, requiresCer
   return { ok: true, data: result.data };
 }
 
-export async function listEmployeePatterns(): Promise<Result<EmployeePattern[]>> {
-  const result = await adminRequest<EmployeePattern[]>("/employee-patterns", undefined, "Could not load employee patterns.");
-  if (!result.ok) return { ok: false, error: result.error };
-  return { ok: true, data: result.data };
-}
-
 export async function setEmployeePattern(employeeUserId: string, input: EmployeePatternInput): Promise<Result<EmployeePattern>> {
   const result = await adminRequest<EmployeePattern>(
     `/employee-patterns/${employeeUserId}`,
@@ -117,21 +109,8 @@ export async function setEmployeePattern(employeeUserId: string, input: Employee
   return { ok: true, data: result.data };
 }
 
-export async function listRosterEmployees(): Promise<Result<RosterEmployee[]>> {
-  const result = await adminRequest<RosterEmployee[]>("/roster/employees", undefined, "Could not load employees.");
-  if (!result.ok) return { ok: false, error: result.error };
-  return { ok: true, data: result.data };
-}
-
 export async function getRosterMonth(year: number, month: number): Promise<Result<RosterMonth>> {
   const result = await adminRequest<RosterMonth>(`/roster?year=${year}&month=${month}`, undefined, "Could not load the roster.");
-  if (!result.ok) return { ok: false, error: result.error };
-  return { ok: true, data: result.data };
-}
-
-// Any authenticated staff member - their own entries only, read-only.
-export async function getMyRoster(year: number, month: number): Promise<Result<RosterEntry[]>> {
-  const result = await adminRequest<RosterEntry[]>(`/roster/me?year=${year}&month=${month}`, undefined, "Could not load your schedule.");
   if (!result.ok) return { ok: false, error: result.error };
   return { ok: true, data: result.data };
 }
@@ -195,12 +174,6 @@ export async function updateUserStaffArea(userId: string, staffArea: StaffArea |
   return { ok: true, data: result.data };
 }
 
-export async function listStaffAreaCoverageRules(): Promise<Result<StaffAreaCoverageRule[]>> {
-  const result = await adminRequest<StaffAreaCoverageRule[]>("/staff-area-coverage-rules", undefined, "Could not load coverage rules.");
-  if (!result.ok) return { ok: false, error: result.error };
-  return { ok: true, data: result.data };
-}
-
 export async function setStaffAreaCoverageRule(staffArea: StaffArea, input: StaffAreaCoverageRuleInput): Promise<Result<StaffAreaCoverageRule>> {
   const result = await adminRequest<StaffAreaCoverageRule>(
     `/staff-area-coverage-rules/${staffArea}`,
@@ -223,12 +196,6 @@ export async function listAttendancePunches(
     undefined,
     "Could not load attendance."
   );
-  if (!result.ok) return { ok: false, error: result.error };
-  return { ok: true, data: result.data };
-}
-
-export async function recordAttendancePunch(input: AttendancePunchCreateInput): Promise<Result<AttendancePunch>> {
-  const result = await adminRequest<AttendancePunch>("/attendance", adminJsonInit("POST", input), "Could not record this punch.");
   if (!result.ok) return { ok: false, error: result.error };
   return { ok: true, data: result.data };
 }

@@ -7,7 +7,7 @@ import SettingsTabLink from "@/components/admin/notificationSettings/SettingsTab
 import { NOTIFICATION_LANGUAGES, lateGraceRange, toggleId, type SettingsFieldErrors, type SettingsForm } from "@/lib/notifications";
 import type { NotificationLanguage, NotificationStaffMember } from "@/lib/types";
 
-export type AlertPanelProps = {
+type AlertPanelProps = {
   form: SettingsForm;
   set: <K extends keyof SettingsForm>(key: K, value: SettingsForm[K]) => void;
   errors: SettingsFieldErrors;

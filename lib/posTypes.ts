@@ -185,7 +185,7 @@ export type SpaMap = {
 // A summary of one of today's appointments on a SpaMapTable, for the map's own detail panel -
 // every status, not just BOOKED/COMPLETED (a cancelled/no-show slot is still part of the day's
 // own story). No id-level editing here - just enough to list and link out to the real schedule.
-export type SpaMapTableAppointment = {
+type SpaMapTableAppointment = {
   id: string;
   startTime: string;
   durationMinutes: number;
@@ -235,7 +235,7 @@ export type OrderItem = {
 
 // A quantity taken off a line after it was sent (POST /orders/{id}/items/{itemId}/void, MANAGER+).
 // Never part of Order.items or Order.total - kept so the ticket shows what was voided, by whom, why.
-export type OrderItemVoid = {
+type OrderItemVoid = {
   id: string;
   menuItemId: string;
   quantity: number;
@@ -339,7 +339,7 @@ export type Shift = {
   warning?: string;
 };
 
-export type ShiftTotals = {
+type ShiftTotals = {
   cash: string;
   card: string;
   roomCharge: string;

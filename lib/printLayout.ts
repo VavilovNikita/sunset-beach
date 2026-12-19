@@ -18,7 +18,7 @@ export const PRINT_DOCUMENTS: { type: PrintLayoutDocument; label: string }[] = [
 // Which controls a document has. Mirrors what the backend's renderer reads for it
 // (PrintLayoutInput's description in openapi.yaml) - a control for a field the document ignores
 // would be a switch that does nothing. Title, size of the title, paper width and font apply to all.
-export type PrintControls = {
+type PrintControls = {
   headerFooter: boolean;
   logo: boolean;
   time: boolean;
@@ -81,7 +81,7 @@ function normaliseText(text: string): string {
     .join("\n");
 }
 
-export function normalisePrintLayoutInput(input: PrintLayoutInput): PrintLayoutInput {
+function normalisePrintLayoutInput(input: PrintLayoutInput): PrintLayoutInput {
   return {
     ...input,
     title: input.title.trim(),

@@ -6,9 +6,9 @@
 import { adminRequest } from "@/lib/adminFetch";
 import type { RoomUnitBlock, RoomUnitBlockInput, RoomUnitBlockResult } from "@/lib/types";
 
-export type ListRoomUnitBlocksResult = { ok: true; blocks: RoomUnitBlock[] } | { ok: false; error: string };
-export type CreateRoomUnitBlockResult = { ok: true; result: RoomUnitBlockResult } | { ok: false; error: string };
-export type DeleteRoomUnitBlockResult = { ok: true } | { ok: false; error: string };
+type ListRoomUnitBlocksResult = { ok: true; blocks: RoomUnitBlock[] } | { ok: false; error: string };
+type CreateRoomUnitBlockResult = { ok: true; result: RoomUnitBlockResult } | { ok: false; error: string };
+type DeleteRoomUnitBlockResult = { ok: true } | { ok: false; error: string };
 
 export async function listRoomUnitBlocks(roomUnitId: string): Promise<ListRoomUnitBlocksResult> {
   const result = await adminRequest<RoomUnitBlock[]>(`/room-units/${roomUnitId}/blocks`, undefined, "Could not load blocks.");

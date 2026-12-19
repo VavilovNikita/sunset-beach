@@ -3,7 +3,7 @@ import {
   BOT_GROUPS,
   BOT_NUMBER_FIELDS,
   BOT_TIME_FIELDS,
-  botSettingsFormDirty,
+  dirtyBotSettingsFields,
   botSettingsServerError,
   directorsTelegramSummary,
   toBotSettingsForm,
@@ -160,15 +160,15 @@ describe("the bot settings form", () => {
 
   it("enables Save only for a real change, comparing numbers as numbers", () => {
     const form = toBotSettingsForm(saved);
-    expect(botSettingsFormDirty(form, saved)).toBe(false);
-    expect(botSettingsFormDirty({ ...form, requestMinHoursBefore: " 24 " }, saved)).toBe(false);
-    expect(botSettingsFormDirty({ ...form, requestMinHoursBefore: "36" }, saved)).toBe(true);
-    expect(botSettingsFormDirty({ ...form, requestMinHoursBefore: "" }, saved)).toBe(true);
-    expect(botSettingsFormDirty({ ...form, allowTodayRequests: true }, saved)).toBe(true);
-    expect(botSettingsFormDirty({ ...form, eveReminderTime: "19:00" }, saved)).toBe(true);
-    expect(botSettingsFormDirty({ ...form, summaryRooms: false }, saved)).toBe(true);
-    expect(botSettingsFormDirty({ ...form, therapistScheduleDays: " 2 " }, saved)).toBe(false);
-    expect(botSettingsFormDirty({ ...form, morningSummaryTime: "09:00" }, saved)).toBe(true);
+    expect(dirtyBotSettingsFields(form, saved).length > 0).toBe(false);
+    expect(dirtyBotSettingsFields({ ...form, requestMinHoursBefore: " 24 " }, saved).length > 0).toBe(false);
+    expect(dirtyBotSettingsFields({ ...form, requestMinHoursBefore: "36" }, saved).length > 0).toBe(true);
+    expect(dirtyBotSettingsFields({ ...form, requestMinHoursBefore: "" }, saved).length > 0).toBe(true);
+    expect(dirtyBotSettingsFields({ ...form, allowTodayRequests: true }, saved).length > 0).toBe(true);
+    expect(dirtyBotSettingsFields({ ...form, eveReminderTime: "19:00" }, saved).length > 0).toBe(true);
+    expect(dirtyBotSettingsFields({ ...form, summaryRooms: false }, saved).length > 0).toBe(true);
+    expect(dirtyBotSettingsFields({ ...form, therapistScheduleDays: " 2 " }, saved).length > 0).toBe(false);
+    expect(dirtyBotSettingsFields({ ...form, morningSummaryTime: "09:00" }, saved).length > 0).toBe(true);
   });
 
   it("tells how many of the chosen directors can actually receive the morning summary", () => {

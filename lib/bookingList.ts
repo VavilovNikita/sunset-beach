@@ -11,7 +11,7 @@ export const BOOKING_LIST_PAGE_SIZE = 50;
 const STATUSES: BookingStatus[] = ["NEW", "CONFIRMED", "PAID", "CANCELLED"];
 const SORT_FIELDS: BookingSortField[] = ["GUEST_NAME", "ROOM", "CHECK_IN", "CHECK_OUT", "TOTAL_PRICE", "STATUS", "CREATED_AT"];
 
-export type BookingListParams = {
+type BookingListParams = {
   q: string;
   from: string | null;
   to: string | null;
@@ -60,7 +60,7 @@ export function parseBookingListParams(sp: Record<string, string | undefined>): 
 }
 
 // Only what differs from the defaults goes in the URL, so a plain /admin/bookings stays plain.
-export function bookingListQuery(params: BookingListParams): string {
+function bookingListQuery(params: BookingListParams): string {
   const qs = new URLSearchParams();
   if (params.q) qs.set("q", params.q);
   if (params.from) qs.set("from", params.from);

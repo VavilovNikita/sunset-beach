@@ -8,7 +8,6 @@ import type {
   GymDeviceConfig,
   GymDeviceConfigInput,
   GymDeviceList,
-  GymTuyaUsage,
   TuyaDiscoveredDevice,
   TuyaRemote,
 } from "@/lib/types";
@@ -34,10 +33,6 @@ export function sendGymAcCommand(id: string, command: GymAcCommandInput) {
 }
 
 // ---- settings (ADMIN) ----
-
-export function loadGymDeviceConfigs() {
-  return call<GymDeviceConfig[]>("/gym/settings/devices", undefined, "Could not load the settings.");
-}
 
 export function createGymDeviceConfig(input: GymDeviceConfigInput) {
   return call<GymDeviceConfig>("/gym/settings/devices", adminJsonInit("POST", input), "Could not add the device.");
@@ -69,6 +64,3 @@ export function loadTuyaRemotes(infraredId: string) {
   return call<TuyaRemote[]>(`/gym/settings/tuya/infrareds/${infraredId}/remotes`, undefined, "Could not get the hub's remotes.");
 }
 
-export function loadGymUsage() {
-  return call<GymTuyaUsage>("/gym/settings/usage", undefined, "Could not get the call counter.");
-}

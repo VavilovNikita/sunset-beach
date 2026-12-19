@@ -5,7 +5,7 @@ import { extractApiError } from "@/lib/apiError";
 import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
 import type { MenuItem } from "@/lib/posTypes";
 
-export type PhotoCreditInput = { credit: string; license: string; sourceUrl: string };
+type PhotoCreditInput = { credit: string; license: string; sourceUrl: string };
 export type PhotoResult = { ok: true; item: MenuItem } | { ok: false; error: string };
 
 export async function uploadMenuPhoto(itemId: string, file: File, credit: PhotoCreditInput): Promise<PhotoResult> {

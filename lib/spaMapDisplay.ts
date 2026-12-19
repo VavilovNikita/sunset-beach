@@ -10,7 +10,7 @@
 //   - free     : reuses the existing "sea = available" convention.
 import type { SpaMapTable } from "@/lib/posTypes";
 
-export type SpaTableFill = "inactive" | "busy" | "free";
+type SpaTableFill = "inactive" | "busy" | "free";
 
 export function resolveSpaTableFill(table: SpaMapTable): SpaTableFill {
   if (!table.isActive) return "inactive";

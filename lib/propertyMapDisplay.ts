@@ -39,7 +39,7 @@ export type UnitBadge =
   | "arriving-today"
   | "blocked-while-occupied";
 
-export type UnitDisplay = {
+type UnitDisplay = {
   fill: UnitFill;
   // Priority order, most important first - badges[0] is what a space-constrained tile shows.
   badges: UnitBadge[];

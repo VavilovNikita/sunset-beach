@@ -4,8 +4,8 @@ import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
 import type { PrintAttemptResult } from "@/lib/posTypes";
 import type { PrintLayout, PrintLayoutDocument, PrintLayoutInput, PrintLayoutPreview, PrintLayouts } from "@/lib/types";
 
-export type PrintLayoutResult = { ok: true; layout: PrintLayout } | { ok: false; error: string };
-export type PrintLayoutsResult = { ok: true; layouts: PrintLayouts } | { ok: false; error: string };
+type PrintLayoutResult = { ok: true; layout: PrintLayout } | { ok: false; error: string };
+type PrintLayoutsResult = { ok: true; layouts: PrintLayouts } | { ok: false; error: string };
 
 export async function savePrintLayout(doc: PrintLayoutDocument, input: PrintLayoutInput): Promise<PrintLayoutResult> {
   const result = await adminRequest<PrintLayout>(

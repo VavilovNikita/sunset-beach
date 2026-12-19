@@ -8,7 +8,7 @@ import { adminRequest } from "@/lib/adminFetch";
 import { announceRoomMove } from "@/lib/roomMoveNote";
 import type { Booking } from "@/lib/types";
 
-export type RoomUnitAssignResult = { ok: true; booking: Booking } | { ok: false; error: string };
+type RoomUnitAssignResult = { ok: true; booking: Booking } | { ok: false; error: string };
 
 export async function assignBookingRoomUnit(bookingId: string, roomUnitId: string | null): Promise<RoomUnitAssignResult> {
   const result = await adminRequest<Booking>(

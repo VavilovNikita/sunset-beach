@@ -5,7 +5,7 @@ import type { MenuDepartment } from "@/lib/posTypes";
 // lines to the bar printer, spa treatments to no printer at all (OrderPrintingService#printTickets)
 // - so a bar round labelled "Send to kitchen", or a spa ticket promising a kitchen ticket, told
 // staff something the system doesn't do.
-export type SendLabel = {
+type SendLabel = {
   label: string;
   // Shown under the button when sending prints nothing, so nobody waits for a ticket.
   note: string | null;

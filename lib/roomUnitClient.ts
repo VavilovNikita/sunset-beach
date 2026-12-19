@@ -4,7 +4,7 @@
 import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
 import type { RoomUnit, RoomUnitInput } from "@/lib/types";
 
-export type SaveRoomUnitResult = { ok: true; unit: RoomUnit } | { ok: false; error: string };
+type SaveRoomUnitResult = { ok: true; unit: RoomUnit } | { ok: false; error: string };
 
 export async function createRoomUnit(input: RoomUnitInput): Promise<SaveRoomUnitResult> {
   const result = await adminRequest<RoomUnit>("/room-units", adminJsonInit("POST", input), "Could not create room.");

@@ -1,7 +1,7 @@
 // A refused PATCH /bookings/{id}, put beside the field the server names. The form keeps everything typed: it used to
 // reset every field to the saved values, so a refused payment note also threw away the breakfast entry. Pure, tested
 // in bookingFormError.test.ts.
-export const BOOKING_FORM_FIELDS = [
+const BOOKING_FORM_FIELDS = [
   "status",
   "channel",
   "purpose",

@@ -5,8 +5,8 @@
 import { adminRequest } from "@/lib/adminFetch";
 import type { Booking, RelocationInput, RelocationQuote, RelocationUndoInput } from "@/lib/types";
 
-export type RelocationQuoteResult = { ok: true; quote: RelocationQuote } | { ok: false; error: string };
-export type RelocationApplyResult = { ok: true; booking: Booking } | { ok: false; error: string };
+type RelocationQuoteResult = { ok: true; quote: RelocationQuote } | { ok: false; error: string };
+type RelocationApplyResult = { ok: true; booking: Booking } | { ok: false; error: string };
 
 export async function quoteBookingRelocation(bookingId: string, input: RelocationInput): Promise<RelocationQuoteResult> {
   const result = await adminRequest<RelocationQuote>(

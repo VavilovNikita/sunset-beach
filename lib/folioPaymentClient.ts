@@ -5,7 +5,7 @@
 import { adminRequest } from "@/lib/adminFetch";
 import type { FolioPayment, FolioPaymentInput } from "@/lib/posTypes";
 
-export type FolioPaymentRecordResult = { ok: true; payment: FolioPayment } | { ok: false; error: string };
+type FolioPaymentRecordResult = { ok: true; payment: FolioPayment } | { ok: false; error: string };
 
 export async function recordFolioPayment(bookingId: string, input: FolioPaymentInput): Promise<FolioPaymentRecordResult> {
   const result = await adminRequest<FolioPayment>(

@@ -3,7 +3,7 @@
 // (adminNav.test.ts), not something only checked by eye in four separate browser logins.
 import type { JobFunction, Role } from "@/lib/session";
 
-export type NavLink = {
+type NavLink = {
   href: string;
   label: string;
   // Undefined = any authenticated staff role, including WAITER (matches a backend endpoint with
@@ -202,7 +202,7 @@ function meetsMinRole(minRole: Exclude<Role, "WAITER">, role: Role): boolean {
   return role === "ADMIN";
 }
 
-export function isNavLinkVisible(link: NavLink, role: Role, functions: readonly JobFunction[] = []): boolean {
+function isNavLinkVisible(link: NavLink, role: Role, functions: readonly JobFunction[] = []): boolean {
   if (!link.minRole || meetsMinRole(link.minRole, role)) return true;
   return link.orFunction !== undefined && functions.includes(link.orFunction);
 }
