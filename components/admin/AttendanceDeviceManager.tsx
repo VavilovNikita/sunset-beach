@@ -156,8 +156,8 @@ function ResyncButton({ deviceId, onResynced }: { deviceId: string; onResynced: 
       setError(result.error);
       return;
     }
-    onResynced(result.device);
-    if (result.device.lastSeenAt === null) {
+    onResynced(result.data);
+    if (result.data.lastSeenAt === null) {
       setError("Reached out but the device didn't respond - check it's powered on and reachable.");
     }
   }
@@ -185,7 +185,7 @@ export default function AttendanceDeviceManager({ initialDevices }: { initialDev
   // forms hold their own values (editValues/newValues), so replacing the list never clobbers one.
   usePolling(async () => {
     const result = await listAttendanceDevices();
-    if (result.ok) setDevices(result.devices);
+    if (result.ok) setDevices(result.data);
   }, 30_000);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValues, setEditValues] = useState<AttendanceDeviceInput>(EMPTY_FORM);
@@ -219,7 +219,7 @@ export default function AttendanceDeviceManager({ initialDevices }: { initialDev
       setError(result.error);
       return;
     }
-    setDevices((prev) => [...prev, result.device]);
+    setDevices((prev) => [...prev, result.data]);
     setNewValues(EMPTY_FORM);
     setCreating(false);
     router.refresh();
@@ -236,7 +236,7 @@ export default function AttendanceDeviceManager({ initialDevices }: { initialDev
       setError(result.error);
       return;
     }
-    setDevices((prev) => prev.map((d) => (d.id === id ? result.device : d)));
+    setDevices((prev) => prev.map((d) => (d.id === id ? result.data : d)));
     setEditingId(null);
     router.refresh();
   }

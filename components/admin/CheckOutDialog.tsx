@@ -43,7 +43,7 @@ export default function CheckOutDialog({
     let cancelled = false;
     previewCheckOut(bookingId).then((result) => {
       if (cancelled) return;
-      if (result.ok) setPreview(result.preview);
+      if (result.ok) setPreview(result.data);
       else setLoadError(result.error);
     });
     return () => {
@@ -76,7 +76,7 @@ export default function CheckOutDialog({
       setError(result.error);
       return;
     }
-    onDone(result.result);
+    onDone(result.data);
   }
 
   return (

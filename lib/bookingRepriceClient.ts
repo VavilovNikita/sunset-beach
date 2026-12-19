@@ -3,28 +3,21 @@
 // use). MANAGER+ only on the backend: this deliberately overrides an already-agreed price rather
 // than administering a guest's own request, so it sits above the CASHIER-level schedule/relocate
 // operations those other clients call.
-import { adminRequest } from "@/lib/adminFetch";
+import { adminRequest, type AdminResult } from "@/lib/adminFetch";
 import type { Booking, RepriceInput, RepriceQuote } from "@/lib/types";
 
-type RepriceQuoteResult = { ok: true; quote: RepriceQuote } | { ok: false; error: string };
-type RepriceApplyResult = { ok: true; booking: Booking } | { ok: false; error: string };
-
-export async function quoteBookingReprice(bookingId: string, input: RepriceInput): Promise<RepriceQuoteResult> {
-  const result = await adminRequest<RepriceQuote>(
+export async function quoteBookingReprice(bookingId: string, input: RepriceInput): Promise<AdminResult<RepriceQuote>> {
+  return adminRequest<RepriceQuote>(
     `/bookings/${bookingId}/reprice/quote`,
     { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) },
     "Could not price this reprice."
   );
-  if (!result.ok) return { ok: false, error: result.error };
-  return { ok: true, quote: result.data };
 }
 
-export async function applyBookingReprice(bookingId: string, input: RepriceInput): Promise<RepriceApplyResult> {
-  const result = await adminRequest<Booking>(
+export async function applyBookingReprice(bookingId: string, input: RepriceInput): Promise<AdminResult<Booking>> {
+  return adminRequest<Booking>(
     `/bookings/${bookingId}/reprice`,
     { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) },
     "Could not reprice this booking."
   );
-  if (!result.ok) return { ok: false, error: result.error };
-  return { ok: true, booking: result.data };
 }

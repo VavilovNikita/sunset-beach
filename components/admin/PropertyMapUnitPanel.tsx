@@ -57,7 +57,7 @@ export default function PropertyMapUnitPanel({
       return;
     }
     // The map refreshes at once either way; an unexpected warning stays visible in the panel.
-    if (result.result.warning) setWarning(result.result.warning);
+    if (result.data.warning) setWarning(result.data.warning);
     onSaved();
   }
 

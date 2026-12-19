@@ -252,3 +252,32 @@ describe("previousMonthRange", () => {
     expect(previousMonthRange(2028, 3)).toEqual({ from: "2028-02-01", to: "2028-02-29" });
   });
 });
+
+import { coverageWarningFor, datesOfMonth, describeShiftHours, isWeekendDate, weekdayAbbrFor } from "./rosterGrid";
+
+describe("grid maths", () => {
+  it("lists every date of a month, leap February included", () => {
+    expect(datesOfMonth(2026, 2)).toHaveLength(28);
+    expect(datesOfMonth(2028, 2)).toHaveLength(29);
+    expect(datesOfMonth(2026, 10)[0]).toBe("2026-10-01");
+    expect(datesOfMonth(2026, 12).at(-1)).toBe("2026-12-31");
+  });
+  it("names the weekday and flags weekends without shifting the day", () => {
+    expect(weekdayAbbrFor("2026-12-19")).toBe("Sat");
+    expect(weekdayAbbrFor("2026-12-20")).toBe("Sun");
+    expect(weekdayAbbrFor("2026-12-21")).toBe("Mon");
+    expect(isWeekendDate("2026-12-19")).toBe(true);
+    expect(isWeekendDate("2026-12-20")).toBe(true);
+    expect(isWeekendDate("2026-12-21")).toBe(false);
+  });
+  it("describes a shift's hours", () => {
+    expect(describeShiftHours({ startTime1: null } as never)).toBe("Open schedule");
+    expect(describeShiftHours({ startTime1: "09:00", endTime1: "18:00", startTime2: null } as never)).toBe("09:00–18:00");
+    expect(describeShiftHours({ startTime1: "07:00", endTime1: "11:00", startTime2: "15:00", endTime2: "19:00" } as never)).toBe("07:00–11:00, 15:00–19:00");
+  });
+  it("finds the coverage warning for an area and day", () => {
+    const w = [{ staffArea: "KITCHEN", date: "2026-10-05" }, { staffArea: "RESTAURANT", date: "2026-10-05" }] as never;
+    expect(coverageWarningFor(w, "RESTAURANT", "2026-10-05")).toBe((w as unknown[])[1]);
+    expect(coverageWarningFor(w, "KITCHEN", "2026-10-06")).toBeNull();
+  });
+});

@@ -54,7 +54,7 @@ export default function LifecycleEmailSettingsForm({ initial }: { initial: Lifec
       setError(result.error);
       return;
     }
-    const s = result.settings;
+    const s = result.data;
     setPreArrivalEnabled(s.preArrivalEnabled);
     setPreArrivalDays(String(s.preArrivalDaysBefore));
     setPostStayEnabled(s.postStayEnabled);

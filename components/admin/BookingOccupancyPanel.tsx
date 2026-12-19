@@ -87,7 +87,7 @@ export default function BookingOccupancyPanel({
     }
     return run(async () => {
       const result = await checkInBooking(booking.id);
-      return result.ok ? { ok: true, warning: result.result.warning } : result;
+      return result.ok ? { ok: true, warning: result.data.warning } : result;
     });
   }
 

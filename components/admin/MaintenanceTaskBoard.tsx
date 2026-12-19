@@ -408,7 +408,7 @@ function BlockRoomForm({
       onError(result.error);
       return;
     }
-    onDone(result.result);
+    onDone(result.data);
   }
 
   return (

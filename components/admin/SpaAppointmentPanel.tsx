@@ -135,7 +135,7 @@ export default function SpaAppointmentPanel({
       setAddMissingError(result.error);
       return;
     }
-    setCurrent(result.appointment);
+    setCurrent(result.data);
     router.refresh();
   }
 
@@ -150,7 +150,7 @@ export default function SpaAppointmentPanel({
       setAddTreatmentError(result.error);
       return;
     }
-    setCurrent(result.appointment);
+    setCurrent(result.data);
     router.refresh();
   }
 
@@ -163,7 +163,7 @@ export default function SpaAppointmentPanel({
       setRemoveTreatmentError(result.error);
       return;
     }
-    setCurrent(result.appointment);
+    setCurrent(result.data);
     router.refresh();
   }
 

@@ -84,7 +84,7 @@ function UnlinkButton({ booking, onSaved }: { booking: Booking; onSaved: (bookin
       setError(result.error);
       return;
     }
-    onSaved(result.booking);
+    onSaved(result.data);
   }
 
   return (
@@ -135,7 +135,7 @@ function GuestPicker({
         setSearchError(result.error);
         return;
       }
-      setNameResults(result.guests);
+      setNameResults(result.data);
     }, DEBOUNCE_MS);
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -156,7 +156,7 @@ function GuestPicker({
       }
       const results = await Promise.all(probes.map((p) => searchGuests(p)));
       if (cancelled) return;
-      const candidates = dedupeById(results.flatMap((r) => (r.ok ? r.guests : [])));
+      const candidates = dedupeById(results.flatMap((r) => (r.ok ? r.data : [])));
       const matches = candidates.filter(
         (g) =>
           (booking.guestEmail && g.email === booking.guestEmail) || (booking.guestPhone && g.phone === booking.guestPhone)
@@ -183,7 +183,7 @@ function GuestPicker({
       setLinkError(result.error);
       return;
     }
-    onSaved(result.booking);
+    onSaved(result.data);
   }
 
   async function handleCreatedAndLink(guest: Guest) {

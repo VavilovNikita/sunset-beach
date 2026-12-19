@@ -3,7 +3,7 @@
 // calls the backend's own sentence naming the controller (a 502: `Controller "Pool bar" did not answer
 // in time`). A failure keeps its status and parsed body so the settings form can put a 400/409 under
 // its field (lib/lighting.ts#settingsFieldError).
-import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
+import { adminRequest, adminJsonInit, type AdminResult } from "@/lib/adminFetch";
 import type {
   LightingDevice,
   LightingDeviceCheckInput,
@@ -15,11 +15,8 @@ import type {
   LightingStateInput,
 } from "@/lib/types";
 
-type LightingResult<T> = { ok: true; data: T } | { ok: false; error: string; status: number; body?: unknown };
-
-async function call<T>(path: string, init: RequestInit | undefined, fallback: string): Promise<LightingResult<T>> {
-  const result = await adminRequest<T>(path, init, fallback);
-  return result.ok ? { ok: true, data: result.data } : { ok: false, error: result.error, status: result.status, body: result.body };
+function call<T>(path: string, init: RequestInit | undefined, fallback: string): Promise<AdminResult<T>> {
+  return adminRequest<T>(path, init, fallback);
 }
 
 // refresh=true bypasses the server's ~10 s cache: it is what the "Refresh" button sends.

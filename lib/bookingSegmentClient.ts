@@ -7,26 +7,22 @@
 // sequential PUT .../room-unit calls can't do this, see that endpoint's own backend description).
 // Neither reprices - both only ever move a *unit* within the same already-agreed room type. For a guest in the house
 // with nights behind them, a room change made here is a move from today (the server's rule - lib/roomMoveNote.ts).
-import { adminRequest } from "@/lib/adminFetch";
+import { adminRequest, type AdminResult } from "@/lib/adminFetch";
 import { announceRoomMove } from "@/lib/roomMoveNote";
 import type { Booking } from "@/lib/types";
-
-type SegmentRoomUnitAssignResult = { ok: true; booking: Booking } | { ok: false; error: string };
-type SegmentSwapResult = { ok: true; booking: Booking } | { ok: false; error: string };
 
 export async function assignBookingSegmentRoomUnit(
   bookingId: string,
   segmentId: string,
   roomUnitId: string | null
-): Promise<SegmentRoomUnitAssignResult> {
+): Promise<AdminResult<Booking>> {
   const result = await adminRequest<Booking>(
     `/bookings/${bookingId}/segments/${segmentId}/room-unit`,
     { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ roomUnitId }) },
     "Could not update this segment's room."
   );
-  if (!result.ok) return { ok: false, error: result.error };
-  announceRoomMove(result.data.roomMoveNote);
-  return { ok: true, booking: result.data };
+  if (result.ok) announceRoomMove(result.data.roomMoveNote);
+  return result;
 }
 
 // Returns only the dragged booking's own updated row, matching the endpoint's single-booking-
@@ -36,13 +32,12 @@ export async function swapBookingSegmentRoomUnit(
   bookingId: string,
   segmentId: string,
   withSegmentId: string
-): Promise<SegmentSwapResult> {
+): Promise<AdminResult<Booking>> {
   const result = await adminRequest<Booking>(
     `/bookings/${bookingId}/segments/${segmentId}/swap-room-unit`,
     { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ withSegmentId }) },
     "Could not swap these rooms."
   );
-  if (!result.ok) return { ok: false, error: result.error };
-  announceRoomMove(result.data.roomMoveNote);
-  return { ok: true, booking: result.data };
+  if (result.ok) announceRoomMove(result.data.roomMoveNote);
+  return result;
 }

@@ -37,7 +37,6 @@ import {
 } from "@/lib/rosterClient";
 import type {
   MedicalCertificate,
-  RosterCoverageWarning,
   RosterEntry,
   RosterMonth,
   ShiftChangeRequestType,
@@ -45,36 +44,7 @@ import type {
   StaffArea,
 } from "@/lib/types";
 import { formatDate } from "@/lib/formatDate";
-
-const WEEKDAY_ABBR = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
-function datesOfMonth(year: number, month: number): string[] {
-  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  return Array.from({ length: daysInMonth }, (_, i) => {
-    const d = i + 1;
-    return `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-  });
-}
-
-function weekdayAbbrFor(dateKey: string) {
-  const d = new Date(`${dateKey}T00:00:00Z`);
-  return WEEKDAY_ABBR[d.getUTCDay()];
-}
-
-function isWeekendDate(dateKey: string) {
-  const day = new Date(`${dateKey}T00:00:00Z`).getUTCDay();
-  return day === 0 || day === 6;
-}
-
-// Same hours a code carries everywhere else in this app (the create-modal's own list, the entry
-// detail panel) - repeated here rather than factored out, matching how those two already repeat
-// it rather than sharing a helper.
-function describeShiftHours(shiftCode: ShiftCode) {
-  if (!shiftCode.startTime1) return "Open schedule";
-  return shiftCode.startTime2
-    ? `${shiftCode.startTime1}–${shiftCode.endTime1}, ${shiftCode.startTime2}–${shiftCode.endTime2}`
-    : `${shiftCode.startTime1}–${shiftCode.endTime1}`;
-}
+import { coverageWarningFor, datesOfMonth, describeShiftHours, isWeekendDate, weekdayAbbrFor } from "@/lib/rosterGrid";
 
 type DragState = {
   source: RosterDragSource;
@@ -162,10 +132,6 @@ function NoCertificateMark() {
       </svg>
     </span>
   );
-}
-
-function coverageWarningFor(warnings: RosterCoverageWarning[], staffArea: StaffArea, date: string) {
-  return warnings.find((w) => w.staffArea === staffArea && w.date === date) ?? null;
 }
 
 export default function RosterGrid({

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createGuest, searchGuests } from "@/lib/guestClient";
+import type { AdminResult } from "@/lib/adminFetch";
 import type { Guest } from "@/lib/types";
 
 const DEBOUNCE_MS = 300;
@@ -40,10 +41,10 @@ export default function GuestCreateForm({
     }
     debounceRef.current = setTimeout(async () => {
       const [byEmail, byPhone] = await Promise.all([
-        trimmedEmail ? searchGuests(trimmedEmail) : Promise.resolve<{ ok: true; guests: Guest[] }>({ ok: true, guests: [] }),
-        trimmedPhone ? searchGuests(trimmedPhone) : Promise.resolve<{ ok: true; guests: Guest[] }>({ ok: true, guests: [] }),
+        trimmedEmail ? searchGuests(trimmedEmail) : Promise.resolve<AdminResult<Guest[]>>({ ok: true, data: [], status: 200 }),
+        trimmedPhone ? searchGuests(trimmedPhone) : Promise.resolve<AdminResult<Guest[]>>({ ok: true, data: [], status: 200 }),
       ]);
-      const candidates = [...(byEmail.ok ? byEmail.guests : []), ...(byPhone.ok ? byPhone.guests : [])];
+      const candidates = [...(byEmail.ok ? byEmail.data : []), ...(byPhone.ok ? byPhone.data : [])];
       const match = candidates.find(
         (g) => (trimmedEmail && g.email === trimmedEmail) || (trimmedPhone && g.phone === trimmedPhone)
       );
@@ -70,7 +71,7 @@ export default function GuestCreateForm({
       setError(result.error);
       return;
     }
-    onCreated(result.guest);
+    onCreated(result.data);
   }
 
   return (

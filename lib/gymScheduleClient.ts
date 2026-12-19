@@ -1,7 +1,7 @@
 // Client-side calls for the gym schedule (components/admin/GymSchedule*.tsx) and the ADMIN hall
 // settings. Every call goes through adminRequest, so a failure is the backend's own plain message
 // next to the control that asked ("The gym is already booked for part of that time.", ...).
-import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
+import { adminRequest, adminJsonInit, type AdminResult } from "@/lib/adminFetch";
 import { addDaysToDateKey } from "@/lib/hotelDate";
 import type {
   Booking,
@@ -12,11 +12,8 @@ import type {
   GymReservationScheduleInput,
 } from "@/lib/types";
 
-type Result<T> = { ok: true; data: T } | { ok: false; error: string };
-
-async function call<T>(path: string, init: RequestInit | undefined, fallback: string): Promise<Result<T>> {
-  const result = await adminRequest<T>(path, init, fallback);
-  return result.ok ? { ok: true, data: result.data } : { ok: false, error: result.error };
+function call<T>(path: string, init: RequestInit | undefined, fallback: string): Promise<AdminResult<T>> {
+  return adminRequest<T>(path, init, fallback);
 }
 
 export function createGymReservation(input: GymReservationCreateInput) {
@@ -40,13 +37,14 @@ export function cancelGymReservation(id: string, reason?: string) {
 // Hotel bookings whose stay covers `date` (the departure day included). GET /bookings?from&to is
 // `checkOut > from AND checkIn <= to`, so from = the day before. Which of them can actually be
 // booked into the gym is the server's call; the picker only hides the ones that never can.
-export async function loadBookingsForDate(date: string): Promise<Result<Booking[]>> {
+export async function loadBookingsForDate(date: string): Promise<AdminResult<Booking[]>> {
   const result = await call<Booking[]>(`/bookings?from=${addDaysToDateKey(date, -1)}&to=${date}`, undefined, "Could not load the bookings.");
   if (!result.ok) return result;
   // The stay itself must cover the date (departure day included): a guest still checked in past their check-out date is listed by
   // the endpoint (they hold the room) but the gym cannot be booked outside the stay - the server answers 400.
   return {
     ok: true,
+    status: result.status,
     data: result.data.filter(
       (b) =>
         b.status !== "CANCELLED" &&

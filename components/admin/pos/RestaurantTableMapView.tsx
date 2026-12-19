@@ -54,7 +54,7 @@ export default function RestaurantTableMapView({ initialMap, canManage }: { init
       return;
     }
     setLoadError(null);
-    applyIfSafe(result.map);
+    applyIfSafe(result.data);
   }
 
   usePolling(refetch, POLL_INTERVAL_MS, !isEditing);

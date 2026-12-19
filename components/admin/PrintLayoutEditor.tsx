@@ -104,7 +104,7 @@ export default function PrintLayoutEditor({ initial }: { initial: PrintLayouts }
       const result = await previewPrintLayout(active, form);
       if (ticket !== latest.current) return;
       if (result.ok) {
-        setPreview(result.preview);
+        setPreview(result.data);
         setPreviewError(null);
       } else {
         setPreviewError(result.error);
@@ -129,8 +129,8 @@ export default function PrintLayoutEditor({ initial }: { initial: PrintLayouts }
       setError(result.error);
       return;
     }
-    setSaved((s) => ({ ...s, [active]: result.layout }));
-    setForms((f) => ({ ...f, [active]: toPrintLayoutInput(result.layout) }));
+    setSaved((s) => ({ ...s, [active]: result.data }));
+    setForms((f) => ({ ...f, [active]: toPrintLayoutInput(result.data) }));
     setMessage("Saved. Applies to the next one printed.");
   }
 
@@ -161,7 +161,7 @@ export default function PrintLayoutEditor({ initial }: { initial: PrintLayouts }
     }
     // Removing also switched "print the logo" off on every layout, server-side.
     setHasLogo(false);
-    setSaved((s) => ({ ...s, ...byDocument(result.layouts.layouts) }));
+    setSaved((s) => ({ ...s, ...byDocument(result.data.layouts) }));
     setForms((f) => {
       const next = { ...f };
       for (const d of PRINT_DOCUMENTS) next[d.type] = { ...next[d.type], showLogo: false };
@@ -178,7 +178,7 @@ export default function PrintLayoutEditor({ initial }: { initial: PrintLayouts }
       setTestResult({ ok: false, text: result.error });
       return;
     }
-    const { attempted, job } = result.result;
+    const { attempted, job } = result.data;
     if (!attempted) {
       setTestResult({ ok: false, text: `No active ${TEST_PRINTER[active]} printer is set up - add one under POS → Printers.` });
     } else if (job?.status === "SENT") {

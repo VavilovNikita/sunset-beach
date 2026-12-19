@@ -8,13 +8,12 @@ import PriceCalendar, { type CalendarCell } from "@/components/admin/PriceCalend
 import { createRoomUnitBlock, deleteRoomUnitBlock, listRoomUnitBlocks } from "@/lib/roomUnitBlockClient";
 import { isAutoMigrated, weekdayOf } from "@/lib/ratesGrid";
 import type { AvailabilityDay, AvailabilityUnitDay, BlockResponsibleFunction, RoomUnitBlock, RoomUnitBlockResult } from "@/lib/types";
-import { formatDate, formatDateRange } from "@/lib/formatDate";
+import { formatDate, formatDateRange, formatMonth } from "@/lib/formatDate";
 import { hotelDateKey } from "@/lib/hotelDate";
 import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
 import BlockFunctionSelect from "@/components/admin/BlockFunctionSelect";
 import { blockFunctionLabel } from "@/lib/notifications";
 
-const MONTH_FORMAT = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 
 // "Booked" and "Blocked" share a first letter, so the unit calendar's single-character cells need
 // their own disambiguated code. A night can be both (a block laid over a booking that was already
@@ -122,7 +121,7 @@ export default function RoomUnitBlocksPanel({
     const result = await listRoomUnitBlocks(roomUnitId);
     setBlocksLoading(false);
     if (result.ok) {
-      setBlocks(result.blocks);
+      setBlocks(result.data);
       setBlocksError(null);
     } else {
       setBlocksError(result.error);
@@ -151,7 +150,7 @@ export default function RoomUnitBlocksPanel({
     }
     // The block is already created at this point - this is a warning after the fact, not a
     // confirmation to ask before creating it.
-    if (result.result.warning) setBlockWarning(result.result);
+    if (result.data.warning) setBlockWarning(result.data);
     setFrom(defaultDay());
     setTo(defaultDay());
     setReason("");
@@ -208,7 +207,7 @@ export default function RoomUnitBlocksPanel({
       <div className="grid lg:grid-cols-[1fr_360px] gap-8">
         <div>
           <PriceCalendar
-            monthLabel={MONTH_FORMAT.format(new Date(Date.UTC(y, m - 1, 1)))}
+            monthLabel={formatMonth(`${y}-${String(m).padStart(2, "0")}`)}
             firstWeekday={firstWeekday}
             daysInMonth={daysInMonth}
             cells={cells}

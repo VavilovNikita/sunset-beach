@@ -63,7 +63,7 @@ export default function NightAuditRowActions({
             const result = await checkInBooking(bookingId);
             if (!result.ok) return result.error;
             // A room that is not clean is a warning, not a block: the guest is in, the desk is told.
-            setNote(result.result.warning);
+            setNote(result.data.warning);
             return null;
           }}
           onDone={() => {

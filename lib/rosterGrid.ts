@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { ShiftCode, StaffArea, Weekday } from "@/lib/types";
+import type { RosterCoverageWarning, ShiftCode, StaffArea, Weekday } from "@/lib/types";
 
 // --- Shift-kind visual scheme --------------------------------------------------------------
 // Kind supplies the SHAPE cue (fill vs. hatch vs. outline vs. hollow) - see the frontend CLAUDE.md's
@@ -249,4 +249,40 @@ export function previousMonthRange(year: number, month: number): { from: string;
   const lastDay = new Date(Date.UTC(prevYear, prevMonth, 0)).getUTCDate();
   const mm = String(prevMonth).padStart(2, "0");
   return { from: `${prevYear}-${mm}-01`, to: `${prevYear}-${mm}-${String(lastDay).padStart(2, "0")}` };
+}
+
+// --- Grid maths: month columns, weekday labels, hours text, coverage lookup (used by components/admin/RosterGrid.tsx) ---
+
+const WEEKDAY_ABBR = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+export function datesOfMonth(year: number, month: number): string[] {
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return Array.from({ length: daysInMonth }, (_, i) => {
+    const d = i + 1;
+    return `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  });
+}
+
+export function weekdayAbbrFor(dateKey: string) {
+  const d = new Date(`${dateKey}T00:00:00Z`);
+  return WEEKDAY_ABBR[d.getUTCDay()];
+}
+
+export function isWeekendDate(dateKey: string) {
+  const day = new Date(`${dateKey}T00:00:00Z`).getUTCDay();
+  return day === 0 || day === 6;
+}
+
+// Same hours a code carries everywhere else in this app (the create-modal's own list, the entry
+// detail panel) - repeated here rather than factored out, matching how those two already repeat
+// it rather than sharing a helper.
+export function describeShiftHours(shiftCode: ShiftCode) {
+  if (!shiftCode.startTime1) return "Open schedule";
+  return shiftCode.startTime2
+    ? `${shiftCode.startTime1}–${shiftCode.endTime1}, ${shiftCode.startTime2}–${shiftCode.endTime2}`
+    : `${shiftCode.startTime1}–${shiftCode.endTime1}`;
+}
+
+export function coverageWarningFor(warnings: RosterCoverageWarning[], staffArea: StaffArea, date: string) {
+  return warnings.find((w) => w.staffArea === staffArea && w.date === date) ?? null;
 }

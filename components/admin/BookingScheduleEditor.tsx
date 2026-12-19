@@ -90,7 +90,7 @@ export function BookingScheduleEditor({
       setStatus("error");
       return;
     }
-    setQuote(result.quote);
+    setQuote(result.data);
     setStatus("ready");
   }
 

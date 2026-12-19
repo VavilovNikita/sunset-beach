@@ -66,7 +66,7 @@ export default function MenuItemForm({
     }
 
     if (mode === "create") {
-      router.push(`/admin/pos/menu/${result.item.id}/edit`);
+      router.push(`/admin/pos/menu/${result.data.id}/edit`);
     } else {
       // Back to the tab this item now lives under, not the first category in the list.
       router.push(`/admin/pos/menu?category=${encodeURIComponent(values.category)}`);

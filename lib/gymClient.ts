@@ -1,7 +1,7 @@
 // Client-side calls for the Gym page and its settings (components/admin/Gym*.tsx). Every call goes
 // through adminRequest, so a failure is a visible message next to the control that asked - and, on
 // the Tuya-backed ones, the backend's own plain-language reason (e.g. "Tuya integration is unavailable…").
-import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
+import { adminRequest, adminJsonInit, type AdminResult } from "@/lib/adminFetch";
 import type {
   GymAcCommandInput,
   GymDevice,
@@ -12,11 +12,8 @@ import type {
   TuyaRemote,
 } from "@/lib/types";
 
-type Result<T> = { ok: true; data: T } | { ok: false; error: string };
-
-async function call<T>(path: string, init: RequestInit | undefined, fallback: string): Promise<Result<T>> {
-  const result = await adminRequest<T>(path, init, fallback);
-  return result.ok ? { ok: true, data: result.data } : { ok: false, error: result.error };
+function call<T>(path: string, init: RequestInit | undefined, fallback: string): Promise<AdminResult<T>> {
+  return adminRequest<T>(path, init, fallback);
 }
 
 // refresh=true bypasses the server's ~30 s cache: it is what the "Refresh" button sends.

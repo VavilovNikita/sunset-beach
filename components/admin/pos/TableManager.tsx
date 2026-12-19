@@ -140,7 +140,7 @@ export default function TableManager({
       setError(result.error);
       return;
     }
-    setTables((prev) => [...prev, result.table]);
+    setTables((prev) => [...prev, result.data]);
     setNewValues(emptyForm);
     setCreating(false);
     router.refresh();
@@ -160,7 +160,7 @@ export default function TableManager({
       setError(result.error);
       return;
     }
-    setTables((prev) => prev.map((t) => (t.id === id ? result.table : t)));
+    setTables((prev) => prev.map((t) => (t.id === id ? result.data : t)));
     setEditingId(null);
     router.refresh();
   }

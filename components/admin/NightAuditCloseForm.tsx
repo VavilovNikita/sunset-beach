@@ -38,7 +38,7 @@ export default function NightAuditCloseForm({ date, initialClosure }: { date: st
       setError(result.error);
       return;
     }
-    setClosure(result.closure);
+    setClosure(result.data);
   }
 
   return (

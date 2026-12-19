@@ -6,7 +6,8 @@ import FilePickerButton from "@/components/FilePickerButton";
 import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
 import MenuThumb from "@/components/MenuThumb";
 import { adminPhotoOrigin } from "@/lib/menuPhoto";
-import { removeMenuPhoto, setMenuPhotoFromUrl, uploadMenuPhoto, type PhotoResult } from "@/lib/menuPhotoClient";
+import { removeMenuPhoto, setMenuPhotoFromUrl, uploadMenuPhoto } from "@/lib/menuPhotoClient";
+import type { AdminResult } from "@/lib/adminFetch";
 import type { MenuItem } from "@/lib/posTypes";
 
 // The photo block of the menu item's edit page. A photo is illustrative: staff can put a real one over it at any
@@ -25,11 +26,11 @@ export default function MenuItemPhoto({ item }: { item: MenuItem }) {
 
   const creditInput = { credit, license, sourceUrl };
 
-  function applied(result: PhotoResult) {
+  function applied(result: AdminResult<MenuItem>) {
     if (!result.ok) return;
-    setCredit(result.item.imageCredit ?? "");
-    setLicense(result.item.imageLicense ?? "");
-    setSourceUrl(result.item.imageSourceUrl ?? "");
+    setCredit(result.data.imageCredit ?? "");
+    setLicense(result.data.imageLicense ?? "");
+    setSourceUrl(result.data.imageSourceUrl ?? "");
     router.refresh();
   }
 

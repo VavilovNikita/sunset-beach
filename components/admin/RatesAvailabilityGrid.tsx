@@ -21,7 +21,7 @@ import {
   type RatesView,
 } from "@/lib/ratesGrid";
 import type { AvailabilityDay, PricingResponse } from "@/lib/types";
-import { formatDate } from "@/lib/formatDate";
+import { formatDate, formatMonth } from "@/lib/formatDate";
 import { formatBaht } from "@/lib/money";
 import MoneyField from "@/components/MoneyField";
 import { moneyProblem } from "@/lib/moneyInput";
@@ -39,7 +39,6 @@ type RowData = {
 
 type Editing = { roomId: string; date: string; value: string; saving: boolean; error: string | null };
 
-const MONTH_FORMAT = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 const WEEKDAY_LETTER = ["S", "M", "T", "W", "T", "F", "S"];
 const DAY_COL_PX = 64;
 const LABEL_COL_PX = 168;
@@ -194,7 +193,7 @@ export default function RatesAvailabilityGrid({
             ← Prev
           </button>
           <p className="font-display italic text-lg min-w-[10rem] text-center">
-            {MONTH_FORMAT.format(new Date(`${month}-01T00:00:00Z`))}
+            {formatMonth(month)}
           </p>
           <button
             type="button"

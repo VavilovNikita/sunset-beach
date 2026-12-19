@@ -34,7 +34,7 @@ export default function GuestsListView({ initialGuests }: { initialGuests: Guest
         setSearchError(result.error);
         return;
       }
-      setGuests(result.guests);
+      setGuests(result.data);
     }, DEBOUNCE_MS);
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatDateRange, formatTimestamp, formatTimestampDate, formatTimestampTime } from "@/lib/formatDate";
+import { formatDate, formatMonth, formatDateRange, formatTimestamp, formatTimestampDate, formatTimestampTime } from "@/lib/formatDate";
 
 describe("formatDate", () => {
   it("shows a stay date as day, short month, year without shifting the day", () => {
@@ -64,5 +64,20 @@ describe("formatMonth", () => {
     expect(formatMonth("2026-10")).toBe("October 2026");
     expect(formatMonth("2026-10-05")).toBe("October 2026");
     expect(formatMonth("nonsense")).toBe("nonsense");
+  });
+});
+
+// The month heading used to be an Intl.DateTimeFormat("en-US", month long, year numeric, UTC) in two components; they now
+// use formatMonth. The output must stay character-for-character the same.
+describe("formatMonth against the Intl formatter it replaced", () => {
+  const old = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  it("is identical for every month of several years", () => {
+    for (const year of [2025, 2026, 2027, 2030]) {
+      for (let m = 1; m <= 12; m++) {
+        const key = `${year}-${String(m).padStart(2, "0")}`;
+        expect(formatMonth(key)).toBe(old.format(new Date(`${key}-01T00:00:00Z`)));
+        expect(formatMonth(key)).toBe(old.format(new Date(Date.UTC(year, m - 1, 1))));
+      }
+    }
   });
 });

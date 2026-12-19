@@ -185,7 +185,7 @@ function TodayRow({
       onChanged();
       return;
     }
-    onCheckedIn(entry, result.result, false);
+    onCheckedIn(entry, result.data, false);
   }
 
   return (

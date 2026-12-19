@@ -1,11 +1,13 @@
-import { formatMonth } from "@/lib/formatDate";
+import { formatMonth, MONTHS } from "@/lib/formatDate";
 import Link from "next/link";
 import { backendJson } from "@/lib/backendServer";
-import { requireRoleAtLeastOrFunction } from "@/lib/rbac";
+import { redirect } from "next/navigation";
+import { requireSessionUser } from "@/lib/rbac";
 import {
   canDeleteCertificates,
   canEditRoster,
   canHandleCertificates,
+  canOpenRoster,
   canRecordSickLeave,
   parseRosterTab,
   visibleRosterTabs,
@@ -37,11 +39,10 @@ import type { RosterTabKey } from "@/lib/rosterAccess";
 // timeLabel already uses - `serverTime.now` is already the backend clock's own zone, so parsing
 // it through a Date here would re-interpret it through this server's own ambient zone, exactly
 // the ambient-zone dependence this diagnostic exists to avoid.
-const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function formatServerTime(serverTime: ServerTime): string {
   const [year, month, day] = serverTime.now.slice(0, 10).split("-");
   const time = serverTime.now.slice(11, 16);
-  return `${Number(day)} ${MONTH_LABELS[Number(month) - 1]} ${year}, ${time} (${serverTime.zone})`;
+  return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}, ${time} (${serverTime.zone})`;
 }
 
 export default async function AdminRosterPage({
@@ -53,7 +54,8 @@ export default async function AdminRosterPage({
   // attendance summary and the medical certificates - the backend lets them read those and write sick leave
   // only - so for them the page is read only apart from that and shows just those tabs (lib/rosterAccess.ts).
   // GET /roster/me is a different page - see app/admin/(dashboard)/schedule/page.tsx.
-  const sessionUser = await requireRoleAtLeastOrFunction("MANAGER", "HR");
+  const sessionUser = await requireSessionUser();
+  if (!canOpenRoster(sessionUser.role, sessionUser.functions)) redirect("/admin/access-denied");
   const canEdit = canEditRoster(sessionUser.role);
   const tabs = visibleRosterTabs(sessionUser.role);
   const sickLeave = canRecordSickLeave(sessionUser.role, sessionUser.functions);

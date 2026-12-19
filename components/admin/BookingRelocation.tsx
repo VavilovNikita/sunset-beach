@@ -159,7 +159,7 @@ function RelocationPanel({
       setStatus("error");
       return;
     }
-    setQuote(result.quote);
+    setQuote(result.data);
     setStatus("ready");
   }
 
@@ -490,7 +490,7 @@ export function RepriceSegmentButton({ bookingId, segmentId, onSaved }: { bookin
       setStatus("error");
       return;
     }
-    setQuote(result.quote);
+    setQuote(result.data);
     setStatus("ready");
   }
 

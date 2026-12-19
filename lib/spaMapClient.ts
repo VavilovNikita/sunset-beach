@@ -4,16 +4,13 @@
 // below is the same read repeated client-side, for SpaTableMapView's own poll (the map now
 // carries live busy/free state, which goes stale the moment nobody refetches it - see that
 // component's own comment).
-import { adminRequest } from "@/lib/adminFetch";
+import { adminRequest, type AdminResult } from "@/lib/adminFetch";
 import type { SpaMap } from "@/lib/posTypes";
 
-type SpaMapResult = { ok: true; map: SpaMap } | { ok: false; error: string };
 type UploadSpaMapImageResult = { ok: true; map: SpaMap } | { ok: false; error: string };
 
-export async function getSpaMap(): Promise<SpaMapResult> {
-  const result = await adminRequest<SpaMap>("/spa-map", undefined, "Could not load the spa map.");
-  if (!result.ok) return { ok: false, error: result.error };
-  return { ok: true, map: result.data };
+export async function getSpaMap(): Promise<AdminResult<SpaMap>> {
+  return adminRequest<SpaMap>("/spa-map", undefined, "Could not load the spa map.");
 }
 
 export async function uploadSpaMapImage(file: File): Promise<UploadSpaMapImageResult> {

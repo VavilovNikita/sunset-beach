@@ -1,7 +1,8 @@
 import { backendJson, backendJsonOrDefault } from "@/lib/backendServer";
-import { requireRoleAtLeastOrFunction } from "@/lib/rbac";
+import { redirect } from "next/navigation";
+import { requireSessionUser } from "@/lib/rbac";
 import ShiftRequestsBoard from "@/components/admin/ShiftRequestsBoard";
-import { defaultRequestFilters, requestsQueryString } from "@/lib/shiftRequests";
+import { canReadShiftRequests, defaultRequestFilters, requestsQueryString } from "@/lib/shiftRequests";
 import type { RosterEmployee, ShiftChangeRequest, ShiftRequestDeciders } from "@/lib/types";
 
 // GET /shift-change-requests and /deciders are MANAGER+ or the HR function on the backend (a read); deciding is
@@ -9,7 +10,8 @@ import type { RosterEmployee, ShiftChangeRequest, ShiftRequestDeciders } from "@
 // whether this caller may (`callerMayDecide`), and the board shows the buttons only for those. A role below
 // MANAGER without HR is sent away here as well as on the server: a hidden link is not access control.
 export default async function ShiftRequestsPage({ searchParams }: { searchParams: { highlight?: string; status?: string } }) {
-  const user = await requireRoleAtLeastOrFunction("MANAGER", "HR");
+  const user = await requireSessionUser();
+  if (!canReadShiftRequests(user.role, user.functions)) redirect("/admin/access-denied");
 
   // A link from the roster grid names one request: open on all statuses so it is found whatever state it is in.
   const highlight = searchParams.highlight?.trim() || undefined;

@@ -74,7 +74,7 @@ export function columnSpan(rangeStart: Date, rangeEndExclusive: Date, gridFrom: 
   return { startCol, colSpan: Math.max(endCol - startCol, 0) };
 }
 
-type MergedBlockSegment = {
+export type MergedBlockSegment = {
   roomUnitId: string;
   /** Inclusive, same convention as RoomUnitBlock.fromDate/toDate. */
   fromDate: Date;

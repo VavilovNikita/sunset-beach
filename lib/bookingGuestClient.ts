@@ -4,17 +4,13 @@
 // with no inventory contention, so relinking to a different guest needs no confirmation and no
 // quote step — just apply and read back the result. Never touches guestName/guestEmail/
 // guestPhone, which stay frozen regardless of what this does.
-import { adminRequest } from "@/lib/adminFetch";
+import { adminRequest, type AdminResult } from "@/lib/adminFetch";
 import type { Booking } from "@/lib/types";
 
-type GuestLinkResult = { ok: true; booking: Booking } | { ok: false; error: string };
-
-export async function assignBookingGuest(bookingId: string, guestId: string | null): Promise<GuestLinkResult> {
-  const result = await adminRequest<Booking>(
+export async function assignBookingGuest(bookingId: string, guestId: string | null): Promise<AdminResult<Booking>> {
+  return adminRequest<Booking>(
     `/bookings/${bookingId}/guest`,
     { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ guestId }) },
     "Could not update the linked guest."
   );
-  if (!result.ok) return { ok: false, error: result.error };
-  return { ok: true, booking: result.data };
 }

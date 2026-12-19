@@ -83,8 +83,8 @@ export default function SpaAppointmentCreateModal({
       setError(result.error);
       return;
     }
-    if (result.result.warning) {
-      setWarning(result.result.warning);
+    if (result.data.warning) {
+      setWarning(result.data.warning);
       setDone(true);
       return;
     }

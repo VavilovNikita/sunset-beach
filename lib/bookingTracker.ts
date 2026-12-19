@@ -1,3 +1,4 @@
+import { MONTHS } from "@/lib/formatDate";
 import type {
   BookingTrackerMonth,
   BookingTrackerMonthTargetsInput,
@@ -13,7 +14,6 @@ import type {
 const MAX_TRACKER_MONTHS = 12;
 
 const MONTH_KEY = /^(\d{4})-(0[1-9]|1[0-2])$/;
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function isMonthKey(value: string | undefined | null): value is string {
   return !!value && MONTH_KEY.test(value);

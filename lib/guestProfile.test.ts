@@ -1,5 +1,6 @@
+import { formatDate } from "./formatDate";
 import { describe, expect, it } from "vitest";
-import { formatDateOfBirth, formatTagsInput, isRepeatGuest, parseTagsInput } from "./guestProfile";
+import { formatTagsInput, isRepeatGuest, parseTagsInput } from "./guestProfile";
 
 describe("parseTagsInput", () => {
   it("trims each tag and drops blank ones", () => {
@@ -20,10 +21,10 @@ describe("parseTagsInput", () => {
   });
 });
 
-describe("formatDateOfBirth", () => {
+describe("date of birth (shown with formatDate)", () => {
   it("formats a date-only key without shifting the day", () => {
-    expect(formatDateOfBirth("1987-04-12")).toBe("12 Apr 1987");
-    expect(formatDateOfBirth("2000-01-01")).toBe("1 Jan 2000");
+    expect(formatDate("1987-04-12")).toBe("12 Apr 1987");
+    expect(formatDate("2000-01-01")).toBe("1 Jan 2000");
   });
 });
 

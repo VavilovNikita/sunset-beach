@@ -52,7 +52,7 @@ export default function GuestSearchPicker({
         setSearchError(result.error);
         return;
       }
-      setResults(result.guests.slice(0, MAX_RESULTS));
+      setResults(result.data.slice(0, MAX_RESULTS));
     }, DEBOUNCE_MS);
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);

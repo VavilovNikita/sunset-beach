@@ -18,6 +18,7 @@ import {
   DRAG_THRESHOLD_PX,
   LABEL_MIN_WIDTH_PX,
 } from "@/lib/calendarLayout";
+import { buildOccupiedByUnit, bookingsInRow, clampSelectionEnd as clampRangeEnd, daysBetween } from "@/lib/calendarOccupancy";
 import { quoteBookingSchedule, applyBookingSchedule } from "@/lib/bookingScheduleClient";
 import { assignBookingSegmentRoomUnit, swapBookingSegmentRoomUnit } from "@/lib/bookingSegmentClient";
 import PaidPriceNotice from "@/components/admin/PaidPriceNotice";
@@ -156,28 +157,7 @@ export default function BookingCalendarGrid({
   // Every date a unit is occupied (booking or block) — used to clamp a range-select drag so it
   // can't be dragged across an already-occupied night, and to give each free cell a free/occupied
   // affordance without re-scanning bookings/blocks on every pointermove.
-  const occupiedByUnit = useMemo(() => {
-    const map = new Map<string, Set<string>>();
-    const mark = (roomUnitId: string, from: Date, toExclusive: Date) => {
-      const set = map.get(roomUnitId) ?? new Set<string>();
-      for (let d = from; d.getTime() < toExclusive.getTime(); d = addDaysUTC(d, 1)) set.add(toDateKey(d));
-      map.set(roomUnitId, set);
-    };
-    for (const b of data.bookings) {
-      if (b.roomUnitId) mark(b.roomUnitId, dateOnlyUTC(b.checkIn), dateOnlyUTC(b.checkOut));
-      // A guest still checked in past checkOut holds the room through tonight (the backend's
-      // OverstayRule) - those nights aren't free to drag a new stay across either.
-      if (b.roomUnitId && b.overstayUntil) mark(b.roomUnitId, dateOnlyUTC(b.checkOut), dateOnlyUTC(b.overstayUntil));
-      // Nor is tonight in a room whose guest is waiting for a new one.
-      if (b.roomUnitId && b.waitingForRoomNight) {
-        mark(b.roomUnitId, dateOnlyUTC(b.waitingForRoomNight), addDaysUTC(dateOnlyUTC(b.waitingForRoomNight), 1));
-      }
-    }
-    for (const segments of blocksByUnit.values()) {
-      for (const seg of segments) mark(seg.roomUnitId, seg.fromDate, addDaysUTC(seg.toDate, 1));
-    }
-    return map;
-  }, [data.bookings, blocksByUnit]);
+  const occupiedByUnit = useMemo(() => buildOccupiedByUnit(data.bookings, blocksByUnit), [data.bookings, blocksByUnit]);
 
   function isFree(roomUnitId: string, date: Date) {
     return !occupiedByUnit.get(roomUnitId)?.has(toDateKey(date));
@@ -354,20 +334,7 @@ export default function BookingCalendarGrid({
   }
 
   function clampSelectionEnd(roomUnitId: string, start: Date, hovered: Date) {
-    const dir = hovered.getTime() >= start.getTime() ? 1 : -1;
-    let cursor = start;
-    let result = start;
-    // Walk day-by-day from the start toward the hovered date, stopping at the last still-free
-    // night — the final, authoritative availability check is still server-side at confirm time,
-    // this is only about not letting the drag *look* like it spans an obviously occupied night.
-    while (true) {
-      const next = addDaysUTC(cursor, dir);
-      if (dir > 0 ? next.getTime() > hovered.getTime() : next.getTime() < hovered.getTime()) break;
-      if (!isFree(roomUnitId, next)) break;
-      result = next;
-      cursor = next;
-    }
-    return result;
+    return clampRangeEnd((date) => isFree(roomUnitId, date), start, hovered);
   }
 
   function onCellPointerDown(e: React.PointerEvent<HTMLDivElement>, roomId: string, roomUnitId: string, date: Date) {
@@ -523,7 +490,7 @@ export default function BookingCalendarGrid({
         return;
       }
 
-      const nights = Math.round((dragState.originalCheckOut.getTime() - dragState.originalCheckIn.getTime()) / 86_400_000);
+      const nights = daysBetween(dragState.originalCheckIn, dragState.originalCheckOut);
       const checkIn = addDaysUTC(target.date, -dragState.grabDayOffset);
       const checkOut = addDaysUTC(checkIn, nights);
       setDragState({ ...dragState, swapTarget: null, dropInvalid: false, roomUnitId: target.roomUnitId, targetRoomId: target.roomId, checkIn, checkOut });
@@ -580,7 +547,7 @@ export default function BookingCalendarGrid({
     quoteBookingSchedule(booking.bookingId, { checkIn, checkOut, roomUnitId }).then((result) => {
       setScheduleConfirm((prev) => {
         if (!prev || prev.bookingId !== booking.bookingId || prev.checkIn !== checkIn || prev.checkOut !== checkOut) return prev;
-        return result.ok ? { ...prev, status: "ready", quote: result.quote } : { ...prev, status: "error", error: result.error };
+        return result.ok ? { ...prev, status: "ready", quote: result.data } : { ...prev, status: "error", error: result.error };
       });
     });
   }
@@ -659,7 +626,7 @@ export default function BookingCalendarGrid({
         if (finished.segmentCount > 1) {
           finished = { ...finished, roomUnitId: releasedOn.roomUnitId, targetRoomId: releasedOn.roomId };
         } else {
-          const nights = Math.round((finished.originalCheckOut.getTime() - finished.originalCheckIn.getTime()) / 86_400_000);
+          const nights = daysBetween(finished.originalCheckIn, finished.originalCheckOut);
           const releasedCheckIn = addDaysUTC(releasedOn.date, -finished.grabDayOffset);
           finished = {
             ...finished,
@@ -1218,24 +1185,18 @@ export default function BookingCalendarGrid({
   }
 
   function dayIndex(date: Date) {
-    return Math.round((date.getTime() - gridFrom.getTime()) / 86_400_000);
+    return daysBetween(gridFrom, date);
   }
 
   // A row's own bookings as saved - what its lanes and height come from, drag or no drag.
   function bookingsAtRest(roomId: string, roomUnitId: string) {
-    return (bookingsByRoomId.get(roomId) ?? []).filter((b) => (b.roomUnitId ?? "") === roomUnitId);
+    return bookingsInRow(bookingsByRoomId.get(roomId) ?? [], roomUnitId, null);
   }
 
   // Bookings currently being moved render only in their drag-target row, not their original one.
   function bookingsForRow(roomId: string, roomUnitId: string) {
-    return (bookingsByRoomId.get(roomId) ?? []).filter((b) => {
-      // segmentId, not bookingId - a relocated booking's other segments must stay put in their
-      // own rows while only this one bar follows the drag (see effectiveBooking's own comment).
-      if (dragState && dragState.kind === "move" && dragState.segmentId === b.segmentId) {
-        return dragState.roomUnitId === roomUnitId;
-      }
-      return (b.roomUnitId ?? "") === roomUnitId;
-    });
+    const moving = dragState && dragState.kind === "move" ? { segmentId: dragState.segmentId, roomUnitId: dragState.roomUnitId } : null;
+    return bookingsInRow(bookingsByRoomId.get(roomId) ?? [], roomUnitId, moving);
   }
 
   // Back closes an open confirmation instead of leaving the calendar.

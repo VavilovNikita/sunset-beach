@@ -105,7 +105,7 @@ export default function PrintQueue({
       setRetryErrors((prev) => ({ ...prev, [id]: result.error }));
       return;
     }
-    const updated = result.job;
+    const updated = result.data;
     // A retry that now falls outside the active filter (e.g. FAILED -> SENT
     // while viewing "Not printed") should drop off the list rather than linger
     // showing a stale status.

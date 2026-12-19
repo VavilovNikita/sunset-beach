@@ -58,7 +58,7 @@ export default function SpaTableMapView({ initialMap, canManage }: { initialMap:
 
   async function refetch() {
     const result = await getSpaMap();
-    if (result.ok) applyIfSafe(result.map);
+    if (result.ok) applyIfSafe(result.data);
   }
 
   // Paused (not just a dropped-on-arrival response) while editing, so a manager mid-drag isn't

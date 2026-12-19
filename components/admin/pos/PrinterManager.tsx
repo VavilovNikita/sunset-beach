@@ -136,8 +136,8 @@ function TestPrintButton({ printerId, onTested }: { printerId: string; onTested:
       setError(testResult.error);
       return;
     }
-    setResult(testResult.job);
-    onTested(testResult.job);
+    setResult(testResult.data);
+    onTested(testResult.data);
   }
 
   return (
@@ -198,7 +198,7 @@ export default function PrinterManager({ initialPrinters }: { initialPrinters: P
       setError(result.error);
       return;
     }
-    setPrinters((prev) => [...prev, result.printer]);
+    setPrinters((prev) => [...prev, result.data]);
     setNewValues(EMPTY_FORM);
     setCreating(false);
     router.refresh();
@@ -217,7 +217,7 @@ export default function PrinterManager({ initialPrinters }: { initialPrinters: P
       setError(result.error);
       return;
     }
-    setPrinters((prev) => prev.map((p) => (p.id === id ? result.printer : p)));
+    setPrinters((prev) => prev.map((p) => (p.id === id ? result.data : p)));
     setEditingId(null);
     router.refresh();
   }

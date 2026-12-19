@@ -84,7 +84,7 @@ export default function RoomUnitManager({
       setError(result.error);
       return;
     }
-    setUnits((prev) => [...prev, result.unit]);
+    setUnits((prev) => [...prev, result.data]);
     setNewValues(emptyForm(roomId));
     setCreating(false);
     router.refresh();
@@ -103,7 +103,7 @@ export default function RoomUnitManager({
       setError(result.error);
       return;
     }
-    setUnits((prev) => prev.map((u) => (u.id === id ? result.unit : u)));
+    setUnits((prev) => prev.map((u) => (u.id === id ? result.data : u)));
     setEditingId(null);
     router.refresh();
   }

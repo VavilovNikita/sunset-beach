@@ -5,7 +5,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { updateGuest, deleteGuest } from "@/lib/guestClient";
-import { formatDateOfBirth, formatTagsInput, isRepeatGuest, parseTagsInput } from "@/lib/guestProfile";
+import { formatDate } from "@/lib/formatDate";
+import { formatTagsInput, isRepeatGuest, parseTagsInput } from "@/lib/guestProfile";
 import { LIFECYCLE_EMAIL_LABELS, formatSentAt } from "@/lib/lifecycleEmails";
 import VipBadge from "@/components/admin/VipBadge";
 import type { GuestDetail } from "@/lib/types";
@@ -57,7 +58,7 @@ export default function GuestCard({ guest }: { guest: GuestDetail }) {
           <div className="space-y-1 text-sm">
             <p className="text-cream">{guest.email || "No email on file"}</p>
             <p className="text-cream">{guest.phone || "No phone on file"}</p>
-            {guest.dateOfBirth && <p className="text-cream/60">Born {formatDateOfBirth(guest.dateOfBirth)}</p>}
+            {guest.dateOfBirth && <p className="text-cream/60">Born {formatDate(guest.dateOfBirth)}</p>}
             {guest.tags.length > 0 && (
               <div className="flex flex-wrap gap-1.5 pt-2">
                 {guest.tags.map((tag) => (

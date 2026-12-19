@@ -2,14 +2,12 @@
 // every other admin write in this app; the multipart create follows RoomImageUploader.tsx's own
 // raw-fetch-with-FormData pattern instead (adminJsonInit is JSON-only) — same ADMIN_API_URL
 // origin, same credentials:"include", same extractApiError handling.
-import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
+import { adminRequest, adminJsonInit, type AdminResult } from "@/lib/adminFetch";
 import { ADMIN_API_URL } from "@/lib/backend";
 import { extractApiError } from "@/lib/apiError";
 import type { MaintenanceTask, MaintenanceTaskBlockResult, MaintenanceTaskStatus, RoomUnitBlockInput } from "@/lib/types";
 
 type CreateMaintenanceTaskResult = { ok: true; task: MaintenanceTask } | { ok: false; error: string };
-type AddMaintenanceTaskBlockResult = { ok: true; result: MaintenanceTaskBlockResult } | { ok: false; error: string };
-type UpdateMaintenanceTaskStatusResult = { ok: true; task: MaintenanceTask } | { ok: false; error: string };
 
 // Photos are optional (zero or more) - not every problem is photographable.
 export async function createMaintenanceTask(
@@ -35,18 +33,14 @@ export async function createMaintenanceTask(
   return { ok: true, task: (await res.json()) as MaintenanceTask };
 }
 
-export async function addMaintenanceTaskBlock(taskId: string, input: RoomUnitBlockInput): Promise<AddMaintenanceTaskBlockResult> {
-  const result = await adminRequest<MaintenanceTaskBlockResult>(
+export async function addMaintenanceTaskBlock(taskId: string, input: RoomUnitBlockInput): Promise<AdminResult<MaintenanceTaskBlockResult>> {
+  return adminRequest<MaintenanceTaskBlockResult>(
     `/maintenance-tasks/${taskId}/block`,
     adminJsonInit("POST", input),
     "Could not block this room."
   );
-  if (!result.ok) return { ok: false, error: result.error };
-  return { ok: true, result: result.data };
 }
 
-export async function updateMaintenanceTaskStatus(taskId: string, status: MaintenanceTaskStatus): Promise<UpdateMaintenanceTaskStatusResult> {
-  const result = await adminRequest<MaintenanceTask>(`/maintenance-tasks/${taskId}/status`, adminJsonInit("PATCH", { status }), "Could not update this task.");
-  if (!result.ok) return { ok: false, error: result.error };
-  return { ok: true, task: result.data };
+export async function updateMaintenanceTaskStatus(taskId: string, status: MaintenanceTaskStatus): Promise<AdminResult<MaintenanceTask>> {
+  return adminRequest<MaintenanceTask>(`/maintenance-tasks/${taskId}/status`, adminJsonInit("PATCH", { status }), "Could not update this task.");
 }

@@ -1,4 +1,3 @@
-import { formatDate } from "@/lib/formatDate";
 import type { Booking } from "@/lib/types";
 
 // Turns the guest form's comma-separated tags field into the array PATCH/POST /guests expects.
@@ -21,12 +20,6 @@ export function parseTagsInput(text: string): string[] {
 // The inverse, for prefilling the edit form.
 export function formatTagsInput(tags: string[]): string {
   return tags.join(", ");
-}
-
-// A date-only "YYYY-MM-DD" key shown as e.g. "12 Apr 1987" - the admin's one date format
-// (lib/formatDate.ts), which never shifts the day.
-export function formatDateOfBirth(key: string): string {
-  return formatDate(key);
 }
 
 // "Repeat guest" = more than one stay that wasn't cancelled. Derived from the card's own stay

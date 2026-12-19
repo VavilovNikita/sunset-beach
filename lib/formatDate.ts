@@ -18,7 +18,7 @@ const HOTEL_TIME_ZONE = "Asia/Bangkok";
 
 // Our own month labels rather than Intl's: en-GB writes September as "Sept", the only four-letter
 // one, while the roster page and everything else here say "Sep".
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 type Parts = { year: number; month: number; day: number; hour: string; minute: string };
 
