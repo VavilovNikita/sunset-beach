@@ -70,3 +70,11 @@ export function validateCancellationReason(reason: string): string | null {
   if (trimmed.length > CANCELLATION_REASON_MAX) return `Keep the reason under ${CANCELLATION_REASON_MAX} characters.`;
   return null;
 }
+
+// The server's warning on a saved PATCH (over capacity), shown in the form beside "Saved.". After a
+// cancellation the booking page itself shows Booking.warning from GET (the paid spa visit left
+// behind), so the form stays quiet then and the same sentence never appears twice.
+export function formWarningAfterSave(warning: string | null | undefined, resultingStatus: BookingStatus): string | null {
+  if (!warning || resultingStatus === "CANCELLED") return null;
+  return warning;
+}

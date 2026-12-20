@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   canCancelBooking,
+  formWarningAfterSave,
   statusOptionsNote,
   needsCancellationConfirm,
   needsPaymentDialog,
@@ -91,5 +92,19 @@ describe("cancelling a booking whose guest has arrived", () => {
     expect(statusOptionsNote("PAID", "CHECKED_OUT")).toMatch(/checked out/);
     expect(statusOptionsNote("PAID", "EXPECTED")).toBeNull();
     expect(statusOptionsNote("CANCELLED", "EXPECTED")).toMatch(/can't be reinstated/);
+  });
+});
+
+describe("formWarningAfterSave", () => {
+  it("shows the server's sentence after an ordinary save", () => {
+    expect(formWarningAfterSave("5 guests in a room that sleeps 2", "CONFIRMED")).toBe("5 guests in a room that sleeps 2");
+  });
+  it("stays quiet after a cancellation, the booking page shows its own warning", () => {
+    expect(formWarningAfterSave("anything", "CANCELLED")).toBeNull();
+  });
+  it("shows nothing when there is none", () => {
+    expect(formWarningAfterSave(undefined, "NEW")).toBeNull();
+    expect(formWarningAfterSave(null, "NEW")).toBeNull();
+    expect(formWarningAfterSave("", "NEW")).toBeNull();
   });
 });

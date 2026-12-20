@@ -9,10 +9,10 @@ import { BOOKING_CHANNELS, BOOKING_CHANNEL_LABELS } from "@/lib/bookingChannel";
 import { parsePartySize } from "@/lib/bookingPurpose";
 import { bookingFormError, type BookingFormError, type BookingFormField } from "@/lib/bookingFormError";
 import { breakfastFormFrom, parseBreakfast } from "@/lib/bookingBreakfast";
-import { statusOptionsNote, needsCancellationConfirm, needsPaymentDialog, selectableStatuses } from "@/lib/bookingStatusChange";
+import { formWarningAfterSave, statusOptionsNote, needsCancellationConfirm, needsPaymentDialog, selectableStatuses } from "@/lib/bookingStatusChange";
 import { useSavedNotice } from "@/lib/useSavedNotice";
 import type { Folio, FolioPaymentInput } from "@/lib/posTypes";
-import type { BookingChannel, BookingPurpose, BookingStatus, BreakfastRate, OccupancyStatus } from "@/lib/types";
+import type { Booking, BookingChannel, BookingPurpose, BookingStatus, BreakfastRate, OccupancyStatus } from "@/lib/types";
 import BookingBreakfastFields from "@/components/admin/BookingBreakfastFields";
 import BookingPurposePartyFields from "@/components/admin/BookingPurposePartyFields";
 import CancelBookingDialog from "@/components/admin/CancelBookingDialog";
@@ -69,6 +69,8 @@ export default function BookingStatusForm({
   const [confirmingCancel, setConfirmingCancel] = useState(false);
   const [confirmingPaid, setConfirmingPaid] = useState(false);
   const [notice, showNotice, clearNotice] = useSavedNotice();
+  // The server's over-capacity sentence from the last save. GET does not keep it, so it lives here until the guests are edited again or the next save.
+  const [warning, setWarning] = useState<string | null>(null);
   // What a change into PAID has to be paid with (the server's figure; see Folio.amountToMarkPaid).
   const amountToMarkPaid = folio?.amountToMarkPaid ?? balanceDue;
 
@@ -79,6 +81,7 @@ export default function BookingStatusForm({
 
   function edit<T>(field: BookingFormField, set: (value: T) => void, value: T) {
     set(value);
+    if (field === "adults" || field === "children") setWarning(null);
     setError((current) => (current?.field === field ? null : current));
   }
 
@@ -120,8 +123,9 @@ export default function BookingStatusForm({
     setSaving(true);
     setError(null);
     clearNotice();
+    setWarning(null);
 
-    const result = await adminRequest(
+    const result = await adminRequest<Booking>(
       `/bookings/${bookingId}`,
       adminJsonInit("PATCH", {
         status,
@@ -148,6 +152,7 @@ export default function BookingStatusForm({
     }
     setConfirmingCancel(false);
     setConfirmingPaid(false);
+    setWarning(formWarningAfterSave(result.data?.warning, status));
     showNotice(cancellationReason ? "Booking cancelled." : payment ? "Payment recorded, booking marked paid." : "Saved.");
     router.refresh();
   }
@@ -248,6 +253,7 @@ export default function BookingStatusForm({
           </span>
         )}
       </div>
+      {warning && <p role="status" className="text-sm text-amber-400">{warning}</p>}
 
       {confirmingPaid && (
         <MarkPaidDialog
