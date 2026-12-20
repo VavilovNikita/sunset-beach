@@ -42,7 +42,7 @@ export default async function AdminSpaPage({ searchParams }: { searchParams: { d
     // Every menu item, not just SPA ones, so the create modal can say clearly why a non-treatment
     // item isn't offered rather than silently omitting it - see SpaScheduleGrid.
     backendJsonOrDefault<MenuItem[]>("/menu", [], { auth: true }),
-    readOnly ? Promise.resolve([] as Booking[]) : backendJsonOrDefault<Booking[]>(`/bookings?from=${dayBefore}&to=${date}`, [], { auth: true }),
+    readOnly ? Promise.resolve([] as Booking[]) : backendJsonOrDefault<Booking[]>(`/bookings?from=${dayBefore}&to=${date}&spaDate=${date}`, [], { auth: true }),
     backendJsonOrDefault<SpaTherapist[]>("/spa-appointments/therapists", [], { auth: true }),
   ]);
 

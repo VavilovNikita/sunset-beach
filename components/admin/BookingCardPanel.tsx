@@ -463,6 +463,7 @@ function StatusAndNoteEditor({ booking, folio, onSaved }: { booking: Booking; fo
       )}
       {confirmingCancel && (
         <CancelBookingDialog
+          bookingId={booking.id}
           guestName={booking.guestName}
           wasPaid={booking.status === "PAID"}
           saving={saving}

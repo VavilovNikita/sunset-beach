@@ -858,6 +858,8 @@ export type Booking = {
   warning?: string;
   // Only on the two room-unit PUT responses, when the change was made as a move from today: the sentence to show.
   roomMoveNote?: string;
+  // Only on GET /bookings?spaDate=: why the spa cannot book this guest for that day (the server's sentence); absent = bookable.
+  spaUnavailableReason?: string;
 };
 
 // Response of GET /bookings/search - the admin Bookings list, searched, sorted and paged by the

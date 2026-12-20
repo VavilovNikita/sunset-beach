@@ -10,6 +10,7 @@ import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
 import { formatTimestamp, formatTimestampDate } from "@/lib/formatDate";
 import MoneyField from "@/components/MoneyField";
 import { moneyProblem } from "@/lib/moneyInput";
+import { formatBaht } from "@/lib/money";
 import { PREFILL_TEXT } from "@/lib/payslipProfiles";
 import {
   STATUS_LABEL,
@@ -275,7 +276,7 @@ export default function PayslipEditor({
                 <span className={`text-xs ${h.status === "VOID" ? "line-through text-cream/40" : "text-cream/60"}`}>
                   {STATUS_MARK[h.status]} {STATUS_LABEL[h.status]}
                 </span>
-                <span className={`ml-auto tabular-nums ${h.status === "VOID" ? "text-cream/40 line-through" : ""}`}>{h.netIncome}</span>
+                <span className={`ml-auto tabular-nums ${h.status === "VOID" ? "text-cream/40 line-through" : ""}`}>{formatBaht(h.netIncome)}</span>
               </li>
             ))}
           </ul>
@@ -492,7 +493,7 @@ function Total({ label, value, strong }: { label: string; value: string; strong?
   return (
     <div className="flex items-baseline justify-between sm:block">
       <dt className="text-cream/60 text-xs">{label}</dt>
-      <dd className={`tabular-nums ${strong ? "font-semibold text-base" : ""}`}>{value}</dd>
+      <dd className={`tabular-nums ${strong ? "font-semibold text-base" : ""}`}>{formatBaht(value)}</dd>
     </div>
   );
 }

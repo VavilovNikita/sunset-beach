@@ -281,6 +281,7 @@ export default function BookingStatusForm({
 
       {confirmingCancel && (
         <CancelBookingDialog
+          bookingId={bookingId}
           guestName={guestName}
           wasPaid={currentStatus === "PAID"}
           saving={saving}

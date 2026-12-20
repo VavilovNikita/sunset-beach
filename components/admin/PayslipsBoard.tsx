@@ -1,5 +1,6 @@
 "use client";
 
+import { formatBaht } from "@/lib/money";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -197,7 +198,7 @@ export default function PayslipsBoard({
                   </span>
                   {s.issuedAt && s.status !== "DRAFT" && <span className="ml-2 text-xs text-cream/40">{formatTimestampDate(s.issuedAt)}</span>}
                 </td>
-                <td className={`py-2.5 pr-4 text-right tabular-nums ${s.status === "VOID" ? "text-cream/40 line-through" : ""}`}>{s.netIncome}</td>
+                <td className={`py-2.5 pr-4 text-right tabular-nums ${s.status === "VOID" ? "text-cream/40 line-through" : ""}`}>{formatBaht(s.netIncome)}</td>
                 <td className="py-2.5 text-right whitespace-nowrap">
                   <Link href={`/admin/payslips/${s.id}`} className="text-cream/70 hover:text-cream transition-colors mr-4">
                     {s.status === "DRAFT" ? "Edit" : "Open"}

@@ -270,8 +270,11 @@ export default async function AdminBookingDetailPage({ params }: { params: { id:
               </div>
               {Number(folio.creditBalance) > 0 && (
                 <p className="mt-2 text-sm text-amber-400">
-                  {formatBaht(folio.creditBalance)} was collected beyond what&rsquo;s charged &mdash; the
-                  price fell after it was paid. There&rsquo;s no refund record in the system — settle it with the guest and note it.
+                  {formatBaht(folio.creditBalance)} was collected beyond what&rsquo;s charged &mdash;{" "}
+                  {booking.status === "CANCELLED"
+                    ? "the booking was cancelled after it was paid."
+                    : "the price fell after it was paid."}{" "}
+                  There&rsquo;s no refund record in the system — settle it with the guest and note it.
                 </p>
               )}
               <FolioPaymentPanel bookingId={booking.id} outstanding={folio.balanceDue} payments={folioPayments} />

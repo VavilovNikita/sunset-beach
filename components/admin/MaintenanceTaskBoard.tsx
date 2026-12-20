@@ -289,7 +289,9 @@ function TaskCard({
           action={() => applyStatus("DONE")}
           onDone={() => setConfirmingDone(false)}
           onBack={() => setConfirmingDone(false)}
-        />
+        >
+          {task.blockId && <p className="text-sm text-cream/60 -mt-3">The room block linked to this task will be lifted.</p>}
+        </ConfirmActionDialog>
       )}
       <button type="button" onClick={onToggle} className="w-full text-left px-4 py-4 flex items-center gap-3">
         <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${STATUS_CLASS[task.status]}`}>

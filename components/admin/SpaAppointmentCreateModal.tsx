@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
 import { createSpaAppointment } from "@/lib/spaClient";
 import { tableClash, therapistClash, therapistDay } from "@/lib/spaAvailability";
@@ -27,6 +27,7 @@ export default function SpaAppointmentCreateModal({
   tableLabel,
   startTime,
   bookings,
+  initialBookingId,
   therapists,
   treatments,
   dayAppointments,
@@ -39,6 +40,8 @@ export default function SpaAppointmentCreateModal({
   tableLabel: string;
   startTime: string;
   bookings: Booking[];
+  // A form opened from a booking already knows the guest.
+  initialBookingId?: string;
   therapists: SpaTherapist[];
   treatments: MenuItem[];
   dayAppointments: SpaAppointment[];
@@ -47,7 +50,20 @@ export default function SpaAppointmentCreateModal({
   onClose: () => void;
   onCreated: () => void;
 }) {
-  const [bookingId, setBookingId] = useState(bookings[0]?.id ?? "");
+  // Nobody is pre-selected: the first row of a list is not a guest anyone chose. Only a form opened for a guest keeps them.
+  const [bookingId, setBookingId] = useState(initialBookingId ?? "");
+  const guests = useMemo(
+    () =>
+      bookings
+        .map((b) => ({ b, room: roomOn(b, date).unitLabel }))
+        .sort((x, y) => {
+          if (!x.room !== !y.room) return x.room ? -1 : 1; // rooms first, guests with no room last
+          const byRoom = (x.room ?? "").localeCompare(y.room ?? "", undefined, { numeric: true });
+          return byRoom || x.b.guestName.localeCompare(y.b.guestName);
+        }),
+    [bookings, date]
+  );
+  const selectedGuest = bookings.find((b) => b.id === bookingId);
   const [treatmentMenuItemId, setTreatmentMenuItemId] = useState(treatments[0]?.id ?? "");
   const durationMinutes = treatments.find((t) => t.id === treatmentMenuItemId)?.durationMinutes ?? 0;
   const clashFor = (therapistId: string) => therapistClash(dayAppointments, therapistId, startTime, durationMinutes);
@@ -68,7 +84,7 @@ export default function SpaAppointmentCreateModal({
   const [startsInPast] = useState(() => isSpaStartInPast(date, startTime, new Date(), slotGrid));
 
   const canSubmit =
-    bookingId && therapistUserId && treatmentMenuItemId && !selectedTherapistClash && !tableConflict && !startsInPast;
+    bookingId && !selectedGuest?.spaUnavailableReason && therapistUserId && treatmentMenuItemId && !selectedTherapistClash && !tableConflict && !startsInPast;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -122,9 +138,13 @@ export default function SpaAppointmentCreateModal({
                   onChange={(e) => setBookingId(e.target.value)}
                   className="w-full bg-ink border border-cream/20 rounded-lg px-3 py-2 text-sm"
                 >
-                  {bookings.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.guestName} — {roomOn(b, date).typeName} ({formatDateRange(b.checkIn, b.checkOut)})
+                  <option value="" disabled>
+                    Choose a guest…
+                  </option>
+                  {guests.map(({ b, room }) => (
+                    <option key={b.id} value={b.id} disabled={!!b.spaUnavailableReason}>
+                      {room ?? "No room"} · {b.guestName} — {roomOn(b, date).typeName} ({formatDateRange(b.checkIn, b.checkOut)})
+                      {b.spaUnavailableReason ? ` — ${b.spaUnavailableReason.charAt(0).toLowerCase()}${b.spaUnavailableReason.slice(1)}` : ""}
                     </option>
                   ))}
                 </select>
