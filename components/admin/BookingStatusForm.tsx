@@ -19,6 +19,11 @@ import CancelBookingDialog from "@/components/admin/CancelBookingDialog";
 import MarkPaidDialog from "@/components/admin/MarkPaidDialog";
 import { formatBaht } from "@/lib/money";
 
+// The page gives this form a key built from the booking's fields, so a save that changes them (the guests, the status) remounts
+// the form and component state is lost. The warning therefore lives here, by booking id: it outlives that remount and a
+// browser reload clears it (GET does not keep it).
+const savedWarnings = new Map<string, string>();
+
 export default function BookingStatusForm({
   bookingId,
   guestName,
@@ -70,7 +75,12 @@ export default function BookingStatusForm({
   const [confirmingPaid, setConfirmingPaid] = useState(false);
   const [notice, showNotice, clearNotice] = useSavedNotice();
   // The server's over-capacity sentence from the last save. GET does not keep it, so it lives here until the guests are edited again or the next save.
-  const [warning, setWarning] = useState<string | null>(null);
+  const [warning, setWarningState] = useState<string | null>(() => savedWarnings.get(bookingId) ?? null);
+  function setWarning(value: string | null) {
+    if (value) savedWarnings.set(bookingId, value);
+    else savedWarnings.delete(bookingId);
+    setWarningState(value);
+  }
   // What a change into PAID has to be paid with (the server's figure; see Folio.amountToMarkPaid).
   const amountToMarkPaid = folio?.amountToMarkPaid ?? balanceDue;
 
