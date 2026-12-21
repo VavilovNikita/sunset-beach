@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import MenuThumb from "@/components/MenuThumb";
-import { BACKEND_URL } from "@/lib/backend";
 import { formatBaht } from "@/lib/money";
 import { groupGuestMenu, guestPhotoCredit } from "@/lib/menuPhoto";
-import type { MenuItem } from "@/lib/posTypes";
+import { loadPublicMenu } from "@/lib/publicMenu";
 
 export const metadata: Metadata = {
   title: "Menu - The Sunset Beach Resort & Spa",
@@ -15,21 +15,8 @@ export const metadata: Metadata = {
   },
 };
 
-// A new price or photo shows within a minute.
-const REVALIDATE_SECONDS = 60;
-
-async function loadMenu(): Promise<MenuItem[] | null> {
-  try {
-    const res = await fetch(`${BACKEND_URL}/public/menu`, { next: { revalidate: REVALIDATE_SECONDS } });
-    if (!res.ok) return null;
-    return (await res.json()) as MenuItem[];
-  } catch {
-    return null;
-  }
-}
-
 export default async function GuestMenuPage() {
-  const items = await loadMenu();
+  const items = await loadPublicMenu();
   const sections = items ? groupGuestMenu(items) : [];
 
   return (
@@ -72,28 +59,35 @@ export default async function GuestMenuPage() {
                   {section.items.map((item) => {
                     const credit = guestPhotoCredit(item);
                     return (
-                      <li key={item.id} className="py-4 flex gap-4">
-                        <div className="shrink-0">
+                      <li key={item.id} className="py-2">
+                        <Link
+                          href={`/menu/${item.id}`}
+                          className="group -mx-2 flex gap-4 rounded-xl p-2 transition-colors hover:bg-ink2 focus-visible:bg-ink2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sea"
+                        >
                           <MenuThumb imagePath={item.imagePath} alt={item.name} className="w-24 h-24 sm:w-28 sm:h-28" sizes="112px" />
-                          {credit && (
-                            <p className="mt-1 w-24 sm:w-28 text-[10px] leading-tight text-cream/40">
-                              {credit.href ? (
-                                <a href={credit.href} target="_blank" rel="nofollow noopener noreferrer" className="hover:text-cream/70 underline-offset-2 hover:underline">
-                                  {credit.text}
-                                </a>
-                              ) : (
-                                credit.text
-                              )}
-                            </p>
-                          )}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-baseline justify-between gap-3">
-                            <h3 className="font-display text-lg leading-snug">{item.name}</h3>
-                            <p className="text-coral shrink-0">{formatBaht(item.price)}</p>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-baseline justify-between gap-3">
+                              <h3 className="font-display text-lg leading-snug">{item.name}</h3>
+                              <p className="text-coral shrink-0">{formatBaht(item.price)}</p>
+                            </div>
+                            {item.description && <p className="mt-1 text-sm text-cream/65 leading-relaxed">{item.description}</p>}
                           </div>
-                          {item.description && <p className="mt-1 text-sm text-cream/65 leading-relaxed">{item.description}</p>}
-                        </div>
+                          <span aria-hidden="true" className="self-center shrink-0 text-xl text-cream/35 group-hover:text-cream/80">
+                            &rsaquo;
+                          </span>
+                        </Link>
+                        {/* Outside the row's link: the credit is a link of its own. */}
+                        {credit && (
+                          <p className="mt-1 text-[10px] leading-tight text-cream/40">
+                            {credit.href ? (
+                              <a href={credit.href} target="_blank" rel="nofollow noopener noreferrer" className="hover:text-cream/70 underline-offset-2 hover:underline">
+                                {credit.text}
+                              </a>
+                            ) : (
+                              credit.text
+                            )}
+                          </p>
+                        )}
                       </li>
                     );
                   })}

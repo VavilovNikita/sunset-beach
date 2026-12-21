@@ -8,19 +8,24 @@ import { resolveImageUrl } from "@/lib/backend";
 // A menu item's picture in a box the parent sizes (`className`, e.g. "w-16 h-16"). One component for every place
 // that shows it: the guest menu page, the guest ordering lists (guest: a file that is gone falls back to the plain
 // placeholder, so a guest never sees a broken image) and the admin lists (admin: the "File not found" tile, so staff
-// notice a lost file). No photo is the same neutral placeholder either way. Loaded lazily.
+// notice a lost file). No photo is the same neutral placeholder either way. Loaded lazily, except with
+// `priority` (the page's main picture).
 export default function MenuThumb({
   imagePath,
   alt,
   className = "w-16 h-16",
   variant = "guest",
   sizes = "96px",
+  priority = false,
+  onFail,
 }: {
   imagePath: string | null | undefined;
   alt: string;
   className?: string;
   variant?: "guest" | "admin";
   sizes?: string;
+  priority?: boolean;
+  onFail?: () => void;
 }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const src = imagePath ? resolveImageUrl(imagePath)! : null;
@@ -37,7 +42,20 @@ export default function MenuThumb({
   if (src && failedSrc !== src) {
     return (
       <div className={box}>
-        <Image src={src} alt={alt} fill sizes={sizes} className="object-cover" loading="lazy" unoptimized onError={() => setFailedSrc(src)} />
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          sizes={sizes}
+          className="object-cover"
+          priority={priority}
+          loading={priority ? undefined : "lazy"}
+          unoptimized
+          onError={() => {
+            setFailedSrc(src);
+            onFail?.();
+          }}
+        />
       </div>
     );
   }
