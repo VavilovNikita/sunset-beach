@@ -153,6 +153,7 @@ export default function RosterGrid({
   // The HR director reads the grid: no drag, no assigning a shift, no Lock/Remove - a shift can still be
   // opened to read it. Sick leave is their one write (canRecordSickLeave), offered on the same clicks.
   readOnly?: boolean;
+  // ADMIN and the HR director. Without it a sick day shows its code and nothing else, and cannot be moved.
   canRecordSickLeave: boolean;
   mayHandleCertificates: boolean;
   mayDeleteCertificates: boolean;
@@ -241,8 +242,10 @@ export default function RosterGrid({
     if (e.shiftCode.kind === "ABSENCE") absentByDate.set(e.date, (absentByDate.get(e.date) ?? 0) + 1);
   }
   function coverageWarningsFor(date: string) {
-    return data.coverageWarnings.filter((w) => w.date === date);
+    return (data.coverageWarnings ?? []).filter((w) => w.date === date);
   }
+  // Sick leave is moved and removed by ADMIN and the HR director only: for anyone else the cell is held like a locked one.
+  const sickHeld = (entry: RosterEntry) => !canRecordSickLeave && isSickDay(entry);
 
   const { note: notePointerType, bind: bindTapOrDoubleClick } = useTapOrDoubleClick();
   const [dragState, setDragState] = useState<DragState | null>(null);
@@ -415,7 +418,7 @@ export default function RosterGrid({
 
   function onChipPointerDown(e: React.PointerEvent<HTMLDivElement>, entry: RosterEntry) {
     notePointerType(e);
-    if (entry.locked) {
+    if (entry.locked || sickHeld(entry)) {
       // A locked shift does not drag (the server refuses it too). Say why when the press turns into a
       // drag attempt - not on the press itself, which is also the first half of a click.
       const start = { x: e.clientX, y: e.clientY };
@@ -423,7 +426,11 @@ export default function RosterGrid({
         window.removeEventListener("pointerup", onUp);
         window.removeEventListener("pointercancel", onUp);
         if (Math.hypot(up.clientX - start.x, up.clientY - start.y) > 8) {
-          setActionError("This shift is locked and can't be moved. Open it and press Unlock first.");
+          setActionError(
+            sickHeld(entry)
+              ? "Only the HR director and administrators can move sick leave."
+              : "This shift is locked and can't be moved. Open it and press Unlock first."
+          );
         }
       };
       window.addEventListener("pointerup", onUp);
@@ -661,12 +668,12 @@ export default function RosterGrid({
             {groups.map((group) => (
               <Fragment key={group.area ?? "none"}>
                 <StaffAreaHeaderRow area={group.area} colSpan={dates.length + 1} />
-                {group.area && (
+                {group.area && data.coverageWarnings && (
                   <tr key={`${group.area}-coverage`}>
                     <td className="sticky left-0 bg-ink px-3 py-1 text-xs text-cream/30">Coverage</td>
                     {dates.map((d) => {
                       // Nobody is rostered at all, so every area would be "below minimum": that is the empty month, not a shortage.
-                      const warning = monthIsEmpty ? undefined : coverageWarningFor(data.coverageWarnings, group.area as StaffArea, d);
+                      const warning = monthIsEmpty ? undefined : coverageWarningFor(data.coverageWarnings ?? [], group.area as StaffArea, d);
                       const isToday = d === todayKey;
                       const isWeekend = isWeekendDate(d);
                       return (
@@ -793,7 +800,7 @@ export default function RosterGrid({
                             "data-entry-id": entry.id,
                             "data-employee-user-id": emp.id,
                             "data-date": d,
-                            "data-locked": entry.locked,
+                            "data-locked": entry.locked || sickHeld(entry),
                             onPointerDown: (e: React.PointerEvent<HTMLTableCellElement>) => onChipPointerDown(e, entry),
                             onPointerMove: onDragPointerMove,
                             onPointerUp: onDragPointerUp,
@@ -807,13 +814,13 @@ export default function RosterGrid({
                           onClick={tapHandlers.onClick}
                           onDoubleClick={tapHandlers.onDoubleClick}
                           title={`${entry.shiftCode.code} · ${describeShiftHours(entry.shiftCode)}${entry.note ? ` · ${entry.note}` : ""}${
-                            isSickDay(entry) && !entry.certificateId ? " · No certificate" : ""
+                            canRecordSickLeave && isSickDay(entry) && !entry.certificateId ? " · No certificate" : ""
                           }`}
                           className={`h-11 border-l ${borderClass} text-center align-middle select-none ${isWeekend ? "bg-ink3/20" : ""} ${
                             // touch-none on every draggable chip, set statically (never inside
                             // onChipPointerDown): without it a finger drag pans the grid and fires
                             // pointercancel on the first move. Same as PropertyMapView's tiles.
-                            !emp.active || readOnly ? "cursor-pointer" : entry.locked ? "cursor-not-allowed" : "cursor-grab active:cursor-grabbing touch-none"
+                            !emp.active || readOnly ? "cursor-pointer" : entry.locked || sickHeld(entry) ? "cursor-not-allowed" : "cursor-grab active:cursor-grabbing touch-none"
                           } ${isDragSource ? "opacity-40" : ""} ${dropIsSwap ? "ring-2 ring-sea" : ""} ${dropInvalid ? "ring-2 ring-coral" : ""}`}
                         >
                           <span
@@ -829,7 +836,8 @@ export default function RosterGrid({
                             {entry.pendingShiftRequestId && (
                               <PendingRequestMark requestId={entry.pendingShiftRequestId} type={entry.pendingShiftRequestType} />
                             )}
-                            {isSickDay(entry) &&
+                            {canRecordSickLeave &&
+                              isSickDay(entry) &&
                               (entry.certificateId ? <CertificateMark onOpen={() => openCertificate(entry)} /> : <NoCertificateMark />)}
                           </span>
                         </td>
@@ -903,7 +911,10 @@ export default function RosterGrid({
                 : " (OP)"}
             </p>
             {selectedEntry.note && <p className="text-cream/50 text-sm mb-1">Note: {selectedEntry.note}</p>}
-            {isSickDay(selectedEntry) && (
+            {sickHeld(selectedEntry) && (
+              <p className="text-sm text-cream/70 mb-1">Only the HR director and administrators can move or remove sick leave.</p>
+            )}
+            {canRecordSickLeave && isSickDay(selectedEntry) && (
               <p className="text-sm text-cream/70 mb-1">{selectedEntry.certificateId ? "Certificate on file" : "No certificate"}</p>
             )}
             {selectedEntry.pendingShiftRequestId && (
@@ -1013,7 +1024,7 @@ export default function RosterGrid({
                 <p className="eyebrow text-cream/60 mb-2">Assign a shift code</p>
                 <div className="flex flex-col gap-1 max-h-64 overflow-y-auto">
                   {shiftCodes
-                    .filter((c) => c.active)
+                    .filter((c) => c.active && (canRecordSickLeave || !c.requiresCertificate))
                     .map((c) => (
                       <button
                         key={c.id}

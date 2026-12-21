@@ -168,9 +168,9 @@ export function decidersSummary(d: ShiftRequestDeciders): string {
 
 // ---- who sees what ----------------------------------------------------------------------------------
 
-// The role half of "MANAGER+ or the HR function": both the requests page and the roster read gate. HR is a
-// job function, never a rung of the role ladder.
+// The requests page: ADMIN or the HR job function (a manager without it does not see them). HR is a job
+// function, never a rung of the role ladder.
 export function canReadShiftRequests(role: Role, functions: readonly JobFunction[]): boolean {
-  return role === "MANAGER" || role === "ADMIN" || functions.includes("HR");
+  return role === "ADMIN" || functions.includes("HR");
 }
 

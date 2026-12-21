@@ -26,11 +26,14 @@ export default async function NotificationChannelsPage() {
           Link an employee's Telegram: show them the QR code or send the link, they press Start in Telegram. No login is needed. Each person's messages are written
           in the language chosen here.
         </p>
-        <p className="text-sm mt-3">
-          <Link href="/admin/notifications" className="text-sea hover:text-coral transition-colors">
-            ← Notification log
-          </Link>
-        </p>
+        {/* The log is ADMIN only. */}
+        {user.role === "ADMIN" && (
+          <p className="text-sm mt-3">
+            <Link href="/admin/notifications" className="text-sea hover:text-coral transition-colors">
+              ← Notification log
+            </Link>
+          </p>
+        )}
       </div>
 
       <NotificationStaffManager initial={staff} status={status} defaultLanguage={settings?.defaultLanguage} />

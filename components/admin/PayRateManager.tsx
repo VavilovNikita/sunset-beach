@@ -13,7 +13,7 @@ import { hotelDateKey } from "@/lib/hotelDate";
 // EmployeePayRate is versioned like ShiftCode - never edited, only superseded, so this manager
 // only ever adds a new rate effective from a given date. History is shown oldest-first, matching
 // GET /employee-pay-rates' own ordering.
-export default function PayRateManager({ employees }: { employees: RosterEmployee[] }) {
+export default function PayRateManager({ employees, readOnly = false }: { employees: RosterEmployee[]; readOnly?: boolean }) {
   const [employeeUserId, setEmployeeUserId] = useState(employees[0]?.id ?? "");
   const [rates, setRates] = useState<EmployeePayRate[]>([]);
   const [loading, setLoading] = useState(false);
@@ -85,6 +85,7 @@ export default function PayRateManager({ employees }: { employees: RosterEmploye
         </div>
       )}
 
+      {!readOnly && (
       <form onSubmit={handleAdd} className="bg-ink2/40 border border-cream/10 rounded-xl p-4 space-y-3">
         <p className="eyebrow text-cream/60">New rate, effective from a date</p>
         <div className="grid sm:grid-cols-3 gap-3 items-end">
@@ -118,6 +119,7 @@ export default function PayRateManager({ employees }: { employees: RosterEmploye
         {moneyBlocked && <p className="text-xs text-coral">{moneyBlocked}</p>}
         {error && <p className="text-sm text-coral">{error}</p>}
       </form>
+      )}
     </div>
   );
 }

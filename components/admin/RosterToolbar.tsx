@@ -19,7 +19,17 @@ import ExportActualsButton from "@/components/admin/ExportActualsButton";
 // work from: it copies an earlier stretch of the real roster by weekday (POST /roster/copy - a
 // weekly day off stays on its weekday), never overwriting a cell that's already filled. The source
 // defaults to the whole previous month and can be narrowed to any range of at least a week.
-export default function RosterToolbar({ year, month, isAdmin }: { year: number; month: number; isAdmin: boolean }) {
+export default function RosterToolbar({
+  year,
+  month,
+  isAdmin,
+  mayExportActuals,
+}: {
+  year: number;
+  month: number;
+  isAdmin: boolean;
+  mayExportActuals: boolean;
+}) {
   const router = useRouter();
   const [generating, setGenerating] = useState(false);
   const [exportingGrid, setExportingGrid] = useState(false);
@@ -51,6 +61,7 @@ export default function RosterToolbar({ year, month, isAdmin }: { year: number; 
       `Copied ${r.created} shift${r.created === 1 ? "" : "s"} from ${formatDate(r.sourceFrom)} – ${formatDate(r.sourceTo)}` +
         (r.skippedExisting > 0 ? `; ${r.skippedExisting} already-filled cell${r.skippedExisting === 1 ? "" : "s"} left as they were` : "") +
         (r.skippedNoCurrentCode > 0 ? `; ${r.skippedNoCurrentCode} skipped (shift code not in force on that date)` : "") +
+        (r.skippedSickLeave > 0 ? `; ${r.skippedSickLeave} sick day${r.skippedSickLeave === 1 ? "" : "s"} not copied` : "") +
         "."
     );
     setCopyOpen(false);
@@ -113,7 +124,7 @@ export default function RosterToolbar({ year, month, isAdmin }: { year: number; 
         >
           {generating ? "Generating…" : "Generate from patterns"}
         </button>
-        <ExportActualsButton year={year} month={month} />
+        {mayExportActuals && <ExportActualsButton year={year} month={month} />}
         {isAdmin && (
           <button
             type="button"

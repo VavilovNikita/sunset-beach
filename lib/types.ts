@@ -1619,6 +1619,7 @@ export type RosterCopyResult = {
   created: number;
   skippedExisting: number;
   skippedNoCurrentCode: number;
+  skippedSickLeave: number; // sick days are never copied
 };
 
 export type RosterMonth = {
@@ -1626,7 +1627,8 @@ export type RosterMonth = {
   month: number;
   entries: RosterEntry[];
   employees: RosterEmployee[];
-  coverageWarnings: RosterCoverageWarning[];
+  // Absent for a manager without the HR function.
+  coverageWarnings?: RosterCoverageWarning[];
 };
 
 export type StaffAreaCoverageRule = {

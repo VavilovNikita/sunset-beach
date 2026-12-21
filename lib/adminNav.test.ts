@@ -79,6 +79,10 @@ describe("visibleNavGroups with a job function", () => {
     expect(byTitle("WAITER", ["HR"])["Staff"]).not.toContain("Notifications");
   });
 
+  it("gives a manager with HR the shift requests, and still not the log or the terminals", () => {
+    expect(byTitle("MANAGER", ["HR"])["Staff"]).toEqual(["My schedule", "Roster", "Shift requests", "Payslips", "Notification channels"]);
+  });
+
   it("shows Payslips to ADMIN and to the HR function whatever the role - and never to a manager without HR (salaries)", () => {
     for (const role of ["WAITER", "CASHIER", "MANAGER", "ADMIN"] as const) {
       expect(allLabels(role, ["HR"])).toContain("Payslips");
@@ -134,7 +138,7 @@ describe("visibleNavGroups", () => {
     expect(t["Reports"]).toEqual(["Dashboard"]); // no History - MANAGER+
   });
 
-  it("MANAGER sees the same as CASHIER plus Printers, spa Tables, Lighting, the MANAGER+ reports, Roster and the terminals", () => {
+  it("MANAGER sees the same as CASHIER plus Printers, spa Tables, Lighting, the MANAGER+ reports, Roster and the notification channels", () => {
     const groups = visibleNavGroups("MANAGER");
     assertNothingEmpty(groups);
     expect(groups.map((g) => g.title)).toEqual(FULL_ORDER);
@@ -143,7 +147,8 @@ describe("visibleNavGroups", () => {
     expect(t["Restaurant"]).toEqual(["POS", "Print queue", "Shifts", "Menu", "Printers"]); // no Print layouts - ADMIN
     expect(t["Spa"]).toEqual(["Appointments", "Table map", "Treatments", "Tables"]);
     expect(t["Gym & lighting"]).toEqual(["Gym schedule", "Gym", "Lighting"]);
-    expect(t["Staff"]).toEqual(["My schedule", "Roster", "Shift requests", "Notifications", "Notification channels", "Fingerprint terminals"]);
+    // No shift requests, notification log or terminals: those are attendance and staff data (ADMIN, HR).
+    expect(t["Staff"]).toEqual(["My schedule", "Roster", "Notification channels"]);
     expect(t["Reports"]).toEqual(["Dashboard", "Reports", "History"]);
   });
 

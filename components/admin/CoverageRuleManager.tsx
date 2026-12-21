@@ -8,7 +8,17 @@ import type { StaffArea, StaffAreaCoverageRule } from "@/lib/types";
 
 const STAFF_AREAS: StaffArea[] = ["ADMIN", "FRONT_OFFICE", "MAINTENANCE", "HOUSEKEEPING", "RESTAURANT", "KITCHEN"];
 
-function Row({ area, rule, onSaved }: { area: StaffArea; rule: StaffAreaCoverageRule | undefined; onSaved: (r: StaffAreaCoverageRule) => void }) {
+function Row({
+  area,
+  rule,
+  readOnly,
+  onSaved,
+}: {
+  area: StaffArea;
+  rule: StaffAreaCoverageRule | undefined;
+  readOnly: boolean;
+  onSaved: (r: StaffAreaCoverageRule) => void;
+}) {
   const router = useRouter();
   const [value, setValue] = useState(rule?.minimumWorking ?? 0);
   const [submitting, setSubmitting] = useState(false);
@@ -36,6 +46,7 @@ function Row({ area, rule, onSaved }: { area: StaffArea; rule: StaffAreaCoverage
         type="number"
         min={0}
         value={value}
+        disabled={readOnly}
         onChange={(e) => setValue(Number(e.target.value))}
         className="w-20 bg-transparent border-b border-cream/25 py-1 text-cream text-sm text-center focus:outline-none focus:border-coral"
       />
@@ -58,7 +69,7 @@ function Row({ area, rule, onSaved }: { area: StaffArea; rule: StaffAreaCoverage
 // One row per StaffArea, always - an area with no rule set shows 0 (never warns), matching
 // GET /staff-area-coverage-rules' own "an area with no rule simply doesn't appear" contract:
 // this manager is what turns "doesn't appear" into an explicit, editable zero.
-export default function CoverageRuleManager({ initialRules }: { initialRules: StaffAreaCoverageRule[] }) {
+export default function CoverageRuleManager({ initialRules, readOnly = false }: { initialRules: StaffAreaCoverageRule[]; readOnly?: boolean }) {
   const [rules, setRules] = useState(initialRules);
   const byArea = new Map(rules.map((r) => [r.staffArea, r]));
 
@@ -69,7 +80,7 @@ export default function CoverageRuleManager({ initialRules }: { initialRules: St
   return (
     <div className="max-w-2xl space-y-2">
       {STAFF_AREAS.map((area) => (
-        <Row key={area} area={area} rule={byArea.get(area)} onSaved={handleSaved} />
+        <Row key={area} area={area} rule={byArea.get(area)} readOnly={readOnly} onSaved={handleSaved} />
       ))}
     </div>
   );

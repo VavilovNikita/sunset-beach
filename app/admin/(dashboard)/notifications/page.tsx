@@ -6,9 +6,10 @@ import TelegramSetupBanner from "@/components/admin/TelegramSetupBanner";
 import { defaultLogFilters, logQueryString } from "@/lib/notifications";
 import type { NotificationLogEntry, NotificationStatus } from "@/lib/types";
 
-// GET /notifications/log and /status are MANAGER+ on the backend.
+// The log is ADMIN only (GET /notifications/log): its messages say who was late or absent. Linking chats is the
+// separate channels page, which stays MANAGER+.
 export default async function NotificationsPage() {
-  const user = await requireRoleAtLeast("MANAGER");
+  await requireRoleAtLeast("ADMIN");
   const filters = defaultLogFilters(new Date());
 
   const status = await backendJsonOrDefault<NotificationStatus | null>("/notifications/status", null, { auth: true });
@@ -33,15 +34,13 @@ export default async function NotificationsPage() {
           <Link href="/admin/notifications/staff" className="rounded-full border border-cream/25 hover:border-coral px-4 py-2.5 min-h-[44px] inline-flex items-center transition-colors">
             Notification channels
           </Link>
-          {user.role === "ADMIN" && (
-            <Link href="/admin/settings/notifications" className="rounded-full border border-cream/25 hover:border-coral px-4 py-2.5 min-h-[44px] inline-flex items-center transition-colors">
-              Settings
-            </Link>
-          )}
+          <Link href="/admin/settings/notifications" className="rounded-full border border-cream/25 hover:border-coral px-4 py-2.5 min-h-[44px] inline-flex items-center transition-colors">
+            Settings
+          </Link>
         </div>
       </div>
 
-      <TelegramSetupBanner status={status} isAdmin={user.role === "ADMIN"} />
+      <TelegramSetupBanner status={status} isAdmin />
       <NotificationLog initialEntries={entries} initialFilters={filters} initialError={loadError} />
     </div>
   );

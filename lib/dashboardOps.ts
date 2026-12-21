@@ -2,6 +2,8 @@ import { backendJson } from "@/lib/backendServer";
 import { BackendError } from "@/lib/backend";
 import { isStale } from "@/lib/attendanceDeviceHealth";
 import { hotelDateKey } from "@/lib/hotelDate";
+import { seesStaffData } from "@/lib/rosterAccess";
+import type { JobFunction, Role } from "@/lib/session";
 import type { AttendanceDevice, MaintenanceTask, RosterCoverageWarning, RosterMonth, TodayShiftStatus } from "@/lib/types";
 
 // Dashboard blocks beyond the money figures in adminStats.ts - each one reuses an endpoint an
@@ -66,15 +68,22 @@ export function summarizeMaintenance(tasks: MaintenanceTask[]): MaintenanceSumma
 // Coverage warnings are keyed by the roster's local date - see lib/hotelDate.ts.
 export { hotelDateKey };
 
-export async function getDashboardOps() {
+// The staff blocks are asked for only by someone who may see them: attendance and coverage are for ADMIN and
+// the HR director, the fingerprint terminals for ADMIN. For anyone else the block is "forbidden" without a request.
+export async function getDashboardOps(user: { role: Role; functions: readonly JobFunction[] }) {
   const now = new Date();
   const todayKey = hotelDateKey(now);
   const [year, month] = todayKey.split("-").map(Number);
 
+  const staffData = seesStaffData(user.role, user.functions);
+  const hidden: { status: "forbidden" } = { status: "forbidden" };
+
   const [shiftBoard, coverage, devices, maintenance] = await Promise.all([
-    load<TodayShiftStatus[], ShiftBoardSummary>("/attendance/today", summarizeShiftBoard),
-    load<RosterMonth, RosterCoverageWarning[]>(`/roster?year=${year}&month=${month}`, (m) => coverageWarningsOn(m.coverageWarnings, todayKey)),
-    load<AttendanceDevice[], DeviceHealthSummary>("/attendance/devices", (d) => summarizeDeviceHealth(d, now.getTime())),
+    staffData ? load<TodayShiftStatus[], ShiftBoardSummary>("/attendance/today", summarizeShiftBoard) : hidden,
+    staffData
+      ? load<RosterMonth, RosterCoverageWarning[]>(`/roster?year=${year}&month=${month}`, (m) => coverageWarningsOn(m.coverageWarnings ?? [], todayKey))
+      : hidden,
+    user.role === "ADMIN" ? load<AttendanceDevice[], DeviceHealthSummary>("/attendance/devices", (d) => summarizeDeviceHealth(d, now.getTime())) : hidden,
     load<MaintenanceTask[], MaintenanceSummary>("/maintenance-tasks", summarizeMaintenance),
   ]);
 

@@ -298,5 +298,6 @@ export async function commitRosterGridImport(input: RosterGridImportCommitInput)
 export function nothingToCopy(r: RosterCopyResult): string {
   if (r.skippedExisting > 0) return "Nothing to copy: every day that source period would fill is already filled.";
   if (r.skippedNoCurrentCode > 0) return "Nothing to copy: the shift codes used in that period are not in force on the new dates.";
+  if (r.skippedSickLeave > 0) return "Nothing to copy: the source period has only sick days, which are never copied.";
   return "Nothing to copy: the source period has no shifts.";
 }

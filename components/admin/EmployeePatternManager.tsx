@@ -13,11 +13,13 @@ function EditRow({
   employee,
   pattern,
   shiftCodes,
+  readOnly,
   onSaved,
 }: {
   employee: RosterEmployee;
   pattern: EmployeePattern | undefined;
   shiftCodes: ShiftCode[];
+  readOnly: boolean;
   onSaved: (p: EmployeePattern) => void;
 }) {
   const router = useRouter();
@@ -67,9 +69,11 @@ function EditRow({
             <p className="text-sm text-cream/40">No pattern set - generation will skip this employee.</p>
           )}
         </div>
-        <button type="button" onClick={() => setEditing(true)} className="text-sm text-sea hover:text-coral transition-colors">
-          {pattern ? "Edit" : "Set up"}
-        </button>
+        {!readOnly && (
+          <button type="button" onClick={() => setEditing(true)} className="text-sm text-sea hover:text-coral transition-colors">
+            {pattern ? "Edit" : "Set up"}
+          </button>
+        )}
       </div>
     );
   }
@@ -155,10 +159,12 @@ export default function EmployeePatternManager({
   employees,
   initialPatterns,
   shiftCodes,
+  readOnly = false,
 }: {
   employees: RosterEmployee[];
   initialPatterns: EmployeePattern[];
   shiftCodes: ShiftCode[];
+  readOnly?: boolean;
 }) {
   const [patterns, setPatterns] = useState(initialPatterns);
   const byEmployee = new Map(patterns.map((p) => [p.employeeUserId, p]));
@@ -171,7 +177,7 @@ export default function EmployeePatternManager({
     <div className="max-w-4xl space-y-2">
       {employees.length === 0 && <p className="text-cream/50 text-sm">No active employees.</p>}
       {employees.map((emp) => (
-        <EditRow key={emp.id} employee={emp} pattern={byEmployee.get(emp.id)} shiftCodes={shiftCodes} onSaved={handleSaved} />
+        <EditRow key={emp.id} employee={emp} pattern={byEmployee.get(emp.id)} shiftCodes={shiftCodes} readOnly={readOnly} onSaved={handleSaved} />
       ))}
     </div>
   );

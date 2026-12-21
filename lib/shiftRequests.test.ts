@@ -60,7 +60,8 @@ describe("who may decide, as the buttons show it", () => {
     expect(canReadShiftRequests("WAITER", [])).toBe(false);
     expect(canReadShiftRequests("CASHIER", ["ENGINEER", "THERAPIST"])).toBe(false);
     expect(canReadShiftRequests("WAITER", ["HR"])).toBe(true);
-    expect(canReadShiftRequests("MANAGER", [])).toBe(true);
+    expect(canReadShiftRequests("MANAGER", [])).toBe(false);
+    expect(canReadShiftRequests("MANAGER", ["HR"])).toBe(true);
     expect(canReadShiftRequests("ADMIN", [])).toBe(true);
   });
 

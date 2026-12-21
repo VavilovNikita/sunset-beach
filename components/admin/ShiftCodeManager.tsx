@@ -207,7 +207,17 @@ function CertificateRow({ code, onSaved }: { code: ShiftCode; onSaved: (updated:
 // Edits an existing code's terms - the code text and area stay. Saved as a new version from the
 // chosen date (today by default), never an in-place change (see createShiftCodeVersion): entries
 // from that date on follow the new terms, earlier days keep the old ones.
-function EditVersionForm({ code, onSaved, onCancel }: { code: ShiftCode; onSaved: (updated: ShiftCode) => void; onCancel: () => void }) {
+function EditVersionForm({
+  code,
+  mayChangeCertificate,
+  onSaved,
+  onCancel,
+}: {
+  code: ShiftCode;
+  mayChangeCertificate: boolean;
+  onSaved: (updated: ShiftCode) => void;
+  onCancel: () => void;
+}) {
   const todayKey = hotelDateKey(new Date());
   const [form, setForm] = useState({
     effectiveFrom: todayKey,
@@ -252,7 +262,7 @@ function EditVersionForm({ code, onSaved, onCancel }: { code: ShiftCode; onSaved
       isPaid: form.isPaid,
       displayColor: form.hasColor ? form.displayColor : null,
       // Absence codes only; any other kind drops it on the server.
-      requiresCertificate: form.kind === "ABSENCE" ? form.requiresCertificate : undefined,
+      requiresCertificate: mayChangeCertificate && form.kind === "ABSENCE" ? form.requiresCertificate : undefined,
     };
     const result = await createShiftCodeVersion(code.id, input);
     setSaving(false);
@@ -342,7 +352,7 @@ function EditVersionForm({ code, onSaved, onCancel }: { code: ShiftCode; onSaved
             aria-label={`Colour for code ${code.code}`}
           />
         )}
-        {form.kind === "ABSENCE" && (
+        {mayChangeCertificate && form.kind === "ABSENCE" && (
           <label className="flex items-center gap-2 text-sm text-cream/70">
             <input
               type="checkbox"
@@ -388,7 +398,9 @@ function EditVersionForm({ code, onSaved, onCancel }: { code: ShiftCode; onSaved
 // Codes are versioned, never changed in place (see ShiftCode's own description). "New shift code"
 // creates a row - with the same (staffArea, code) as an active one it retires that one on the
 // backend; "Edit" on a row saves a new version of that code effective today (EditVersionForm).
-export default function ShiftCodeManager({ initialCodes }: { initialCodes: ShiftCode[] }) {
+// `mayChangeCertificate`: whether a code needs a medical certificate is the HR director's and administrators'
+// to set. For anyone else the box is not shown and nothing is sent, so a new version keeps the code's own.
+export default function ShiftCodeManager({ initialCodes, mayChangeCertificate }: { initialCodes: ShiftCode[]; mayChangeCertificate: boolean }) {
   const router = useRouter();
   const [codes, setCodes] = useState(initialCodes);
   const [filterArea, setFilterArea] = useState<StaffArea | "">("");
@@ -427,7 +439,7 @@ export default function ShiftCodeManager({ initialCodes }: { initialCodes: Shift
     const input: ShiftCodeCreateInput = {
       ...form,
       kind: form.kind,
-      requiresCertificate: form.kind === "ABSENCE" ? form.requiresCertificate : undefined,
+      requiresCertificate: mayChangeCertificate && form.kind === "ABSENCE" ? form.requiresCertificate : undefined,
       startTime1: form.startTime1 || null,
       endTime1: form.endTime1 || null,
       startTime2: form.startTime2 || null,
@@ -604,7 +616,7 @@ export default function ShiftCodeManager({ initialCodes }: { initialCodes: Shift
               <input type="checkbox" checked={form.isPaid} onChange={(e) => setForm({ ...form, isPaid: e.target.checked })} className="accent-coral" />
               Paid
             </label>
-            {form.kind === "ABSENCE" && (
+            {mayChangeCertificate && form.kind === "ABSENCE" && (
               <label className="flex items-center gap-2 text-sm text-cream/70">
                 <input
                   type="checkbox"
@@ -669,12 +681,12 @@ export default function ShiftCodeManager({ initialCodes }: { initialCodes: Shift
                       )}
                     </p>
                     {editingId === c.id ? (
-                      <EditVersionForm code={c} onSaved={(updated) => handleVersionSaved(c.id, updated)} onCancel={() => setEditingId(null)} />
+                      <EditVersionForm code={c} mayChangeCertificate={mayChangeCertificate} onSaved={(updated) => handleVersionSaved(c.id, updated)} onCancel={() => setEditingId(null)} />
                     ) : (
                       <>
                         {!c.kind && <KindConfirmRow code={c} onConfirmed={handleKindConfirmed} />}
                         <DisplayColorRow code={c} onSaved={handleDisplayColorSaved} />
-                        {c.active && c.kind === "ABSENCE" && <CertificateRow code={c} onSaved={handleDisplayColorSaved} />}
+                        {mayChangeCertificate && c.active && c.kind === "ABSENCE" && <CertificateRow code={c} onSaved={handleDisplayColorSaved} />}
                       </>
                     )}
                   </div>

@@ -4,6 +4,7 @@ import { backendJson } from "@/lib/backendServer";
 import { redirect } from "next/navigation";
 import { requireSessionUser } from "@/lib/rbac";
 import {
+  canChangeStaffSetup,
   canDeleteCertificates,
   canEditRoster,
   canHandleCertificates,
@@ -50,14 +51,14 @@ export default async function AdminRosterPage({
 }: {
   searchParams: { year?: string; month?: string; tab?: string };
 }) {
-  // MANAGER or above for every tab. The HR director (the HR job function, below MANAGER) may open the grid, the
-  // attendance summary and the medical certificates - the backend lets them read those and write sick leave
-  // only - so for them the page is read only apart from that and shows just those tabs (lib/rosterAccess.ts).
+  // MANAGER+ or the HR director opens the page; which tabs and actions each gets is lib/rosterAccess.ts: a manager
+  // without HR works with the grid and the shift codes, attendance, pay and sick leave are ADMIN and HR.
   // GET /roster/me is a different page - see app/admin/(dashboard)/schedule/page.tsx.
   const sessionUser = await requireSessionUser();
   if (!canOpenRoster(sessionUser.role, sessionUser.functions)) redirect("/admin/access-denied");
   const canEdit = canEditRoster(sessionUser.role);
-  const tabs = visibleRosterTabs(sessionUser.role);
+  const tabs = visibleRosterTabs(sessionUser.role, sessionUser.functions);
+  const changesSetup = canChangeStaffSetup(sessionUser.role);
   const sickLeave = canRecordSickLeave(sessionUser.role, sessionUser.functions);
   const handlesCertificates = canHandleCertificates(sessionUser.role, sessionUser.functions);
   const deletesCertificates = canDeleteCertificates(sessionUser.role);
@@ -65,7 +66,7 @@ export default async function AdminRosterPage({
   const current = hotelYearMonth(new Date());
   const year = Number(searchParams.year) || current.year;
   const month = Number(searchParams.month) || current.month;
-  const tab = parseRosterTab(searchParams.tab, sessionUser.role);
+  const tab = parseRosterTab(searchParams.tab, sessionUser.role, sessionUser.functions);
 
   const qs = (overrides: Partial<{ year: number; month: number; tab: RosterTabKey }>) => {
     const next = { year, month, tab, ...overrides };
@@ -104,13 +105,19 @@ export default async function AdminRosterPage({
           {monthSwitcher}
           {/* Keyed by month: the copy form's source dates, its result and any error belong to the month on screen,
               and Prev / Next alone would keep them (a search-param change does not remount a client component). */}
-          {canEdit && <RosterToolbar key={`${year}-${month}`} year={year} month={month} isAdmin={sessionUser.role === "ADMIN"} />}
+          {canEdit && (
+            <RosterToolbar key={`${year}-${month}`} year={year} month={month} isAdmin={sessionUser.role === "ADMIN"} mayExportActuals={sickLeave} />
+          )}
+          {/* The HR director below MANAGER has no toolbar, only the actuals file. */}
+          {!canEdit && <ExportActualsButton key={`actuals-${year}-${month}`} year={year} month={month} />}
         </div>
         <p className="print:hidden text-xs text-cream/40 mb-4 max-w-2xl">
           {canEdit
-            ? "Drag a shift onto an empty day for the same person to move it, onto an empty day for someone else to give it to them, or onto another person’s shift to swap. Click an empty day to assign a shift; double-click a shift (tap it on a touch screen) to lock, unlock, or remove it. A coral coverage figure means that area is below its minimum that day - a warning, not a block."
-            : "Read only, except sick leave: click an empty day to mark it as MC, and double-click a sick day (tap it on a touch screen) to remove it or attach its certificate. You can see the schedule and the waiting shift requests. A coral coverage figure means that area is below its minimum that day - a warning, not a block."}{" "}
-          On a sick day a paperclip opens its certificate; a dashed ring means there is none.
+            ? "Drag a shift onto an empty day for the same person to move it, onto an empty day for someone else to give it to them, or onto another person’s shift to swap. Click an empty day to assign a shift; double-click a shift (tap it on a touch screen) to lock, unlock, or remove it."
+            : "Read only, except sick leave: click an empty day to mark it as MC, and double-click a sick day (tap it on a touch screen) to remove it or attach its certificate. You can see the schedule and the waiting shift requests."}
+          {sickLeave
+            ? " A coral coverage figure means that area is below its minimum that day - a warning, not a block. On a sick day a paperclip opens its certificate; a dashed ring means there is none."
+            : " Sick days are added, moved and removed by the HR director and administrators."}
         </p>
         <RosterGrid
           data={rosterMonth}
@@ -127,25 +134,26 @@ export default async function AdminRosterPage({
     );
   } else if (tab === "codes") {
     const shiftCodes = await backendJson<ShiftCode[]>("/shift-codes", { auth: true });
-    content = <ShiftCodeManager initialCodes={shiftCodes} />;
+    content = <ShiftCodeManager initialCodes={shiftCodes} mayChangeCertificate={sickLeave} />;
   } else if (tab === "patterns") {
     const [employees, patterns, shiftCodes] = await Promise.all([
       backendJson<RosterEmployee[]>("/roster/employees", { auth: true }),
       backendJson<EmployeePattern[]>("/employee-patterns", { auth: true }),
       backendJson<ShiftCode[]>("/shift-codes", { auth: true }),
     ]);
-    content = <EmployeePatternManager employees={employees} initialPatterns={patterns} shiftCodes={shiftCodes} />;
+    content = <EmployeePatternManager employees={employees} initialPatterns={patterns} shiftCodes={shiftCodes} readOnly={!changesSetup} />;
   } else if (tab === "coverage") {
     const rules = await backendJson<StaffAreaCoverageRule[]>("/staff-area-coverage-rules", { auth: true });
-    content = <CoverageRuleManager initialRules={rules} />;
+    content = <CoverageRuleManager initialRules={rules} readOnly={!changesSetup} />;
   } else if (tab === "today") {
     const [statuses, serverTime] = await Promise.all([
       backendJson<TodayShiftStatus[]>("/attendance/today", { auth: true }),
-      backendJson<ServerTime>("/attendance/server-time", { auth: true }),
+      // A terminal diagnostic, ADMIN only on the backend.
+      sessionUser.role === "ADMIN" ? backendJson<ServerTime>("/attendance/server-time", { auth: true }) : Promise.resolve(null),
     ]);
     content = (
       <>
-        <p className="text-xs text-cream/40 mb-4">Server time: {formatServerTime(serverTime)}</p>
+        {serverTime && <p className="text-xs text-cream/40 mb-4">Server time: {formatServerTime(serverTime)}</p>}
         <TodayShiftBoard initialStatuses={statuses} />
       </>
     );
@@ -176,20 +184,20 @@ export default async function AdminRosterPage({
       <>
         <div className="flex flex-wrap items-center gap-6 mb-4">
           {monthSwitcher}
-          {canEdit && <ExportActualsButton key={`${year}-${month}`} year={year} month={month} />}
+          <ExportActualsButton key={`${year}-${month}`} year={year} month={month} />
         </div>
         <AttendancePanel
           key={`${year}-${month}`}
           year={year}
           month={month}
           employees={rosterMonth.employees}
-          readOnly={!canEdit}
+          readOnly={!changesSetup}
         />
       </>
     );
   } else {
     const employees = await backendJson<RosterEmployee[]>("/roster/employees", { auth: true });
-    content = <PayRateManager employees={employees} />;
+    content = <PayRateManager employees={employees} readOnly={!changesSetup} />;
   }
 
   return (

@@ -4,10 +4,10 @@ import { requireRoleAtLeast } from "@/lib/rbac";
 import AttendanceDeviceManager from "@/components/admin/AttendanceDeviceManager";
 import type { AttendanceDevice } from "@/lib/types";
 
-// GET /attendance/devices is MANAGER+ on the backend with no lower-privilege read, same shape as
+// /attendance/devices/** is ADMIN only on the backend with no lower-privilege read, same shape as
 // AdminPrintersPage - the whole page redirects rather than rendering a degraded view.
 export default async function AdminAttendanceDevicesPage() {
-  await requireRoleAtLeast("MANAGER");
+  await requireRoleAtLeast("ADMIN");
 
   const devices = await backendJson<AttendanceDevice[]>("/attendance/devices", { auth: true });
 

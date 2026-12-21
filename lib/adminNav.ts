@@ -140,35 +140,29 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     title: "Staff",
-    // GET /roster, /attendance, /employee-pay-rates and friends are all MANAGER+ on the backend
-    // (see openapi.yaml's Roster tag) - same floor as pay itself, since attendance is the data
-    // pay depends on. "My schedule" is the one exception: GET /roster/me has no role floor at
-    // all, matching the module's own "own schedule visible to each employee" decision - it needs
-    // no minRole here for exactly that reason. GET /attendance/devices is MANAGER+, same floor as
-    // the rest of this group - registering/editing physical hardware, same reasoning as Printers
-    // under Restaurant. GET /users and POST /roster/import/* are both ADMIN-only, hard-restricted
-    // regardless of the role hierarchy - the importer can create User accounts on the spot, the
-    // same reason it needs the same floor as Users itself.
+    // Attendance, pay and health data are for ADMIN and the HR job function; a MANAGER without it works with shifts
+    // (the roster page's grid and shift codes - lib/rosterAccess.ts). "My schedule" has no role floor: GET /roster/me
+    // is any authenticated staff member. GET /users and POST /roster/import/* are ADMIN-only - the importer can create
+    // User accounts on the spot.
     links: [
       { href: "/admin/schedule", label: "My schedule" },
-      // The HR director (the HR job function) READS the grid and the attendance summary: the page opens read only for
-      // them (lib/rosterAccess.ts) - GET /roster and /attendance/summary are "MANAGER+ or FUNCTION_HR" on the backend.
+      // MANAGER+ edits the grid; the HR director (the HR job function) reads it and records sick leave.
       { href: "/admin/roster", label: "Roster", minRole: "MANAGER", orFunction: "HR" },
-      // Employees' requests to move a shift or take a day off (filed in the staff Telegram bot). Read: MANAGER+ or the HR
+      // Employees' requests to move a shift or take a day off (filed in the staff Telegram bot). Read: ADMIN or the HR
       // function; the HR director (or an administrator on the fallback) decides - the page shows the buttons only to them.
-      { href: "/admin/shift-requests", label: "Shift requests", minRole: "MANAGER", orFunction: "HR" },
+      { href: "/admin/shift-requests", label: "Shift requests", minRole: "ADMIN", orFunction: "HR" },
       // Payslips typed in by the HR director or an administrator: GET/POST /payslips* is "ADMIN or FUNCTION_HR" on the
       // backend - NOT "MANAGER+ or HR", a salary being more sensitive than a certificate. So a manager without HR sees
       // no link (ADMIN floor, HR function opens it whatever the role).
       { href: "/admin/payslips", label: "Payslips", minRole: "ADMIN", orFunction: "HR" },
-      // Messages to staff over Telegram. The log and the channel list (linking a chat needs no login, so managers
-      // do it; GET /notifications/** is MANAGER+) sit with the people who read them; the settings are ADMIN-only
-      // like every /settings route. Longest-href matching keeps just one of the three highlighted.
-      { href: "/admin/notifications", label: "Notifications", minRole: "MANAGER" },
+      // Messages to staff over Telegram. The log is ADMIN only (it says who was late or absent); the channel list is
+      // MANAGER+ (linking a chat needs no login, so managers do it); the settings are ADMIN-only like every /settings
+      // route. Longest-href matching keeps just one of the three highlighted.
+      { href: "/admin/notifications", label: "Notifications", minRole: "ADMIN" },
       { href: "/admin/notifications/staff", label: "Notification channels", minRole: "MANAGER" },
     ],
     setup: [
-      { href: "/admin/attendance-devices", label: "Fingerprint terminals", minRole: "MANAGER" },
+      { href: "/admin/attendance-devices", label: "Fingerprint terminals", minRole: "ADMIN" },
       { href: "/admin/roster/import", label: "Import schedule", minRole: "ADMIN" },
       { href: "/admin/users", label: "Users", minRole: "ADMIN" },
       { href: "/admin/settings/notifications", label: "Notification settings", minRole: "ADMIN" },

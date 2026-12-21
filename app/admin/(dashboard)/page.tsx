@@ -46,7 +46,7 @@ export default async function AdminDashboardPage() {
   const user = await requireSessionUser();
   if (user.role === "WAITER") redirect("/admin/pos");
 
-  const [stats, ops, stale] = await Promise.all([getDashboardStats(), getDashboardOps(), loadStaleShifts(user)]);
+  const [stats, ops, stale] = await Promise.all([getDashboardStats(), getDashboardOps(user), loadStaleShifts(user)]);
   const anyOpsVisible = [ops.shiftBoard, ops.coverage, ops.devices, ops.maintenance].some((b) => b.status !== "forbidden");
 
   return (
