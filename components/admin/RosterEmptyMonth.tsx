@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { copyRosterMonth, generateRosterMonth, nothingToCopy } from "@/lib/rosterClient";
+import { copyRosterMonth, generateRosterMonth, nothingToCopy, sickDaysNotGenerated } from "@/lib/rosterClient";
 import { previousMonthRange } from "@/lib/rosterGrid";
 import { formatMonth } from "@/lib/formatDate";
+import { announceRosterNotice } from "@/lib/rosterActionSignal";
 
 // What the grid shows instead of a month of red coverage rows when nothing is rostered yet. The two buttons are the
 // toolbar's own calls (both only ever fill empty cells - they never overwrite), with the same defaults: patterns, or
@@ -42,6 +43,10 @@ export default function RosterEmptyMonth({
     if (kind === "copy" && "created" in result.data && result.data.created === 0) {
       setError(nothingToCopy(result.data));
       return;
+    }
+    if (kind === "generate" && "entries" in result.data) {
+      const notice = sickDaysNotGenerated(result.data);
+      if (notice) announceRosterNotice(notice);
     }
     router.refresh();
   }

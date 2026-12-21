@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { copyRosterMonth, exportRosterGridXlsx, generateRosterMonth, nothingToCopy } from "@/lib/rosterClient";
+import { copyRosterMonth, exportRosterGridXlsx, generateRosterMonth, nothingToCopy, sickDaysNotGenerated } from "@/lib/rosterClient";
 import { previousMonthRange } from "@/lib/rosterGrid";
-import { announceRosterAction } from "@/lib/rosterActionSignal";
+import { announceRosterAction, useOnRosterNotice } from "@/lib/rosterActionSignal";
 import { formatDate } from "@/lib/formatDate";
 import ExportActualsButton from "@/components/admin/ExportActualsButton";
 
@@ -41,6 +41,8 @@ export default function RosterToolbar({
   const [copying, setCopying] = useState(false);
   const [copyResult, setCopyResult] = useState<string | null>(null);
 
+  useOnRosterNotice(setCopyResult);
+
   async function handleCopy() {
     announceRosterAction();
     setCopying(true);
@@ -72,12 +74,14 @@ export default function RosterToolbar({
     announceRosterAction();
     setGenerating(true);
     setError(null);
+    setCopyResult(null);
     const result = await generateRosterMonth(year, month);
     setGenerating(false);
     if (!result.ok) {
       setError(result.error);
       return;
     }
+    setCopyResult(sickDaysNotGenerated(result.data));
     router.refresh();
   }
 

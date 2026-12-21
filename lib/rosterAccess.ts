@@ -40,9 +40,15 @@ export function canChangeStaffSetup(role: Role): boolean {
   return role === "ADMIN";
 }
 
-// Record sick leave, move or remove such a day, and change whether a shift code needs a certificate.
+// Record sick leave, move or remove such a day.
 export function canRecordSickLeave(role: Role, functions: Functions): boolean {
   return seesStaffData(role, functions);
+}
+
+// Whether a shift code needs a medical certificate is a setting of the codes, not work with sick leave:
+// administrators only.
+export function canChangeCertificateFlag(role: Role): boolean {
+  return role === "ADMIN";
 }
 
 // Add, change and open a certificate's files - health data.

@@ -4,6 +4,7 @@ import { backendJson } from "@/lib/backendServer";
 import { redirect } from "next/navigation";
 import { requireSessionUser } from "@/lib/rbac";
 import {
+  canChangeCertificateFlag,
   canChangeStaffSetup,
   canDeleteCertificates,
   canEditRoster,
@@ -134,7 +135,7 @@ export default async function AdminRosterPage({
     );
   } else if (tab === "codes") {
     const shiftCodes = await backendJson<ShiftCode[]>("/shift-codes", { auth: true });
-    content = <ShiftCodeManager initialCodes={shiftCodes} mayChangeCertificate={sickLeave} />;
+    content = <ShiftCodeManager initialCodes={shiftCodes} mayChangeCertificate={canChangeCertificateFlag(sessionUser.role)} />;
   } else if (tab === "patterns") {
     const [employees, patterns, shiftCodes] = await Promise.all([
       backendJson<RosterEmployee[]>("/roster/employees", { auth: true }),

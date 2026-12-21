@@ -37,7 +37,11 @@ function EditRow({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const areaCodes = shiftCodes.filter((c) => c.staffArea === form.staffArea && c.active);
+  // Illness doesn't repeat by weekday, so a sick-leave code is not offered. A pattern saved before that was
+  // refused still shows what it has, unselectable, rather than looking like "None".
+  const areaCodes = shiftCodes.filter((c) => c.staffArea === form.staffArea && c.active && !c.requiresCertificate);
+  const chosen = shiftCodes.find((c) => c.id === form.defaultShiftCodeId);
+  const sickDefault = chosen?.requiresCertificate ? chosen : undefined;
 
   async function handleSave() {
     setSubmitting(true);
@@ -104,6 +108,11 @@ function EditRow({
             className="w-full bg-ink2 border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
           >
             <option value="">None</option>
+            {sickDefault && (
+              <option value={sickDefault.id} disabled>
+                {sickDefault.code} (sick leave)
+              </option>
+            )}
             {areaCodes.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.code}
@@ -150,6 +159,7 @@ function EditRow({
           Cancel
         </button>
       </div>
+      {sickDefault && <p className="text-sm text-cream/60">Sick leave can&apos;t be a default code. Choose another one to save this pattern.</p>}
       {error && <p className="text-sm text-coral">{error}</p>}
     </div>
   );

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ROSTER_TABS,
+  canChangeCertificateFlag,
   canChangeStaffSetup,
   canDeleteCertificates,
   canEditRoster,
@@ -63,6 +64,8 @@ describe("who may open and edit the roster", () => {
   it("lets only an administrator change the setup and delete a certificate", () => {
     expect(canChangeStaffSetup("ADMIN")).toBe(true);
     expect(canChangeStaffSetup("MANAGER")).toBe(false);
+    expect(canChangeCertificateFlag("ADMIN")).toBe(true);
+    expect(canChangeCertificateFlag("MANAGER")).toBe(false);
     expect(canDeleteCertificates("ADMIN")).toBe(true);
     expect(canDeleteCertificates("MANAGER")).toBe(false);
   });

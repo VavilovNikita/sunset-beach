@@ -1629,6 +1629,8 @@ export type RosterMonth = {
   employees: RosterEmployee[];
   // Absent for a manager without the HR function.
   coverageWarnings?: RosterCoverageWarning[];
+  // POST /roster/generate only: days left empty because a pattern's default code is sick leave.
+  skippedSickLeave?: number;
 };
 
 export type StaffAreaCoverageRule = {

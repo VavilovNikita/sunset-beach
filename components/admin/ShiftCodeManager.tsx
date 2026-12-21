@@ -398,7 +398,7 @@ function EditVersionForm({
 // Codes are versioned, never changed in place (see ShiftCode's own description). "New shift code"
 // creates a row - with the same (staffArea, code) as an active one it retires that one on the
 // backend; "Edit" on a row saves a new version of that code effective today (EditVersionForm).
-// `mayChangeCertificate`: whether a code needs a medical certificate is the HR director's and administrators'
+// `mayChangeCertificate`: whether a code needs a medical certificate is the administrators'
 // to set. For anyone else the box is not shown and nothing is sent, so a new version keeps the code's own.
 export default function ShiftCodeManager({ initialCodes, mayChangeCertificate }: { initialCodes: ShiftCode[]; mayChangeCertificate: boolean }) {
   const router = useRouter();

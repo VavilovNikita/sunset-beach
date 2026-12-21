@@ -294,6 +294,13 @@ export async function commitRosterGridImport(input: RosterGridImportCommitInput)
   );
 }
 
+// What generating a month left out, if anything: an old pattern whose default code is sick leave.
+export function sickDaysNotGenerated(month: RosterMonth): string | null {
+  const n = month.skippedSickLeave ?? 0;
+  if (n === 0) return null;
+  return `${n} sick day${n === 1 ? "" : "s"} not generated: a pattern has a sick-leave code as its default. Change it on the Patterns tab (an administrator).`;
+}
+
 // The copy ran but wrote nothing: say why, in words, instead of leaving the grid as it was.
 export function nothingToCopy(r: RosterCopyResult): string {
   if (r.skippedExisting > 0) return "Nothing to copy: every day that source period would fill is already filled.";
