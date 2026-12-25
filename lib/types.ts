@@ -1924,6 +1924,7 @@ export type AttendancePunch = {
   // Present only on a voided punch - replaced by a correction, counted nowhere, kept as history.
   // Only returned when asked for (GET /attendance?includeVoided=true).
   voidedAt?: string;
+  // Absent when the server itself removed a duplicate scan.
   voidedByEmail?: string;
   voidReason?: string;
   // The correction that voided it - the correctionId of the punches that correction recorded.

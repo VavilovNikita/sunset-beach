@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { livePunches, punchTimes, replacedVersions, sameTimes, validateTimes } from "./attendanceDay";
+import { livePunches, punchTimes, removedRepeats, replacedVersions, sameTimes, validateTimes } from "./attendanceDay";
 import type { AttendancePunch } from "./types";
 
 function punch(punchAt: string, extra: Partial<AttendancePunch> = {}): AttendancePunch {
@@ -73,5 +73,22 @@ describe("replacedVersions", () => {
       ["c1", "added", []],
       ["c2", "was ten", ["09:00"]],
     ]);
+  });
+});
+
+describe("removedRepeats", () => {
+  it("lists the scans the server removed, which are not a version of the day to restore", () => {
+    const history = [
+      punch("2026-12-04T06:59:01+07:00"),
+      punch("2026-12-04T06:59:04+07:00", {
+        voidedAt: "2026-12-25T06:00:00Z",
+        voidedByCorrectionId: "duplicate-scan:u1:2026-12-04",
+        voidReason: "Duplicate scan removed automatically",
+      }),
+      punch("2026-12-04T16:02:00+07:00"),
+    ];
+    expect(punchTimes(removedRepeats(history))).toEqual(["06:59"]);
+    expect(replacedVersions(history)).toEqual([]);
+    expect(punchTimes(livePunches(history))).toEqual(["06:59", "16:02"]);
   });
 });

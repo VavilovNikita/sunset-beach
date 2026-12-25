@@ -40,7 +40,7 @@ export function replacedVersions(history: AttendancePunch[]): ReplacedVersion[] 
     return found;
   };
   for (const p of history) {
-    if (p.voidedAt) of(p.voidedByCorrectionId ?? p.voidedAt).voided.push(p);
+    if (p.voidedAt && !isRemovedRepeat(p)) of(p.voidedByCorrectionId ?? p.voidedAt).voided.push(p);
     if (p.correctionId) of(p.correctionId).recorded.push(p);
   }
   return [...corrections.entries()]
@@ -52,6 +52,16 @@ export function replacedVersions(history: AttendancePunch[]): ReplacedVersion[] 
       times: punchTimes([...voided].sort((x, y) => (x.punchAt < y.punchAt ? -1 : 1))),
     }))
     .sort((a, b) => (a.correctedAt < b.correctedAt ? -1 : a.correctedAt > b.correctedAt ? 1 : 0));
+}
+
+// A repeat of the same finger scan the server took out by itself (a void with nobody behind it). Not a
+// version of the day: "restore" must never offer the repeat alone.
+function isRemovedRepeat(p: AttendancePunch): boolean {
+  return Boolean(p.voidedAt) && !p.voidedByEmail && (p.voidedByCorrectionId ?? "").startsWith("duplicate-scan:");
+}
+
+export function removedRepeats(history: AttendancePunch[]): AttendancePunch[] {
+  return history.filter(isRemovedRepeat);
 }
 
 export function livePunches(history: AttendancePunch[]): AttendancePunch[] {

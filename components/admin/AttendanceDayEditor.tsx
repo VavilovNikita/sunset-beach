@@ -3,7 +3,7 @@
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
 import { useEffect, useState } from "react";
 import { correctAttendanceDay, listAttendancePunches } from "@/lib/rosterClient";
-import { livePunches, punchTimes, replacedVersions, sameTimes, validateTimes } from "@/lib/attendanceDay";
+import { livePunches, punchTimes, removedRepeats, replacedVersions, sameTimes, validateTimes } from "@/lib/attendanceDay";
 import { formatDate, formatTimestamp } from "@/lib/formatDate";
 import type { AttendancePunch } from "@/lib/types";
 
@@ -51,6 +51,7 @@ export default function AttendanceDayEditor({
   const live = history ? livePunches(history) : [];
   const currentTimes = punchTimes(live);
   const versions = history ? replacedVersions(history) : [];
+  const repeats = history ? removedRepeats(history) : [];
   const problem = validateTimes(times);
   const unchanged = sameTimes(times, currentTimes);
 
@@ -177,6 +178,11 @@ export default function AttendanceDayEditor({
         {history && (
           <section>
             <p className="eyebrow text-cream/60 mb-2">History</p>
+            {repeats.length > 0 && (
+              <p className="mb-2 text-xs text-cream/50 tabular-nums">
+                System: duplicate scan removed ({punchTimes(repeats).join(", ")}).
+              </p>
+            )}
             {versions.length === 0 ? (
               <p className="text-sm text-cream/50">This day has never been corrected.</p>
             ) : (
