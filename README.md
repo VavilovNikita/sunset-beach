@@ -1,6 +1,6 @@
 # The Sunset Beach Resort & Spa — modern rebuild
 
-A from-scratch Next.js 14 (App Router) + TypeScript + Tailwind rebuild of the
+A from-scratch Next.js 15 (App Router) + TypeScript + Tailwind rebuild of the
 CodeIgniter site found in `application.zip`. Content and copy are carried over
 from the original PHP views; the visual design, components and code are new.
 
