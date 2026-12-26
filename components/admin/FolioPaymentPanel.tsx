@@ -57,7 +57,7 @@ export default function FolioPaymentPanel({
     sending.current = true;
     setSaving(true);
     setError(null);
-    const result = await recordFolioPayment(bookingId, { method, amount });
+    const result = await recordFolioPayment(bookingId, { method, amount }, payments.map((p) => p.id));
     setSaving(false);
     if (!result.ok) {
       sending.current = false;
