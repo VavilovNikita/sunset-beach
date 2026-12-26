@@ -4,18 +4,12 @@ import BookingBar from "@/components/BookingBar";
 import ArtBlock from "@/components/ArtBlock";
 import { backendJson } from "@/lib/backendServer";
 import { resolveImageUrl } from "@/lib/backend";
-import { toDateKey, addDaysUTC } from "@/lib/bookings";
+import { defaultStay } from "@/lib/hotelDate";
 import { getRoomQuote } from "@/lib/publicQuote";
 import { formatQuoteTotal } from "@/lib/quote";
 import type { Room } from "@/lib/types";
 
 export const metadata = { title: "Check availability — The Sunset Beach Resort & Spa" };
-
-function defaultDates() {
-  const tomorrow = addDaysUTC(new Date(), 1);
-  const dayAfter = addDaysUTC(tomorrow, 1);
-  return { checkIn: toDateKey(tomorrow), checkOut: toDateKey(dayAfter) };
-}
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -24,7 +18,7 @@ export default async function BookingSearchPage({
 }: {
   searchParams: { checkIn?: string; checkOut?: string };
 }) {
-  const fallback = defaultDates();
+  const fallback = defaultStay(new Date());
   const checkIn =
     searchParams.checkIn && ISO_DATE.test(searchParams.checkIn) ? searchParams.checkIn : fallback.checkIn;
   const checkOut =
