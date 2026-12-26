@@ -6,7 +6,8 @@ import { loadStaleShifts } from "@/lib/staleShiftsServer";
 import ShiftHistoryTable from "@/components/admin/pos/ShiftHistoryTable";
 import type { ShiftListItem } from "@/lib/posTypes";
 
-export default async function ShiftHistoryPage({ searchParams }: { searchParams: { from?: string; to?: string } }) {
+export default async function ShiftHistoryPage(props: { searchParams: Promise<{ from?: string; to?: string }> }) {
+  const searchParams = await props.searchParams;
   // GET /shifts is MANAGER+ on the backend - a CASHIER's own current shift (ShiftPanel, one
   // level down at /admin/pos/shifts) is a different screen with a different purpose.
   const user = await requireRoleAtLeast("MANAGER");

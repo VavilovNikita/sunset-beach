@@ -10,7 +10,8 @@ import { formatBaht } from "@/lib/money";
 import MenuThumb from "@/components/MenuThumb";
 import MenuGuestQr from "@/components/admin/MenuGuestQr";
 
-export default async function AdminMenuPage({ searchParams }: { searchParams: { category?: string; q?: string } }) {
+export default async function AdminMenuPage(props: { searchParams: Promise<{ category?: string; q?: string }> }) {
+  const searchParams = await props.searchParams;
   const [user, allItems] = await Promise.all([
     getSessionUser(),
     backendJson<MenuItem[]>("/menu", { auth: true }),

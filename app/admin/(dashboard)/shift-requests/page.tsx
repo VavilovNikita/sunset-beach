@@ -9,7 +9,8 @@ import type { RosterEmployee, ShiftChangeRequest, ShiftRequestDeciders } from "@
 // the HR director's (or an administrator's while nobody holds HR / they are away) - the server says per request
 // whether this caller may (`callerMayDecide`), and the board shows the buttons only for those. A role below
 // MANAGER without HR is sent away here as well as on the server: a hidden link is not access control.
-export default async function ShiftRequestsPage({ searchParams }: { searchParams: { highlight?: string; status?: string } }) {
+export default async function ShiftRequestsPage(props: { searchParams: Promise<{ highlight?: string; status?: string }> }) {
+  const searchParams = await props.searchParams;
   const user = await requireSessionUser();
   if (!canReadShiftRequests(user.role, user.functions)) redirect("/admin/access-denied");
 

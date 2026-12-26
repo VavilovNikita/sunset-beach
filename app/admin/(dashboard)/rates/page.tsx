@@ -5,7 +5,8 @@ import { parseMonthParam, parseViewParam } from "@/lib/ratesGrid";
 import RatesAvailabilityGrid from "@/components/admin/RatesAvailabilityGrid";
 import type { Room } from "@/lib/types";
 
-export default async function AdminRatesPage({ searchParams }: { searchParams: { month?: string; view?: string } }) {
+export default async function AdminRatesPage(props: { searchParams: Promise<{ month?: string; view?: string }> }) {
+  const searchParams = await props.searchParams;
   // GET /rooms, GET /pricing/{roomId} and GET /availability/{roomId} are all CASHIER+ - a CASHIER
   // quoting a walk-in needs both the price and whether a room is left. Setting a price
   // (PATCH /pricing/{roomId}) and the room block list are MANAGER+, gated inside the grid.

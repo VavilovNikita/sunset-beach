@@ -47,11 +47,12 @@ function formatServerTime(serverTime: ServerTime): string {
   return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}, ${time} (${serverTime.zone})`;
 }
 
-export default async function AdminRosterPage({
-  searchParams,
-}: {
-  searchParams: { year?: string; month?: string; tab?: string };
-}) {
+export default async function AdminRosterPage(
+  props: {
+    searchParams: Promise<{ year?: string; month?: string; tab?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   // MANAGER+ or the HR director opens the page; which tabs and actions each gets is lib/rosterAccess.ts: a manager
   // without HR works with the grid and the shift codes, attendance, pay and sick leave are ADMIN and HR.
   // GET /roster/me is a different page - see app/admin/(dashboard)/schedule/page.tsx.

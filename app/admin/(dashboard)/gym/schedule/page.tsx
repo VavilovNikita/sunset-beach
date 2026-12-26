@@ -25,11 +25,12 @@ function parseDateParam(value: string | undefined): string {
 // GET /gym/reservations is CASHIER+ on the backend, like the rest of the front-desk gym routes.
 // The day or the week lives in the URL (?date=&view=day|week), so a reload or a shared link stays
 // on it. Cancelled reservations are left out unless ?cancelled=1.
-export default async function AdminGymSchedulePage({
-  searchParams,
-}: {
-  searchParams: { date?: string; view?: string; cancelled?: string };
-}) {
+export default async function AdminGymSchedulePage(
+  props: {
+    searchParams: Promise<{ date?: string; view?: string; cancelled?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const user = await requireRoleAtLeast("CASHIER");
   const date = parseDateParam(searchParams.date);
   const view = searchParams.view === "week" ? "week" : "day";

@@ -22,7 +22,8 @@ function parseDateParam(value: string | undefined): string {
   return hotelDateKey(new Date());
 }
 
-export default async function AdminSpaPage({ searchParams }: { searchParams: { date?: string } }) {
+export default async function AdminSpaPage(props: { searchParams: Promise<{ date?: string }> }) {
+  const searchParams = await props.searchParams;
   // GET /spa-appointments is CASHIER+ or the THERAPIST function on the backend. Below CASHIER the
   // schedule is read only: no booking, moving, cancelling or billing (all CASHIER+ on the server too),
   // and none of the data those need - the guest list is CASHIER+, so it isn't even requested.

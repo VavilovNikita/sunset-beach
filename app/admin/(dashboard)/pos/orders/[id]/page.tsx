@@ -10,7 +10,11 @@ import { SPA_SECTION } from "@/lib/adminNav";
 import OrderTicket from "@/components/OrderTicket";
 import type { Order, MenuItem, Table } from "@/lib/posTypes";
 
-export default async function OrderTicketPage({ params, searchParams }: { params: { id: string }; searchParams: { category?: string; section?: string } }) {
+export default async function OrderTicketPage(
+  props: { params: Promise<{ id: string }>; searchParams: Promise<{ category?: string; section?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   // GET /orders/{id} itself is WAITER+ (no ownership boundary - the whole floor sees every
   // table), but POST /orders/{id}/close is CASHIER+ on the backend - computed here, at the page,
   // and passed down as a real prop, the same way the /pos page does it. The component

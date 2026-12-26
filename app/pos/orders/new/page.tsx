@@ -7,7 +7,8 @@ import type { MenuItem, Table } from "@/lib/posTypes";
 
 // A ticket that doesn't exist yet - see lib/posDraftOrder.ts and the admin twin at
 // app/admin/(dashboard)/pos/orders/new/page.tsx. Nothing is written until the first item is tapped.
-export default async function PosNewOrderPage({ searchParams }: { searchParams: { tableId?: string; guestName?: string } }) {
+export default async function PosNewOrderPage(props: { searchParams: Promise<{ tableId?: string; guestName?: string }> }) {
+  const searchParams = await props.searchParams;
   const draft = parseDraftTarget(searchParams);
   const [user, menu, tables] = await Promise.all([
     getSessionUser(),

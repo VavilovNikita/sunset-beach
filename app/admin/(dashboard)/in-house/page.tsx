@@ -12,7 +12,8 @@ import type { InHouseReport } from "@/lib/types";
 //
 // With no ?date= the server picks tonight (hotel-local); the date picker just navigates to ?date=.
 // Same param handling as the night-audit page.
-export default async function InHousePage({ searchParams }: { searchParams: { date?: string } }) {
+export default async function InHousePage(props: { searchParams: Promise<{ date?: string }> }) {
+  const searchParams = await props.searchParams;
   await requireRoleAtLeast("CASHIER");
 
   const date = parseNightAuditDateParam(searchParams.date);

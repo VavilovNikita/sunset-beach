@@ -42,12 +42,14 @@ async function proxy(req: Request, path: string[]) {
   });
 }
 
-type RouteContext = { params: { path: string[] } };
+type RouteContext = { params: Promise<{ path: string[] }> };
 
-export async function GET(req: Request, { params }: RouteContext) {
+export async function GET(req: Request, props: RouteContext) {
+  const params = await props.params;
   return proxy(req, params.path);
 }
 
-export async function POST(req: Request, { params }: RouteContext) {
+export async function POST(req: Request, props: RouteContext) {
+  const params = await props.params;
   return proxy(req, params.path);
 }

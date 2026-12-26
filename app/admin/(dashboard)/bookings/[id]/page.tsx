@@ -24,7 +24,8 @@ import type { AuditLogPage, Booking, RoomUnit } from "@/lib/types";
 import type { BookingPosOrder, Folio, FolioPayment } from "@/lib/posTypes";
 import { formatBaht } from "@/lib/money";
 
-export default async function AdminBookingDetailPage({ params }: { params: { id: string } }) {
+export default async function AdminBookingDetailPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   // GET /bookings/{id} is CASHIER+ on the backend — guard the whole page
   // rather than let a WAITER's fetch below throw an uncaught 403.
   const user = await requireRoleAtLeast("CASHIER");

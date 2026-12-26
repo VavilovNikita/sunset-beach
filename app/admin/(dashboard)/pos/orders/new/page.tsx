@@ -9,7 +9,8 @@ import type { MenuItem, Table } from "@/lib/posTypes";
 // ticket", it writes nothing until the first item is added - then OrderTicket creates the order
 // with that line and replaces this URL with /admin/pos/orders/{id}. Same role handling as the
 // [id] page next to it.
-export default async function NewOrderTicketPage({ searchParams }: { searchParams: { tableId?: string; guestName?: string } }) {
+export default async function NewOrderTicketPage(props: { searchParams: Promise<{ tableId?: string; guestName?: string }> }) {
+  const searchParams = await props.searchParams;
   const user = await requireSessionUser();
   const canManagePayments = hasRoleAtLeast(user.role, "CASHIER");
   const draft = parseDraftTarget(searchParams);

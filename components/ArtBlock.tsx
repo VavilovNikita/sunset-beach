@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactElement } from "react";
 import Image from "next/image";
 
-const icons: Record<string, JSX.Element> = {
+const icons: Record<string, ReactElement> = {
   villa: (
     <path d="M6 26 L24 12 L42 26 M10 26 V38 H38 V26 M20 38 V28 H28 V38" />
   ),

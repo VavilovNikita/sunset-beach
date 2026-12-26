@@ -5,11 +5,12 @@ import OrderHistoryTable from "@/components/admin/pos/OrderHistoryTable";
 import type { Order, OrderDateBasis, Table } from "@/lib/posTypes";
 import { addDaysToDateKey, hotelDateKey } from "@/lib/hotelDate";
 
-export default async function OrderHistoryPage({
-  searchParams,
-}: {
-  searchParams: { from?: string; to?: string; dateBasis?: string; status?: string; tableId?: string; shiftId?: string };
-}) {
+export default async function OrderHistoryPage(
+  props: {
+    searchParams: Promise<{ from?: string; to?: string; dateBasis?: string; status?: string; tableId?: string; shiftId?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   // GET /orders itself has no role floor above "any authenticated staff" (the whole floor
   // already sees every table's orders), but this particular screen - unbounded lookback,
   // every status including OPEN/SENT, a staff filter - is the till-reconciliation/dispute-review

@@ -59,11 +59,12 @@ function describeAction(action: AuditAction): string {
   return describeEnumValue(action);
 }
 
-export default async function AdminHistoryPage({
-  searchParams,
-}: {
-  searchParams: { actorEmail?: string; action?: string; entityType?: string; entityId?: string; from?: string; to?: string; page?: string };
-}) {
+export default async function AdminHistoryPage(
+  props: {
+    searchParams: Promise<{ actorEmail?: string; action?: string; entityType?: string; entityId?: string; from?: string; to?: string; page?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   await requireRoleAtLeast("MANAGER");
 
   const { actorEmail, action, entityType, entityId, from, to } = searchParams;

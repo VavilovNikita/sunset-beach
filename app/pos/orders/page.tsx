@@ -10,7 +10,8 @@ import { formatBaht } from "@/lib/money";
 // /admin/pos/orders) - a cashier in the zал reaches for this to look something up from *their own*
 // shift, not to run a manager-style review across staff and weeks. shiftId in the URL (from
 // PosShiftPanel's "Orders in this shift" link) covers a past shift too, not just the current one.
-export default async function PosOrderHistoryPage({ searchParams }: { searchParams: { shiftId?: string } }) {
+export default async function PosOrderHistoryPage(props: { searchParams: Promise<{ shiftId?: string }> }) {
+  const searchParams = await props.searchParams;
   await requireRoleAtLeast("CASHIER");
 
   let shiftId = searchParams.shiftId ?? null;

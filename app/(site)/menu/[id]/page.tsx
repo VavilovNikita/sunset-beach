@@ -9,7 +9,7 @@ import { formatBaht } from "@/lib/money";
 import { loadPublicMenu } from "@/lib/publicMenu";
 import { SITE_URL } from "@/lib/siteUrl";
 
-type Props = { params: { id: string } };
+type Props = { params: Promise<{ id: string }> };
 
 const GENERIC_DESCRIPTION = "The menu of L'Ananas Restaurant & Bar at The Sunset Beach Resort & Spa, Koh Samui.";
 
@@ -18,7 +18,8 @@ async function loadDish(id: string) {
   return items === null ? null : { dish: findDish(groupGuestMenu(items), id) };
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const dish = (await loadDish(params.id))?.dish;
   if (!dish) return { title: "Menu - The Sunset Beach Resort & Spa", description: GENERIC_DESCRIPTION };
   const { item } = dish;
@@ -37,7 +38,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function GuestDishPage({ params }: Props) {
+export default async function GuestDishPage(props: Props) {
+  const params = await props.params;
   const loaded = await loadDish(params.id);
   if (loaded === null) {
     return (

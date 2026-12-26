@@ -7,7 +7,11 @@ import { isPrefillSource } from "@/lib/payslipProfiles";
 import type { Payslip, PayslipSummary } from "@/lib/types";
 
 // One slip: the editor for a draft, a read-only view with Void / Correct for an issued one. ADMIN or the HR function.
-export default async function PayslipPage({ params, searchParams }: { params: { id: string }; searchParams: { prefilled?: string } }) {
+export default async function PayslipPage(
+  props: { params: Promise<{ id: string }>; searchParams: Promise<{ prefilled?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   await requireRoleAtLeastOrFunction("ADMIN", "HR");
   let slip: Payslip;
   try {

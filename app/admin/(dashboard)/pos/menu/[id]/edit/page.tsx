@@ -7,7 +7,8 @@ import MenuItemForm from "@/components/admin/pos/MenuItemForm";
 import MenuItemPhoto from "@/components/admin/MenuItemPhoto";
 import type { MenuItem } from "@/lib/posTypes";
 
-export default async function EditMenuItemPage({ params }: { params: { id: string } }) {
+export default async function EditMenuItemPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   await requireRoleAtLeast("MANAGER");
 
   let item: MenuItem;

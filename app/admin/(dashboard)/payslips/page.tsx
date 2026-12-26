@@ -10,7 +10,8 @@ import type { PayslipProfileOverview, PayslipSummary, RosterEmployee } from "@/l
 
 // ADMIN or the HR job function - not "MANAGER+ or HR": a salary is more sensitive than a medical certificate, and the
 // server answers 403 to a manager without HR on every payslip route. Sent away here too (a hidden link is not access control).
-export default async function PayslipsPage({ searchParams }: { searchParams: { period?: string; tab?: string } }) {
+export default async function PayslipsPage(props: { searchParams: Promise<{ period?: string; tab?: string }> }) {
+  const searchParams = await props.searchParams;
   await requireRoleAtLeastOrFunction("ADMIN", "HR");
 
   const currentPeriod = hotelDateKey(new Date()).slice(0, 7);

@@ -7,7 +7,11 @@ import { orderBackLink } from "@/lib/posOrderBack";
 import OrderTicket from "@/components/OrderTicket";
 import type { Order, MenuItem, Table } from "@/lib/posTypes";
 
-export default async function PosOrderPage({ params, searchParams }: { params: { id: string }; searchParams: { category?: string } }) {
+export default async function PosOrderPage(
+  props: { params: Promise<{ id: string }>; searchParams: Promise<{ category?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   let order: Order;
   try {
     order = await backendJson<Order>(`/orders/${params.id}`, { auth: true });

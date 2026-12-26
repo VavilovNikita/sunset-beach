@@ -34,11 +34,12 @@ function parsePeriodParams(from: string | undefined, to: string | undefined) {
   return defaultPeriod();
 }
 
-export default async function AdminBookingCalendarPage({
-  searchParams,
-}: {
-  searchParams: { from?: string; to?: string };
-}) {
+export default async function AdminBookingCalendarPage(
+  props: {
+    searchParams: Promise<{ from?: string; to?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   // GET /bookings/calendar is CASHIER+ on the backend (matches GET /bookings/*).
   const user = await requireRoleAtLeast("CASHIER");
   const canManage = hasRoleAtLeast(user.role, "MANAGER");

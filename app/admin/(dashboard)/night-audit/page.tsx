@@ -18,7 +18,8 @@ import { formatBaht } from "@/lib/money";
 //
 // With no ?date= the server picks today (hotel-local), so this page never has to work out "today"
 // itself; the date picker below just navigates to ?date=.
-export default async function NightAuditPage({ searchParams }: { searchParams: { date?: string } }) {
+export default async function NightAuditPage(props: { searchParams: Promise<{ date?: string }> }) {
+  const searchParams = await props.searchParams;
   await requireRoleAtLeast("CASHIER");
 
   const date = parseNightAuditDateParam(searchParams.date);
