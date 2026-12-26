@@ -28,4 +28,8 @@ describe("loginGateDestination", () => {
   it("shows the form when nobody is signed in as staff (expired token, failed check, guest cookie)", () => {
     expect(loginGateDestination(null, "/admin/spa")).toBeNull();
   });
+
+  it("always shows the form after Switch user, even while the previous person's cookie is still valid", () => {
+    expect(loginGateDestination(cashier, "/pos", true)).toBeNull();
+  });
 });

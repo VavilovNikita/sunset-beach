@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ADMIN_API_URL } from "@/lib/backend";
-import { extractApiError } from "@/lib/apiError";
+import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
+import type { Room } from "@/lib/types";
 
 type RoomFormValues = {
   name: string;
@@ -38,27 +38,19 @@ export default function RoomForm({
     setSubmitting(true);
     setError(null);
 
-    const url = mode === "create" ? `${ADMIN_API_URL}/rooms` : `${ADMIN_API_URL}/rooms/${roomId}`;
-    const method = mode === "create" ? "POST" : "PATCH";
-
-    const res = await fetch(url, {
-      method,
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(values),
-    });
-
+    const result = await adminRequest<Room>(
+      mode === "create" ? "/rooms" : `/rooms/${roomId}`,
+      adminJsonInit(mode === "create" ? "POST" : "PATCH", values),
+      "Something went wrong."
+    );
     setSubmitting(false);
-
-    if (!res.ok) {
-      const data = await res.json().catch(() => null);
-      setError(extractApiError(data, "Something went wrong."));
+    if (!result.ok) {
+      setError(result.error);
       return;
     }
 
     if (mode === "create") {
-      const created = await res.json();
-      router.push(`/admin/rooms/${created.id}/edit`);
+      router.push(`/admin/rooms/${result.data.id}/edit`);
     } else {
       router.push("/admin/rooms");
     }

@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ADMIN_API_URL } from "@/lib/backend";
-import { extractApiError } from "@/lib/apiError";
 import type { Role } from "@/lib/types";
+import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
 
 const ROLES: Role[] = ["WAITER", "CASHIER", "MANAGER", "ADMIN"];
 
@@ -22,22 +21,16 @@ export default function UserRoleSelect({
   const [error, setError] = useState<string | null>(null);
 
   async function handleChange(e: React.ChangeEvent<HTMLSelectElement>) {
-    const role = e.target.value;
+    const select = e.target;
+    const role = select.value;
     setSaving(true);
     setError(null);
 
-    const res = await fetch(`${ADMIN_API_URL}/users/${userId}`, {
-      method: "PATCH",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ role }),
-    });
-
+    const result = await adminRequest(`/users/${userId}`, adminJsonInit("PATCH", { role }), "Could not update role.");
     setSaving(false);
-
-    if (!res.ok) {
-      const data = await res.json().catch(() => null);
-      setError(extractApiError(data, "Could not update role."));
+    if (!result.ok) {
+      select.value = currentRole; // the box shows the role the person has, not the one that was refused
+      setError(result.error);
       return;
     }
     router.refresh();

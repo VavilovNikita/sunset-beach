@@ -7,7 +7,7 @@
 // non-2xx response from the server, and the caller always gets a settled result — never a promise
 // that resolves after the UI has already given up.
 import { ADMIN_API_URL } from "@/lib/backend";
-import { extractApiError } from "@/lib/apiError";
+import { jsonInit, requestJson } from "@/lib/requestJson";
 
 // `status` rides along on both branches (not just the failure one) so a caller that needs to
 // treat one particular status as a legitimate outcome - e.g. GET /shifts/current's 404 meaning
@@ -16,30 +16,7 @@ import { extractApiError } from "@/lib/apiError";
 export type PosResult<T> = { ok: true; data: T; status: number } | { ok: false; error: string; status: number };
 
 export async function posRequest<T>(path: string, init: RequestInit | undefined, fallbackError: string): Promise<PosResult<T>> {
-  let res: Response;
-  try {
-    res = await fetch(`${ADMIN_API_URL}${path}`, { credentials: "include", ...init });
-  } catch {
-    return { ok: false, error: "No connection — check the network and try again.", status: 0 };
-  }
-
-  let body: unknown = null;
-  try {
-    body = await res.json();
-  } catch {
-    // A 204 No Content (or any other body-less success) has nothing to parse - only treat this
-    // as a real problem when the status itself says the request failed.
-    if (!res.ok) return { ok: false, error: fallbackError, status: res.status };
-  }
-
-  if (!res.ok) return { ok: false, error: extractApiError(body, fallbackError), status: res.status };
-  return { ok: true, data: body as T, status: res.status };
+  return requestJson<T>(`${ADMIN_API_URL}${path}`, { credentials: "include", ...init }, fallbackError);
 }
 
-export function posJsonInit(method: string, body?: unknown): RequestInit {
-  return {
-    method,
-    headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  };
-}
+export const posJsonInit = jsonInit;

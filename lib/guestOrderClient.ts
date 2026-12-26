@@ -5,29 +5,14 @@
 // gated by `token` alone on the backend (OrderService#requireGuestAccess) — there's no
 // Authorization header to attach.
 import { PUBLIC_PROXY_URL } from "@/lib/backend";
-import { extractApiError } from "@/lib/apiError";
+import { orderResult, requestJson, type JsonResult } from "@/lib/requestJson";
 import type { MenuItem, OrderItemInput } from "@/lib/posTypes";
 import type { GuestOrderView } from "@/lib/guestOrderTypes";
 
-export type GuestResult<T> = { ok: true; data: T } | { ok: false; error: string; status: number };
+export type GuestResult<T> = JsonResult<T>;
 
 async function guestRequest<T>(path: string, init: RequestInit | undefined, fallbackError: string): Promise<GuestResult<T>> {
-  let res: Response;
-  try {
-    res = await fetch(`${PUBLIC_PROXY_URL}${path}`, { cache: "no-store", ...init });
-  } catch {
-    return { ok: false, error: "No connection — check the network and try again.", status: 0 };
-  }
-
-  let body: unknown = null;
-  try {
-    body = await res.json();
-  } catch {
-    if (!res.ok) return { ok: false, error: fallbackError, status: res.status };
-  }
-
-  if (!res.ok) return { ok: false, error: extractApiError(body, fallbackError), status: res.status };
-  return { ok: true, data: body as T };
+  return requestJson<T>(`${PUBLIC_PROXY_URL}${path}`, { cache: "no-store", ...init }, fallbackError);
 }
 
 export function fetchGuestMenu(): Promise<GuestResult<MenuItem[]>> {
@@ -42,10 +27,11 @@ export function fetchGuestOrder(orderId: string, token: string): Promise<GuestRe
   );
 }
 
-export function addGuestOrderItems(orderId: string, token: string, items: OrderItemInput[]): Promise<GuestResult<GuestOrderView>> {
-  return guestRequest<GuestOrderView>(
+export async function addGuestOrderItems(orderId: string, token: string, items: OrderItemInput[]): Promise<GuestResult<GuestOrderView>> {
+  const result = await guestRequest<GuestOrderView>(
     `/public/orders/${orderId}/items?token=${encodeURIComponent(token)}`,
     { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(items) },
     "Could not add that to your order — try again."
   );
+  return orderResult(result);
 }
