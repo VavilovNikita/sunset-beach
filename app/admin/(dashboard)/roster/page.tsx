@@ -206,7 +206,7 @@ export default async function AdminRosterPage({
       <p className="print:hidden eyebrow text-sea mb-2">Staff</p>
       <h1 className="print:hidden font-display italic text-3xl mb-6">Roster</h1>
 
-      <div className="print:hidden flex gap-1 border-b border-cream/10 mb-6">
+      <div className="print:hidden flex flex-wrap gap-1 border-b border-cream/10 mb-6">
         {tabs.map((t) => (
           <Link
             key={t.key}

@@ -7,7 +7,6 @@ import type { JobFunction, Role } from "@/lib/session";
 // person actually does: an ENGINEER opens on the maintenance tasks, a THERAPIST on the spa schedule, a
 // HOUSEKEEPER on room status; holding several, in that order; an HR director on the requests. Without a function, the role's own page: WAITER `/pos`, CASHIER
 // `/admin/today`. MANAGER and ADMIN always open the dashboard, whatever functions they hold.
-// (The spa schedule needs CASHIER+, so a WAITER therapist lands on the access-denied page.)
 const ROLE_LANDING: Partial<Record<Role, string>> = { WAITER: "/pos", CASHIER: "/admin/today" };
 
 const FUNCTION_LANDING: { fn: JobFunction; href: string }[] = [
