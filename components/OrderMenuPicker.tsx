@@ -37,6 +37,7 @@ export default function OrderMenuPicker({
   draft,
   menu,
   onAdded,
+  quantityOf,
   initialCategory,
   onCategoryChange,
 }: {
@@ -46,6 +47,8 @@ export default function OrderMenuPicker({
   // null when it could not be loaded.
   menu: MenuItem[] | null;
   onAdded: (order: Order) => void;
+  // How many of an item the ticket has now - what an add whose answer was lost is checked against.
+  quantityOf?: (menuItemId: string) => number;
   // The tab to open on. The first item of a draft creates the order and moves to its own page -
   // a fresh picker - so the draft reports its tab and the order page passes it back in; without
   // that, the waiter was thrown back to the first category after every first item.
@@ -81,7 +84,7 @@ export default function OrderMenuPicker({
     setAddingId(item.id);
     const line = { menuItemId: item.id, quantity: 1, note: note || undefined };
     const result = orderId
-      ? await addOrderItem(orderId, line)
+      ? await addOrderItem(orderId, line, quantityOf?.(item.id) ?? 0)
       : await createOrderWithItem(draft ?? { tableId: null, guestName: null }, line);
     setAddingId(null);
     if (!result.ok) {
