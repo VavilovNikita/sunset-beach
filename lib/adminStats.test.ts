@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { computeRoomStats } from "./adminStats";
-import type { Booking, Room } from "./types";
+import { computeRoomStats as compute, loadBookingsMadeSince } from "./adminStats";
+import type { Booking, BookingPage, Room } from "./types";
 
 const NOW = new Date(Date.UTC(2026, 5, 15, 10, 0, 0)); // 2026-06-15, mid-month
 
@@ -52,6 +52,9 @@ function booking(overrides: Partial<Booking>): Booking {
     ...overrides,
   };
 }
+
+// Both lists hold the same bookings here: each figure must pick what it is about on its own.
+const computeRoomStats = (now: Date, rooms: Room[], bookings: Booking[]) => compute(now, rooms, { stays: bookings, made: bookings });
 
 describe("computeRoomStats", () => {
   it("counts a booking created today toward bookingsToday and bookingsThisWeek", () => {
@@ -169,5 +172,37 @@ describe("computeRoomStats", () => {
     ]);
     expect(stats.arrivalsToday).toBe(1);
     expect(stats.bookingsToday).toBe(2);
+  });
+});
+
+describe("loadBookingsMadeSince", () => {
+  const pageOf = (items: Booking[], page: number): BookingPage => ({ items, page, pageSize: 200, totalCount: 9999 });
+
+  it("stops at the first page that reaches back before the week", async () => {
+    const asked: number[] = [];
+    const made = await loadBookingsMadeSince("2026-06-09", async (page) => {
+      asked.push(page);
+      return pageOf([booking({ id: "new", createdAt: "2026-06-15T08:00:00.000Z" }), booking({ id: "old", createdAt: "2026-06-01T08:00:00.000Z" })], page);
+    });
+    expect(asked).toEqual([0]);
+    expect(made.map((b) => b.id)).toEqual(["new"]);
+  });
+
+  it("goes on while a whole page is from this week", async () => {
+    const full = Array.from({ length: 200 }, (_, i) => booking({ id: `b${i}`, createdAt: "2026-06-14T08:00:00.000Z" }));
+    const asked: number[] = [];
+    const made = await loadBookingsMadeSince("2026-06-09", async (page) => {
+      asked.push(page);
+      return pageOf(page === 0 ? full : [booking({ id: "last", createdAt: "2026-06-10T08:00:00.000Z" })], page);
+    });
+    expect(asked).toEqual([0, 1]);
+    expect(made).toHaveLength(201);
+  });
+
+  it("counts the week by the hotel's day", async () => {
+    const made = await loadBookingsMadeSince("2026-06-09", async (page) =>
+      pageOf([booking({ id: "bangkok-9th", createdAt: "2026-06-08T17:30:00.000Z" }), booking({ id: "bangkok-8th", createdAt: "2026-06-08T16:30:00.000Z" })], page)
+    );
+    expect(made.map((b) => b.id)).toEqual(["bangkok-9th"]);
   });
 });
