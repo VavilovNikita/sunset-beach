@@ -1,19 +1,31 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { requestJson } from "@/lib/requestJson";
 
 export default function GuestSignOutButton() {
   const router = useRouter();
 
+  const [error, setError] = useState<string | null>(null);
+
   async function handleSignOut() {
-    await fetch("/api/guest-session/logout", { method: "POST" });
+    setError(null);
+    const result = await requestJson("/api/guest-session/logout", { method: "POST" }, "Could not sign out.");
+    if (!result.ok) {
+      setError(`${result.error} You are still signed in.`);
+      return;
+    }
     router.push("/guest/login");
     router.refresh();
   }
 
   return (
-    <button onClick={handleSignOut} className="text-sm text-cream/50 hover:text-cream transition-colors">
-      Sign out
-    </button>
+    <span>
+      <button onClick={handleSignOut} className="text-sm text-cream/50 hover:text-cream transition-colors">
+        Sign out
+      </button>
+      {error && <span role="alert" className="block text-xs text-coral mt-1">{error}</span>}
+    </span>
   );
 }

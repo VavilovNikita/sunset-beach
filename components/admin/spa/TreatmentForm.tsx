@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ADMIN_API_URL } from "@/lib/backend";
-import { extractApiError } from "@/lib/apiError";
+import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
+import type { MenuItem } from "@/lib/posTypes";
 
 // A treatment-only fork of components/admin/pos/MenuItemForm.tsx, for the spa's own management
 // screen (see /admin/spa/treatments) - same name/description/category/price/isAvailable fields,
@@ -41,28 +41,19 @@ export default function TreatmentForm({
     setSubmitting(true);
     setError(null);
 
-    const url = mode === "create" ? `${ADMIN_API_URL}/menu` : `${ADMIN_API_URL}/menu/${itemId}`;
-    const method = mode === "create" ? "POST" : "PATCH";
-    const body = { ...values, department: "SPA" as const };
-
-    const res = await fetch(url, {
-      method,
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-
+    const result = await adminRequest<MenuItem>(
+      mode === "create" ? "/menu" : `/menu/${itemId}`,
+      adminJsonInit(mode === "create" ? "POST" : "PATCH", { ...values, department: "SPA" as const }),
+      "Something went wrong."
+    );
     setSubmitting(false);
-
-    if (!res.ok) {
-      const data = await res.json().catch(() => null);
-      setError(extractApiError(data, "Something went wrong."));
+    if (!result.ok) {
+      setError(result.error);
       return;
     }
 
     if (mode === "create") {
-      const created = await res.json();
-      router.push(`/admin/spa/treatments/${created.id}/edit`);
+      router.push(`/admin/spa/treatments/${result.data.id}/edit`);
     } else {
       router.push("/admin/spa/treatments");
     }

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { extractApiError } from "@/lib/apiError";
+import { jsonInit, requestJson } from "@/lib/requestJson";
 
 type Status = "verifying" | "success" | "error";
 
@@ -27,16 +27,10 @@ function VerifyBody() {
     firedRef.current = true;
 
     (async () => {
-      const res = await fetch("/api/guest-session/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token }),
-      });
-      const data = await res.json().catch(() => null);
-
-      if (!res.ok) {
+      const result = await requestJson("/api/guest-session/verify", jsonInit("POST", { token }), "Invalid or expired verification token.");
+      if (!result.ok) {
         setStatus("error");
-        setError(extractApiError(data, "Invalid or expired verification token."));
+        setError(result.status === 0 ? "No connection — check the network and reload this page." : result.error);
         return;
       }
 

@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { MIN_POLL_INTERVAL_MS, usePolling } from "@/lib/usePolling";
 import { cashTender } from "@/lib/cashTender";
 import { menuForOrder } from "@/lib/posMenu";
+import { quantityOnTicket } from "@/lib/pos/lostWrite";
 import type { DraftOrderTarget } from "@/lib/posDraftOrder";
 import {
   PAYMENT_METHOD_LABELS,
@@ -810,7 +811,7 @@ function LiveOrderTicket({
     <TicketLayout
       withMenu={canAddItems}
       ticket={ticket}
-      menu={<OrderMenuPicker orderId={order.id} menu={menu && menuForOrder(menu, tableZone)} onAdded={setOrder} initialCategory={initialMenuCategory} />}
+      menu={<OrderMenuPicker orderId={order.id} menu={menu && menuForOrder(menu, tableZone)} onAdded={setOrder} quantityOf={(menuItemId) => quantityOnTicket(order, menuItemId)} initialCategory={initialMenuCategory} />}
       actions={actions}
       bar={
         closable ? (

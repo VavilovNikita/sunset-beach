@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { getLastEmail, setLastEmail } from "@/lib/pos/lastUser";
 import { decideAfterGuestLogin, decideAfterStaffLogin } from "@/lib/unifiedLogin";
 import { isOutsideApp } from "@/lib/staticPages";
+import { jsonInit, requestJson } from "@/lib/requestJson";
 
 /**
  * One login form for both staff and guest accounts - staff login (POST /api/session/login) is
@@ -106,13 +107,12 @@ function LoginForm() {
 
   async function handleResend() {
     setResendMessage(null);
-    const res = await fetch("/api/guest-session/resend-verification", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
-    });
-    const data = await res.json().catch(() => null);
-    setResendMessage(typeof data?.message === "string" ? data.message : "If this email has a pending verification, we've sent a new link.");
+    const result = await requestJson<{ message?: string }>("/api/guest-session/resend-verification", jsonInit("POST", { email }), "Could not send a new link. Please try again.");
+    if (!result.ok) {
+      setResendMessage(result.error);
+      return;
+    }
+    setResendMessage(typeof result.data?.message === "string" ? result.data.message : "If this email has a pending verification, we've sent a new link.");
   }
 
   return (

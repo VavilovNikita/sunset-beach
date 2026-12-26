@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { extractApiError } from "@/lib/apiError";
+import { jsonInit, requestJson } from "@/lib/requestJson";
 
 export default function GuestLoginPage() {
   const router = useRouter();
@@ -24,22 +24,11 @@ export default function GuestLoginPage() {
     setUnverified(false);
     setResendMessage(null);
 
-    const res = await fetch("/api/guest-session/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-
-    const data = await res.json().catch(() => null);
+    const result = await requestJson("/api/guest-session/login", jsonInit("POST", { email, password }), "Invalid email or password.");
     setSubmitting(false);
-
-    if (!res.ok) {
-      if (res.status === 403) {
-        setUnverified(true);
-        setError(extractApiError(data, "Please verify your email before logging in."));
-      } else {
-        setError(extractApiError(data, "Invalid email or password."));
-      }
+    if (!result.ok) {
+      if (result.status === 403) setUnverified(true);
+      setError(result.error);
       return;
     }
 
@@ -49,13 +38,12 @@ export default function GuestLoginPage() {
 
   async function handleResend() {
     setResendMessage(null);
-    const res = await fetch("/api/guest-session/resend-verification", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
-    });
-    const data = await res.json().catch(() => null);
-    setResendMessage(typeof data?.message === "string" ? data.message : "If this email has a pending verification, we've sent a new link.");
+    const result = await requestJson<{ message?: string }>("/api/guest-session/resend-verification", jsonInit("POST", { email }), "Could not send a new link. Please try again.");
+    if (!result.ok) {
+      setResendMessage(result.error);
+      return;
+    }
+    setResendMessage(typeof result.data?.message === "string" ? result.data.message : "If this email has a pending verification, we've sent a new link.");
   }
 
   return (

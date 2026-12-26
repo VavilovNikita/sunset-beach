@@ -126,7 +126,7 @@ The palette is full. Distinguish new states by shape, hatching or an icon rather
 
 `chipAppearanceFor` (`lib/rosterGrid.ts`, shared by `RosterGrid.tsx` and `TodayShiftBoard.tsx`) now does the opposite of what this section used to say: where an admin has set a `displayColor`, every `kind` renders as a plain solid fill in that colour, full stop — no border, hatch, or glyph, regardless of what `kind` is. The old per-`kind` shape cues (neutral time-based shading for MORNING/EVENING, two-tone diagonal hatch for SPLIT, transparent+border for OPEN_SCHEDULE, transparent+dashed-border+"–"-glyph for ABSENCE) only apply when no `displayColor` is set at all. This was a deliberate simplification — the fill/hatch/outline/hollow system was found unreadable in practice — not a partial state to "finish"; don't reintroduce shape distinctions under a set colour without raising it as its own design question first.
 
-**`RosterExportService#chipCellStyle` (Java, Excel export) is a second, independent implementation of this same visual scheme and needs to be checked against this file whenever one changes** — there is no shared code between them. As of the last check, `chipCellStyle` still has the *old* per-`kind` styling and has not been updated to match this simplification; confirm its current state before assuming it's in sync.
+**`RosterExportService#chipCellStyle` (Java, Excel export) is a second, independent implementation of this same visual scheme and needs to be checked against this file whenever one changes** — there is no shared code between them. The two are in sync since December 2026 (a set colour fills the cell whatever the kind; `RosterExportChipStyleTests` pins it).
 
 ## Testing
 

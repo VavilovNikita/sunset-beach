@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { extractApiError } from "@/lib/apiError";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
+import { requestJson } from "@/lib/requestJson";
 
 export default function DeleteButton({
   url,
@@ -37,17 +37,16 @@ export default function DeleteButton({
     setDeleting(true);
     setError(null);
 
-    const res = await fetch(url, { method: "DELETE", credentials: "include" });
+    const result = await requestJson(url, { method: "DELETE", credentials: "include" }, "Could not delete.");
     setDeleting(false);
 
-    if (!res.ok) {
-      if (res.status === 409 && conflictMessage) {
+    if (!result.ok) {
+      if (result.status === 409 && conflictMessage) {
         setConfirming(false);
         setError(conflictMessage);
         return;
       }
-      const data = await res.json().catch(() => null);
-      setError(extractApiError(data, "Could not delete."));
+      setError(result.error);
       return;
     }
     setConfirming(false);
