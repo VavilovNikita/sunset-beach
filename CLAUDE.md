@@ -62,6 +62,10 @@ Use `adminRequest` / `posRequest`. They distinguish a connection failure from a 
 
 **Never swallow a failure into a plausible-looking empty state.** A failed load once rendered as "no bookings found for today", which a cashier would read as "no guests". Say what happened.
 
+**The shape of that rule in code:** a side read falls back to `null`, never to `[]`, and the screen says what is missing (`LoadProblem`, or a line where the list belongs) - `[]` drew "no room charges", "no payments" and "No available menu items" when the request had simply failed. A shift screen uses `lib/useCurrentShift.ts`: a shift that could not be read is "failed", never "none", or a cashier with an open drawer is offered "Open a shift". **A session lookup answered with a 5xx is an outage, not a signed-out user** (`lib/backendOutage.ts#sessionFrom`): a restart of the database alone used to delete everybody's cookie.
+
+**A lost answer to a payment is looked up, not repeated** (`lib/folioPaymentClient.ts#recordFolioPayment`): the server can't tell a repeated part-payment from a second one, so with no answer the booking's payments are read first and only then may the desk be told to try again.
+
 **Secondary data must not take the page down.** A failing side request (a badge, a summary) degrades on its own; the main screen keeps working. A print-queue badge once crashed the entire orders screen.
 
 Any action that can fail shows its failure next to the control that triggered it, and returns that control to a usable state.
