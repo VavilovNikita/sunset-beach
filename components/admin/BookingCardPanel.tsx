@@ -124,12 +124,14 @@ export default function BookingCardPanel({
           booking. Clicking outside the panel still closes it. */}
       <div className="absolute inset-0 pointer-events-auto" onClick={onClose} />
       <div
+        role="dialog"
+        aria-label="Booking"
         className="absolute top-0 right-0 bottom-0 w-full sm:w-[440px] bg-ink2 border-l border-cream/15 shadow-2xl pointer-events-auto overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-5 border-b border-cream/10 flex items-center justify-between sticky top-0 bg-ink2 z-10">
           <p className="eyebrow text-sea">Booking</p>
-          <button onClick={onClose} className="text-cream/50 hover:text-cream transition-colors text-xl leading-none">
+          <button type="button" onClick={onClose} aria-label="Close" className="text-cream/50 hover:text-cream transition-colors text-xl leading-none">
             ×
           </button>
         </div>

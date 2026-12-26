@@ -21,6 +21,7 @@ import {
   periodProblem,
   type MedicalFormError,
 } from "@/lib/medicalLeave";
+import { closeOnBackdrop } from "@/lib/backdrop";
 import { formatDate, formatTimestamp } from "@/lib/formatDate";
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
 import type { MedicalCertificate, MedicalCertificateFile } from "@/lib/types";
@@ -113,7 +114,7 @@ export default function CertificatePanel({
 
   return (
     <>
-      <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/60 p-4" onClick={onClose}>
+      <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/60 p-4" {...closeOnBackdrop(onClose)}>
         <div
           role="dialog"
           aria-modal="true"

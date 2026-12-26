@@ -198,6 +198,8 @@ export default function SpaAppointmentPanel({
     <div className="fixed inset-0 z-40 pointer-events-none">
       <div className="absolute inset-0 pointer-events-auto" onClick={onClose} />
       <div
+        role="dialog"
+        aria-label="Spa appointment"
         className="absolute top-0 right-0 bottom-0 w-full sm:w-[400px] bg-ink2 border-l border-cream/15 shadow-2xl pointer-events-auto overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
@@ -206,7 +208,7 @@ export default function SpaAppointmentPanel({
             {current.status}
             {isSpaOverdue(current, new Date()) && <span className="text-amber-400"> · overdue</span>}
           </p>
-          <button onClick={onClose} className="text-cream/50 hover:text-cream transition-colors text-xl leading-none">
+          <button type="button" onClick={onClose} aria-label="Close" className="text-cream/50 hover:text-cream transition-colors text-xl leading-none">
             ×
           </button>
         </div>

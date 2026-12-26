@@ -1,5 +1,6 @@
 "use client";
 
+import { closeOnBackdrop } from "@/lib/backdrop";
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
 
 // The admin's confirmation dialog - the modal CancelBookingDialog introduced, extracted so every
@@ -39,7 +40,7 @@ export default function ConfirmDialog({
     if (!busy) onBack();
   });
   return (
-    <div className="fixed inset-0 z-[60] bg-ink/80 flex items-center justify-center p-4" onClick={busy ? undefined : onBack}>
+    <div className="fixed inset-0 z-[60] bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(busy ? undefined : onBack)}>
       <div
         role="dialog"
         aria-modal="true"
