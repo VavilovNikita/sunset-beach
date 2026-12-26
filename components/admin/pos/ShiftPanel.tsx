@@ -3,12 +3,13 @@
 import MoneyField from "@/components/MoneyField";
 import { moneyProblem } from "@/lib/moneyInput";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ADMIN_API_URL } from "@/lib/backend";
 import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
-import { usePolling } from "@/lib/usePolling";
+import { useCurrentShift } from "@/lib/useCurrentShift";
+import ShiftNotLoaded from "@/components/ShiftNotLoaded";
 import { DiscrepancyBlock, ShiftCloseFields, useShiftClose } from "@/components/admin/pos/shiftClose";
 import StatCard from "@/components/admin/StatCard";
 import { isLongOpenShift, reconcileCash, shiftOpeningFacts } from "@/lib/shiftReconciliation";
@@ -47,60 +48,16 @@ export default function ShiftPanel({ canExport }: { canExport: boolean }) {
   // The notice above this panel (LongOpenShiftNotice) is drawn by the server from who has a shift open, so the
   // page is read again after opening or closing one.
   const router = useRouter();
-  const [shift, setShift] = useState<ShiftSummary | null>(null);
-  const [checked, setChecked] = useState(false);
+  const { shift, status, error: loadError, reload, show } = useCurrentShift();
   const [openingFloat, setOpeningFloat] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // The close response's warning: other staff's open orders that were left open.
   const [closeWarning, setCloseWarning] = useState<string | null>(null);
 
-  // /shifts/current works from any device under the same account — no more
-  // reason to track a shift id client-side.
-  //
-  // React (Strict Mode in dev, but the same shape can happen from a real double-navigation)
-  // mounts this component and runs its effects twice - two concurrent GET /shifts/current calls
-  // race, and without a guard the response that resolves *second* could be the stale one,
-  // landing after the real answer - or, worse, arrive so out of order that `checked` never
-  // actually gets set from the call that mattered, leaving the screen on "Loading…"
-  // indefinitely. Each call stamps the request counter and only applies its result if nothing
-  // newer has started since - the standard "latest request wins" fix; it also protects the 20s
-  // polling tick against an old response arriving after a newer one already updated the screen.
-  const requestIdRef = useRef(0);
-
-  async function refetchCurrent() {
-    const requestId = ++requestIdRef.current;
-    const result = await adminRequest<ShiftSummary>("/shifts/current", undefined, "");
-    if (requestIdRef.current !== requestId) return;
-    if (result.status === 404) {
-      setShift(null);
-      setChecked(true);
-      return;
-    }
-    if (!result.ok) {
-      setChecked(true);
-      return;
-    }
-    const full = await adminRequest<ShiftSummary>(`/shifts/${result.data.id}`, undefined, "");
-    if (requestIdRef.current !== requestId) return;
-    setShift(full.ok ? full.data : result.data);
-    setChecked(true);
-  }
-
-  useEffect(() => {
-    refetchCurrent();
-  }, []);
-
-  usePolling(refetchCurrent, 20000, shift?.status === "OPEN");
   const close = useShiftClose(shift, async ({ id, warning }) => {
     setCloseWarning(warning);
-    // POST .../close returns a plain Shift, not a ShiftSummary — no `totals`,
-    // which the stat cards below render unconditionally. Same shape gap as
-    // /shifts/current, fixed the same way: fetch the full summary before
-    // rendering it.
-    const full = await adminRequest<ShiftSummary>(`/shifts/${id}`, undefined, "");
-    if (full.ok) setShift(full.data);
-    else await refetchCurrent();
+    await show(id);
     router.refresh();
   });
 
@@ -124,14 +81,15 @@ export default function ShiftPanel({ canExport }: { canExport: boolean }) {
       setError(result.error);
       return;
     }
-    const full = await adminRequest<ShiftSummary>(`/shifts/${result.data.id}`, undefined, "");
-    setShift(full.ok ? full.data : result.data);
+    await show(result.data.id);
     router.refresh();
   }
 
-  if (!checked) {
+  if (status === "loading") {
     return <p className="text-sm text-cream/50">Loading…</p>;
   }
+
+  if (status === "failed") return <ShiftNotLoaded error={loadError} onRetry={reload} />;
 
   if (!shift) {
     return (

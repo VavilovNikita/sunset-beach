@@ -64,7 +64,7 @@ describe("safeCallbackUrl", () => {
   });
 
   it("drops anything that would leave the site", () => {
-    for (const url of ["https://evil.example/admin", "//evil.example/admin", "/\\evil.example", "javascript:alert(1)", "admin", ""]) {
+    for (const url of ["https://evil.example/admin", "//evil.example/admin", "/\\evil.example", "javascript:alert(1)", "admin", "", "/\t/evil.example", "/\n/evil.example", "/\t\\evil.example", "\t//evil.example", "///evil.example"]) {
       expect(safeCallbackUrl(url)).toBeNull();
     }
     expect(safeCallbackUrl(null)).toBeNull();

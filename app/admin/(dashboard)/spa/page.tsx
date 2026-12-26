@@ -3,6 +3,7 @@ import { backendJson, backendJsonOrDefault } from "@/lib/backendServer";
 import { requireRoleAtLeastOrFunction, hasRoleAtLeast } from "@/lib/rbac";
 import { addDaysUTC, dateOnlyUTC, parseDateKey, toDateKey } from "@/lib/bookings";
 import { hotelDateKey } from "@/lib/hotelDate";
+import LoadProblem from "@/components/LoadProblem";
 import SpaScheduleGrid from "@/components/admin/SpaScheduleGrid";
 import type { MenuItem, SpaSchedule, SpaTherapist } from "@/lib/posTypes";
 import type { Booking } from "@/lib/types";
@@ -42,9 +43,9 @@ export default async function AdminSpaPage(props: { searchParams: Promise<{ date
     backendJson<SpaSchedule>(`/spa-appointments?date=${date}`, { auth: true }),
     // Every menu item, not just SPA ones, so the create modal can say clearly why a non-treatment
     // item isn't offered rather than silently omitting it - see SpaScheduleGrid.
-    backendJsonOrDefault<MenuItem[]>("/menu", [], { auth: true }),
-    readOnly ? Promise.resolve([] as Booking[]) : backendJsonOrDefault<Booking[]>(`/bookings?from=${dayBefore}&to=${date}&spaDate=${date}`, [], { auth: true }),
-    backendJsonOrDefault<SpaTherapist[]>("/spa-appointments/therapists", [], { auth: true }),
+    backendJsonOrDefault<MenuItem[] | null>("/menu", null, { auth: true }),
+    readOnly ? Promise.resolve([] as Booking[]) : backendJsonOrDefault<Booking[] | null>(`/bookings?from=${dayBefore}&to=${date}&spaDate=${date}`, null, { auth: true }),
+    backendJsonOrDefault<SpaTherapist[] | null>("/spa-appointments/therapists", null, { auth: true }),
   ]);
 
   return (
@@ -89,11 +90,17 @@ export default async function AdminSpaPage(props: { searchParams: Promise<{ date
         </p>
       )}
 
+      {!readOnly && (
+        <LoadProblem
+          what={[menuItems === null && "the treatments", bookings === null && "the guests", therapists === null && "the therapists"]}
+          hint="Booking a treatment needs them — reload the page. The schedule below is complete."
+        />
+      )}
       <SpaScheduleGrid
         schedule={schedule}
-        menuItems={menuItems}
-        bookings={bookings}
-        therapists={therapists}
+        menuItems={menuItems ?? []}
+        bookings={bookings ?? []}
+        therapists={therapists ?? []}
         date={date}
         readOnly={readOnly}
         currentUserId={user.id}

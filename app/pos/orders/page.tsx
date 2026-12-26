@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { backendJson, backendJsonOrDefault } from "@/lib/backendServer";
+import { BackendError } from "@/lib/backend";
 import { requireRoleAtLeast } from "@/lib/rbac";
+import LoadProblem from "@/components/LoadProblem";
 import { STATUS_LABELS, STATUS_STYLES, PAYMENT_METHOD_LABELS, orderNumberLabel, ticketHeading } from "@/lib/posOrders";
 import type { Order, Shift, Table } from "@/lib/posTypes";
 import { formatTimestamp } from "@/lib/formatDate";
@@ -16,8 +18,19 @@ export default async function PosOrderHistoryPage(props: { searchParams: Promise
 
   let shiftId = searchParams.shiftId ?? null;
   if (!shiftId) {
-    const currentShift = await backendJsonOrDefault<Shift | null>("/shifts/current", null, { auth: true });
-    shiftId = currentShift?.id ?? null;
+    try {
+      shiftId = (await backendJson<Shift>("/shifts/current", { auth: true })).id;
+    } catch (e) {
+      // 404 is "no open shift"; anything else is not knowing - never told as "no shift".
+      if (!(e instanceof BackendError && e.status === 404)) {
+        return (
+          <div className="p-4">
+            <h1 className="font-display italic text-2xl mb-4">Orders</h1>
+            <LoadProblem what={["your shift"]} hint="Reload the page to see its orders." />
+          </div>
+        );
+      }
+    }
   }
 
   if (!shiftId) {
@@ -36,9 +49,9 @@ export default async function PosOrderHistoryPage(props: { searchParams: Promise
 
   const [orders, tables] = await Promise.all([
     backendJson<Order[]>(`/orders?shiftId=${shiftId}`, { auth: true }),
-    backendJsonOrDefault<Table[]>("/tables", [], { auth: true }),
+    backendJsonOrDefault<Table[] | null>("/tables", null, { auth: true }),
   ]);
-  const tablesById = new Map(tables.map((t) => [t.id, t]));
+  const tablesById = new Map((tables ?? []).map((t) => [t.id, t]));
 
   return (
     <div className="p-4">
@@ -56,7 +69,7 @@ export default async function PosOrderHistoryPage(props: { searchParams: Promise
             >
               <div className="min-w-0">
                 <p className="text-cream truncate">
-                  {o.tableId ? (tablesById.get(o.tableId)?.label ?? "Deleted table") : ticketHeading(o)}{" "}
+                  {o.tableId ? (tablesById.get(o.tableId)?.label ?? (tables ? "Deleted table" : "Table")) : ticketHeading(o)}{" "}
                   <span className="text-cream/40 text-sm">{orderNumberLabel(o)}</span>
                 </p>
                 <p className="text-xs text-cream/40 mt-0.5">

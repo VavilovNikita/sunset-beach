@@ -18,3 +18,10 @@ export function addDaysToDateKey(key: string, days: number): string {
   const [y, m, d] = key.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 }
+
+// The dates the public site offers before a guest has picked any: one night from the hotel's
+// tomorrow. By UTC's calendar it was tonight for the first seven hours of every day.
+export function defaultStay(now: Date): { checkIn: string; checkOut: string } {
+  const today = hotelDateKey(now);
+  return { checkIn: addDaysToDateKey(today, 1), checkOut: addDaysToDateKey(today, 2) };
+}

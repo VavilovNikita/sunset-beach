@@ -66,7 +66,8 @@ type Surface = {
 };
 
 type TicketProps = Surface & {
-  menu: MenuItem[];
+  // null when the menu could not be loaded: the picker says so instead of "no items", the order itself still works.
+  menu: MenuItem[] | null;
   // The zone of the order's table, or null for a table-less ticket - decides which menu items can
   // be rung up at all (lib/posMenu.ts#menuForOrder).
   tableZone: Zone | null;
@@ -100,7 +101,7 @@ export default function OrderTicket({
           <OrderMenuPicker
             orderId={null}
             draft={draft}
-            menu={menuForOrder(props.menu, props.tableZone)}
+            menu={props.menu && menuForOrder(props.menu, props.tableZone)}
             onCategoryChange={setDraftCategory}
             onAdded={(order) => {
               setCreated(order);
@@ -203,12 +204,14 @@ function LiveOrderTicket({
   const [cancelReasonError, setCancelReasonError] = useState<string | null>(null);
 
   // OrderItem only carries menuItemId (no denormalized name), so names are joined from the menu.
-  const menuById = useMemo(() => new Map(menu.map((m) => [m.id, m])), [menu]);
+  const menuById = useMemo(() => new Map((menu ?? []).map((m) => [m.id, m])), [menu]);
   const actorLabel = actor ? { email: actor.email, role: ROLE_LABELS[actor.role] } : null;
 
   useEffect(() => {
     if (!canManagePayments) return; // nothing that reads hasOpenShift renders without this
-    fetchCurrentShift().then((result) => setHasOpenShift(result.ok && result.data !== null));
+    // A check that failed is not "no shift": the buttons stay usable and the server, which checks again on
+    // close, answers in words - a cashier with an open drawer was told to open one.
+    fetchCurrentShift().then((result) => setHasOpenShift(!result.ok || result.data !== null));
   }, [canManagePayments]);
 
   async function refetch() {
@@ -807,7 +810,7 @@ function LiveOrderTicket({
     <TicketLayout
       withMenu={canAddItems}
       ticket={ticket}
-      menu={<OrderMenuPicker orderId={order.id} menu={menuForOrder(menu, tableZone)} onAdded={setOrder} initialCategory={initialMenuCategory} />}
+      menu={<OrderMenuPicker orderId={order.id} menu={menu && menuForOrder(menu, tableZone)} onAdded={setOrder} initialCategory={initialMenuCategory} />}
       actions={actions}
       bar={
         closable ? (

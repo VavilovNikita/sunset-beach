@@ -32,7 +32,8 @@ async function staffMiddleware(req: NextRequest) {
 
   if (!user) {
     const loginUrl = new URL("/login", req.url);
-    loginUrl.searchParams.set("callbackUrl", req.nextUrl.pathname);
+    // With its query: the date, the filter or the highlighted request the link was about comes back too.
+    loginUrl.searchParams.set("callbackUrl", req.nextUrl.pathname + req.nextUrl.search);
     const res = NextResponse.redirect(loginUrl);
     res.cookies.delete(SESSION_COOKIE_NAME);
     return res;
