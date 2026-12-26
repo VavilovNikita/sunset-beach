@@ -282,7 +282,6 @@ export default function TableManager({
                       <DeleteButton
                         url={`${ADMIN_API_URL}/tables/${table.id}`}
                         confirmText={`Delete "${table.label}"? This can't be undone.`}
-                        conflictMessage={`"${table.label}" has orders on record and can't be deleted. Deactivate it instead (Edit → uncheck Active) to hide it from new orders while keeping its history.`}
                         onDeleted={() => handleDeleted(table.id)}
                       />
                     </>
