@@ -5,7 +5,7 @@ import { safeCallbackUrl as sameSitePath } from "@/lib/staffLanding";
 // never the login page itself, which would loop.
 export function safeCallbackUrl(raw: string | null | undefined): string | null {
   const path = sameSitePath(raw);
-  if (!path || path.includes("\\")) return null;
+  if (!path) return null;
   if (path === "/login" || path.startsWith("/login?") || path.startsWith("/admin/login")) return null;
   return path;
 }

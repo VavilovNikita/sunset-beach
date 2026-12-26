@@ -1,6 +1,6 @@
 import { BACKEND_URL } from "@/lib/backend";
 import type { StaffArea } from "@/lib/types";
-import { fetchBackend } from "@/lib/backendOutage";
+import { fetchBackend, sessionFrom } from "@/lib/backendOutage";
 
 // No `next/headers` import here on purpose — this module is also imported
 // by middleware.ts, which runs on the Edge runtime and reads cookies via
@@ -104,7 +104,5 @@ export async function getCurrentUser(token: string | null): Promise<SessionUser 
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
   });
-  if (!res.ok) return null;
-
-  return (await res.json()) as SessionUser;
+  return sessionFrom<SessionUser>(res);
 }

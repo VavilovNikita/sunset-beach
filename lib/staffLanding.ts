@@ -45,9 +45,15 @@ export function staffHomeLink(role: string | null | undefined, functions: readon
 // The `callbackUrl` the login page may follow: a path on this site only. Anything else
 // (`https://evil.example/admin`, `//evil.example`, `/\evil.example`, `javascript:`) is ignored, so a
 // crafted login link can't send a freshly signed-in member of staff to a look-alike page that asks
-// them to "sign in again" (audit finding M11).
+// them to "sign in again" (audit finding M11). The address is judged as the browser will read it: it
+// drops tabs and line breaks and takes "\\" for "/", so `/<tab>/evil.example` passed a check of the first
+// two characters and still left the site.
 export function safeCallbackUrl(callbackUrl: string | null | undefined): string | null {
-  if (!callbackUrl || !callbackUrl.startsWith("/")) return null;
-  if (callbackUrl.startsWith("//") || callbackUrl.startsWith("/\\")) return null;
-  return callbackUrl;
+  if (!callbackUrl || !callbackUrl.startsWith("/") || /[\u0000-\u001f\u007f\\]/.test(callbackUrl)) return null;
+  const here = "http://this-site.invalid";
+  try {
+    return new URL(callbackUrl, here).origin === here ? callbackUrl : null;
+  } catch {
+    return null;
+  }
 }
