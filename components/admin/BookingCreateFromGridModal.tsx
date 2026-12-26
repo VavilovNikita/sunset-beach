@@ -1,5 +1,6 @@
 "use client";
 
+import { closeOnBackdrop } from "@/lib/backdrop";
 import { hotelDateKey } from "@/lib/hotelDate";
 import { earliestArrival } from "@/lib/stayChange";
 import MoneyField from "@/components/MoneyField";
@@ -239,8 +240,11 @@ export default function BookingCreateFromGridModal({
     fieldErrors[field] ? <p className="text-xs text-coral mt-1">{fieldErrors[field]}</p> : null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(onClose)}>
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="New booking"
         className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { closeOnBackdrop } from "@/lib/backdrop";
 import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
 import { formatDate } from "@/lib/formatDate";
 import MoneyField from "@/components/MoneyField";
@@ -151,7 +152,7 @@ function ProfilePanel({
   const deduction = profileRows(overview, current, "DEDUCTION");
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/60 p-4" onClick={saving ? undefined : onClose}>
+    <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/60 p-4" {...closeOnBackdrop(saving ? undefined : onClose)}>
       <div
         role="dialog"
         aria-modal="true"

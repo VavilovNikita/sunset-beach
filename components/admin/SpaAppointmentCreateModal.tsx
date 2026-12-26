@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { closeOnBackdrop } from "@/lib/backdrop";
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
 import { createSpaAppointment } from "@/lib/spaClient";
 import { tableClash, therapistClash, therapistDay } from "@/lib/spaAvailability";
@@ -108,8 +109,8 @@ export default function SpaAppointmentCreateModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-md w-full" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(onClose)}>
+      <div role="dialog" aria-modal="true" aria-label="Book a treatment" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-md w-full" onClick={(e) => e.stopPropagation()}>
         <p className="eyebrow text-sea mb-1">Book a treatment</p>
         <p className="text-cream/60 text-sm mb-4">
           {tableLabel} · {formatDate(date)} · {startTime}

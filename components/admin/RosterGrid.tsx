@@ -5,6 +5,7 @@ import StaffAreaHeaderRow from "@/components/admin/StaffAreaHeaderRow";
 import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
 import SickLeaveDialog from "@/components/admin/SickLeaveDialog";
 import CertificatePanel from "@/components/admin/CertificatePanel";
+import { closeOnBackdrop } from "@/lib/backdrop";
 import { listMedicalCertificates } from "@/lib/medicalCertificateClient";
 import { isSickDay, sickCellActions, sickLeaveRange } from "@/lib/medicalLeave";
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
@@ -898,8 +899,8 @@ export default function RosterGrid({
       </div>
 
       {selectedEntry && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/60 p-4" onClick={() => setSelectedEntry(null)}>
-          <div className="bg-ink2 border border-cream/10 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/60 p-4" {...closeOnBackdrop(() => setSelectedEntry(null))}>
+          <div role="dialog" aria-modal="true" aria-label={selectedEntry.employeeName} className="bg-ink2 border border-cream/10 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
             <p className="eyebrow text-sea mb-1">{formatDate(selectedEntry.date)}</p>
             <h2 className="font-display italic text-2xl mb-2">{selectedEntry.employeeName}</h2>
             <p className="text-cream/70 text-sm mb-1">
@@ -1005,8 +1006,8 @@ export default function RosterGrid({
       )}
 
       {createTarget && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/60 p-4" onClick={() => setCreateTarget(null)}>
-          <div className="bg-ink2 border border-cream/10 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/60 p-4" {...closeOnBackdrop(() => setCreateTarget(null))}>
+          <div role="dialog" aria-modal="true" aria-label={createTarget.employeeName} className="bg-ink2 border border-cream/10 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
             <p className="eyebrow text-sea mb-1">{formatDate(createTarget.date)}</p>
             <h2 className="font-display italic text-2xl mb-4">{createTarget.employeeName}</h2>
             {canRecordSickLeave && (
@@ -1095,8 +1096,8 @@ export default function RosterGrid({
       )}
 
       {moveConfirm && (
-        <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" onClick={() => moveConfirm.status !== "loading" && setMoveConfirm(null)}>
-          <div className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(() => moveConfirm.status !== "loading" && setMoveConfirm(null))}>
+          <div role="dialog" aria-modal="true" aria-label="Confirm move" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
             <p className="eyebrow text-sea mb-1">Confirm move</p>
             <p className="text-cream mb-1">{moveConfirm.employeeName}</p>
             <p className="text-sm text-cream/60 mb-4">
@@ -1132,8 +1133,8 @@ export default function RosterGrid({
       )}
 
       {reassignConfirm && (
-        <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" onClick={() => reassignConfirm.status !== "loading" && setReassignConfirm(null)}>
-          <div className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(() => reassignConfirm.status !== "loading" && setReassignConfirm(null))}>
+          <div role="dialog" aria-modal="true" aria-label="Confirm reassign" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
             <p className="eyebrow text-sea mb-1">Confirm reassign</p>
             <p className="text-sm text-cream/60 mb-4">This takes a shift off one person and gives it to another - check both before confirming.</p>
             <div className="space-y-2 mb-4 text-sm">
@@ -1175,8 +1176,8 @@ export default function RosterGrid({
       )}
 
       {swapConfirm && (
-        <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" onClick={() => swapConfirm.status !== "loading" && setSwapConfirm(null)}>
-          <div className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(() => swapConfirm.status !== "loading" && setSwapConfirm(null))}>
+          <div role="dialog" aria-modal="true" aria-label="Confirm swap" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
             <p className="eyebrow text-sea mb-1">Confirm swap</p>
             <p className="text-sm text-cream/60 mb-4">This exchanges two people's days - check both before confirming.</p>
             <div className="space-y-2 mb-4 text-sm">

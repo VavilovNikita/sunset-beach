@@ -134,6 +134,8 @@ export default function GymReservationPanel({
     <div className="fixed inset-0 z-40 pointer-events-none">
       <div className="absolute inset-0 pointer-events-auto" onClick={onClose} />
       <div
+        role="dialog"
+        aria-label="Gym reservation"
         className="absolute top-0 right-0 bottom-0 w-full sm:w-[400px] bg-ink2 border-l border-cream/15 shadow-2xl pointer-events-auto overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
