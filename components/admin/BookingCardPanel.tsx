@@ -59,10 +59,10 @@ export default function BookingCardPanel({
 }) {
   useCloseOnBrowserBack(true, onClose); // Back closes the panel instead of leaving the page
   const [booking, setBooking] = useState<Booking | null>(null);
-  const [posOrders, setPosOrders] = useState<BookingPosOrder[]>([]);
+  const [posOrders, setPosOrders] = useState<BookingPosOrder[] | null>([]);
   const [folio, setFolio] = useState<Folio | null>(null);
-  const [auditLog, setAuditLog] = useState<AuditLogEntry[]>([]);
-  const [roomUnits, setRoomUnits] = useState<RoomUnit[]>([]);
+  const [auditLog, setAuditLog] = useState<AuditLogEntry[] | null>([]);
+  const [roomUnits, setRoomUnits] = useState<RoomUnit[] | null>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
@@ -75,9 +75,10 @@ export default function BookingCardPanel({
       setBooking(b);
 
       const [orders, folioData] = await Promise.all([
+        // null = could not be loaded: said where it belongs, never shown as "none".
         fetch(`${ADMIN_API_URL}/bookings/${bookingId}/pos-orders`, { credentials: "include" })
-          .then((r) => (r.ok ? r.json() : []))
-          .catch(() => []),
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
         fetch(`${ADMIN_API_URL}/bookings/${bookingId}/folio`, { credentials: "include" })
           .then((r) => (r.ok ? r.json() : null))
           .catch(() => null),
@@ -88,14 +89,14 @@ export default function BookingCardPanel({
       if (canManage) {
         const [units, audit] = await Promise.all([
           fetch(`${ADMIN_API_URL}/room-units?roomId=${b.roomId}`, { credentials: "include" })
-            .then((r) => (r.ok ? r.json() : []))
-            .catch(() => []),
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null),
           fetch(`${ADMIN_API_URL}/audit-log?entityType=BOOKING&entityId=${bookingId}&pageSize=50`, { credentials: "include" })
-            .then((r) => (r.ok ? r.json() : { items: [] }))
-            .catch(() => ({ items: [] })),
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null),
         ]);
-        setRoomUnits(sortUnitsByLabel(units.filter((u: RoomUnit) => u.isActive)));
-        setAuditLog(audit.items ?? []);
+        setRoomUnits(units && sortUnitsByLabel(units.filter((u: RoomUnit) => u.isActive)));
+        setAuditLog(audit && (audit.items ?? []));
       }
     } catch {
       setLoadError(true);
@@ -211,7 +212,9 @@ export default function BookingCardPanel({
               )}
             </div>
 
-            {posOrders.length > 0 && (
+            {posOrders === null && <p className="text-sm text-coral">Couldn&rsquo;t load the restaurant and spa charges. The folio above already includes them.</p>}
+
+            {posOrders !== null && posOrders.length > 0 && (
               <div>
                 <p className="eyebrow text-cream/50 mb-2">Room charges</p>
                 <div className="space-y-2">
@@ -231,7 +234,9 @@ export default function BookingCardPanel({
             {canManage && (
               <div>
                 <p className="eyebrow text-cream/50 mb-2">History</p>
-                {auditLog.length === 0 ? (
+                {auditLog === null ? (
+                  <p className="text-sm text-coral">Couldn&rsquo;t load the history.</p>
+                ) : auditLog.length === 0 ? (
                   <p className="text-sm text-cream/40">No recorded actions on this booking yet.</p>
                 ) : (
                   <div className="space-y-2">
@@ -497,7 +502,7 @@ function SegmentsSection({
   onSaved,
 }: {
   booking: Booking;
-  roomUnits: RoomUnit[];
+  roomUnits: RoomUnit[] | null;
   canManage: boolean;
   onSaved: () => void;
 }) {

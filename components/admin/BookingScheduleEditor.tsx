@@ -225,8 +225,8 @@ export function RoomUnitAssignmentEditor({
   segmentId,
 }: {
   booking: Booking;
-  /** Active rooms of the segment's room type. */
-  roomUnits: RoomUnit[];
+  /** Active rooms of the segment's room type; null when they could not be loaded. */
+  roomUnits: RoomUnit[] | null;
   onSaved: () => void;
   /** A relocated booking's segment to change; omitted for a single-segment booking. */
   segmentId?: string;
@@ -266,14 +266,19 @@ export function RoomUnitAssignmentEditor({
           {segment.room.name}, {formatDateRange(segment.checkIn, segment.checkOut)}
         </p>
       )}
+      {roomUnits === null && <p className="text-xs text-coral">Couldn&rsquo;t load the rooms — reload the page to change it.</p>}
       <div className="flex gap-2">
         <select
           value={roomUnitId}
           onChange={(e) => setRoomUnitId(e.target.value)}
-          className="flex-1 bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
+          disabled={roomUnits === null}
+          className="flex-1 bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm disabled:opacity-60"
         >
           <option value="">Unassigned</option>
-          {sortUnitsByLabel(roomUnits).map((u) => (
+          {/* The guest's own room when it isn't among the choices (out of service since, or the list didn't load):
+              without it the box fell back to "Unassigned", which is not true. */}
+          {segment.roomUnit && !roomUnits?.some((u) => u.id === currentUnitId) && <option value={currentUnitId}>{segment.roomUnit.label}</option>}
+          {sortUnitsByLabel(roomUnits ?? []).map((u) => (
             <option key={u.id} value={u.id}>
               {u.label}
             </option>

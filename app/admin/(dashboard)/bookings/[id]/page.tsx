@@ -2,7 +2,7 @@ import { bookingStatusLabel } from "@/lib/bookingStatusLabel";
 import { describeAuditEntry } from "@/lib/auditDisplay";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { backendJson } from "@/lib/backendServer";
+import { backendJson, backendJsonOrDefault } from "@/lib/backendServer";
 import { BackendError } from "@/lib/backend";
 import { requireRoleAtLeast, hasRoleAtLeast } from "@/lib/rbac";
 import BookingNotes from "@/components/admin/BookingNotes";
@@ -38,10 +38,10 @@ export default async function AdminBookingDetailPage({ params }: { params: { id:
   }
 
   // /bookings/{id}/pos-orders already resolves item names server-side, so
-  // this section doesn't need a /menu fetch to join menuItemId -> name.
-  const posOrders = await backendJson<BookingPosOrder[]>(`/bookings/${params.id}/pos-orders`, {
-    auth: true,
-  }).catch(() => []);
+  // this section doesn't need a /menu fetch to join menuItemId -> name. This and the other side
+  // reads below are null when they failed, and the page says so where they belong: an empty list
+  // would read as "nothing was charged / paid".
+  const posOrders = await backendJsonOrDefault<BookingPosOrder[] | null>(`/bookings/${params.id}/pos-orders`, null, { auth: true });
 
   // Changing dates and the room unit is CASHIER+, and so is knowing the rooms to pick from (GET /room-units is
   // WAITER+). The "Room unit" field changes today's segment, so the list is of that segment's room type.
@@ -49,15 +49,13 @@ export default async function AdminBookingDetailPage({ params }: { params: { id:
   const canManage = !!user && hasRoleAtLeast(user.role, "MANAGER");
   const unitRoomId = (currentSegment(booking) ?? booking.segments[booking.segments.length - 1])?.roomId ?? booking.roomId;
   const roomUnits = canEditSchedule
-    ? await backendJson<RoomUnit[]>(`/room-units?roomId=${unitRoomId}`, { auth: true }).catch(() => [])
+    ? await backendJsonOrDefault<RoomUnit[] | null>(`/room-units?roomId=${unitRoomId}`, null, { auth: true })
     : [];
-  const assignableUnits = sortUnitsByLabel(roomUnits.filter((u) => u.isActive));
+  const assignableUnits = roomUnits && sortUnitsByLabel(roomUnits.filter((u) => u.isActive));
 
   // GET /audit-log is MANAGER+.
   const auditLog = canManage
-    ? await backendJson<AuditLogPage>(`/audit-log?entityType=BOOKING&entityId=${booking.id}&pageSize=50`, { auth: true }).catch(
-        () => null
-      )
+    ? await backendJsonOrDefault<AuditLogPage | null>(`/audit-log?entityType=BOOKING&entityId=${booking.id}&pageSize=50`, null, { auth: true })
     : null;
 
   // Read-only — this doesn't write anything back to paymentNote or the
@@ -77,7 +75,7 @@ export default async function AdminBookingDetailPage({ params }: { params: { id:
   // Only fetched when the folio itself loaded - without a known balanceDue there's no safe
   // "amount owed" to cap a new payment at, so FolioPaymentPanel isn't rendered either way.
   const folioPayments = folio
-    ? await backendJson<FolioPayment[]>(`/bookings/${params.id}/folio-payments`, { auth: true }).catch(() => [])
+    ? await backendJsonOrDefault<FolioPayment[] | null>(`/bookings/${params.id}/folio-payments`, null, { auth: true })
     : [];
 
   return (
@@ -283,7 +281,14 @@ export default async function AdminBookingDetailPage({ params }: { params: { id:
         )
       )}
 
-      {posOrders.length > 0 && (
+      {posOrders === null && (
+        <div className="mt-10 pt-10 border-t border-cream/10">
+          <p className="eyebrow text-cream/50 mb-3">Room charges</p>
+          <p className="text-sm text-coral">Couldn&rsquo;t load the restaurant and spa charges — reload to see them. The folio above already includes them.</p>
+        </div>
+      )}
+
+      {posOrders !== null && posOrders.length > 0 && (
         <div className="mt-10 pt-10 border-t border-cream/10">
           <p className="eyebrow text-cream/50 mb-3">Room charges</p>
           <div className="space-y-2">
@@ -303,6 +308,13 @@ export default async function AdminBookingDetailPage({ params }: { params: { id:
               </Link>
             ))}
           </div>
+        </div>
+      )}
+
+      {canManage && auditLog === null && (
+        <div className="mt-10 pt-10 border-t border-cream/10">
+          <p className="eyebrow text-cream/50 mb-3">History</p>
+          <p className="text-sm text-coral">Couldn&rsquo;t load the history — reload to see it.</p>
         </div>
       )}
 

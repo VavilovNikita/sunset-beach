@@ -15,12 +15,14 @@ import type { FolioPayment, FolioPaymentInput } from "@/lib/posTypes";
 export async function recordFolioPayment(
   bookingId: string,
   input: FolioPaymentInput,
-  knownPaymentIds: readonly string[]
+  // The payments already on the screen; null when that list could not be loaded - then an earlier payment of
+  // the same sum can't be told from this one, and the answer is "not known".
+  knownPaymentIds: readonly string[] | null
 ): Promise<AdminResult<FolioPayment>> {
   const result = await sendFolioPayment(bookingId, input);
   if (result.ok || (result.status !== 0 && result.status < 500)) return result;
   const now = await adminRequest<FolioPayment[]>(`/bookings/${bookingId}/folio-payments`, undefined, "");
-  if (!now.ok) return { ok: false, status: 0, error: PAYMENT_NOT_KNOWN };
+  if (!now.ok || knownPaymentIds === null) return { ok: false, status: 0, error: PAYMENT_NOT_KNOWN };
   const landed = landedPayment(now.data, knownPaymentIds, input);
   if (landed) return { ok: true, data: landed, status: 201 };
   return result.status === 0 ? { ...result, error: PAYMENT_NOT_RECORDED } : result;

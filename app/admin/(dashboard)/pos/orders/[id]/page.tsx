@@ -7,6 +7,7 @@ import { orderNumberLabel, orderRefLabel, ticketTitle } from "@/lib/posOrders";
 import { isSpaOrder, orderBackLink } from "@/lib/posOrderBack";
 import { SPA_MENU_TAB } from "@/lib/posMenu";
 import { SPA_SECTION } from "@/lib/adminNav";
+import LoadProblem from "@/components/LoadProblem";
 import OrderTicket from "@/components/OrderTicket";
 import type { Order, MenuItem, Table } from "@/lib/posTypes";
 
@@ -42,10 +43,10 @@ export default async function OrderTicketPage({ params, searchParams }: { params
   // just falls through to the guestName/Ticket# header below. A transient
   // failure on either shouldn't turn an otherwise-fine order into a 500.
   const [menu, tables] = await Promise.all([
-    backendJsonOrDefault<MenuItem[]>("/menu", [], { auth: true }),
-    backendJsonOrDefault<Table[]>("/tables", [], { auth: true }),
+    backendJsonOrDefault<MenuItem[] | null>("/menu", null, { auth: true }),
+    backendJsonOrDefault<Table[] | null>("/tables", null, { auth: true }),
   ]);
-  const table = order.tableId ? tables.find((t) => t.id === order.tableId) ?? null : null;
+  const table = order.tableId ? tables?.find((t) => t.id === order.tableId) ?? null : null;
   const tableZone = table?.zone ?? null;
   // A spa ticket is reached from the spa schedule (billing an appointment), not the restaurant
   // floor - its header and way back say so.
@@ -77,6 +78,7 @@ export default async function OrderTicketPage({ params, searchParams }: { params
       </p>
 
       {/* actor={null}: the till has no "will be recorded as" step - see PosAttributedConfirm.tsx. */}
+      <LoadProblem what={[order.tableId !== null && tables === null && "the table’s name"]} hint="The ticket is still for that table." />
       <OrderTicket
         initialOrder={order}
         initialMenuCategory={searchParams.category ?? (spa ? SPA_MENU_TAB : null)}

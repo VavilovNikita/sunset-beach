@@ -48,6 +48,11 @@ describe("recordFolioPayment when the answer is lost", () => {
     expect(result).toMatchObject({ ok: false, error: PAYMENT_NOT_KNOWN });
   });
 
+  it("does not take an earlier payment for this one when the screen never had the list", async () => {
+    network("drop", json(200, [payment("old", "1000.00")]));
+    expect(await recordFolioPayment("b1", INPUT, null)).toMatchObject({ ok: false, error: PAYMENT_NOT_KNOWN });
+  });
+
   it("looks after a broken gateway too, and keeps the server's own words when nothing was recorded", async () => {
     network(json(502, {}), json(200, [payment("new", "1000.00")]));
     expect((await recordFolioPayment("b1", INPUT, [])).ok).toBe(true);
