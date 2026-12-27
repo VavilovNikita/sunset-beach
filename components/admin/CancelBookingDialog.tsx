@@ -70,8 +70,8 @@ export default function CancelBookingDialog({
       </p>
       {collected > 0 && (
         <p className="text-sm text-amber-400 bg-amber-400/10 border border-amber-400/30 rounded-lg px-3 py-2">
-          {formatBaht(paid?.paidTotal)} has already been paid on this booking. Cancelling does not refund it &mdash; the money
-          has to be returned to the guest outside the system.
+          {formatBaht(paid?.paidTotal)} has already been paid on this booking. Cancelling does not refund it &mdash; once the
+          booking is cancelled, an administrator records the refund on its folio.
         </p>
       )}
       {settledOutside > 0 && (

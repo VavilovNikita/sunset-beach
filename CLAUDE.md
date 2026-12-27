@@ -52,6 +52,8 @@ Gate on amounts, not counts. A count of past charges never returns to zero, so a
 
 **The `MarkPaidDialog` amount is the server's figure, read-only.** Part-payments are recorded from the folio payment form (any amount up to the balance); marking `PAID` settles in full.
 
+**Cancelling a folio payment and refunding are the administrator's** (`FolioCorrectionDialogs`, from the list in `FolioPaymentPanel`; ADMIN on the server). The list's rows carry signed amounts and `kind`; the screen shows them and adds nothing up. A refund is offered only while `Folio.creditBalance` is above zero and sends the credit it was opened with (`expectedCredit`): a 409 means it has changed. Cash for a booking without an open shift is refused by the server, in its own words beside the button.
+
 **A drawer that doesn't match is closed with a note** (`lib/shiftReconciliation.ts#closeNoteRequired/closeNoteMissing`, both shift panels): the server answers 400 on `notes` otherwise. The check on screen only spares the round trip.
 
 ## Requests and failures
