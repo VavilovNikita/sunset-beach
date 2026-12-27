@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { BACKEND_URL } from "@/lib/backend";
+import { REQUEST_KEY_HEADER } from "@/lib/guestRequest";
 import { proxyPath } from "@/lib/proxyPath";
 import { forwardedIpHeaders } from "@/lib/clientIp";
 
@@ -67,6 +68,8 @@ async function proxy(req: Request, path: string[]) {
   const init: RequestInit = { method: req.method, cache: "no-store", headers };
   if (req.method === "POST") {
     headers["Content-Type"] = "application/json";
+    const requestKey = req.headers.get(REQUEST_KEY_HEADER);
+    if (requestKey) headers[REQUEST_KEY_HEADER] = requestKey;
     init.body = await req.text();
   }
 

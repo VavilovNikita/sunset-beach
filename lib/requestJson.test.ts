@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { NO_CONNECTION, ORDER_NOT_KNOWN, jsonInit, orderResult, requestJson } from "@/lib/requestJson";
+import { NO_CONNECTION, jsonInit, requestJson } from "@/lib/requestJson";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -33,12 +33,5 @@ describe("jsonInit", () => {
   it("sends no content type when there is nothing to send", () => {
     expect(jsonInit("DELETE")).toEqual({ method: "DELETE", headers: undefined, body: undefined });
     expect(jsonInit("POST", { a: 1 })).toEqual({ method: "POST", headers: { "Content-Type": "application/json" }, body: '{"a":1}' });
-  });
-});
-
-describe("orderResult", () => {
-  it("never tells a guest to send an order again when the answer was lost", () => {
-    expect(orderResult({ ok: false, error: NO_CONNECTION, status: 0 })).toMatchObject({ error: ORDER_NOT_KNOWN });
-    expect(orderResult({ ok: false, error: "Not available", status: 409 })).toMatchObject({ error: "Not available" });
   });
 });

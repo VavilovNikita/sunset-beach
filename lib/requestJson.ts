@@ -37,11 +37,3 @@ export function jsonInit(method: string, body?: unknown): RequestInit {
     body: body !== undefined ? JSON.stringify(body) : undefined,
   };
 }
-
-// For an order or a request a guest sends: with no answer it may have arrived all the same, and sent again it would be
-// made - and charged - twice. A guest has no list to look it up in, so this says who to ask instead of "try again".
-export function orderResult<T>(result: JsonResult<T>): JsonResult<T> {
-  return !result.ok && result.status === 0 ? { ...result, error: ORDER_NOT_KNOWN } : result;
-}
-
-export const ORDER_NOT_KNOWN = "No connection. Your order may already have reached us — please ask our staff before sending it again.";
