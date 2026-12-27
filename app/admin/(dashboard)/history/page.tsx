@@ -3,10 +3,10 @@ import Link from "next/link";
 import { BackendError } from "@/lib/backend";
 import { backendJson } from "@/lib/backendServer";
 import { extractApiError } from "@/lib/apiError";
-import { requireRoleAtLeast } from "@/lib/rbac";
+import { requireRoleAtLeast, requireSessionUser } from "@/lib/rbac";
 import { AUDIT_ENTITY_TYPES, type AuditAction, type AuditLogPage } from "@/lib/types";
 import { formatTimestamp } from "@/lib/formatDate";
-import { describeAuditActor, describeAuditEntity, describeEnumValue, humanizeAuditSummary } from "@/lib/auditDisplay";
+import { auditActionsFor, auditEntityTypesFor, describeAuditActor, describeAuditEntity, describeEnumValue, humanizeAuditSummary } from "@/lib/auditDisplay";
 
 const ACTIONS: AuditAction[] = [
   "BOOKING_CREATED",
@@ -75,6 +75,7 @@ export default async function AdminHistoryPage({
 
   const { actorEmail, action, entityType, entityId, from, to } = searchParams;
   const page = Math.max(0, Number(searchParams.page) || 0);
+  const { role } = await requireSessionUser();
 
   const query = new URLSearchParams();
   if (actorEmail) query.set("actorEmail", actorEmail);
@@ -119,6 +120,9 @@ export default async function AdminHistoryPage({
           Read-only record of significant staff actions — money and guest data. {result.totalCount} matching entr
           {result.totalCount === 1 ? "y" : "ies"}.
         </p>
+        {role !== "ADMIN" && (
+          <p className="text-sm text-cream/50 mt-1">Attendance, pay, sick leave, payslip and shift request entries are shown to administrators only.</p>
+        )}
       </div>
 
       <form
@@ -143,7 +147,7 @@ export default async function AdminHistoryPage({
             className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
           >
             <option value="">All</option>
-            {ACTIONS.map((a) => (
+            {auditActionsFor(ACTIONS, role).map((a) => (
               <option key={a} value={a}>
                 {describeAction(a)}
               </option>
@@ -151,7 +155,7 @@ export default async function AdminHistoryPage({
           </select>
         </div>
         <AuditEntityFilter
-          types={ENTITY_TYPES.map((t) => ({ value: t, label: describeEnumValue(t) }))}
+          types={auditEntityTypesFor(ENTITY_TYPES, role).map((t) => ({ value: t, label: describeEnumValue(t) }))}
           initialType={entityType ?? ""}
           initialId={entityId ?? ""}
         />

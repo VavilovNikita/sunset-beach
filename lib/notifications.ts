@@ -265,9 +265,13 @@ export function toggleId(ids: string[], id: string): string[] {
 
 // ---- staff channels ----------------------------------------------------------------------------
 
+export const LINK_BY_ADMIN_ONLY = "Only an administrator can link or unlink this person's Telegram.";
+
 // Link Telegram is offered only when it can work: Telegram is configured on the server, the bot's
-// name is known (the link is built from it) and the employee is active.
+// name is known (the link is built from it) and the employee is active. Whose chat the viewer may touch at all is
+// the server's word (`mayManageLink`): an administrator's and the HR director's are an administrator's to link.
 export function linkAvailability(member: NotificationStaffMember, status: NotificationStatus): { allowed: boolean; reason?: string } {
+  if (member.mayManageLink === false) return { allowed: false, reason: LINK_BY_ADMIN_ONLY };
   if (!status.telegramConfigured) return { allowed: false, reason: "Telegram is not configured on the server." };
   if (!status.botUsername) return { allowed: false, reason: "The bot's name is not known yet - reload in a moment." };
   if (!member.isActive) return { allowed: false, reason: "The employee is deactivated." };

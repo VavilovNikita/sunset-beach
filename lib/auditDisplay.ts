@@ -51,6 +51,19 @@ const ROLE_LABELS: Record<Role, string> = {
   WAITER: "Waiter",
 };
 
+// Entries about attendance, pay, sick leave, payslips and shift requests are sent to an ADMIN only (the server leaves
+// them out for a manager, AuditLogService#ADMIN_ONLY_ACTIONS). A filter that could only come back empty is not offered.
+const STAFF_DATA_ACTION = /^(ATTENDANCE_|MEDICAL_CERTIFICATE_|PAYSLIP_|SHIFT_CHANGE_)|^(EMPLOYEE_PAY_RATE_CHANGED|EMPLOYEE_PATTERN_CHANGED|SHIFT_CODE_CERTIFICATE_CHANGED|ROSTER_MEDICAL_LEAVE_RECORDED|ROSTER_ACTUALS_EXPORTED|STAFF_AREA_COVERAGE_RULE_CHANGED|HR_VACATION_CHANGED|USER_ENROLLMENT_NUMBER_CHANGED|USER_OVERTIME_ELIGIBILITY_CHANGED)$/;
+const STAFF_DATA_ENTITIES = new Set(["ATTENDANCE_PUNCH", "ATTENDANCE_DEVICE", "EMPLOYEE_PAY_RATE", "MEDICAL_CERTIFICATE", "STAFF_AREA_COVERAGE_RULE", "SHIFT_CHANGE_REQUEST", "PAYSLIP"]);
+
+export function auditActionsFor<T extends string>(actions: readonly T[], role: Role): T[] {
+  return actions.filter((a) => role === "ADMIN" || !STAFF_DATA_ACTION.test(a));
+}
+
+export function auditEntityTypesFor<T extends string>(types: readonly T[], role: Role): T[] {
+  return types.filter((t) => role === "ADMIN" || !STAFF_DATA_ENTITIES.has(t));
+}
+
 // Same short reference the POS shows next to an order number (lib/posOrders.ts#orderRefLabel).
 function shortRef(id: string): string {
   return id.slice(0, 8).toUpperCase();

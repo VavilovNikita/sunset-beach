@@ -106,6 +106,8 @@ Landing after sign-in (`lib/staffLanding.ts`): for WAITER and CASHIER a job func
 
 Nav grouping and visibility live in `lib/adminNav.ts` — `NAV_GROUPS` data plus `isNavLinkVisible`/`visibleNavGroups`, both pure and tested in `adminNav.test.ts` (including "no group ever renders empty"); keep new links there rather than scattering role checks through JSX. Seven groups (Front desk, Rooms, Restaurant, Spa, Gym & lighting, Staff, Reports), each with everyday `links` and, under a divider, its own `setup` links (`navSections` draws the divider only when both exist) - put a new link in the group of the people who use it, never a catch-all "Setup". On a desktop with a mouse (`md`+ and `(hover: hover) and (pointer: fine)`) the sidebar shows only group headings and a hover/click/keyboard flyout panel whose state and 200 ms close timer are the pure reducer in `lib/navFlyout.ts`; on touch and below `md` it stays an accordion (the only place the open groups are remembered in localStorage). Which link is highlighted and which group is forced open are `activeNavHref`/`activeNavGroupTitle`, also tested there.
 
+**History shows staff data to ADMIN only** (the server leaves those entries out for a manager): the page says so and its filters offer only what the reader can get (`lib/auditDisplay.ts#auditActionsFor/auditEntityTypesFor`). On Notification channels `mayManageLink` is the server's word on whose Telegram the reader may link or unlink.
+
 **An audit log row's `actorRole` can be `null` — that means a system-initiated action (a scheduled sweep), not missing data.** The History page renders a `null` actorRole as "System" rather than blank or an error. See the backend's own CLAUDE.md, "Audit log", for what produces one.
 
 ## Colour meanings
