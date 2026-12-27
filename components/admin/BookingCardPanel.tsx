@@ -171,7 +171,7 @@ export default function BookingCardPanel({
               </Link>
             </div>
 
-            <BookingNotes key={`notes-${booking.id}-${booking.notes ?? ""}`} bookingId={booking.id} status={booking.status} notes={booking.notes} onSaved={refetchAndNotify} />
+            <BookingNotes key={`notes-${booking.id}-${booking.notes ?? ""}`} bookingId={booking.id} notes={booking.notes} onSaved={refetchAndNotify} />
 
             <StatusAndNoteEditor booking={booking} folio={folio} onSaved={refetchAndNotify} />
 

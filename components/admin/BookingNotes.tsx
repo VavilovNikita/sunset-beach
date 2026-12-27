@@ -4,19 +4,17 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
 import { NOTES_MAX_LENGTH, NOTES_PLACEHOLDER, notesCounter, notesError, notesPatchBody } from "@/lib/bookingNotes";
-import type { Booking, BookingStatus } from "@/lib/types";
+import type { Booking } from "@/lib/types";
 
 // The stay's staff notes, near the guest's details. Saved on its own through PATCH /bookings/{id} (the status form
 // is separate and untouched), the error stays next to the field, and what is shown after saving is what the server
 // returned. CASHIER+ edits - everyone who can open a booking can.
 export default function BookingNotes({
   bookingId,
-  status,
   notes,
   onSaved,
 }: {
   bookingId: string;
-  status: BookingStatus;
   notes: string | null | undefined;
   // The calendar panel refetches its own booking; the booking page refreshes the route.
   onSaved?: () => void;
@@ -39,7 +37,7 @@ export default function BookingNotes({
     if (tooLong) return;
     setSaving(true);
     setError(null);
-    const result = await adminRequest<Booking>(`/bookings/${bookingId}`, adminJsonInit("PATCH", notesPatchBody(status, text)), "Could not save the notes.");
+    const result = await adminRequest<Booking>(`/bookings/${bookingId}`, adminJsonInit("PATCH", notesPatchBody(text)), "Could not save the notes.");
     setSaving(false);
     if (!result.ok) {
       setError(result.error);

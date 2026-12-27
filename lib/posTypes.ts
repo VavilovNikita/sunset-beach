@@ -322,6 +322,9 @@ export type CloseOrderInput = {
   // CASH only: what the guest handed over, from the cash dialog. Checked (>= total) and recorded
   // in the audit log by the server, never charged - the payment is always order.total.
   amountTendered?: string;
+  // The total that was on screen when the close was confirmed. Never what is charged: when the order
+  // costs something else by then the server charges nothing and answers 409 with both sums.
+  expectedTotal: string;
 };
 
 export type Shift = {

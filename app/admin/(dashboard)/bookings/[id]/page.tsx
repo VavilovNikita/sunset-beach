@@ -179,7 +179,7 @@ export default async function AdminBookingDetailPage({ params }: { params: { id:
             <BookingGuestLinkSection booking={booking} />
           </div>
         </div>
-          <BookingNotes key={`notes-${booking.notes ?? ""}`} bookingId={booking.id} status={booking.status} notes={booking.notes} />
+          <BookingNotes key={`notes-${booking.notes ?? ""}`} bookingId={booking.id} notes={booking.notes} />
           <BookingStatusForm
             // The form seeds its fields from these props once. A folio payment (or check-out)
             // elsewhere on this page changes them through router.refresh() - e.g. NEW -> PAID -

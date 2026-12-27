@@ -7,9 +7,10 @@ import { describeOverdue, describeUnpaidNights, parseNightAuditDateParam } from 
 import StatCard from "@/components/admin/StatCard";
 import OwesBadge from "@/components/admin/OwesBadge";
 import NightAuditCloseForm from "@/components/admin/NightAuditCloseForm";
-import type { NightAudit, NightAuditBooking } from "@/lib/types";
+import type { NightAudit, NightAuditBooking, OpenBookingOrder } from "@/lib/types";
 import { formatDateRange, formatDate } from "@/lib/formatDate";
 import { formatBaht } from "@/lib/money";
+import { orderNumberLabel } from "@/lib/posOrders";
 
 // The front desk's once-a-day review: who should have arrived or left and didn't, the day's room
 // figures, and a "Close day" receipt. GET /night-audit and POST /night-audit/close are CASHIER+ -
@@ -97,6 +98,7 @@ export default async function NightAuditPage({ searchParams }: { searchParams: {
         reviewedDate={audit.date}
       />
       <UnpaidBalances bookings={audit.unpaidBalances} />
+      <UnpaidOrders orders={audit.unpaidOrders ?? []} />
 
       <NightAuditCloseForm key={audit.date} date={audit.date} initialClosure={audit.closure} />
     </div>
@@ -137,6 +139,40 @@ function UnpaidBalances({ bookings }: { bookings: NightAuditBooking[] }) {
           ))}
         </ul>
       )}
+    </section>
+  );
+}
+
+// Room service or a spa bill nobody closed before the guest left. It is on no folio, so Unpaid balances can't show it.
+// Nothing at all when there are none.
+function UnpaidOrders({ orders }: { orders: OpenBookingOrder[] }) {
+  if (orders.length === 0) return null;
+  return (
+    <section className="mb-8">
+      <h2 className="font-display italic text-xl mb-1">
+        Open orders of guests not in the house <span className="text-cream/40 not-italic text-base">({orders.length})</span>
+      </h2>
+      <p className="text-xs text-cream/40 mb-3">
+        Not paid and not on any folio, and they can no longer be charged to the room. Open the order to take the payment, or ask a manager to
+        cancel it.
+      </p>
+      <ul className="divide-y divide-cream/10 border border-cream/10 rounded-xl">
+        {orders.map((o) => (
+          <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+            <div className="min-w-0">
+              <Link href={`/admin/pos/orders/${o.id}`} className="text-cream hover:text-coral transition-colors font-medium">
+                Order {orderNumberLabel(o)}
+              </Link>
+              <p className="text-xs text-cream/50">
+                <Link href={`/admin/bookings/${o.bookingId}`} className="hover:text-coral transition-colors">
+                  {o.guestName}
+                </Link>
+              </p>
+            </div>
+            <span className="text-amber-400">{formatBaht(o.total)}</span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
