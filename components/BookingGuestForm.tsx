@@ -12,10 +12,10 @@ import {
   maxChildren,
   type BookingGuestPrefill,
 } from "@/lib/bookingGuestForm";
-import { jsonInit, requestJson } from "@/lib/requestJson";
+import { BOOKING_ANSWER_LOST, REQUEST_KEY_HEADER, createRequestKeys, sendOnce } from "@/lib/guestRequest";
+import { requestJson } from "@/lib/requestJson";
 
-const REQUEST_NOT_KNOWN =
-  "No connection. Your request may already have reached us — please check your email or contact us before sending it again.";
+const keys = createRequestKeys();
 
 export default function BookingGuestForm({
   roomId,
@@ -46,16 +46,23 @@ export default function BookingGuestForm({
     setError(null);
 
     const formData = new FormData(e.currentTarget);
-    const result = await requestJson<{ id: string }>(
-      `${PUBLIC_PROXY_URL}/bookings`,
-      jsonInit("POST", bookingRequestBody(roomId, checkIn, checkOut, formData)),
-      "Something went wrong. Please try again."
+    const body = JSON.stringify(bookingRequestBody(roomId, checkIn, checkOut, formData));
+    const result = await sendOnce(
+      keys,
+      body,
+      (key) =>
+        requestJson<{ id: string }>(
+          `${PUBLIC_PROXY_URL}/bookings`,
+          { method: "POST", headers: { "Content-Type": "application/json", [REQUEST_KEY_HEADER]: key }, body },
+          "Something went wrong. Please try again."
+        ),
+      BOOKING_ANSWER_LOST
     );
     if (!result.ok) {
       setStatus("error");
       // The server's own reason (party over the room's capacity, dates taken, ...) - the generic line only when it sent
-      // none. With no answer the request may still have arrived: sent again it would be a second booking.
-      setError(result.status === 0 ? REQUEST_NOT_KNOWN : result.error);
+      // none.
+      setError(result.error);
       return;
     }
 

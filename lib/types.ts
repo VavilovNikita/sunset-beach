@@ -933,6 +933,8 @@ export type TodayBoardEntry = {
   // Arrivals only: another guest is still checked into this arrival's room, so check-in answers 409 until they are
   // checked out or the arrival is moved (the backend's TodayBoardRoomOccupant). Absent or null otherwise.
   roomOccupant?: RoomOccupant | null;
+  // Arrivals until 06:00: the server's line for a guest who was due yesterday and may still come tonight.
+  dueYesterday?: string | null;
   // As Booking.pendingRoomMove: this guest's new room still has to be picked.
   pendingRoomMove?: PendingRoomMove | null;
   // As Booking.roomStillHeld.
@@ -1285,6 +1287,13 @@ export type AuditAction =
   | "BOOKING_ROOM_ASSIGNED"
   | "BOOKINGS_EXPORTED"
   | "ROOM_PRICE_CHANGED"
+  | "ROOM_DELETED"
+  | "POS_TABLE_CREATED"
+  | "POS_TABLE_UPDATED"
+  | "POS_TABLE_DELETED"
+  | "PRINTER_CREATED"
+  | "PRINTER_UPDATED"
+  | "PRINTER_DELETED"
   | "RATE_OVERRIDE_CHANGED"
   | "ORDER_CLOSED"
   | "ORDER_CANCELLED"
@@ -1356,6 +1365,7 @@ export const AUDIT_ENTITY_TYPES = [
   "SITEMINDER_ROOM_TYPE_MAPPING",
   "RESTAURANT_MAP",
   "MEDICAL_CERTIFICATE",
+  "PRINTER",
 ] as const;
 
 type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];

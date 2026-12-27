@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { BACKEND_URL } from "@/lib/backend";
+import { REQUEST_KEY_HEADER } from "@/lib/guestRequest";
 import { proxyPath } from "@/lib/proxyPath";
 import { GUEST_SESSION_COOKIE_NAME } from "@/lib/guestSession";
 
@@ -28,6 +29,8 @@ async function proxy(req: Request, path: string[]) {
   const headers = new Headers({ Authorization: `Bearer ${token}` });
   const hasBody = req.method !== "GET" && req.method !== "HEAD";
   if (hasBody) headers.set("Content-Type", req.headers.get("content-type") ?? "application/json");
+  const requestKey = req.headers.get(REQUEST_KEY_HEADER);
+  if (requestKey) headers.set(REQUEST_KEY_HEADER, requestKey);
 
   const res = await fetch(target, {
     method: req.method,

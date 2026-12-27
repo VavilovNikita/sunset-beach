@@ -202,6 +202,7 @@ function TodayRow({
           </span>
         </div>
         <div className="flex items-center gap-3 flex-wrap mt-1 text-xs">
+          {action === "checkin" && entry.dueYesterday && <span className="text-amber-400">{entry.dueYesterday}</span>}
           {overdue && (
             <span className="text-coral">
               {entry.overstayNights ? overstayText(entry.overstayNights, entry.overstayIncludesTonight === true) : "Overstaying"} — was due out{" "}

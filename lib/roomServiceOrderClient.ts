@@ -6,31 +6,44 @@
 // GuestOrderView/GuestOrderItem from lib/guestOrderTypes.ts as-is - the backend's GuestOrderApi
 // returns the exact same shape as PublicOrderingApi (see that schema's own openapi.yaml
 // description), so there's nothing here worth a near-duplicate type for.
-import { orderResult, requestJson, type JsonResult } from "@/lib/requestJson";
+import { ORDER_ANSWER_LOST, REQUEST_KEY_HEADER, createRequestKeys, sendOnce } from "@/lib/guestRequest";
+import { requestJson, type JsonResult } from "@/lib/requestJson";
 import type { OrderItemInput } from "@/lib/posTypes";
 import type { GuestOrderView } from "@/lib/guestOrderTypes";
 
 export type GuestResult<T> = JsonResult<T>;
 
+const keys = createRequestKeys();
+
 export async function guestProxyRequest<T>(path: string, init: RequestInit | undefined, fallbackError: string): Promise<GuestResult<T>> {
   return requestJson<T>(`/api/guest-proxy${path}`, { credentials: "include", cache: "no-store", ...init }, fallbackError);
 }
 
-export async function submitRoomServiceOrder(bookingId: string, items: OrderItemInput[]): Promise<GuestResult<GuestOrderView>> {
-  const result = await guestProxyRequest<GuestOrderView>(
-    "/orders",
-    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bookingId, items }) },
-    "Could not place your order — try again."
+export function submitRoomServiceOrder(bookingId: string, items: OrderItemInput[]): Promise<GuestResult<GuestOrderView>> {
+  return sendOnce(
+    keys,
+    JSON.stringify(["new", bookingId, items]),
+    (key) =>
+      guestProxyRequest<GuestOrderView>(
+        "/orders",
+        { method: "POST", headers: { "Content-Type": "application/json", [REQUEST_KEY_HEADER]: key }, body: JSON.stringify({ bookingId, items }) },
+        "Could not place your order — try again."
+      ),
+    ORDER_ANSWER_LOST
   );
-  return orderResult(result);
 }
 
-export async function addRoomServiceOrderItems(orderId: string, items: OrderItemInput[]): Promise<GuestResult<GuestOrderView>> {
-  const result = await guestProxyRequest<GuestOrderView>(
-    `/orders/${orderId}/items`,
-    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(items) },
-    "Could not add that to your order — try again."
+export function addRoomServiceOrderItems(orderId: string, items: OrderItemInput[]): Promise<GuestResult<GuestOrderView>> {
+  return sendOnce(
+    keys,
+    JSON.stringify([orderId, items]),
+    (key) =>
+      guestProxyRequest<GuestOrderView>(
+        `/orders/${orderId}/items`,
+        { method: "POST", headers: { "Content-Type": "application/json", [REQUEST_KEY_HEADER]: key }, body: JSON.stringify(items) },
+        "Could not add that to your order — try again."
+      ),
+    ORDER_ANSWER_LOST
   );
-  return orderResult(result);
 }
 
