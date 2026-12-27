@@ -1,11 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { describeAuditActor, describeAuditEntity, describeAuditEntry, humanizeAuditSummary } from "@/lib/auditDisplay";
+import { auditActionsFor, auditEntityTypesFor, describeAuditActor, describeAuditEntity, describeAuditEntry, humanizeAuditSummary } from "@/lib/auditDisplay";
 
 describe("humanizeAuditSummary - booking statuses", () => {
   it("reads NEW as Tentative in a status change and at creation", () => {
     expect(humanizeAuditSummary("Status changed from NEW to CONFIRMED for Jane in Villa")).toBe("Status changed from Tentative to Confirmed for Jane in Villa");
     expect(humanizeAuditSummary("Status changed from CONFIRMED to PAID; notes added for Jane")).toBe("Status changed from Confirmed to Room paid; notes added for Jane");
     expect(humanizeAuditSummary("Staff booking created for Jane in Villa (2026-12-01 to 2026-12-03); status NEW")).toContain("; status Tentative");
+  });
+});
+
+describe("what the History filters offer", () => {
+  const actions = ["SHIFT_CLOSED", "USER_ROLE_CHANGED", "ATTENDANCE_DEVICE_CREATED", "SHIFT_CODE_CERTIFICATE_CHANGED", "ROSTER_MEDICAL_LEAVE_RECORDED", "MEDICAL_CERTIFICATE_CREATED", "PAYSLIP_ISSUED", "SHIFT_CHANGE_APPROVED"];
+
+  it("leaves staff data out for a manager, whose list never has it", () => {
+    expect(auditActionsFor(actions, "MANAGER")).toEqual(["SHIFT_CLOSED", "USER_ROLE_CHANGED"]);
+    expect(auditEntityTypesFor(["BOOKING", "ROSTER_ENTRY", "ATTENDANCE_PUNCH", "EMPLOYEE_PAY_RATE"], "MANAGER")).toEqual(["BOOKING", "ROSTER_ENTRY"]);
+  });
+
+  it("offers everything to an administrator", () => {
+    expect(auditActionsFor(actions, "ADMIN")).toEqual(actions);
   });
 });
 

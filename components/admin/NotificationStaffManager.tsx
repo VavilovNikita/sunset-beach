@@ -11,7 +11,7 @@ import {
   setNotificationStaffLanguage,
   unlinkNotificationChannel,
 } from "@/lib/notificationClient";
-import { NOTIFICATION_LANGUAGES, filterStaff, formatCountdown, languageLabel, linkAvailability, secondsLeft } from "@/lib/notifications";
+import { LINK_BY_ADMIN_ONLY, NOTIFICATION_LANGUAGES, filterStaff, formatCountdown, languageLabel, linkAvailability, secondsLeft } from "@/lib/notifications";
 import { formatTimestamp } from "@/lib/formatDate";
 import type { NotificationLanguage, NotificationLinkCode, NotificationStaffMember, NotificationStatus } from "@/lib/types";
 
@@ -134,7 +134,7 @@ export default function NotificationStaffManager({
               </div>
 
               <div className="flex items-center gap-2">
-                {m.telegramLinked ? (
+                {m.mayManageLink === false ? null : m.telegramLinked ? (
                   <>
                     <button type="button" onClick={() => setLinking(m)} disabled={!availability.allowed} title={availability.reason} className={SECONDARY}>
                       Link another chat
@@ -149,7 +149,8 @@ export default function NotificationStaffManager({
                   </button>
                 )}
               </div>
-              {!availability.allowed && !m.telegramLinked && m.isActive && <p className="w-full text-xs text-cream/50">{availability.reason}</p>}
+              {m.mayManageLink === false && <p className="w-full text-xs text-cream/50">{LINK_BY_ADMIN_ONLY}</p>}
+              {m.mayManageLink !== false && !availability.allowed && !m.telegramLinked && m.isActive && <p className="w-full text-xs text-cream/50">{availability.reason}</p>}
               {rowErrors[m.userId] && <p className="w-full text-xs text-coral">{rowErrors[m.userId]}</p>}
             </div>
           );

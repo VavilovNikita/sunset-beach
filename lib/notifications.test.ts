@@ -49,6 +49,7 @@ const member = (patch: Partial<NotificationStaffMember> = {}): NotificationStaff
   role: "WAITER",
   isActive: true,
   telegramLinked: false,
+  mayManageLink: true,
   ...patch,
 });
 
@@ -211,6 +212,10 @@ describe("linkAvailability", () => {
     expect(linkAvailability(member(), { telegramConfigured: false, telegramRoute: "DIRECT", telegramProxyConfigured: false, consecutiveFailures: 0, manualFeedConfigured: true })).toMatchObject({ allowed: false, reason: expect.stringMatching(/not configured/i) });
     expect(linkAvailability(member(), { telegramConfigured: true, botUsername: null, telegramRoute: "DIRECT", telegramProxyConfigured: false, consecutiveFailures: 0, manualFeedConfigured: true })).toMatchObject({ allowed: false, reason: expect.stringMatching(/name is not known/i) });
     expect(linkAvailability(member({ isActive: false }), ready)).toMatchObject({ allowed: false, reason: expect.stringMatching(/deactivated/i) });
+  });
+
+  it("follows the server on whose chat the viewer may link", () => {
+    expect(linkAvailability(member({ role: "ADMIN", mayManageLink: false }), ready)).toMatchObject({ allowed: false, reason: expect.stringMatching(/only an administrator/i) });
   });
 });
 

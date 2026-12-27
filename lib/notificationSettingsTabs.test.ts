@@ -92,7 +92,7 @@ const member = (userId: string, over: Partial<NotificationStaffMember> = {}): No
   name: userId,
   role: "MANAGER",
   isActive: true,
-  telegramLinked: false,
+  telegramLinked: false, mayManageLink: true,
   ...over,
 });
 
