@@ -77,12 +77,13 @@ describe("summarizeDeviceHealth", () => {
 });
 
 describe("summarizeMaintenance", () => {
-  it("counts only unfinished tasks", () => {
+  it("counts only unfinished tasks, and a room as blocked only while its block runs", () => {
     const summary = summarizeMaintenance([
       task({ id: "a", status: "OPEN" }),
-      task({ id: "b", status: "IN_PROGRESS", blockId: "blk" }),
-      task({ id: "c", status: "DONE", blockId: "blk2" }),
-    ]);
-    expect(summary).toEqual({ open: 1, inProgress: 1, blockingRooms: 1 });
+      task({ id: "b", status: "IN_PROGRESS", blockId: "blk", blockFromDate: "2026-12-20", blockToDate: "2026-12-27" }),
+      task({ id: "c", status: "DONE", blockId: "blk2", blockFromDate: "2026-12-20", blockToDate: "2026-12-27" }),
+      task({ id: "d", status: "IN_PROGRESS", blockId: "blk3", blockFromDate: "2026-12-20", blockToDate: "2026-12-26" }),
+    ], "2026-12-27");
+    expect(summary).toEqual({ open: 1, inProgress: 2, blockingRooms: 1 });
   });
 });

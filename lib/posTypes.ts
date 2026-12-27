@@ -275,6 +275,11 @@ export type Order = {
   closedAt: string | null;
   // The spa appointment this order bills, or null - marks a spa ticket in the open-tickets lists.
   spaAppointmentId: string | null;
+  // The room a table-less order is for (room service, a spa bill): where the guest is. Absent for a table or a takeaway.
+  roomLabel?: string | null;
+  // Only on the answer to a send/add/void/cancel/close: the server's sentence when a station has no active printer
+  // and so got no ticket. Never on a read.
+  printWarning?: string | null;
   // Voided-after-sending lines - never in items or total.
   voids: OrderItemVoid[];
   tableId: string | null;

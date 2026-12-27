@@ -22,3 +22,9 @@ export function overdueDaysFor(
   if (Number.isNaN(checkOut) || Number.isNaN(today) || checkOut >= today) return 0;
   return Math.round((today - checkOut) / 86_400_000);
 }
+
+// The folio's own line for the nights past check-out, worded once for the booking page and the calendar's panel. The
+// count and the sum beside it are the server's.
+export function overstayFolioLabel(nights: number): string {
+  return `Overstay — ${nights} ${nights === 1 ? "night" : "nights"} past check-out`;
+}

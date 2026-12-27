@@ -181,6 +181,8 @@ function LiveOrderTicket({
   const [closingMethod, setClosingMethod] = useState<PaymentMethod | null>(null);
   const [showRoomCharge, setShowRoomCharge] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Kept until the next print or dismissed: the refetch that follows a send carries no printWarning.
+  const [printWarning, setPrintWarning] = useState<string | null>(null);
   // POST /orders/{id}/close requires the calling user to have an open shift (Payment.shiftId is
   // NOT NULL) - checked once on mount (a fresh mount also happens naturally after navigating back
   // from the shifts screen, so there's no need to re-check on an interval).
@@ -225,6 +227,12 @@ function LiveOrderTicket({
   // doesn't keep polling forever.
   usePolling(refetch, MIN_POLL_INTERVAL_MS, !isTerminalStatus(order.status));
 
+  // The order as a write answered it - with what the kitchen or the bar was not told, if a printer is missing.
+  function applyWritten(updated: Order) {
+    setOrder(updated);
+    if (updated.printWarning) setPrintWarning(updated.printWarning);
+  }
+
   async function handleQuantityChange(item: Order["items"][number], nextQuantity: number) {
     if (nextQuantity < 1 || nextQuantity > MAX_LINE_QUANTITY) return;
     setBusyItemId(item.id);
@@ -259,7 +267,7 @@ function LiveOrderTicket({
       setError(result.error);
       return;
     }
-    setOrder(result.data);
+    applyWritten(result.data);
   }
 
   async function handleCancel() {
@@ -282,7 +290,7 @@ function LiveOrderTicket({
     setConfirmingCancel(false);
     setCancelReason("");
     setCancelReasonError(null);
-    setOrder(result.data);
+    applyWritten(result.data);
   }
 
   async function handleVoid() {
@@ -301,7 +309,7 @@ function LiveOrderTicket({
       return;
     }
     setVoiding(null);
-    setOrder(result.data);
+    applyWritten(result.data);
   }
 
   async function handlePrintPrebill() {
@@ -363,7 +371,7 @@ function LiveOrderTicket({
     }
     setConfirmingMethod(null);
     setCashReceived("");
-    setOrder(result.data);
+    applyWritten(result.data);
     setLastPayment({ method, amount: Number(result.data.total) });
   }
 
@@ -390,6 +398,21 @@ function LiveOrderTicket({
     >
       {sending ? "Sending…" : canEditItems ? send.label : "Sent ✓"}
     </button>
+  );
+
+  // Suppressed while a payment or cancel card is open - it shows `error` itself, next to its own button.
+  const actionError = confirmingMethod || confirmingCancel ? null : error;
+  const printNotice = printWarning && (
+    <div role="alert" className="flex items-start gap-3 text-sm text-amber-400 bg-amber-400/10 border border-amber-400/40 rounded-xl px-4 py-2">
+      <span className="flex-1 py-2">{printWarning}</span>
+      <button
+        type="button"
+        onClick={() => setPrintWarning(null)}
+        className="inline-flex items-center min-h-11 px-2 shrink-0 underline underline-offset-4"
+      >
+        Got it
+      </button>
+    </div>
   );
 
   const ticket = (
@@ -435,9 +458,9 @@ function LiveOrderTicket({
         order.paymentMethod && <p className="text-sm text-cream/50">Paid via {PAYMENT_METHOD_LABELS[order.paymentMethod]}</p>
       )}
 
-      {/* Suppressed while the payment confirm card is open - it surfaces `error` itself, right
-          next to the retry button, instead of at the top of a ticket that may be scrolled past. */}
-      {error && !confirmingMethod && !confirmingCancel && <p className="text-sm text-coral">{error}</p>}
+      {/* From xl everything is in view. Below it the ticket is scrolled past, so the same line sits in the pinned
+          bar over Send instead (see `bar`). */}
+      {actionError && <p className={`text-sm text-coral ${closable ? "hidden xl:block" : ""}`}>{actionError}</p>}
 
       <div className="space-y-2.5">
         {order.items.map((item) => (
@@ -596,6 +619,7 @@ function LiveOrderTicket({
     <>
       {/* Below xl this button lives in the pinned bar instead (see `bar` below) - one Send, never two. */}
       <div className="hidden xl:block space-y-2">
+        {printNotice}
         {sendButton}
         {canEditItems && send.note && <p className="text-xs text-cream/40">{send.note}</p>}
       </div>
@@ -717,7 +741,7 @@ function LiveOrderTicket({
               actor={actorLabel}
               onClose={() => setShowRoomCharge(false)}
               onSettled={(updated) => {
-                setOrder(updated);
+                applyWritten(updated);
                 setLastPayment({ method: "ROOM_CHARGE", amount: Number(updated.total) });
                 setShowRoomCharge(false);
               }}
@@ -792,6 +816,7 @@ function LiveOrderTicket({
     // Paid or cancelled: nothing left to do to the order itself, but the screen must not end in a
     // dead end - a way back to the floor, and (paid, cashier+) a copy of the receipt.
     <>
+      {printNotice}
       {order.status === "PAID" && canManagePayments && (
         <div>
           <button
@@ -830,18 +855,26 @@ function LiveOrderTicket({
     <TicketLayout
       withMenu={canAddItems}
       ticket={ticket}
-      menu={<OrderMenuPicker orderId={order.id} menu={menu && menuForOrder(menu, tableZone)} onAdded={setOrder} quantityOf={(menuItemId) => quantityOnTicket(order, menuItemId)} initialCategory={initialMenuCategory} />}
+      menu={<OrderMenuPicker orderId={order.id} menu={menu && menuForOrder(menu, tableZone)} onAdded={applyWritten} quantityOf={(menuItemId) => quantityOnTicket(order, menuItemId)} initialCategory={initialMenuCategory} />}
       actions={actions}
       bar={
         closable ? (
-          <div className="flex items-center gap-3">
-            <div className="shrink-0">
-              <p className="eyebrow text-cream/50">Total</p>
-              <p className="font-display italic text-2xl text-coral leading-tight">{formatBaht(order.total)}</p>
-            </div>
-            <div className="flex-1 min-w-0">
-              {sendButton}
-              {canEditItems && send.note && <p className="mt-1 text-xs text-cream/40 text-center">{send.note}</p>}
+          <div className="space-y-3">
+            {printNotice}
+            {actionError && (
+              <p role="alert" className="text-sm text-coral">
+                {actionError}
+              </p>
+            )}
+            <div className="flex items-center gap-3">
+              <div className="shrink-0">
+                <p className="eyebrow text-cream/50">Total</p>
+                <p className="font-display italic text-2xl text-coral leading-tight">{formatBaht(order.total)}</p>
+              </div>
+              <div className="flex-1 min-w-0">
+                {sendButton}
+                {canEditItems && send.note && <p className="mt-1 text-xs text-cream/40 text-center">{send.note}</p>}
+              </div>
             </div>
           </div>
         ) : null

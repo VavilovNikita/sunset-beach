@@ -1,6 +1,8 @@
 "use client";
 
 import { taskOpenLabel } from "@/lib/maintenanceAge";
+import { taskBlockState } from "@/lib/maintenanceBlock";
+import { hotelDateKey } from "@/lib/hotelDate";
 import FilePickerButton from "@/components/FilePickerButton";
 
 import { sortUnitsByLabel } from "@/lib/sortRooms";
@@ -101,7 +103,7 @@ export default function MaintenanceTaskBoard({
       {/* The coral dot on a task is easy to misread as "urgent": it only means a room block is linked. */}
       <p className="text-xs text-cream/50 flex items-center gap-2">
         <span className="shrink-0 w-2 h-2 rounded-full bg-coral" aria-hidden="true" />
-        Coral dot &mdash; the room is blocked (off sale) for this task.
+        Coral dot &mdash; the room is blocked (off sale) for this task today.
       </p>
 
       <div className="space-y-3">
@@ -195,9 +197,19 @@ function FileTaskForm({ roomUnits, onFiled, onCancel }: { roomUnits: RoomUnit[];
           capture="environment"
           label="Add photos"
           tone="quiet"
-          selectedText={photos.length > 0 ? `${photos.length} photo(s) selected` : "No photos chosen"}
-          onChange={(e) => setPhotos(Array.from(e.target.files ?? []))}
+          selectedText={photos.length > 0 ? `${photos.length} ${photos.length === 1 ? "photo" : "photos"} added` : "No photos chosen"}
+          onChange={(e) => {
+            // One at a time from a phone's camera: each pick adds to the ones before it.
+            const picked = Array.from(e.target.files ?? []);
+            setPhotos((before) => [...before, ...picked]);
+            e.target.value = "";
+          }}
         />
+        {photos.length > 0 && (
+          <button type="button" onClick={() => setPhotos([])} className="ml-3 text-xs text-cream/60 underline underline-offset-4">
+            Remove all
+          </button>
+        )}
       </div>
 
       {error && <p className="text-sm text-coral">{error}</p>}
@@ -246,6 +258,7 @@ function TaskCard({
   const [blockForm, setBlockForm] = useState(false);
 
   const [confirmingDone, setConfirmingDone] = useState(false);
+  const block = taskBlockState(task, hotelDateKey(new Date()));
 
   async function handleStatusChange(status: MaintenanceTaskStatus) {
     if (status === "DONE") {
@@ -290,7 +303,7 @@ function TaskCard({
           onDone={() => setConfirmingDone(false)}
           onBack={() => setConfirmingDone(false)}
         >
-          {task.blockId && <p className="text-sm text-cream/60 -mt-3">The room block linked to this task will be lifted.</p>}
+          {task.blockId && !block?.expiredOpen && <p className="text-sm text-cream/60 -mt-3">The room block linked to this task will be lifted.</p>}
         </ConfirmActionDialog>
       )}
       <button type="button" onClick={onToggle} className="w-full text-left px-4 py-4 flex items-center gap-3">
@@ -304,12 +317,13 @@ function TaskCard({
             Reported {formatTimestampDate(task.createdAt)} · {taskOpenLabel(task.createdAt, task.closedAt, new Date())}
           </span>
         </span>
-        {task.blockId && <span className="shrink-0 w-2 h-2 rounded-full bg-coral" title="Room is blocked" />}
+        {block?.active && <span className="shrink-0 w-2 h-2 rounded-full bg-coral" title={block.text} />}
       </button>
 
       {expanded && (
         <div className="px-4 pb-4 space-y-4 border-t border-cream/10 pt-4">
           <p className="text-sm text-cream/80">{task.description}</p>
+          {block && <p className={`text-sm ${block.active || block.expiredOpen ? "text-coral" : "text-cream/60"}`}>{block.text}</p>}
 
           {task.photos.length > 0 && (
             <div className="grid grid-cols-3 gap-2">

@@ -126,9 +126,9 @@ export default async function AdminDashboardPage() {
               sublabel={`${monthLabel} · cash + card + other — excludes room charges`}
             />
             <StatCard
-              label="Charged to rooms, not yet collected"
+              label="Charged to rooms this month"
               value={`${formatBaht(stats.posSummary.data.totals.roomCharge)}`}
-              sublabel="Not included in any revenue figure on this dashboard — reconcile against the folio at checkout (the booking page shows the amount due)"
+              sublabel="Restaurant and spa orders put on a room, paid since or not. Not in any figure above; what a guest still owes is on their booking page"
             />
           </div>
         </div>
