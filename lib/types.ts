@@ -2368,6 +2368,7 @@ export type NotificationStaffMember = {
   language?: NotificationLanguage; // absent = the settings' default
   telegramLinked: boolean;
   telegramLinkedAt?: string;
+  mayManageLink: boolean; // false for a manager looking at an administrator or the HR director
 };
 
 // POST /notifications/links/code
