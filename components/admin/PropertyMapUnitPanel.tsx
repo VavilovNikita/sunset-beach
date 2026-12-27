@@ -139,7 +139,7 @@ export default function PropertyMapUnitPanel({
                 <span className="text-cream/40">Guest:</span> {booking.guestName}
               </p>
               <p>
-                <span className="text-cream/40">{isExpectedToday ? "Arriving:" : "Departing:"}</span> {formatDate(booking.checkOut)}
+                <span className="text-cream/40">Departing:</span> {formatDate(booking.checkOut)}
               </p>
               {overdueLabel(booking.overdueDays) && (
                 <p className="text-coral">

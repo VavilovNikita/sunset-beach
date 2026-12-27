@@ -207,6 +207,9 @@ export type MaintenanceTask = {
   description: string;
   status: MaintenanceTaskStatus;
   blockId: string | null;
+  // First and last (inclusive) day of the linked block; the last is in the past once it has run out. Absent with no block.
+  blockFromDate?: string | null;
+  blockToDate?: string | null;
   reportedByUserId: string;
   reportedByEmail: string;
   // Served under /maintenance-tasks/{id}/photos/{filename} — staff-only, never /uploads/**

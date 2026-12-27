@@ -1,3 +1,4 @@
+import { taskBlockState } from "@/lib/maintenanceBlock";
 import { backendJson } from "@/lib/backendServer";
 import { BackendError } from "@/lib/backend";
 import { isStale } from "@/lib/attendanceDeviceHealth";
@@ -56,12 +57,12 @@ export function summarizeDeviceHealth(devices: AttendanceDevice[], nowMs: number
 
 type MaintenanceSummary = { open: number; inProgress: number; blockingRooms: number };
 
-export function summarizeMaintenance(tasks: MaintenanceTask[]): MaintenanceSummary {
+export function summarizeMaintenance(tasks: MaintenanceTask[], today: string): MaintenanceSummary {
   const notDone = tasks.filter((t) => t.status !== "DONE");
   return {
     open: notDone.filter((t) => t.status === "OPEN").length,
     inProgress: notDone.filter((t) => t.status === "IN_PROGRESS").length,
-    blockingRooms: notDone.filter((t) => t.blockId !== null).length,
+    blockingRooms: notDone.filter((t) => taskBlockState(t, today)?.active).length,
   };
 }
 
@@ -84,7 +85,7 @@ export async function getDashboardOps(user: { role: Role; functions: readonly Jo
       ? load<RosterMonth, RosterCoverageWarning[]>(`/roster?year=${year}&month=${month}`, (m) => coverageWarningsOn(m.coverageWarnings ?? [], todayKey))
       : hidden,
     user.role === "ADMIN" ? load<AttendanceDevice[], DeviceHealthSummary>("/attendance/devices", (d) => summarizeDeviceHealth(d, now.getTime())) : hidden,
-    load<MaintenanceTask[], MaintenanceSummary>("/maintenance-tasks", summarizeMaintenance),
+    load<MaintenanceTask[], MaintenanceSummary>("/maintenance-tasks", (tasks) => summarizeMaintenance(tasks, todayKey)),
   ]);
 
   return { shiftBoard, coverage, devices, maintenance };

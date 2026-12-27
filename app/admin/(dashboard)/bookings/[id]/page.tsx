@@ -1,4 +1,5 @@
 import { bookingStatusLabel } from "@/lib/bookingStatusLabel";
+import { overstayFolioLabel } from "@/lib/overstay";
 import { describeAuditEntry } from "@/lib/auditDisplay";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -242,7 +243,7 @@ export default async function AdminBookingDetailPage({ params }: { params: { id:
                 {Number(folio.earlyDepartureFee) > 0 && <FolioLine label="Early departure (unused nights)" amount={folio.earlyDepartureFee} />}
                 {folio.overstayNights > 0 && (
                   <FolioLine
-                    label={`Overstay — ${folio.overstayNights} ${folio.overstayNights === 1 ? "night" : "nights"} past check-out`}
+                    label={overstayFolioLabel(folio.overstayNights)}
                     amount={folio.overstayTotal}
                   />
                 )}

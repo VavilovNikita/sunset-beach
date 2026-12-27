@@ -80,7 +80,7 @@ function OrderLinks({ orders, orderHref, tone }: { orders: Order[]; orderHref: (
         <li key={o.id}>
           <Link href={orderHref(o.id)} className="flex items-center min-h-11 underline underline-offset-4">
             Order {orderNumberLabel(o)}
-            {o.guestName ? ` · ${o.guestName}` : ""}
+            {o.guestName ? ` · ${o.guestName}` : o.roomLabel ? ` · Room ${o.roomLabel}` : ""}
           </Link>
         </li>
       ))}

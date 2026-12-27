@@ -1,6 +1,7 @@
 "use client";
 
 import BookingNotes from "@/components/admin/BookingNotes";
+import { overstayFolioLabel } from "@/lib/overstay";
 import { bookingStatusLabel } from "@/lib/bookingStatusLabel";
 
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
@@ -190,6 +191,12 @@ export default function BookingCardPanel({
                     <span>Room{Number(folio.earlyDepartureFee) > 0 ? " + early departure" : ""}</span>
                     <span>{formatBaht(Number(folio.roomTotal) + Number(folio.earlyDepartureFee))}</span>
                   </div>
+                  {folio.overstayNights > 0 && (
+                    <div className="flex items-center justify-between text-cream/60">
+                      <span>{overstayFolioLabel(folio.overstayNights)}</span>
+                      <span>{formatBaht(folio.overstayTotal)}</span>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between text-cream/60">
                     <span>POS room charges ({folio.roomChargeCount})</span>
                     <span>{formatBaht(folio.roomChargesGross)}</span>

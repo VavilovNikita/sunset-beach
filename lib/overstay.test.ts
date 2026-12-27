@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { overdueDaysFor, overdueLabel } from "@/lib/overstay";
+import { overdueDaysFor, overdueLabel, overstayFolioLabel } from "@/lib/overstay";
 
 describe("overdueLabel", () => {
   it("says nothing for a guest who isn't overdue", () => {
@@ -32,5 +32,12 @@ describe("overdueDaysFor", () => {
 
   it("crosses a month boundary without a timezone shift", () => {
     expect(overdueDaysFor({ ...checkedIn, checkOut: "2026-08-31" }, "2026-09-02")).toBe(2);
+  });
+});
+
+describe("overstayFolioLabel", () => {
+  it("counts the nights in words", () => {
+    expect(overstayFolioLabel(1)).toBe("Overstay — 1 night past check-out");
+    expect(overstayFolioLabel(3)).toBe("Overstay — 3 nights past check-out");
   });
 });

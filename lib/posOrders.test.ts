@@ -16,6 +16,12 @@ describe("order number labels", () => {
     expect(ticketHeading({ guestName: null })).toBe("Order");
     expect(ticketHeading({ guestName: "Anna" })).toBe("Anna");
   });
+
+  it("names the room a table-less order is for, after a name typed on the ticket", () => {
+    expect(ticketTitle({ number: 15, guestName: null, roomLabel: "104" })).toBe("Room 104");
+    expect(ticketHeading({ guestName: null, roomLabel: "104" })).toBe("Room 104");
+    expect(ticketHeading({ guestName: "Anna", roomLabel: "104" })).toBe("Anna");
+  });
 });
 
 describe("isLongOpen", () => {
