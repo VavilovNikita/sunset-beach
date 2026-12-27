@@ -1,12 +1,13 @@
 import { backendJson } from "@/lib/backendServer";
 import { BackendError } from "@/lib/backend";
 import { addDaysUTC, dateOnlyUTC, startOfMonthUTC, endOfMonthUTC, toDateKey } from "@/lib/bookings";
-import type { Booking, Room } from "@/lib/types";
+import type { Booking, BookingPage, Room } from "@/lib/types";
 import type { PaymentsSummary } from "@/lib/posTypes";
 import { overdueDaysFor } from "@/lib/overstay";
-import { hotelDateKey } from "@/lib/hotelDate";
+import { addDaysToDateKey, hotelDateKey } from "@/lib/hotelDate";
 
 const OCCUPANCY_WINDOW_DAYS = 30;
+const MADE_PAGE_SIZE = 200;
 
 // Three explicit outcomes rather than `PaymentsSummary | null` — "the
 // manager isn't allowed to see this" (hide the POS cards, no complaint) and
@@ -50,14 +51,15 @@ type DashboardRoomStats =
 
 // The actual aggregation, split out from getRoomStats so it's testable without mocking a
 // fetch: given "now" plus the room/booking lists that would otherwise come straight off the
-// network, it's a pure function - same input, same output, every time. This is exactly the
+// network (`stays` - who holds a room in the window, `made` - what was booked lately; see
+// getRoomStats for how little of the history that is), it's a pure function - same input, same output, every time. This is exactly the
 // kind of arithmetic a bug hides in silently (a wrong comparison operator doesn't crash
 // anything, it just quietly zeroes a number - see parseDateKey's history in lib/bookings.ts),
 // so it's covered by lib/adminStats.test.ts rather than only ever eyeballed on the dashboard.
 export function computeRoomStats(
   now: Date,
   rooms: Room[],
-  bookings: Booking[]
+  { stays, made }: { stays: Booking[]; made: Booking[] }
 ): { bookingsToday: number; bookingsThisWeek: number; arrivalsToday: number; occupancyPct: number } {
   // "Today" and "this month" are the hotel's (Asia/Bangkok), not the UTC day `now` falls in or the
   // machine's zone: a booking made at 02:00 Bangkok is still yesterday in UTC.
@@ -72,11 +74,13 @@ export function computeRoomStats(
   let arrivalsToday = 0;
   let bookedNights = 0;
 
-  for (const b of bookings) {
+  for (const b of made) {
     const createdAt = dateOnlyUTC(hotelDateKey(new Date(b.createdAt)));
     if (createdAt >= todayStart && createdAt < tomorrowStart) bookingsToday += 1;
     if (createdAt >= weekStart && createdAt < tomorrowStart) bookingsThisWeek += 1;
+  }
 
+  for (const b of stays) {
     const checkIn = dateOnlyUTC(b.checkIn);
     const checkOut = dateOnlyUTC(b.checkOut);
     if (b.status !== "CANCELLED" && checkIn.getTime() === todayStart.getTime()) arrivalsToday += 1;
@@ -106,25 +110,46 @@ export function computeRoomStats(
   return { bookingsToday, bookingsThisWeek, arrivalsToday, occupancyPct };
 }
 
+// The bookings made since the start of the rolling week, newest first, a page at a time: the search
+// endpoint sorts by when a booking was made, so the first one made earlier ends it - one page in an
+// ordinary week. (The cap only stops an endless loop, 20 x 200 bookings in seven days.)
+export async function loadBookingsMadeSince(
+  weekStartKey: string,
+  loadPage: (page: number) => Promise<BookingPage>
+): Promise<Booking[]> {
+  const made: Booking[] = [];
+  for (let page = 0; page < 20; page++) {
+    const { items } = await loadPage(page);
+    const recent = items.filter((b) => hotelDateKey(new Date(b.createdAt)) >= weekStartKey);
+    made.push(...recent);
+    if (recent.length < MADE_PAGE_SIZE) break;
+  }
+  return made;
+}
+
 async function getRoomStats(now: Date): Promise<DashboardRoomStats> {
   try {
-    const [rooms, bookings] = await Promise.all([
+    const today = hotelDateKey(now);
+    const [rooms, stays, made] = await Promise.all([
       backendJson<Room[]>("/rooms", { auth: true }),
-      backendJson<Booking[]>("/bookings", { auth: true }),
+      // Whoever holds a room from today to the end of the window - an overstaying guest included (the
+      // server's rule for this filter) - never the whole history: with three years of bookings that was
+      // 17 MB and several seconds on every opening of the dashboard.
+      backendJson<Booking[]>(`/bookings?from=${today}&to=${addDaysToDateKey(today, OCCUPANCY_WINDOW_DAYS)}`, { auth: true }),
+      loadBookingsMadeSince(addDaysToDateKey(today, -6), (page) =>
+        backendJson<BookingPage>(`/bookings/search?sort=CREATED_AT&direction=DESC&page=${page}&pageSize=${MADE_PAGE_SIZE}`, { auth: true })
+      ),
     ]);
 
-    return { status: "ok", ...computeRoomStats(now, rooms, bookings) };
+    return { status: "ok", ...computeRoomStats(now, rooms, { stays, made }) };
   } catch (e) {
     if (e instanceof BackendError && e.status === 403) return { status: "forbidden" };
     return { status: "error" };
   }
 }
 
-// No dedicated stats endpoint exists on the Java side yet, so this pulls the
-// full room/booking lists (staff-authed) and does the same aggregation the
-// old Prisma-backed version did, just over fetched JSON instead of a DB
-// query. Fine at this resort's booking volume; revisit if that ever grows
-// large enough to need a real aggregate endpoint.
+// No dedicated stats endpoint exists on the Java side, so this asks for the few bookings the four
+// figures are about and counts them here.
 export async function getDashboardStats() {
   const now = new Date();
   const hotelToday = dateOnlyUTC(hotelDateKey(now));

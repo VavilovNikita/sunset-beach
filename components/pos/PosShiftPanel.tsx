@@ -3,14 +3,15 @@
 import MoneyField from "@/components/MoneyField";
 import { moneyProblem } from "@/lib/moneyInput";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { usePolling } from "@/lib/usePolling";
+import { useCurrentShift } from "@/lib/useCurrentShift";
+import ShiftNotLoaded from "@/components/ShiftNotLoaded";
 import { posRequest } from "@/lib/pos/posFetch";
 import UnsettledOrdersNotice, { useUnsettledOrders } from "@/components/pos/UnsettledOrdersNotice";
 import { splitUnsettledOrders } from "@/lib/shiftOrders";
-import { fetchCurrentShift, fetchShift, openShift, closeShift } from "@/lib/pos/shiftsClient";
+import { openShift, closeShift } from "@/lib/pos/shiftsClient";
 import { CLOSE_NOTE_MISSING, closeNoteMissing, closeNoteRequired, isLongOpenShift, reconcileCash, shiftOpeningFacts } from "@/lib/shiftReconciliation";
 import { longOpenLabel } from "@/lib/posOrders";
 import PosAttributedConfirm from "@/components/pos/PosAttributedConfirm";
@@ -88,8 +89,7 @@ export default function PosShiftPanel({ actorEmail, actorRole }: { actorEmail: s
   // The notice above this panel (LongOpenShiftNotice) is drawn by the server from who has a shift open, so the
   // page is read again after opening or closing one.
   const router = useRouter();
-  const [shift, setShift] = useState<ShiftSummary | null>(null);
-  const [checked, setChecked] = useState(false);
+  const { shift, status, error: loadError, reload, show } = useCurrentShift();
   const [openingFloat, setOpeningFloat] = useState("");
   const [closingCounted, setClosingCounted] = useState("");
   const [notes, setNotes] = useState("");
@@ -102,41 +102,6 @@ export default function PosShiftPanel({ actorEmail, actorRole }: { actorEmail: s
   // The close response's warning: other staff's open orders that were left open.
   const [closeWarning, setCloseWarning] = useState<string | null>(null);
 
-  // React (Strict Mode in dev, but the same shape can happen from a real double-navigation)
-  // mounts this component and runs its effects twice - two concurrent GET /shifts/current calls
-  // race, and without this guard the response that happens to resolve *second* could be the
-  // stale one, landing after the real answer and leaving `checked` never set from the call that
-  // actually mattered - or worse, both resolving but the wrong one winning silently. Each call
-  // stamps the request counter and only applies its result if nothing newer has started since -
-  // the standard "latest request wins" fix, not specific to mount (it also protects the 20s
-  // polling tick against an old response arriving after a newer one already updated the screen).
-  const requestIdRef = useRef(0);
-
-  async function refetchCurrent() {
-    const requestId = ++requestIdRef.current;
-    const result = await fetchCurrentShift();
-    if (requestIdRef.current !== requestId) return;
-    if (!result.ok) {
-      setChecked(true);
-      return;
-    }
-    if (result.data === null) {
-      setShift(null);
-      setChecked(true);
-      return;
-    }
-    const full = await fetchShift(result.data.id);
-    if (requestIdRef.current !== requestId) return;
-    setShift(full.ok ? full.data : result.data);
-    setChecked(true);
-  }
-
-  useEffect(() => {
-    refetchCurrent();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  usePolling(refetchCurrent, 20000, shift?.status === "OPEN");
   const unsettled = useUnsettledOrders(posRequest, shift?.status === "OPEN");
   const closeBlocked = splitUnsettledOrders(unsettled ?? [], shift?.openedByUserId).blocking.length > 0;
 
@@ -154,8 +119,7 @@ export default function PosShiftPanel({ actorEmail, actorRole }: { actorEmail: s
       setError(result.error);
       return;
     }
-    const full = await fetchShift(result.data.id);
-    setShift(full.ok ? full.data : null);
+    await show(result.data.id);
     router.refresh();
   }
 
@@ -192,13 +156,20 @@ export default function PosShiftPanel({ actorEmail, actorRole }: { actorEmail: s
     }
     setCloseWarning(result.data.warning ?? null);
     setReviewingClose(false);
-    const full = await fetchShift(result.data.id);
-    setShift(full.ok ? full.data : null);
+    await show(result.data.id);
     router.refresh();
   }
 
-  if (!checked) {
+  if (status === "loading") {
     return <p className="p-4 text-sm text-cream/50">Loading…</p>;
+  }
+
+  if (status === "failed") {
+    return (
+      <div className="p-4">
+        <ShiftNotLoaded error={loadError} onRetry={reload} />
+      </div>
+    );
   }
 
   if (!shift) {

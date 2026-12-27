@@ -15,6 +15,7 @@ import {
   visibleNavGroups,
   type NavGroup,
 } from "@/lib/adminNav";
+import { requestJson } from "@/lib/requestJson";
 import { FLYOUT_CLOSED, FLYOUT_CLOSE_DELAY_MS, flyoutReducer } from "@/lib/navFlyout";
 import { STAFF_MANUAL_HREF } from "@/lib/staticPages";
 import { staffLanding } from "@/lib/staffLanding";
@@ -85,8 +86,15 @@ export default function AdminSidebar({ email, role, functions }: { email: string
   const pathname = navPathname(usePathname(), useSearchParams().get("section"));
   const router = useRouter();
 
+  const [signOutError, setSignOutError] = useState<string | null>(null);
+
   async function handleSignOut() {
-    await fetch("/api/session/logout", { method: "POST" });
+    setSignOutError(null);
+    const result = await requestJson("/api/session/logout", { method: "POST" }, "Could not sign out.");
+    if (!result.ok) {
+      setSignOutError(`${result.error} You are still signed in.`);
+      return;
+    }
     router.push("/login");
     router.refresh();
   }
@@ -372,6 +380,7 @@ export default function AdminSidebar({ email, role, functions }: { email: string
             >
               Sign out
             </button>
+            {signOutError && <p role="alert" className="mt-2 text-xs text-coral">{signOutError}</p>}
           </div>
         </div>
       </div>

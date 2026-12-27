@@ -26,7 +26,8 @@ export default function FolioPaymentPanel({
 }: {
   bookingId: string;
   outstanding: string;
-  payments: FolioPayment[];
+  /** null when the list could not be loaded. */
+  payments: FolioPayment[] | null;
 }) {
   const router = useRouter();
   const owed = Number(outstanding);
@@ -43,9 +44,9 @@ export default function FolioPaymentPanel({
   const [error, setError] = useState<string | null>(null);
   // A refusal is about the balance it was refused against: when the page's balance or payments move
   // (this form's own success, a mark-paid, a relocation, another desk), the refusal is out of date.
-  const [errorFor, setErrorFor] = useState(`${outstanding}|${payments.length}`);
-  if (errorFor !== `${outstanding}|${payments.length}`) {
-    setErrorFor(`${outstanding}|${payments.length}`);
+  const [errorFor, setErrorFor] = useState(`${outstanding}|${payments?.length}`);
+  if (errorFor !== `${outstanding}|${payments?.length}`) {
+    setErrorFor(`${outstanding}|${payments?.length}`);
     if (error) setError(null);
   }
 
@@ -57,7 +58,7 @@ export default function FolioPaymentPanel({
     sending.current = true;
     setSaving(true);
     setError(null);
-    const result = await recordFolioPayment(bookingId, { method, amount });
+    const result = await recordFolioPayment(bookingId, { method, amount }, payments && payments.map((p) => p.id));
     setSaving(false);
     if (!result.ok) {
       sending.current = false;
@@ -74,7 +75,8 @@ export default function FolioPaymentPanel({
 
   return (
     <div className="mt-4 space-y-3">
-      {payments.length > 0 && (
+      {payments === null && <p className="text-sm text-coral">Couldn&rsquo;t load the payments recorded so far — reload to see them.</p>}
+      {payments !== null && payments.length > 0 && (
         <div className="space-y-1">
           {payments.map((p) => (
             <div key={p.id} className="flex items-center justify-between text-xs text-cream/50">

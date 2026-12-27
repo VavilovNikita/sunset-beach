@@ -22,7 +22,7 @@ export default function PosIdleLogout() {
       fetch("/api/session/logout", { method: "POST" })
         .catch(() => {})
         .finally(() => {
-          router.push("/login?callbackUrl=%2Fpos");
+          router.push("/login?switch=1&callbackUrl=%2Fpos");
           router.refresh();
         });
     }

@@ -100,13 +100,13 @@ function ListEditor({ title, lines, onChange }: { title: string; lines: PayslipT
       <p className="eyebrow text-cream/60 mb-3">{title}</p>
       <ul className="space-y-2">
         {lines.map((line, i) => (
-          <li key={i} className="flex items-center gap-2">
+          <li key={i} className="flex flex-wrap sm:flex-nowrap items-center gap-2">
             <input
               aria-label={`${title}, line ${i + 1} name`}
               value={line.label}
               maxLength={60}
               onChange={(e) => onChange((ls) => ls.map((l, j) => (j === i ? { ...l, label: e.target.value } : l)))}
-              className="bg-ink border border-cream/20 rounded-lg px-2 py-1.5 text-sm flex-1 min-w-0"
+              className="bg-ink border border-cream/20 rounded-lg px-2 py-1.5 text-sm flex-1 basis-full sm:basis-0 min-w-0"
             />
             <label className="flex items-center gap-1 text-xs text-cream/60 whitespace-nowrap" title="A line of this name may carry a short note printed after it">
               <input

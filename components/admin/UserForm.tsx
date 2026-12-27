@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ADMIN_API_URL } from "@/lib/backend";
-import { extractApiError } from "@/lib/apiError";
 import type { Role, UserCreateInput } from "@/lib/types";
+import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
 
 const ROLES: Role[] = ["WAITER", "CASHIER", "MANAGER", "ADMIN"];
 
@@ -31,18 +30,10 @@ export default function UserForm() {
     const input: UserCreateInput = canLogIn ? { name, email, password, role } : { name, role };
     if (fullName.trim()) input.fullName = fullName.trim();
 
-    const res = await fetch(`${ADMIN_API_URL}/users`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    });
-
+    const result = await adminRequest("/users", adminJsonInit("POST", input), "Something went wrong.");
     setSubmitting(false);
-
-    if (!res.ok) {
-      const data = await res.json().catch(() => null);
-      setError(extractApiError(data, "Something went wrong."));
+    if (!result.ok) {
+      setError(result.error);
       return;
     }
 

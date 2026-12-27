@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { extractApiError } from "@/lib/apiError";
+import { jsonInit, requestJson } from "@/lib/requestJson";
 
 export default function GuestRegisterPage() {
   const [email, setEmail] = useState("");
@@ -18,17 +18,14 @@ export default function GuestRegisterPage() {
     setError(null);
     setMessage(null);
 
-    const res = await fetch("/api/guest-session/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password, ...(name.trim() ? { name: name.trim() } : {}) }),
-    });
-
-    const data = await res.json().catch(() => null);
+    const result = await requestJson<{ message?: string }>(
+      "/api/guest-session/register",
+      jsonInit("POST", { email, password, ...(name.trim() ? { name: name.trim() } : {}) }),
+      "Could not register. Please try again."
+    );
     setSubmitting(false);
-
-    if (!res.ok) {
-      setError(extractApiError(data, "Could not register. Please try again."));
+    if (!result.ok) {
+      setError(result.error);
       return;
     }
 
@@ -36,7 +33,7 @@ export default function GuestRegisterPage() {
     // (free, already pending, or already verified) - see POST /guest-auth/register's own
     // description. Never returns a token: the account isn't usable until the guest clicks the
     // verification link.
-    setMessage(typeof data?.message === "string" ? data.message : "If this email isn't already registered, we've sent a verification link.");
+    setMessage(typeof result.data?.message === "string" ? result.data.message : "If this email isn't already registered, we've sent a verification link.");
   }
 
   return (

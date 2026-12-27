@@ -27,8 +27,8 @@ export default function BookingScheduleForm({
   canManage,
 }: {
   booking: Booking;
-  /** Active units of the room type of today's segment - empty whenever canEdit is false. */
-  units: RoomUnit[];
+  /** Active units of the room type of today's segment - empty whenever canEdit is false, null when they could not be loaded. */
+  units: RoomUnit[] | null;
   /** PATCH /bookings/{id}/schedule and both room-unit writes are CASHIER+. */
   canEdit: boolean;
   /** MANAGER+: may move the arrival to a past date. */

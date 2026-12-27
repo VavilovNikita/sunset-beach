@@ -13,35 +13,12 @@
 // room), where a silent failure reads as a completed payment. Routing those calls through here
 // gives every admin write the same explicit, visible failure the /pos section already had.
 import { ADMIN_API_URL } from "@/lib/backend";
-import { extractApiError } from "@/lib/apiError";
+import { jsonInit, requestJson, type JsonResult } from "@/lib/requestJson";
 
-// `body` on a failure is the parsed error response (null when there was none) - for the few forms that put
-// a field error under its field instead of only showing the joined text (the lighting settings).
-export type AdminResult<T> = { ok: true; data: T; status: number } | { ok: false; error: string; status: number; body?: unknown };
+export type AdminResult<T> = JsonResult<T>;
 
 export async function adminRequest<T>(path: string, init: RequestInit | undefined, fallbackError: string): Promise<AdminResult<T>> {
-  let res: Response;
-  try {
-    res = await fetch(`${ADMIN_API_URL}${path}`, { credentials: "include", ...init });
-  } catch {
-    return { ok: false, error: "No connection — check the network and try again.", status: 0 };
-  }
-
-  let body: unknown = null;
-  try {
-    body = await res.json();
-  } catch {
-    if (!res.ok) return { ok: false, error: fallbackError, status: res.status };
-  }
-
-  if (!res.ok) return { ok: false, error: extractApiError(body, fallbackError), status: res.status, body };
-  return { ok: true, data: body as T, status: res.status };
+  return requestJson<T>(`${ADMIN_API_URL}${path}`, { credentials: "include", ...init }, fallbackError);
 }
 
-export function adminJsonInit(method: string, body?: unknown): RequestInit {
-  return {
-    method,
-    headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  };
-}
+export const adminJsonInit = jsonInit;

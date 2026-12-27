@@ -1,7 +1,5 @@
 // Calls for a menu item's photo (components/admin/MenuItemPhoto.tsx). Failures come back as text for
 // the control they belong to - never thrown.
-import { ADMIN_API_URL } from "@/lib/backend";
-import { extractApiError } from "@/lib/apiError";
 import { adminRequest, adminJsonInit, type AdminResult } from "@/lib/adminFetch";
 import type { MenuItem } from "@/lib/posTypes";
 
@@ -12,15 +10,7 @@ export async function uploadMenuPhoto(itemId: string, file: File, credit: PhotoC
   if (credit.credit.trim()) form.append("credit", credit.credit.trim());
   if (credit.license.trim()) form.append("license", credit.license.trim());
   if (credit.sourceUrl.trim()) form.append("sourceUrl", credit.sourceUrl.trim());
-  let res: Response;
-  try {
-    res = await fetch(`${ADMIN_API_URL}/menu/${itemId}/image`, { method: "POST", credentials: "include", body: form });
-  } catch {
-    return { ok: false, error: "No connection - check the network and try again.", status: 0 };
-  }
-  const body = await res.json().catch(() => null);
-  if (!res.ok) return { ok: false, error: extractApiError(body, "Upload failed."), status: res.status, body };
-  return { ok: true, data: body as MenuItem, status: res.status };
+  return adminRequest<MenuItem>(`/menu/${itemId}/image`, { method: "POST", body: form }, "Upload failed.");
 }
 
 export async function setMenuPhotoFromUrl(itemId: string, imageUrl: string, credit: PhotoCreditInput): Promise<AdminResult<MenuItem>> {

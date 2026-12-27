@@ -7,7 +7,6 @@ import type { JobFunction, Role } from "@/lib/session";
 // person actually does: an ENGINEER opens on the maintenance tasks, a THERAPIST on the spa schedule, a
 // HOUSEKEEPER on room status; holding several, in that order; an HR director on the requests. Without a function, the role's own page: WAITER `/pos`, CASHIER
 // `/admin/today`. MANAGER and ADMIN always open the dashboard, whatever functions they hold.
-// (The spa schedule needs CASHIER+, so a WAITER therapist lands on the access-denied page.)
 const ROLE_LANDING: Partial<Record<Role, string>> = { WAITER: "/pos", CASHIER: "/admin/today" };
 
 const FUNCTION_LANDING: { fn: JobFunction; href: string }[] = [
@@ -46,9 +45,15 @@ export function staffHomeLink(role: string | null | undefined, functions: readon
 // The `callbackUrl` the login page may follow: a path on this site only. Anything else
 // (`https://evil.example/admin`, `//evil.example`, `/\evil.example`, `javascript:`) is ignored, so a
 // crafted login link can't send a freshly signed-in member of staff to a look-alike page that asks
-// them to "sign in again" (audit finding M11).
+// them to "sign in again" (audit finding M11). The address is judged as the browser will read it: it
+// drops tabs and line breaks and takes "\\" for "/", so `/<tab>/evil.example` passed a check of the first
+// two characters and still left the site.
 export function safeCallbackUrl(callbackUrl: string | null | undefined): string | null {
-  if (!callbackUrl || !callbackUrl.startsWith("/")) return null;
-  if (callbackUrl.startsWith("//") || callbackUrl.startsWith("/\\")) return null;
-  return callbackUrl;
+  if (!callbackUrl || !callbackUrl.startsWith("/") || /[\u0000-\u001f\u007f\\]/.test(callbackUrl)) return null;
+  const here = "http://this-site.invalid";
+  try {
+    return new URL(callbackUrl, here).origin === here ? callbackUrl : null;
+  } catch {
+    return null;
+  }
 }

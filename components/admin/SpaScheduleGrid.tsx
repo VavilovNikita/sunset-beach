@@ -1,5 +1,6 @@
 "use client";
 
+import { closeOnBackdrop } from "@/lib/backdrop";
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -593,8 +594,8 @@ export default function SpaScheduleGrid({
       )}
 
       {moveConfirm && (
-        <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" onClick={() => moveConfirm.status !== "loading" && setMoveConfirm(null)}>
-          <div className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(() => moveConfirm.status !== "loading" && setMoveConfirm(null))}>
+          <div role="dialog" aria-modal="true" aria-label="Confirm change" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
             <p className="eyebrow text-sea mb-1">Confirm change</p>
             <p className="text-cream mb-1">{moveConfirm.guestName}</p>
             <p className="text-sm text-cream/60 mb-4">
@@ -629,8 +630,8 @@ export default function SpaScheduleGrid({
       )}
 
       {swapConfirm && (
-        <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" onClick={() => setSwapConfirm(null)}>
-          <div className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(() => setSwapConfirm(null))}>
+          <div role="dialog" aria-modal="true" aria-label="Confirm table swap" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
             <p className="eyebrow text-sea mb-1">Confirm table swap</p>
             <p className="text-sm text-cream/60 mb-4">This moves two guests at once - check both before confirming.</p>
             <div className="space-y-2 mb-4 text-sm">

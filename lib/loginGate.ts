@@ -7,7 +7,10 @@ import { staffLanding } from "@/lib/staffLanding";
 export function loginGateDestination(
   user: { role: string; functions?: readonly string[] | null } | null,
   callbackUrl: string | null | undefined,
+  // "Switch user" and the phone's idle logout: whoever is next must sign in themselves. If the logout call was lost the
+  // old cookie is still valid, and sending them on would put the next person on the previous one's account.
+  switching = false,
 ): string | null {
-  if (!user) return null;
+  if (!user || switching) return null;
   return safeCallbackUrl(callbackUrl) ?? staffLanding(user.role, user.functions ?? []);
 }

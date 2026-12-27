@@ -1,6 +1,5 @@
 "use client";
 
-import { extractApiError } from "@/lib/apiError";
 import { useState } from "react";
 import Link from "next/link";
 import { PUBLIC_PROXY_URL } from "@/lib/backend";
@@ -13,6 +12,10 @@ import {
   maxChildren,
   type BookingGuestPrefill,
 } from "@/lib/bookingGuestForm";
+import { jsonInit, requestJson } from "@/lib/requestJson";
+
+const REQUEST_NOT_KNOWN =
+  "No connection. Your request may already have reached us — please check your email or contact us before sending it again.";
 
 export default function BookingGuestForm({
   roomId,
@@ -43,22 +46,20 @@ export default function BookingGuestForm({
     setError(null);
 
     const formData = new FormData(e.currentTarget);
-    const res = await fetch(`${PUBLIC_PROXY_URL}/bookings`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(bookingRequestBody(roomId, checkIn, checkOut, formData)),
-    });
-
-    if (!res.ok) {
-      const data = await res.json().catch(() => null);
+    const result = await requestJson<{ id: string }>(
+      `${PUBLIC_PROXY_URL}/bookings`,
+      jsonInit("POST", bookingRequestBody(roomId, checkIn, checkOut, formData)),
+      "Something went wrong. Please try again."
+    );
+    if (!result.ok) {
       setStatus("error");
-      // The server's own reason (party over the room's capacity, dates taken, ...) - the generic line only when it sent none.
-      setError(extractApiError(data, "Something went wrong. Please try again."));
+      // The server's own reason (party over the room's capacity, dates taken, ...) - the generic line only when it sent
+      // none. With no answer the request may still have arrived: sent again it would be a second booking.
+      setError(result.status === 0 ? REQUEST_NOT_KNOWN : result.error);
       return;
     }
 
-    const booking = await res.json();
-    setBookingId(booking.id);
+    setBookingId(result.data.id);
     setStatus("sent");
   }
 

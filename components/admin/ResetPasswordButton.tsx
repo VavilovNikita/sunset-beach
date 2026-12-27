@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ADMIN_API_URL } from "@/lib/backend";
-import { extractApiError } from "@/lib/apiError";
 import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
+import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
 
 // Admin-forced reset for when the current password can't be trusted (lost device, suspected
 // compromise) or as the other half of closing access for someone who just left, alongside
@@ -23,19 +22,9 @@ export default function ResetPasswordButton({ userId, email }: { userId: string;
     setError(null);
     setMessage(null);
 
-    const res = await fetch(`${ADMIN_API_URL}/users/${userId}/password`, {
-      method: "PATCH",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ newPassword }),
-    });
-
+    const result = await adminRequest(`/users/${userId}/password`, adminJsonInit("PATCH", { newPassword }), "Could not reset this user's password.");
     setSaving(false);
-
-    if (!res.ok) {
-      const data = await res.json().catch(() => null);
-      return extractApiError(data, "Could not reset this user's password.");
-    }
+    if (!result.ok) return result.error;
     setMessage("Password reset — they'll need to sign in again.");
     return null;
   }

@@ -4,6 +4,7 @@ import { BackendError } from "@/lib/backend";
 import { getSessionUser, hasRoleAtLeast } from "@/lib/rbac";
 import { ticketTitle } from "@/lib/posOrders";
 import { orderBackLink } from "@/lib/posOrderBack";
+import LoadProblem from "@/components/LoadProblem";
 import OrderTicket from "@/components/OrderTicket";
 import type { Order, MenuItem, Table } from "@/lib/posTypes";
 
@@ -21,12 +22,12 @@ export default async function PosOrderPage({ params, searchParams }: { params: {
   // into a hard error.
   const [user, menu, tables] = await Promise.all([
     getSessionUser(),
-    backendJsonOrDefault<MenuItem[]>("/menu", [], { auth: true }),
-    backendJsonOrDefault<Table[]>("/tables", [], { auth: true }),
+    backendJsonOrDefault<MenuItem[] | null>("/menu", null, { auth: true }),
+    backendJsonOrDefault<Table[] | null>("/tables", null, { auth: true }),
   ]);
   const canManagePayments = !!user && hasRoleAtLeast(user.role, "CASHIER");
   const canVoidSentItems = !!user && hasRoleAtLeast(user.role, "MANAGER");
-  const table = order.tableId ? (tables.find((t) => t.id === order.tableId) ?? null) : null;
+  const table = order.tableId ? (tables?.find((t) => t.id === order.tableId) ?? null) : null;
 
   return (
     <div>
@@ -37,6 +38,7 @@ export default async function PosOrderPage({ params, searchParams }: { params: {
         </h1>
       </div>
       <div className="p-4">
+        <LoadProblem what={[order.tableId !== null && tables === null && "the table’s name"]} hint="The ticket is still for that table." />
         <OrderTicket
           initialOrder={order}
           initialMenuCategory={searchParams.category ?? null}

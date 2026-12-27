@@ -62,6 +62,10 @@ Use `adminRequest` / `posRequest`. They distinguish a connection failure from a 
 
 **Never swallow a failure into a plausible-looking empty state.** A failed load once rendered as "no bookings found for today", which a cashier would read as "no guests". Say what happened.
 
+**The shape of that rule in code:** a side read falls back to `null`, never to `[]`, and the screen says what is missing (`LoadProblem`, or a line where the list belongs) - `[]` drew "no room charges", "no payments" and "No available menu items" when the request had simply failed. A shift screen uses `lib/useCurrentShift.ts`: a shift that could not be read is "failed", never "none", or a cashier with an open drawer is offered "Open a shift". **A session lookup answered with a 5xx is an outage, not a signed-out user** (`lib/backendOutage.ts#sessionFrom`): a restart of the database alone used to delete everybody's cookie.
+
+**A lost answer to a payment is looked up, not repeated** (`lib/folioPaymentClient.ts#recordFolioPayment`): the server can't tell a repeated part-payment from a second one, so with no answer the booking's payments are read first and only then may the desk be told to try again.
+
 **Secondary data must not take the page down.** A failing side request (a badge, a summary) degrades on its own; the main screen keeps working. A print-queue badge once crashed the entire orders screen.
 
 Any action that can fail shows its failure next to the control that triggered it, and returns that control to a usable state.
@@ -120,7 +124,7 @@ The palette is full. Distinguish new states by shape, hatching or an icon rather
 
 `chipAppearanceFor` (`lib/rosterGrid.ts`, shared by `RosterGrid.tsx` and `TodayShiftBoard.tsx`) now does the opposite of what this section used to say: where an admin has set a `displayColor`, every `kind` renders as a plain solid fill in that colour, full stop — no border, hatch, or glyph, regardless of what `kind` is. The old per-`kind` shape cues (neutral time-based shading for MORNING/EVENING, two-tone diagonal hatch for SPLIT, transparent+border for OPEN_SCHEDULE, transparent+dashed-border+"–"-glyph for ABSENCE) only apply when no `displayColor` is set at all. This was a deliberate simplification — the fill/hatch/outline/hollow system was found unreadable in practice — not a partial state to "finish"; don't reintroduce shape distinctions under a set colour without raising it as its own design question first.
 
-**`RosterExportService#chipCellStyle` (Java, Excel export) is a second, independent implementation of this same visual scheme and needs to be checked against this file whenever one changes** — there is no shared code between them. As of the last check, `chipCellStyle` still has the *old* per-`kind` styling and has not been updated to match this simplification; confirm its current state before assuming it's in sync.
+**`RosterExportService#chipCellStyle` (Java, Excel export) is a second, independent implementation of this same visual scheme and needs to be checked against this file whenever one changes** — there is no shared code between them. The two are in sync since December 2026 (a set colour fills the cell whatever the kind; `RosterExportChipStyleTests` pins it).
 
 ## Testing
 
@@ -138,7 +142,7 @@ Components are not covered by tests. Restructuring them is verified in the brows
 
 ## Before JavaScript has loaded
 
-The admin, POS, login and guest-account layouts render `HydrationGate`: until React has taken over, buttons are dimmed and inert and a submit or button click is swallowed by a tiny inline script. Without it a click on server-rendered HTML went nowhere, and a form submitted natively (a GET with the typed fields - a password included - in the address). Links are untouched. The public site doesn't use it. Every modal, dialog and side panel uses `lib/useCloseOnBrowserBack.ts` (Back closes it and keeps the page; `ConfirmDialog` and `PosAttributedConfirm` carry it, so everything built on them does too) - a new overlay calls it, and its comment says what to check before one that contains a link.
+The admin, POS, login and guest-account layouts render `HydrationGate`: until React has taken over, buttons are dimmed and inert and a submit or button click is swallowed by a tiny inline script. Without it a click on server-rendered HTML went nowhere, and a form submitted natively (a GET with the typed fields - a password included - in the address). Links are untouched. The public site doesn't use it. Every modal, dialog and side panel uses `lib/useCloseOnBrowserBack.ts` (Back closes it and keeps the page; `ConfirmDialog` and `PosAttributedConfirm` carry it, so everything built on them does too) - a new overlay calls it, and its comment says what to check before one that contains a link. A modal's backdrop closes it through `lib/backdrop.ts#closeOnBackdrop`, never a bare `onClick={onClose}`: a text selection begun in a field and let go outside is a click on the backdrop too, and it used to close the New booking form with everything typed in it. The box itself is `role="dialog"` with a name.
 
 ## Two POS surfaces
 

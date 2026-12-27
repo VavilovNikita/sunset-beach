@@ -1,5 +1,5 @@
 import { BACKEND_URL } from "@/lib/backend";
-import { fetchBackend } from "@/lib/backendOutage";
+import { fetchBackend, sessionFrom } from "@/lib/backendOutage";
 
 // Mirrors lib/session.ts's shape exactly, for a completely separate identity system — a
 // GuestAccount is never a User (see the backend's GuestAccountAuth/GuestAccount tag
@@ -64,7 +64,5 @@ export async function getCurrentGuestAccount(token: string | null): Promise<Gues
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
   });
-  if (!res.ok) return null;
-
-  return (await res.json()) as GuestSessionAccount;
+  return sessionFrom<GuestSessionAccount>(res);
 }

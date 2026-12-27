@@ -5,9 +5,9 @@ import FilePickerButton from "@/components/FilePickerButton";
 import { useRef, useState } from "react";
 import UploadedImage from "@/components/UploadedImage";
 import { useRouter } from "next/navigation";
-import { ADMIN_API_URL, resolveImageUrl } from "@/lib/backend";
-import { extractApiError } from "@/lib/apiError";
+import { resolveImageUrl } from "@/lib/backend";
 import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
+import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
 
 export default function RoomImageUploader({
   roomId,
@@ -32,17 +32,11 @@ export default function RoomImageUploader({
     const formData = new FormData();
     Array.from(files).forEach((f) => formData.append("files", f));
 
-    const res = await fetch(`${ADMIN_API_URL}/rooms/${roomId}/images`, {
-      method: "POST",
-      credentials: "include",
-      body: formData,
-    });
+    const result = await adminRequest(`/rooms/${roomId}/images`, { method: "POST", body: formData }, "Upload failed.");
     setUploading(false);
     if (fileInputRef.current) fileInputRef.current.value = "";
-
-    if (!res.ok) {
-      const data = await res.json().catch(() => null);
-      setError(extractApiError(data, "Upload failed."));
+    if (!result.ok) {
+      setError(result.error);
       return;
     }
     router.refresh();
@@ -54,18 +48,9 @@ export default function RoomImageUploader({
     setRemoving(imagePath);
     setError(null);
 
-    const res = await fetch(`${ADMIN_API_URL}/rooms/${roomId}/images`, {
-      method: "DELETE",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ path: imagePath }),
-    });
-
+    const result = await adminRequest(`/rooms/${roomId}/images`, adminJsonInit("DELETE", { path: imagePath }), "Could not remove photo.");
     setRemoving(null);
-    if (!res.ok) {
-      const data = await res.json().catch(() => null);
-      return extractApiError(data, "Could not remove photo.");
-    }
+    if (!result.ok) return result.error;
     router.refresh();
     return null;
   }

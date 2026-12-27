@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { extractApiError } from "@/lib/apiError";
 import { newPasswordProblem, PASSWORD_HINT, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/passwordForm";
+import { jsonInit, requestJson } from "@/lib/requestJson";
 
 const INPUT = "w-full bg-transparent border-b border-cream/25 py-2 text-cream focus:outline-none focus:border-coral";
 
@@ -31,18 +31,10 @@ export default function ChangePasswordForm({ email }: { email?: string | null })
     setSubmitting(true);
     setError(null);
 
-    const res = await fetch("/api/session/change-password", {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ currentPassword, newPassword }),
-    });
-
+    const result = await requestJson("/api/session/change-password", { credentials: "include", ...jsonInit("POST", { currentPassword, newPassword }) }, "Could not change password.");
     setSubmitting(false);
-
-    if (!res.ok) {
-      const data = await res.json().catch(() => null);
-      setError(extractApiError(data, "Could not change password."));
+    if (!result.ok) {
+      setError(result.error);
       return;
     }
 

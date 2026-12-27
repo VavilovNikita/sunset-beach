@@ -1,4 +1,5 @@
 import { formatDateRange } from "@/lib/formatDate";
+import { formatBaht } from "@/lib/money";
 import Link from "next/link";
 import { requireGuestSessionAccount } from "@/lib/guestRbac";
 import { guestBackendJson } from "@/lib/guestBackendServer";
@@ -74,7 +75,7 @@ export default async function GuestAccountPage() {
                   </div>
                   <div className="text-right">
                     <p className="text-sm">{STATUS_LABEL[booking.status]}</p>
-                    <p className="text-sm text-cream/50">฿{booking.totalPrice}</p>
+                    <p className="text-sm text-cream/50">{formatBaht(booking.totalPrice)}</p>
                   </div>
                 </li>
               ))}

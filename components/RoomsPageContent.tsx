@@ -7,7 +7,7 @@ import BookingBar from "@/components/BookingBar";
 import Horizon from "@/components/Horizon";
 import ArtBlock from "@/components/ArtBlock";
 import Lightbox, { type LightboxImage } from "@/components/Lightbox";
-import { toDateKey, addDaysUTC } from "@/lib/bookings";
+import { defaultStay } from "@/lib/hotelDate";
 import { resolveImageUrl } from "@/lib/backend";
 import type { Room } from "@/lib/types";
 import { formatBaht } from "@/lib/money";
@@ -15,14 +15,8 @@ import { formatBaht } from "@/lib/money";
 // /booking/[roomId] 404s without a valid checkIn < checkOut pair, so fall
 // back to the same tomorrow/day-after default the search page (/booking)
 // uses when the guest hasn't picked dates here yet.
-function defaultDates() {
-  const tomorrow = addDaysUTC(new Date(), 1);
-  const dayAfter = addDaysUTC(tomorrow, 1);
-  return { checkIn: toDateKey(tomorrow), checkOut: toDateKey(dayAfter) };
-}
-
 function bookingHref(roomId: string, checkIn: string, checkOut: string) {
-  const dates = checkIn && checkOut && checkIn < checkOut ? { checkIn, checkOut } : defaultDates();
+  const dates = checkIn && checkOut && checkIn < checkOut ? { checkIn, checkOut } : defaultStay(new Date());
   return `/booking/${roomId}?checkIn=${dates.checkIn}&checkOut=${dates.checkOut}`;
 }
 

@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ADMIN_API_URL } from "@/lib/backend";
-import { extractApiError } from "@/lib/apiError";
+import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
 
 // The no-login-to-login transition (see UserCreateInput's own comment: a dishwasher who becomes
 // a receptionist) - only shown for a user with no email (UsersPage decides that), since PATCH
@@ -21,18 +20,10 @@ export default function GrantCredentialsButton({ userId, name }: { userId: strin
     setSubmitting(true);
     setError(null);
 
-    const res = await fetch(`${ADMIN_API_URL}/users/${userId}/credentials`, {
-      method: "PATCH",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-
+    const result = await adminRequest(`/users/${userId}/credentials`, adminJsonInit("PATCH", { email, password }), "Could not grant login credentials.");
     setSubmitting(false);
-
-    if (!res.ok) {
-      const data = await res.json().catch(() => null);
-      setError(extractApiError(data, "Could not grant login credentials."));
+    if (!result.ok) {
+      setError(result.error);
       return;
     }
     setOpen(false);

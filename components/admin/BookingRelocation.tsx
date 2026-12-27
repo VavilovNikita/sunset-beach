@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { closeOnBackdrop } from "@/lib/backdrop";
 import { ADMIN_API_URL } from "@/lib/backend";
 import { quoteBookingRelocation, applyBookingRelocation, undoBookingRelocation } from "@/lib/bookingRelocationClient";
 import { quoteBookingReprice, applyBookingReprice } from "@/lib/bookingRepriceClient";
@@ -415,7 +416,7 @@ export function RelocationDialog({
 }) {
   useCloseOnBrowserBack(true, onClose);
   return (
-    <div className="fixed inset-0 z-[60] bg-ink/80 flex items-center justify-center p-4 overflow-y-auto" onClick={onClose}>
+    <div className="fixed inset-0 z-[60] bg-ink/80 flex items-center justify-center p-4 overflow-y-auto" {...closeOnBackdrop(onClose)}>
       <div role="dialog" aria-modal="true" aria-label="Relocate guest" className="max-w-md w-full text-left" onClick={(e) => e.stopPropagation()}>
         <RelocationPanel booking={booking} canManage={canManage} preset={preset} heading={`Relocate ${booking.guestName}`} onClose={onClose} onSaved={onSaved} />
       </div>

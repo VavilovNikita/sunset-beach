@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { closeOnBackdrop } from "@/lib/backdrop";
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
 import { createGymReservation, loadBookingsForDate } from "@/lib/gymScheduleClient";
 import { durationLabel, durationOptions, maxDurationAt } from "@/lib/gymSchedule";
@@ -83,8 +84,8 @@ export default function GymReservationCreateModal({
   const notArrived = selectedBooking?.occupancyStatus === "EXPECTED";
 
   return (
-    <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-md w-full" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(onClose)}>
+      <div role="dialog" aria-modal="true" aria-label="Reserve the gym" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-md w-full" onClick={(e) => e.stopPropagation()}>
         <p className="eyebrow text-sea mb-1">Reserve the gym</p>
         <p className="text-cream/60 text-sm mb-4">
           {formatDate(date)} · from {startTime}

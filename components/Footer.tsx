@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { hotelYearMonth } from "@/lib/hotelDate";
 
 const links = [
   { href: "/about", label: "About Us" },
@@ -36,7 +37,7 @@ export default function Footer() {
           </p>
         </div>
         <div className="md:text-right text-sm text-cream/50 space-y-1">
-          <p>Copyright {new Date().getFullYear()} © The Sunset Beach Resort &amp; Spa, Samui Resort Thailand.</p>
+          <p>Copyright {hotelYearMonth(new Date()).year} © The Sunset Beach Resort &amp; Spa, Samui Resort Thailand.</p>
           <p>All rights reserved.</p>
         </div>
       </div>

@@ -5,7 +5,7 @@
 // page's hydration. Closing that gap for real means adding per-request nonces (generated in
 // middleware, threaded through to Next's <Script nonce=...> and the CSP header together) - a
 // bigger change than adding headers, left as a follow-up. Everything else below is strict:
-// no framing, no plugins/objects, no cross-origin form posts, images/connections same-origin only.
+// no framing of us, no plugins/objects, no cross-origin form posts, images/connections same-origin only.
 // 'unsafe-eval' is additionally needed in development only: next dev's webpack HMR loads
 // module chunks via eval(), which a production build never does - verified by hand (Playwright
 // against `next build` + `next start`: zero CSP console errors on / and /admin/login) that
@@ -18,6 +18,8 @@ const contentSecurityPolicy = [
   "img-src 'self' data:",
   "font-src 'self' data:",
   "connect-src 'self'",
+  // The map on /contact is the only page we embed; without this it falls back to default-src and stays blank.
+  "frame-src https://www.google.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

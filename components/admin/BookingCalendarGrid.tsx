@@ -1,5 +1,6 @@
 "use client";
 
+import { closeOnBackdrop } from "@/lib/backdrop";
 import { bookingStatusLabel } from "@/lib/bookingStatusLabel";
 
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
@@ -1300,8 +1301,8 @@ export default function BookingCalendarGrid({
       )}
 
       {scheduleConfirm && (
-        <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" onClick={() => setScheduleConfirm(null)}>
-          <div className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(() => setScheduleConfirm(null))}>
+          <div role="dialog" aria-modal="true" aria-label="Confirm change" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
             <p className="eyebrow text-sea mb-1">Confirm change</p>
             <p className="text-cream mb-2">{scheduleConfirm.guestName}</p>
             <dl className="text-sm mb-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
@@ -1394,8 +1395,8 @@ export default function BookingCalendarGrid({
       )}
 
       {swapConfirm && (
-        <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" onClick={() => setSwapConfirm(null)}>
-          <div className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(() => setSwapConfirm(null))}>
+          <div role="dialog" aria-modal="true" aria-label="Confirm room swap" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
             <p className="eyebrow text-sea mb-1">Confirm room swap</p>
             <p className="text-sm text-cream/60 mb-4">This moves two guests at once - check both before confirming.</p>
             <div className="space-y-2 mb-4 text-sm">

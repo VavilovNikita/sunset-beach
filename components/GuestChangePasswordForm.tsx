@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { extractApiError } from "@/lib/apiError";
+import { jsonInit, requestJson } from "@/lib/requestJson";
 
 // Mirrors components/admin/ChangePasswordForm.tsx exactly, pointed at the guest-account route.
 export default function GuestChangePasswordForm() {
@@ -19,18 +19,10 @@ export default function GuestChangePasswordForm() {
     setError(null);
     setSuccess(false);
 
-    const res = await fetch("/api/guest-session/change-password", {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ currentPassword, newPassword }),
-    });
-
+    const result = await requestJson("/api/guest-session/change-password", { credentials: "include", ...jsonInit("POST", { currentPassword, newPassword }) }, "Could not change password.");
     setSubmitting(false);
-
-    if (!res.ok) {
-      const data = await res.json().catch(() => null);
-      setError(extractApiError(data, "Could not change password."));
+    if (!result.ok) {
+      setError(result.error);
       return;
     }
 

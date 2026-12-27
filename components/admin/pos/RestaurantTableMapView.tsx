@@ -1,5 +1,6 @@
 "use client";
 
+import { closeOnBackdrop } from "@/lib/backdrop";
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -124,8 +125,8 @@ export default function RestaurantTableMapView({ initialMap, canManage }: { init
       />
 
       {pickerTable && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/60 px-4" onClick={() => setPickerTable(null)}>
-          <div className="w-full max-w-sm bg-ink2 border border-cream/15 rounded-xl p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/60 px-4" {...closeOnBackdrop(() => setPickerTable(null))}>
+          <div role="dialog" aria-modal="true" aria-label={`Table ${pickerTable.label}`} className="w-full max-w-sm bg-ink2 border border-cream/15 rounded-xl p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <p className="eyebrow text-sea mb-1">Table {pickerTable.label}</p>
             <p className="text-sm text-cream/60 mb-4">This table has {pickerTable.openOrderIds.length} open orders. Which one?</p>
             <div className="space-y-2">

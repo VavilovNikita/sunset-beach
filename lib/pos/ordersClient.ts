@@ -4,6 +4,7 @@
 // see lib/pos/posFetch.ts's comment for why that matters on a restaurant floor.
 import { posRequest, posJsonInit, type PosResult } from "@/lib/pos/posFetch";
 import { draftOrderBody, type DraftOrderTarget } from "@/lib/posDraftOrder";
+import { answerWasLost, ITEM_NOT_KNOWN, quantityOnTicket, startedTicket, TICKET_NOT_KNOWN } from "@/lib/pos/lostWrite";
 import type { CloseOrderInput, Order, OrderItemInput, OrderItemVoidInput, PrintAttemptResult, Table } from "@/lib/posTypes";
 
 export async function fetchBoardData(): Promise<PosResult<{ tables: Table[]; orders: Order[] }>> {
@@ -23,16 +24,29 @@ export function fetchOrder(orderId: string): Promise<PosResult<Order>> {
 }
 
 // The first item on a draft ticket (lib/posDraftOrder.ts): creates the order and the line in one
-// request, so an order never exists without something on it.
-export function createOrderWithItem(draft: DraftOrderTarget, item: OrderItemInput): Promise<PosResult<Order>> {
-  return posRequest<Order>("/orders", posJsonInit("POST", draftOrderBody(draft, item)), "Could not start this order.");
+// request, so an order never exists without something on it. With no answer the table is looked at first: the
+// ticket is there - carry on with it, never a second one.
+export async function createOrderWithItem(draft: DraftOrderTarget, item: OrderItemInput): Promise<PosResult<Order>> {
+  const result = await posRequest<Order>("/orders", posJsonInit("POST", draftOrderBody(draft, item)), "Could not start this order.");
+  if (!answerWasLost(result)) return result;
+  if (!draft.tableId && !draft.guestName) return result.status === 0 ? { ok: false, status: 0, error: TICKET_NOT_KNOWN } : result;
+  const query = new URLSearchParams({ status: "OPEN", ...(draft.tableId ? { tableId: draft.tableId } : {}) });
+  const now = await posRequest<Order[]>(`/orders?${query.toString()}`, undefined, "");
+  if (!now.ok) return { ok: false, status: 0, error: TICKET_NOT_KNOWN };
+  const started = startedTicket(now.data, draft, item);
+  return started ? { ok: true, status: 201, data: started } : result;
 }
 
 // The backend accepts a batch (see OrderCreateInput in openapi.yaml) — sending a single-element
 // array on every tap keeps the "tap an item, it's on the ticket" flow to one round trip per tap,
-// with no client-side cart/staging step to lose track of.
-export function addOrderItem(orderId: string, item: OrderItemInput): Promise<PosResult<Order>> {
-  return posRequest<Order>(`/orders/${orderId}/items`, posJsonInit("POST", [item]), "Could not add this item.");
+// with no client-side cart/staging step to lose track of. `before` is how many of it the ticket on screen has:
+// with no answer the ticket is read again, and more than that means the item went on.
+export async function addOrderItem(orderId: string, item: OrderItemInput, before: number): Promise<PosResult<Order>> {
+  const result = await posRequest<Order>(`/orders/${orderId}/items`, posJsonInit("POST", [item]), "Could not add this item.");
+  if (!answerWasLost(result)) return result;
+  const now = await fetchOrder(orderId);
+  if (!now.ok) return { ok: false, status: 0, error: ITEM_NOT_KNOWN };
+  return quantityOnTicket(now.data, item.menuItemId) > before ? now : result;
 }
 
 // PATCH .../items/{itemId} replaces the whole line (OrderItemInput - the same required shape as

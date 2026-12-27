@@ -37,6 +37,10 @@ import { useEffect, useRef } from "react";
 //   new page's (or the navigation is still in flight and will push on top of the restored page), and
 //   an immediate `back()` would race it. Pass `active = false` before following a link inside an
 //   overlay that stays mounted (the "Open booking" link of a created booking).
+// - `history.back()` is asynchronous. An overlay that opens while the previous one's entry is still
+//   being given back waits for that to finish: pushed in between, its own entry was the one popped,
+//   and the next Back left the page (one dialog replaced by another, or a double-click whose first
+//   click closed the dialog on top).
 type Entry = { close: () => void };
 
 const stack: Entry[] = [];
@@ -59,6 +63,16 @@ export function noteOwnBack(): void {
   shared.__overlayOwnBacks = (shared.__overlayOwnBacks ?? 0) + 1;
 }
 
+// How long an opening overlay waits for a `back()` of ours that has not landed yet: 50 x 10 ms, then it
+// goes ahead - a popstate that never comes must not leave the overlay without its entry for good.
+const OWN_BACK_POLL_MS = 10;
+const OWN_BACK_POLLS = 50;
+
+// Milliseconds to wait before asking again, or null when the entry may be pushed now.
+export function waitForOwnBack(pollsLeft: number): number | null {
+  return (shared.__overlayOwnBacks ?? 0) > 0 && pollsLeft > 0 ? OWN_BACK_POLL_MS : null;
+}
+
 function onPopState(event: Event) {
   if (consumeOwnPopState(event)) return;
   stack.pop()?.close();
@@ -73,7 +87,14 @@ export function useCloseOnBrowserBack(active: boolean, onClose: () => void) {
     const entry: Entry = { close: () => onCloseRef.current() };
     let pushed = false;
 
-    const timer = window.setTimeout(() => {
+    let pollsLeft = OWN_BACK_POLLS;
+
+    const open = () => {
+      const wait = waitForOwnBack(pollsLeft--);
+      if (wait !== null) {
+        timer = window.setTimeout(open, wait);
+        return;
+      }
       if (!listening) {
         window.addEventListener("popstate", onPopState, { capture: true });
         listening = true;
@@ -81,7 +102,8 @@ export function useCloseOnBrowserBack(active: boolean, onClose: () => void) {
       window.history.pushState({ ...(window.history.state ?? {}), __modalEntry: true }, "", window.location.href);
       stack.push(entry);
       pushed = true;
-    }, 0);
+    };
+    let timer = window.setTimeout(open, 0);
 
     return () => {
       window.clearTimeout(timer);

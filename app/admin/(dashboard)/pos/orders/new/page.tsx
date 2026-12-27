@@ -2,6 +2,7 @@ import { backendJsonOrDefault } from "@/lib/backendServer";
 import { requireSessionUser, hasRoleAtLeast } from "@/lib/rbac";
 import { parseDraftTarget } from "@/lib/posDraftOrder";
 import { orderBackLink } from "@/lib/posOrderBack";
+import LoadProblem from "@/components/LoadProblem";
 import OrderTicket from "@/components/OrderTicket";
 import type { MenuItem, Table } from "@/lib/posTypes";
 
@@ -15,16 +16,17 @@ export default async function NewOrderTicketPage({ searchParams }: { searchParam
   const draft = parseDraftTarget(searchParams);
 
   const [menu, tables] = await Promise.all([
-    backendJsonOrDefault<MenuItem[]>("/menu", [], { auth: true }),
-    backendJsonOrDefault<Table[]>("/tables", [], { auth: true }),
+    backendJsonOrDefault<MenuItem[] | null>("/menu", null, { auth: true }),
+    backendJsonOrDefault<Table[] | null>("/tables", null, { auth: true }),
   ]);
-  const table = draft.tableId ? tables.find((t) => t.id === draft.tableId) ?? null : null;
+  const table = draft.tableId ? tables?.find((t) => t.id === draft.tableId) ?? null : null;
 
   return (
     <div>
       <p className="eyebrow text-sea mb-2">Restaurant</p>
       <h1 className="font-display italic text-3xl mb-8">{table ? table.label : draft.guestName ?? "New ticket"}</h1>
 
+      <LoadProblem what={[draft.tableId !== null && tables === null && "the table’s name"]} hint="The ticket is still for that table." />
       <OrderTicket
         initialOrder={null}
         draft={draft}
