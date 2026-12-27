@@ -177,6 +177,7 @@ function LiveOrderTicket({
   const [busyItemId, setBusyItemId] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [confirmingMethod, setConfirmingMethod] = useState<"CASH" | "CARD" | null>(null);
+  const [confirmingTotal, setConfirmingTotal] = useState(initialOrder.total);
   const [closingMethod, setClosingMethod] = useState<PaymentMethod | null>(null);
   const [showRoomCharge, setShowRoomCharge] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -331,11 +332,30 @@ function LiveOrderTicket({
     setReprintResult(result.data);
   }
 
-  async function handleClose(method: "CASH" | "CARD") {
+  // The dialog keeps the total it was opened with: the ticket refetches itself, and a sum that changes
+  // under the finger would be confirmed without having been read.
+  function openCloseDialog(method: "CASH" | "CARD") {
+    setError(null);
+    setConfirmingTotal(order.total);
+    setConfirmingMethod(method);
+  }
+
+  async function handleClose(method: "CASH" | "CARD", expectedTotal: string) {
     if (method === "CASH" && !cash.ok) return;
     setClosingMethod(method);
     setError(null);
-    const result = await closeOrder(order.id, method === "CASH" && cash.ok ? { method, amountTendered: cash.tendered } : { method });
+    const result = await closeOrder(
+      order.id,
+      method === "CASH" && cash.ok ? { method, expectedTotal, amountTendered: cash.tendered } : { method, expectedTotal }
+    );
+    if (!result.ok && result.status === 409) {
+      // Most often a line added meanwhile: show the order as it is now, so the next press confirms the new sum.
+      const fresh = await fetchOrder(order.id);
+      if (fresh.ok) {
+        setOrder(fresh.data);
+        setConfirmingTotal(fresh.data.total);
+      }
+    }
     setClosingMethod(null);
     if (!result.ok) {
       setError(result.error);
@@ -347,7 +367,7 @@ function LiveOrderTicket({
     setLastPayment({ method, amount: Number(result.data.total) });
   }
 
-  const cash = cashTender(order.total, cashReceived);
+  const cash = cashTender(confirmingTotal, cashReceived);
   // Adding items is allowed for OPEN and SENT (a dispatched order can still take a re-order);
   // editing/removing an existing line is OPEN-only - once sent, that line already went to the
   // kitchen/bar and can't be walked back.
@@ -637,7 +657,7 @@ function LiveOrderTicket({
             // on the phone, for the identity check - on the till Card closes straight away.
             <PosAttributedConfirm
               title={`Close order — ${PAYMENT_METHOD_LABELS[confirmingMethod]}`}
-              detail={`${formatBaht(order.total)}`}
+              detail={`${formatBaht(confirmingTotal)}`}
               actorEmail={actorLabel?.email}
               actorRole={actorLabel?.role}
               confirmLabel={actorLabel ? "Confirm payment" : "Close order"}
@@ -645,7 +665,7 @@ function LiveOrderTicket({
               error={error}
               confirmDisabled={confirmingMethod === "CASH" && !cash.ok}
               confirmDisabledReason="Enter cash received at least as large as the total"
-              onConfirm={() => handleClose(confirmingMethod)}
+              onConfirm={() => handleClose(confirmingMethod, confirmingTotal)}
               onCancel={() => {
                 setConfirmingMethod(null);
                 setCashReceived("");
@@ -654,7 +674,7 @@ function LiveOrderTicket({
             >
               {confirmingMethod === "CASH" && (
                 <CashTenderFields
-                  total={order.total}
+                  total={confirmingTotal}
                   value={cashReceived}
                   onChange={setCashReceived}
                   inputClassName="w-full bg-ink border border-cream/20 rounded-xl px-4 py-3 text-cream text-lg focus:outline-none focus:border-coral"
@@ -665,10 +685,7 @@ function LiveOrderTicket({
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
-                onClick={() => {
-                  setError(null);
-                  setConfirmingMethod("CASH");
-                }}
+                onClick={() => openCloseDialog("CASH")}
                 disabled={payDisabled}
                 className="rounded-xl border border-cream/25 hover:border-cream/50 active:border-cream/50 transition-colors py-3.5 text-sm font-medium disabled:opacity-60"
               >
@@ -676,7 +693,7 @@ function LiveOrderTicket({
               </button>
               <button
                 type="button"
-                onClick={() => (actor ? setConfirmingMethod("CARD") : handleClose("CARD"))}
+                onClick={() => (actor ? openCloseDialog("CARD") : handleClose("CARD", order.total))}
                 disabled={payDisabled}
                 className="rounded-xl border border-cream/25 hover:border-cream/50 active:border-cream/50 transition-colors py-3.5 text-sm font-medium disabled:opacity-60"
               >
@@ -694,6 +711,8 @@ function LiveOrderTicket({
           ) : (
             <RoomChargeSearch
               orderId={order.id}
+              total={order.total}
+              onOrderChanged={setOrder}
               preferredBookingId={order.bookingId}
               actor={actorLabel}
               onClose={() => setShowRoomCharge(false)}

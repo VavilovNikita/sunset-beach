@@ -8,6 +8,7 @@ import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
 import { BOOKING_CHANNELS, BOOKING_CHANNEL_LABELS } from "@/lib/bookingChannel";
 import { parsePartySize } from "@/lib/bookingPurpose";
 import { bookingFormError, type BookingFormError, type BookingFormField } from "@/lib/bookingFormError";
+import { changedBookingFields } from "@/lib/bookingChanges";
 import { breakfastFormFrom, parseBreakfast } from "@/lib/bookingBreakfast";
 import { formWarningAfterSave, statusOptionsNote, needsCancellationConfirm, needsPaymentDialog, selectableStatuses } from "@/lib/bookingStatusChange";
 import { useSavedNotice } from "@/lib/useSavedNotice";
@@ -138,14 +139,28 @@ export default function BookingStatusForm({
     const result = await adminRequest<Booking>(
       `/bookings/${bookingId}`,
       adminJsonInit("PATCH", {
-        status,
-        paymentNote: paymentNote || null,
-        channel,
-        purpose,
-        adults: party.adults,
-        children: party.children,
-        breakfastGuests: breakfast.breakfastGuests,
-        breakfastRate: breakfast.breakfastRate,
+        ...changedBookingFields(
+          {
+            status: currentStatus,
+            paymentNote: currentPaymentNote || null,
+            channel: currentChannel,
+            purpose: currentPurpose,
+            adults: currentAdults,
+            children: currentChildren,
+            breakfastGuests: currentBreakfastGuests,
+            breakfastRate: currentBreakfastRate,
+          },
+          {
+            status,
+            paymentNote: paymentNote || null,
+            channel,
+            purpose,
+            adults: party.adults,
+            children: party.children,
+            breakfastGuests: breakfast.breakfastGuests ?? null,
+            breakfastRate: breakfast.breakfastRate ?? null,
+          }
+        ),
         ...(cancellationReason ? { cancellationReason } : {}),
         ...(payment ? { payment } : {}),
       }),

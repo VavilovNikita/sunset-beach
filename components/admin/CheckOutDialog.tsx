@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import { checkOutBooking, previewCheckOut } from "@/lib/bookingOccupancyClient";
 import { formatDate } from "@/lib/formatDate";
 import type { CheckOutInput, CheckOutPreview, CheckOutResult } from "@/lib/types";
 import { formatBaht } from "@/lib/money";
+import { orderNumberLabel } from "@/lib/posOrders";
 import { checkOutAmounts } from "@/lib/checkOutAmounts";
 
 const baht = (value: string | number) => `${formatBaht(value)}`;
@@ -58,6 +60,7 @@ export default function CheckOutDialog({
   // "full stay" (or not shortening, or not choosing yet) is today's balance. Both from the server.
   const balanceDue = preview && shortening && charge === "stayed" ? preview.shortenedOutstandingBalance : preview?.outstandingBalance;
   const owes = Number(balanceDue) > 0;
+  const openOrders = preview?.openOrders ?? [];
   // An overstaying guest: what is owed now (the Today board's figure) and what will be after leaving, both said.
   const amounts = preview ? checkOutAmounts(preview) : null;
 
@@ -83,7 +86,7 @@ export default function CheckOutDialog({
     <ConfirmDialog
       eyebrow="Check out"
       title={`Check ${guestName} out now?`}
-      confirmLabel={needsChoice ? "Choose what to charge" : owes ? "Check out anyway" : "Check out"}
+      confirmLabel={needsChoice ? "Choose what to charge" : owes || openOrders.length > 0 ? "Check out anyway" : "Check out"}
       busyLabel="Checking out…"
       busy={busy || (preview === null && loadError === null)}
       error={error ?? loadError}
@@ -111,7 +114,27 @@ export default function CheckOutDialog({
               </p>
             </div>
           ) : (
-            !amounts && <p className="text-cream/60">Nothing is owed right now.</p>
+            !amounts && <p className="text-cream/60">{openOrders.length > 0 ? "Nothing else is owed right now." : "Nothing is owed right now."}</p>
+          )}
+
+          {openOrders.length > 0 && (
+            <div className="rounded-lg border border-coral/40 bg-coral/10 p-3 space-y-1">
+              <p className="text-coral font-medium">{openOrders.length === 1 ? "An order is" : `${openOrders.length} orders are`} not on the bill yet</p>
+              <ul>
+                {openOrders.map((o) => (
+                  <li key={o.id}>
+                    <Link href={`/admin/pos/orders/${o.id}`} className="underline underline-offset-2 hover:text-coral">
+                      Order {orderNumberLabel(o)}
+                    </Link>{" "}
+                    · {baht(o.total)}
+                  </li>
+                ))}
+              </ul>
+              <p className="text-cream/70">
+                It is not in the balance above. Charge it to the room or take the payment first: after check-out it can&rsquo;t be charged to
+                the room.
+              </p>
+            </div>
           )}
 
           {preview.early && !preview.shortenable && (

@@ -11,9 +11,9 @@ describe("booking notes", () => {
     expect(notesForCreate("   ")).toBeUndefined();
     expect(notesForCreate("  Airport pickup  ")).toBe("Airport pickup");
   });
-  it("clears with null on save, and always carries the booking's own status", () => {
-    expect(notesPatchBody("CONFIRMED", "  ")).toEqual({ status: "CONFIRMED", notes: null });
-    expect(notesPatchBody("NEW", " Allergic to peanuts ")).toEqual({ status: "NEW", notes: "Allergic to peanuts" });
+  it("clears with null on save, and never carries a status", () => {
+    expect(notesPatchBody("  ")).toEqual({ notes: null });
+    expect(notesPatchBody(" Allergic to peanuts ")).toEqual({ notes: "Allergic to peanuts" });
   });
   it("counts what would be saved", () => {
     expect(notesCounter(" abc ")).toBe("3 / 1000");

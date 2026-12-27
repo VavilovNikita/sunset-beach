@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { chargeableBooking, searchActiveBookings } from "@/lib/pos/bookingSearchClient";
-import { closeOrder } from "@/lib/pos/ordersClient";
+import { closeOrder, fetchOrder } from "@/lib/pos/ordersClient";
 import { pickRoomChargeSelection, roomChargeList } from "@/lib/pos/roomCharge";
 import { currentRoomUnitLabel, roomSegment } from "@/lib/bookingRooms";
+import { formatBaht } from "@/lib/money";
 import type { Order } from "@/lib/posTypes";
 import type { Booking } from "@/lib/types";
 
@@ -21,12 +22,18 @@ function roomLabel(booking: Booking): string {
 
 export default function RoomChargeSearch({
   orderId,
+  total,
+  onOrderChanged,
   preferredBookingId,
   actor,
   onClose,
   onSettled,
 }: {
   orderId: string;
+  // The order's total when this opened: shown, and sent as what was confirmed.
+  total: string;
+  // The order as it is now, after the server refused because it had changed.
+  onOrderChanged: (order: Order) => void;
   // The guest the order already belongs to (a spa ticket opened from that guest's appointment) - the
   // list opens with them selected. Without one nobody is selected. See pickRoomChargeSelection.
   preferredBookingId?: string | null;
@@ -38,6 +45,7 @@ export default function RoomChargeSearch({
   onSettled: (order: Order) => void;
 }) {
   const [query, setQuery] = useState("");
+  const [shownTotal, setShownTotal] = useState(total);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [searching, setSearching] = useState(true);
@@ -74,7 +82,14 @@ export default function RoomChargeSearch({
     if (!selectedId) return;
     setSubmitting(true);
     setSubmitError(null);
-    const result = await closeOrder(orderId, { method: "ROOM_CHARGE", bookingId: selectedId });
+    const result = await closeOrder(orderId, { method: "ROOM_CHARGE", bookingId: selectedId, expectedTotal: shownTotal });
+    if (!result.ok && result.status === 409) {
+      const fresh = await fetchOrder(orderId);
+      if (fresh.ok) {
+        setShownTotal(fresh.data.total);
+        onOrderChanged(fresh.data);
+      }
+    }
     setSubmitting(false);
     if (!result.ok) {
       setSubmitError(result.error);
@@ -85,7 +100,10 @@ export default function RoomChargeSearch({
 
   return (
     <div className="bg-ink2 border border-cream/10 rounded-2xl p-4 space-y-3">
-      <p className="eyebrow text-cream/60">Charge to room</p>
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="eyebrow text-cream/60">Charge to room</p>
+        <p className="font-display italic text-xl text-coral">{formatBaht(shownTotal)}</p>
+      </div>
       <input
         type="text"
         value={query}

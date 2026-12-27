@@ -35,6 +35,8 @@ const ALLOWED: { method: string; matches: (path: string[]) => boolean }[] = [
       p[2] !== "" &&
       (p[3] === "pricing" || p[3] === "availability" || p[3] === "quote"),
   },
+  // POST /public/contact — the Contact page's message (rate limited per visitor by the server).
+  { method: "POST", matches: (p) => p.length === 2 && p[0] === "public" && p[1] === "contact" },
   // POST /bookings — the public guest-inquiry flow (BookingCreateInput), not /bookings/staff.
   { method: "POST", matches: (p) => p.length === 1 && p[0] === "bookings" },
   // GET /public/menu, GET /public/orders/{id}, POST /public/orders/{id}/items — dine-in QR

@@ -15,11 +15,11 @@ export function notesForCreate(text: string): string | undefined {
   return trimmed ? trimmed : undefined;
 }
 
-// PATCH /bookings/{id} needs the status; sending the booking's own current one changes nothing about it. Empty text
-// clears the notes (null) - "not sent" would leave them as they were.
-export function notesPatchBody(status: string, text: string): { status: string; notes: string | null } {
+// Only the notes: the status this page was opened with may be out of date by now (see lib/bookingChanges.ts). Empty
+// text clears them (null) - "not sent" would leave them as they were.
+export function notesPatchBody(text: string): { notes: string | null } {
   const trimmed = text.trim();
-  return { status, notes: trimmed ? trimmed : null };
+  return { notes: trimmed ? trimmed : null };
 }
 
 // "3 / 1000" counter text; the character count is of what would be saved.

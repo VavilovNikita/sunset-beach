@@ -581,6 +581,8 @@ export type NightAudit = {
   // Stays that are over (checked out, past their check-out and not in the house, or cancelled) and
   // still owe money, whatever their status. Each row carries balanceDue.
   unpaidBalances: NightAuditBooking[];
+  // Orders still open although their guest is not in the house: on no folio, to be collected or cancelled.
+  unpaidOrders?: OpenBookingOrder[];
   snapshot: OccupancyReportRow;
   closure: NightAuditClosure | null;
 };
@@ -917,7 +919,12 @@ export type CheckOutPreview = {
   // Balance due if the stay is shortened without charging the released nights; charging them
   // keeps the room total, so that choice's balance is outstandingBalance.
   shortenedOutstandingBalance: string;
+  // Orders of this booking nobody has closed: in no balance above, and not chargeable to the room after check-out.
+  openOrders?: OpenBookingOrder[];
 };
+
+// An OPEN or SENT order that belongs to a booking (room service, a spa bill) and has not been paid.
+export type OpenBookingOrder = { id: string; number: number; total: string; bookingId: string; guestName: string };
 
 // One row of GET /bookings/today. Whether a room still needs assigning (booking.roomUnitId) or
 // cleaning (booking.roomUnit.housekeepingStatus) is already on the embedded Booking.
