@@ -1,6 +1,8 @@
 # CLAUDE.md — sunset-beach (frontend)
 
-Public hotel website plus two staff interfaces: an office admin (`/admin`, desktop) and a floor POS (`/pos`, phone). Next.js 14 App Router, TypeScript, Tailwind. Talks to the `sunset` backend.
+Public hotel website plus two staff interfaces: an office admin (`/admin`, desktop) and a floor POS (`/pos`, phone). Next.js 15 App Router, TypeScript, Tailwind. Talks to the `sunset` backend.
+
+**Next stays on a line that still gets security fixes** (15.5.x now, React 19). The 14 line stopped at 14.2.35 with open critical advisories; `npm audit --omit=dev` is the check. In a page, layout or route `params` and `searchParams` are promises: `await` them.
 
 Rules below were learned from real bugs. Where one looks arbitrary, the reason is stated.
 

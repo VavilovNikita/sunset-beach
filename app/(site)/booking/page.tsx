@@ -13,11 +13,12 @@ export const metadata = { title: "Check availability — The Sunset Beach Resort
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-export default async function BookingSearchPage({
-  searchParams,
-}: {
-  searchParams: { checkIn?: string; checkOut?: string };
-}) {
+export default async function BookingSearchPage(
+  props: {
+    searchParams: Promise<{ checkIn?: string; checkOut?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const fallback = defaultStay(new Date());
   const checkIn =
     searchParams.checkIn && ISO_DATE.test(searchParams.checkIn) ? searchParams.checkIn : fallback.checkIn;

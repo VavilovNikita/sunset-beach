@@ -8,7 +8,8 @@ import type { Payslip } from "@/lib/types";
 
 // One slip, printed again identically at any time: an issued or void slip is returned exactly as it was made.
 // ADMIN or the HR function, like every payslip route; anyone else is sent away here as well as by the server.
-export default async function PayslipPrintPage({ params }: { params: { id: string } }) {
+export default async function PayslipPrintPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   await requireRoleAtLeastOrFunction("ADMIN", "HR");
   let slip: Payslip;
   try {

@@ -9,7 +9,8 @@ import { formatTimestamp } from "@/lib/formatDate";
 import { shiftOpeningFacts } from "@/lib/shiftReconciliation";
 import { formatBaht } from "@/lib/money";
 
-export default async function ShiftReportPage({ params }: { params: { id: string } }) {
+export default async function ShiftReportPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   // GET /shifts/{id} is CASHIER+ on the backend.
   const user = await requireRoleAtLeast("CASHIER");
 

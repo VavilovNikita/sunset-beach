@@ -12,13 +12,14 @@ export const metadata = { title: "Confirm your stay — The Sunset Beach Resort 
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-export default async function BookRoomPage({
-  params,
-  searchParams,
-}: {
-  params: { roomId: string };
-  searchParams: { checkIn?: string; checkOut?: string };
-}) {
+export default async function BookRoomPage(
+  props: {
+    params: Promise<{ roomId: string }>;
+    searchParams: Promise<{ checkIn?: string; checkOut?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const { checkIn, checkOut } = searchParams;
   if (!checkIn || !checkOut || !ISO_DATE.test(checkIn) || !ISO_DATE.test(checkOut) || checkIn >= checkOut) {
     notFound();

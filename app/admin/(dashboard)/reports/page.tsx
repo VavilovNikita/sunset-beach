@@ -49,22 +49,23 @@ import type {
 // guest LTV has ?limit=. All of them stay in the address across tabs, and each tab's form sends
 // the others as hidden inputs, so changing one never resets another. Every figure is the server's;
 // nothing is summed here.
-export default async function ReportsPage({
-  searchParams,
-}: {
-  searchParams: {
-    tab?: string;
-    section?: string;
-    date?: string;
-    from?: string;
-    to?: string;
-    limit?: string;
-    fromMonth?: string;
-    toMonth?: string;
-    stayMonth?: string;
-    status?: string | string[];
-  };
-}) {
+export default async function ReportsPage(
+  props: {
+    searchParams: Promise<{
+      tab?: string;
+      section?: string;
+      date?: string;
+      from?: string;
+      to?: string;
+      limit?: string;
+      fromMonth?: string;
+      toMonth?: string;
+      stayMonth?: string;
+      status?: string | string[];
+    }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   await requireRoleAtLeast("MANAGER");
 
   const tab = parseReportTab(searchParams.tab);
