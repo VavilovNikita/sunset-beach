@@ -255,7 +255,7 @@ describe("previousMonthRange", () => {
   });
 });
 
-import { coverageWarningFor, datesOfMonth, describeShiftHours, isWeekendDate, weekdayAbbrFor } from "./rosterGrid";
+import { coverageWarningFor, datesOfMonth, describeShiftHours, endsNextDay, isWeekendDate, weekdayAbbrFor } from "./rosterGrid";
 
 describe("grid maths", () => {
   it("lists every date of a month, leap February included", () => {
@@ -273,9 +273,19 @@ describe("grid maths", () => {
     expect(isWeekendDate("2026-12-21")).toBe(false);
   });
   it("describes a shift's hours", () => {
-    expect(describeShiftHours({ startTime1: null } as never)).toBe("Open schedule");
+    expect(describeShiftHours({ startTime1: null, countsAsWorked: true, kind: "OPEN_SCHEDULE" } as never)).toBe("Open schedule");
+    expect(describeShiftHours({ startTime1: null, countsAsWorked: false, kind: "ABSENCE" } as never)).toBe("Absence");
+    expect(describeShiftHours({ startTime1: null, countsAsWorked: false, kind: null } as never)).toBe("Absence");
     expect(describeShiftHours({ startTime1: "09:00", endTime1: "18:00", startTime2: null } as never)).toBe("09:00–18:00");
     expect(describeShiftHours({ startTime1: "07:00", endTime1: "11:00", startTime2: "15:00", endTime2: "19:00" } as never)).toBe("07:00–11:00, 15:00–19:00");
+  });
+  it("says when a shift ends the next day", () => {
+    expect(describeShiftHours({ startTime1: "22:00", endTime1: "06:00", startTime2: null } as never)).toBe("22:00–06:00 (next day)");
+    expect(describeShiftHours({ startTime1: "11:00", endTime1: "15:00", startTime2: "18:00", endTime2: "00:30" } as never)).toBe("11:00–15:00, 18:00–00:30 (next day)");
+    expect(endsNextDay("22:00", "00:00")).toBe(true);
+    expect(endsNextDay("09:00", "18:00")).toBe(false);
+    expect(endsNextDay("09:00", "09:00")).toBe(false);
+    expect(endsNextDay("22:00", "")).toBe(false);
   });
   it("finds the coverage warning for an area and day", () => {
     const w = [{ staffArea: "KITCHEN", date: "2026-10-05" }, { staffArea: "RESTAURANT", date: "2026-10-05" }] as never;

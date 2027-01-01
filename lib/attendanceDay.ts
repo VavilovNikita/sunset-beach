@@ -10,14 +10,42 @@ export function punchTimes(punches: AttendancePunch[]): string[] {
   return punches.map((p) => formatTimestampTime(p.punchAt));
 }
 
+// Which of the day's times are on the next day: from the first one that is earlier on the clock than the one
+// before it (22:00, 06:00). Same reading as the server's. Empty rows say nothing.
+export function nextDayFlags(times: string[]): boolean[] {
+  let rolled = false;
+  let previous = "";
+  return times.map((t) => {
+    if (t && previous && t < previous) rolled = true;
+    if (t) previous = t;
+    return rolled && Boolean(t);
+  });
+}
+
+// "22:00", "06:00 (next day)" - the day's times as shown.
+export function describeTimes(times: string[]): string[] {
+  const next = nextDayFlags(times);
+  return times.map((t, i) => (next[i] ? `${t} (next day)` : t));
+}
+
+const ORDER_PROBLEM =
+  "Times must be in increasing order, with no repeats. A clock-out after midnight goes last and is before 12:00 the next day.";
+
 // null when the list can be sent; otherwise what is wrong with it. Same rules as the server's
-// (it re-checks): every time filled in, strictly increasing.
+// (it re-checks): every time filled in, increasing, and at most one step over midnight - to a time before
+// noon and before the day's first one.
 export function validateTimes(times: string[]): string | null {
   for (const t of times) {
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) return "Fill in every time (or remove the empty row).";
   }
+  let rolled = false;
   for (let i = 1; i < times.length; i++) {
-    if (times[i] <= times[i - 1]) return "Times must be in increasing order, with no repeats.";
+    if (times[i] === times[i - 1]) return ORDER_PROBLEM;
+    if (times[i] < times[i - 1]) {
+      if (rolled) return ORDER_PROBLEM;
+      rolled = true;
+    }
+    if (rolled && (times[i] >= "12:00" || times[i] >= times[0])) return ORDER_PROBLEM;
   }
   return null;
 }

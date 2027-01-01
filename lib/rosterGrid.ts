@@ -276,14 +276,18 @@ export function isWeekendDate(dateKey: string) {
   return day === 0 || day === 6;
 }
 
-// Same hours a code carries everywhere else in this app (the create-modal's own list, the entry
-// detail panel) - repeated here rather than factored out, matching how those two already repeat
-// it rather than sharing a helper.
-export function describeShiftHours(shiftCode: ShiftCode) {
-  if (!shiftCode.startTime1) return "Open schedule";
+// An end before its start is on the next day (22:00–06:00). Equal times are refused by the server, half-typed ones say nothing.
+export function endsNextDay(start: string | null | undefined, end: string | null | undefined): boolean {
+  return Boolean(start && end && end < start);
+}
+
+// The hours of a code in words, on every screen that shows them.
+export function describeShiftHours(shiftCode: Pick<ShiftCode, "startTime1" | "endTime1" | "startTime2" | "endTime2" | "kind" | "countsAsWorked">) {
+  if (!shiftCode.startTime1) return shiftCode.kind === "ABSENCE" || !shiftCode.countsAsWorked ? "Absence" : "Open schedule";
+  const interval = (start: string | null, end: string | null) => `${start}–${end}${endsNextDay(start, end) ? " (next day)" : ""}`;
   return shiftCode.startTime2
-    ? `${shiftCode.startTime1}–${shiftCode.endTime1}, ${shiftCode.startTime2}–${shiftCode.endTime2}`
-    : `${shiftCode.startTime1}–${shiftCode.endTime1}`;
+    ? `${interval(shiftCode.startTime1, shiftCode.endTime1)}, ${interval(shiftCode.startTime2, shiftCode.endTime2)}`
+    : interval(shiftCode.startTime1, shiftCode.endTime1);
 }
 
 export function coverageWarningFor(warnings: RosterCoverageWarning[], staffArea: StaffArea, date: string) {

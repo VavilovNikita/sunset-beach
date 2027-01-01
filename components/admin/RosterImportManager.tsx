@@ -11,7 +11,7 @@ import {
   commitRosterImport,
   listShiftCodes,
 } from "@/lib/rosterClient";
-import { STAFF_AREA_LABELS } from "@/lib/rosterGrid";
+import { describeShiftHours, STAFF_AREA_LABELS } from "@/lib/rosterGrid";
 import type {
   RosterImportPreview,
   RosterImportNameEntry,
@@ -22,7 +22,7 @@ import type {
 import { formatDate } from "@/lib/formatDate";
 import { hotelYearMonth } from "@/lib/hotelDate";
 import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
-import { keptReasonLabel, occurrencesLabel, replaceQuestion, replaceResultText, replaceSummary } from "@/lib/rosterImportReplace";
+import { keptReasonLabel, missingDaysText, occurrencesLabel, replaceQuestion, replaceResultText, replaceSummary } from "@/lib/rosterImportReplace";
 
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December",
@@ -246,7 +246,7 @@ function ColorMappingRow({
             {shiftCodes?.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.code} ({c.staffArea ? STAFF_AREA_LABELS[c.staffArea] : "shared"}) -{" "}
-                {c.startTime1 ? `${c.startTime1}-${c.endTime1}${c.startTime2 ? ` / ${c.startTime2}-${c.endTime2}` : ""}` : "no fixed hours"}
+                {describeShiftHours(c)}
               </option>
             ))}
           </select>
@@ -487,6 +487,9 @@ export default function RosterImportManager({ initialEmployees }: { initialEmplo
 
       {preview && (
         <div className="space-y-6">
+          {preview.missingDays.length > 0 && (
+            <p className="border border-amber-400/40 rounded-xl px-4 py-3 text-sm text-amber-400">{missingDaysText(preview.missingDays)}</p>
+          )}
           {preview.issues.length > 0 && (
             <div className="bg-ink2/40 border border-coral/40 rounded-xl p-4">
               <p className="eyebrow text-coral mb-2">Could not read ({preview.issues.length})</p>
@@ -598,6 +601,7 @@ export default function RosterImportManager({ initialEmployees }: { initialEmplo
           onDone={() => setConfirmingReplace(false)}
           onBack={() => setConfirmingReplace(false)}
         >
+          {preview.missingDays.length > 0 && <p className="text-sm text-amber-400 mb-2">{missingDaysText(preview.missingDays)}</p>}
           <p className="text-sm text-cream/60">
             Locked days and sick leave stay. Staff get no Telegram message. The scanner&rsquo;s punches don&rsquo;t change.
           </p>

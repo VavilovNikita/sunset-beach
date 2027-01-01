@@ -1,5 +1,6 @@
 "use client";
 
+import { useScrollToToday } from "@/lib/useScrollToToday";
 import { Fragment, useEffect, useState } from "react";
 import { getAttendanceSummary } from "@/lib/rosterClient";
 import type { AttendanceDaySummary, RosterEmployee } from "@/lib/types";
@@ -56,6 +57,7 @@ export default function AttendancePanel({
   const [loading, setLoading] = useState(false);
 
   const today = hotelDateKey(new Date());
+  const scrollRef = useScrollToToday(`${year}-${month}`);
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
 
   function reload() {
@@ -84,7 +86,7 @@ export default function AttendancePanel({
     <div>
       {loading && <p className="text-cream/50 text-sm mb-2">Loading…</p>}
 
-      <div className="overflow-auto max-h-[calc(100vh-16rem)] min-h-[16rem] print:max-h-none mb-2">
+      <div ref={scrollRef} className="overflow-auto max-h-[calc(100vh-16rem)] min-h-[16rem] print:max-h-none mb-2">
         <table className="text-xs border-collapse">
           <thead>
             <tr className="text-cream/40">
@@ -93,7 +95,7 @@ export default function AttendancePanel({
                 const key = `${year}-${String(month).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`;
                 const weekday = new Date(Date.UTC(year, month - 1, i + 1)).getUTCDay();
                 return (
-                  <th key={key} className={`sticky top-0 z-20 ${DAY_WIDTH} px-1.5 py-2 text-center font-normal tabular-nums bg-ink ${key === today ? "text-sea" : ""} ${weekday === 0 || weekday === 6 ? "shadow-[inset_0_0_0_999px_rgba(255,255,255,0.05)]" : ""}`}>
+                  <th key={key} data-today={key === today || undefined} className={`sticky top-0 z-20 ${DAY_WIDTH} px-1.5 py-2 text-center font-normal tabular-nums bg-ink ${key === today ? "text-sea" : ""} ${weekday === 0 || weekday === 6 ? "shadow-[inset_0_0_0_999px_rgba(255,255,255,0.05)]" : ""}`}>
                     {i + 1}
                     <div className="text-[10px]">{["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"][weekday]}</div>
                   </th>
@@ -123,7 +125,7 @@ export default function AttendancePanel({
                         <>
                           {Array.from({ length: daysInMonth }, (_, i) => {
                             const key = `${year}-${String(month).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`;
-                            const cell = attendanceCell(byDate.get(key), today);
+                            const cell = attendanceCell(byDate.get(key));
                             return (
                               // The width is on the cell itself too: days after today render no content.
                               <td key={key} className={`${DAY_WIDTH} p-0 text-center tabular-nums whitespace-nowrap ${TONE_CLASS[cell.tone]}`}>
@@ -161,7 +163,7 @@ export default function AttendancePanel({
         </table>
       </div>
       <p className="text-xs text-cream/40 mb-6">
-        {readOnly ? "Read only. " : "Click a day to correct it - the old punches stay in its history. "}Time in – out per day. <span className="text-coral">–?</span> clock-out missing, <span className="text-coral italic">missed</span> scheduled but no punches. Today and future days are never flagged.
+        {readOnly ? "Read only. " : "Click a day to correct it - the old punches stay in its history. "}Time in – out per day; a clock-out after midnight is on the day the shift began. <span className="text-coral">–?</span> clock-out missing, <span className="text-coral italic">missed</span> scheduled but no punches. Today and future days are never flagged.
       </p>
 
       {editing && !readOnly && (

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { getTodayShiftBoard } from "@/lib/rosterClient";
 import { usePolling } from "@/lib/usePolling";
 import { chipAppearanceFor, STAFF_AREA_LABELS } from "@/lib/rosterGrid";
+import { formatDate } from "@/lib/formatDate";
+import { hotelDateKey } from "@/lib/hotelDate";
 import type { TodayShiftState, TodayShiftStatus } from "@/lib/types";
 
 // Same 5s cadence SpaTableMapView already uses for a live floor board glanced at repeatedly
@@ -110,6 +112,7 @@ export default function TodayShiftBoard({ initialStatuses }: { initialStatuses: 
 
   usePolling(refetch, POLL_INTERVAL_MS);
 
+  const today = hotelDateKey(new Date());
   const sorted = [...statuses].sort((a, b) => a.employeeName.localeCompare(b.employeeName, "en", { sensitivity: "base" }));
 
   return (
@@ -129,12 +132,13 @@ export default function TodayShiftBoard({ initialStatuses }: { initialStatuses: 
             const appearance = chipAppearanceFor(status.shiftCode);
             return (
               <div
-                key={status.employeeUserId}
+                key={`${status.employeeUserId}|${status.date}`}
                 className="flex items-center gap-3 rounded-xl border border-cream/10 px-4 py-2.5 flex-wrap sm:flex-nowrap"
               >
                 <div className="flex-1 min-w-0">
                   <p className="text-sm text-cream truncate">{status.employeeName}</p>
                   {status.staffArea && <p className="text-xs text-cream/40">{STAFF_AREA_LABELS[status.staffArea]}</p>}
+                  {status.date < today && <p className="text-xs text-cream/60">Night shift of {formatDate(status.date)}</p>}
                   {status.unscheduled && (
                     <p className="text-xs text-amber-400">Clocked in without a roster entry — shown as OP</p>
                   )}
