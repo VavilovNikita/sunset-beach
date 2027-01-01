@@ -7,6 +7,8 @@ import SubpageBackLink from "@/components/admin/SubpageBackLink";
 import type { MenuItem } from "@/lib/posTypes";
 import { formatBaht } from "@/lib/money";
 
+export const metadata = { title: "Treatments" };
+
 // GET /menu has no department filter on the backend - fetch everything and keep only SPA-
 // department items here, same "filter server-side in the page" approach spa/page.tsx already
 // uses for treatments in the appointment-booking grid. The restaurant menu screen

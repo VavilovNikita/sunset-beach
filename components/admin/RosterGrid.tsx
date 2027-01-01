@@ -694,6 +694,7 @@ export default function RosterGrid({
                       <div className="flex flex-wrap items-center gap-2 text-xs">
                         <span className="text-cream/50">{bulkSelected.size} selected</span>
                         <select
+                          aria-label="Area for the selected employees"
                           value={bulkArea}
                           onChange={(e) => setBulkArea(e.target.value as StaffArea | "")}
                           className="bg-ink2 border-b border-cream/25 py-1 text-cream text-xs focus:outline-none focus:border-coral"
@@ -1089,7 +1090,7 @@ export default function RosterGrid({
 
       {moveConfirm && (
         <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(() => moveConfirm.status !== "loading" && setMoveConfirm(null))}>
-          <div role="dialog" aria-modal="true" aria-label="Confirm move" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-busy={moveConfirm.status === "loading"} aria-modal="true" aria-label="Confirm move" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
             <p className="eyebrow text-sea mb-1">Confirm move</p>
             <p className="text-cream mb-1">{moveConfirm.employeeName}</p>
             <p className="text-sm text-cream/60 mb-4">
@@ -1126,7 +1127,7 @@ export default function RosterGrid({
 
       {reassignConfirm && (
         <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(() => reassignConfirm.status !== "loading" && setReassignConfirm(null))}>
-          <div role="dialog" aria-modal="true" aria-label="Confirm reassign" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-busy={reassignConfirm.status === "loading"} aria-modal="true" aria-label="Confirm reassign" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
             <p className="eyebrow text-sea mb-1">Confirm reassign</p>
             <p className="text-sm text-cream/60 mb-4">This takes a shift off one person and gives it to another - check both before confirming.</p>
             <div className="space-y-2 mb-4 text-sm">
@@ -1169,7 +1170,7 @@ export default function RosterGrid({
 
       {swapConfirm && (
         <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(() => swapConfirm.status !== "loading" && setSwapConfirm(null))}>
-          <div role="dialog" aria-modal="true" aria-label="Confirm swap" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-busy={swapConfirm.status === "loading"} aria-modal="true" aria-label="Confirm swap" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
             <p className="eyebrow text-sea mb-1">Confirm swap</p>
             <p className="text-sm text-cream/60 mb-4">This exchanges two people's days - check both before confirming.</p>
             <div className="space-y-2 mb-4 text-sm">

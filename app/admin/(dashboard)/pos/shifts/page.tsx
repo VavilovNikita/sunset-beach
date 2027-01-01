@@ -4,6 +4,8 @@ import LongOpenShiftNotice from "@/components/LongOpenShiftNotice";
 import { loadStaleShifts } from "@/lib/staleShiftsServer";
 import { requireRoleAtLeast, hasRoleAtLeast } from "@/lib/rbac";
 
+export const metadata = { title: "Shifts" };
+
 export default async function AdminShiftsPage() {
   // Opening/viewing/closing a shift is CASHIER+ on the backend — a WAITER
   // has no legitimate use for this page (same treatment as Printers).

@@ -3,7 +3,11 @@ import ArtBlock from "@/components/ArtBlock";
 import Image from "next/image";
 import Link from "next/link";
 
-export const metadata = { title: "Weddings & Events — The Sunset Beach Resort & Spa" };
+export const metadata = {
+  title: "Weddings & Events — The Sunset Beach Resort & Spa",
+  description:
+    "Weddings and events on our private beach in Taling Ngam, Koh Samui, with the Gulf of Thailand and the sunset as the backdrop.",
+};
 
 export default function WeddingsPage() {
   return (

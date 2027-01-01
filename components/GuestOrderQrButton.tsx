@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
+import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
 
 // Rendered by the order ticket (components/OrderTicket.tsx), which both POS surfaces share. It
 // holds no fetch/auth logic at all: given an orderId and the order's own guestAccessToken, it
@@ -25,6 +26,8 @@ export default function GuestOrderQrButton({
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [orderUrl, setOrderUrl] = useState<string | null>(null);
+
+  useCloseOnBrowserBack(open, () => setOpen(false));
 
   useEffect(() => {
     if (!open) return;
@@ -59,7 +62,7 @@ export default function GuestOrderQrButton({
       {error && <p className="mt-2 text-xs text-coral">{error}</p>}
 
       {open && qrDataUrl && orderUrl && (
-        <div id="guest-qr-print-root" className="fixed inset-0 z-50 bg-cream text-ink flex flex-col items-center justify-center p-8 gap-6">
+        <div id="guest-qr-print-root" role="dialog" aria-modal="true" aria-label="Order QR code" className="fixed inset-0 z-50 bg-cream text-ink flex flex-col items-center justify-center p-8 gap-6">
           <p className="print:hidden text-xs uppercase tracking-[0.28em] text-ink/50">Preview — this is what will print</p>
           <p className="font-display italic text-2xl">Scan to order</p>
           {/* eslint-disable-next-line @next/next/no-img-element -- a data: URL, not a resolvable next/image src */}

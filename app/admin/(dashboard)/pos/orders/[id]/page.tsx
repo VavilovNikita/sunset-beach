@@ -10,6 +10,12 @@ import { SPA_SECTION } from "@/lib/adminNav";
 import LoadProblem from "@/components/LoadProblem";
 import OrderTicket from "@/components/OrderTicket";
 import type { Order, MenuItem, Table } from "@/lib/posTypes";
+import { recordTitle } from "@/lib/pageTitle";
+
+export async function generateMetadata(props: { params: Promise<{ id: string }> }) {
+  const { id } = await props.params;
+  return recordTitle<Order>(`/orders/${id}`, (o) => `Order ${orderNumberLabel(o)}`, "Order");
+}
 
 export default async function OrderTicketPage(
   props: { params: Promise<{ id: string }>; searchParams: Promise<{ category?: string; section?: string }> }

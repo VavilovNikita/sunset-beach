@@ -4,6 +4,8 @@ import { requireRoleAtLeast } from "@/lib/rbac";
 import PrinterManager from "@/components/admin/pos/PrinterManager";
 import type { Printer } from "@/lib/posTypes";
 
+export const metadata = { title: "Printers" };
+
 // Unlike TableManager/menu (viewable by any staff, mutations hidden behind
 // canManage), GET /printers itself is MANAGER+ on the backend — there's no
 // lower-privilege read to fall back to, so the whole page redirects rather

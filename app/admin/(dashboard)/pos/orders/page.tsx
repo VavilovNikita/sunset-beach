@@ -5,6 +5,8 @@ import OrderHistoryTable from "@/components/admin/pos/OrderHistoryTable";
 import type { Order, OrderDateBasis, Table } from "@/lib/posTypes";
 import { addDaysToDateKey, hotelDateKey } from "@/lib/hotelDate";
 
+export const metadata = { title: "Order history" };
+
 export default async function OrderHistoryPage(
   props: {
     searchParams: Promise<{ from?: string; to?: string; dateBasis?: string; status?: string; tableId?: string; shiftId?: string }>;

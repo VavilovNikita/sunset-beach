@@ -3,6 +3,8 @@ import { requireAdminUser } from "@/lib/rbac";
 import PayslipSettingsForm from "@/components/admin/PayslipSettingsForm";
 import type { PayslipSettings } from "@/lib/types";
 
+export const metadata = { title: "Payslip template" };
+
 // ADMIN only, reads included - like every /settings route (the HR director edits amounts, never the template).
 export default async function PayslipSettingsPage() {
   await requireAdminUser();

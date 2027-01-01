@@ -229,8 +229,9 @@ function GuestEditForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Name</label>
+        <label htmlFor="guest-card-name" className="eyebrow text-cream/60 block mb-1">Name</label>
         <input
+          id="guest-card-name"
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -239,8 +240,9 @@ function GuestEditForm({
         />
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Email</label>
+        <label htmlFor="guest-card-email" className="eyebrow text-cream/60 block mb-1">Email</label>
         <input
+          id="guest-card-email"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -248,8 +250,9 @@ function GuestEditForm({
         />
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Phone</label>
+        <label htmlFor="guest-card-phone" className="eyebrow text-cream/60 block mb-1">Phone</label>
         <input
+          id="guest-card-phone"
           type="text"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
@@ -257,9 +260,10 @@ function GuestEditForm({
         />
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Date of birth</label>
+        <label htmlFor="guest-card-date-of-birth" className="eyebrow text-cream/60 block mb-1">Date of birth</label>
         <div className="flex items-center gap-3">
           <input
+            id="guest-card-date-of-birth"
             type="date"
             value={dateOfBirth}
             onChange={(e) => setDateOfBirth(e.target.value)}
@@ -273,8 +277,9 @@ function GuestEditForm({
         </div>
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Tags</label>
+        <label htmlFor="guest-card-tags" className="eyebrow text-cream/60 block mb-1">Tags</label>
         <input
+          id="guest-card-tags"
           type="text"
           value={tags}
           onChange={(e) => setTags(e.target.value)}
@@ -287,8 +292,9 @@ function GuestEditForm({
         VIP
       </label>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Notes</label>
+        <label htmlFor="guest-card-notes" className="eyebrow text-cream/60 block mb-1">Notes</label>
         <textarea
+          id="guest-card-notes"
           rows={2}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}

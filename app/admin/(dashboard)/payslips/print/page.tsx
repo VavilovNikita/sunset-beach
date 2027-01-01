@@ -5,6 +5,8 @@ import PayslipPrintView from "@/components/admin/PayslipPrintView";
 import { isValidPeriod, periodLabel, printableOfMonth } from "@/lib/payslips";
 import type { Payslip, PayslipSummary } from "@/lib/types";
 
+export const metadata = { title: "Print payslips" };
+
 // "Print all": the month's issued slips and drafts (a draft prints with its DRAFT mark), never a void one, ordered by
 // employee as the list is. A missing or odd ?period= goes back to the list.
 export default async function PayslipsPrintMonthPage(props: { searchParams: Promise<{ period?: string }> }) {

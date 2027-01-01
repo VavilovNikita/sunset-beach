@@ -130,7 +130,7 @@ export default function PosTableBoard({
           type="button"
           onClick={() => setTab("tables")}
           className={`flex-1 text-sm py-3 rounded-xl font-medium transition-colors ${
-            tab === "tables" ? "bg-coral text-ink" : "bg-ink2 text-cream/60"
+            tab === "tables" ? "bg-coral text-cream" : "bg-ink2 text-cream/60"
           }`}
         >
           Tables
@@ -139,7 +139,7 @@ export default function PosTableBoard({
           type="button"
           onClick={() => setTab("tickets")}
           className={`flex-1 text-sm py-3 rounded-xl font-medium transition-colors ${
-            tab === "tickets" ? "bg-coral text-ink" : "bg-ink2 text-cream/60"
+            tab === "tickets" ? "bg-coral text-cream" : "bg-ink2 text-cream/60"
           }`}
         >
           No table {openTickets.length > 0 && `(${openTickets.length})`}

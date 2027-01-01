@@ -4,6 +4,8 @@ import { requireRoleAtLeast } from "@/lib/rbac";
 import AttendanceDeviceManager from "@/components/admin/AttendanceDeviceManager";
 import type { AttendanceDevice } from "@/lib/types";
 
+export const metadata = { title: "Fingerprint terminals" };
+
 // /attendance/devices/** is ADMIN only on the backend with no lower-privilege read, same shape as
 // AdminPrintersPage - the whole page redirects rather than rendering a degraded view.
 export default async function AdminAttendanceDevicesPage() {

@@ -42,7 +42,7 @@ export default function PosFailedPrintBanner({ initialSummary, limited }: { init
   return (
     <Link
       href="/pos/print-jobs"
-      className="flex items-center justify-center gap-2 bg-coral text-ink px-4 py-3 text-sm font-semibold active:bg-coraldeep transition-colors"
+      className="flex items-center justify-center gap-2 bg-coral text-cream px-4 py-3 text-sm font-semibold active:bg-coraldeep transition-colors"
     >
       <span className="w-2 h-2 rounded-full bg-ink shrink-0" />
       {notPrintedBannerText(summary, limited)}

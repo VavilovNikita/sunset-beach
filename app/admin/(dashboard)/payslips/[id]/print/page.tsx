@@ -6,6 +6,8 @@ import PayslipPrintView from "@/components/admin/PayslipPrintView";
 import { periodLabel } from "@/lib/payslips";
 import type { Payslip } from "@/lib/types";
 
+export const metadata = { title: "Print payslip" };
+
 // One slip, printed again identically at any time: an issued or void slip is returned exactly as it was made.
 // ADMIN or the HR function, like every payslip route; anyone else is sent away here as well as by the server.
 export default async function PayslipPrintPage(props: { params: Promise<{ id: string }> }) {

@@ -96,6 +96,10 @@ Any action that can fail shows its failure next to the control that triggered it
 
 **A spa treatment never starts in the past** (the server refuses it): the grid disables past cells, and the slot that is under way is still bookable (`isSpaStartInPast` with the slot grid). A therapist's read-only grid does not list cancelled appointments; whoever manages the grid still sees them. **The gym pages ask `GET /gym/status` (no Tuya call)** and show `GymSetupBanner` when Tuya has no keys; a reservation's equipment line says "Automation not set up" when Tuya is unconfigured or no device takes part in bookings (`automationNotSetUp`). A rejected gym move shows one message: the on-screen "slot taken" hint when the schedule already shows it, otherwise the server's answer - never both.
 
+**Cancelling or no-showing a spa appointment is asked about in the panel, with what happens to its bill** (`lib/spaAppointmentDisplay.ts#spaEndingBillNote`): unpaid treatments come off the order, a paid one stays charged and the panel stays open saying "Already paid on order #N — refund it there" (`SpaAppointment.paidOrderNumber`, the server's word). Complete and No-show are off until the start time (`spaNotStartedNote`, the server refuses too); "Back to booked" is shown to MANAGER+ only while `mayReturnToBooked`.
+
+**What a maintenance task may do with its room's block is `lib/maintenanceBlock.ts#taskBlockAction`:** nothing once it is done, "Extend the block" while one is running, "Block this room" when there is none or it has run out.
+
 ## Roles
 
 `hasRoleAtLeast` and the `requireRoleAtLeast` guards. Hierarchy: `ADMIN > MANAGER > CASHIER > WAITER > STAFF`.
@@ -134,6 +138,10 @@ Established across all screens; do not repurpose. Named by their Tailwind class,
 
 The palette is full. Distinguish new states by shape, hatching or an icon rather than a new colour. Known remaining ambiguity: `sea` also colours the `NEW` booking status, which is not "free" — left as is deliberately.
 
+**Text reaches 4.5:1, and that is arranged in one place.** In `tailwind.config.ts` coral, sea and green have a lighter step as text (`textColor`) and a darker one as a fill (`backgroundColor`) - one shade can't be readable on the dark panels and carry cream text at once; `app/globals.css` gives the faint creams (`text-cream/20` ... `/70`) the least opacity that passes. Same hues, same meanings, same class names - change the token, not the class on one screen. Text on a coral fill is `text-cream`, never `text-ink`.
+
+**A field has a name:** a `<label>` carries `htmlFor` of its field's `id` (or wraps it); a control without visible text has an `aria-label`. Not all older forms do yet.
+
 **Scoped exception: shift-code chips.** `ShiftCode.displayColor` (`RosterGrid.tsx`, `ShiftCodeManager.tsx`) is an admin-chosen, per-code colour — the one deliberate departure from "no new colour" in this app. The roster grid's chips are a closed, small legend (a couple dozen codes at most) that accountants and staff already read off a paper schedule by real colour, not by a narrow lightness ramp — the fixed palette above has no room to give each code its own distinguishable hue, and forcing one through it would defeat the reason this exception exists. This does not reopen the rule anywhere else: every other screen in this app still picks from the fixed palette above, unchanged.
 
 `chipAppearanceFor` (`lib/rosterGrid.ts`, shared by `RosterGrid.tsx` and `TodayShiftBoard.tsx`) now does the opposite of what this section used to say: where an admin has set a `displayColor`, every `kind` renders as a plain solid fill in that colour, full stop — no border, hatch, or glyph, regardless of what `kind` is. The old per-`kind` shape cues (neutral time-based shading for MORNING/EVENING, two-tone diagonal hatch for SPLIT, transparent+border for OPEN_SCHEDULE, transparent+dashed-border+"–"-glyph for ABSENCE) only apply when no `displayColor` is set at all. This was a deliberate simplification — the fill/hatch/outline/hollow system was found unreadable in practice — not a partial state to "finish"; don't reintroduce shape distinctions under a set colour without raising it as its own design question first.
@@ -157,6 +165,8 @@ Components are not covered by tests. Restructuring them is verified in the brows
 ## Before JavaScript has loaded
 
 The admin, POS, login and guest-account layouts render `HydrationGate`: until React has taken over, buttons are dimmed and inert and a submit or button click is swallowed by a tiny inline script. Without it a click on server-rendered HTML went nowhere, and a form submitted natively (a GET with the typed fields - a password included - in the address). Links are untouched. The public site doesn't use it. Every modal, dialog and side panel uses `lib/useCloseOnBrowserBack.ts` (Back closes it and keeps the page; `ConfirmDialog` and `PosAttributedConfirm` carry it, so everything built on them does too) - a new overlay calls it, and its comment says what to check before one that contains a link. A modal's backdrop closes it through `lib/backdrop.ts#closeOnBackdrop`, never a bare `onClick={onClose}`: a text selection begun in a field and let go outside is a click on the backdrop too, and it used to close the New booking form with everything typed in it. The box itself is `role="dialog"` with a name.
+
+**Escape, the focus and Tab belong to the same hook** (`useCloseOnBrowserBack` -> `lib/useDialogKeys.ts` -> `lib/dialogKeys.ts`), so an overlay that uses it has nothing to add: the focus goes to the `role="dialog"` box (or stays in its `autoFocus` field), Tab stays inside, Escape is its own Cancel for the topmost overlay only, and the focus returns to what opened it. A box (or a form in it) marks itself `aria-busy` while its request runs and Escape then does nothing. When something has been typed, Escape asks first (`DiscardTypedText`, rendered by `HydrationGate`); a panel that stays open after a save calls `forgetTyped()`. Escape during a drag on a grid is the grid's own and is not an overlay's. Don't add a keydown listener to a dialog.
 
 ## Two POS surfaces
 
@@ -373,6 +383,12 @@ Spa tables are ordinary POS `Table` rows (`zone: "SPA"`), and a spa appointment 
 ## Public site
 
 Guest-facing pages and the booking flow are not to be touched unless the task is about them. They are the only part real guests see, and they are the least covered by tests.
+
+**What search engines and chats read is in `lib/siteMeta.ts`** (icon, share picture, the sitemap's pages, what robots may not open), with `SITE_URL` as the base; the site's layout gives every page its own address as canonical. A new guest page gets a title, a description and a line in `SITEMAP_PATHS`. Every admin and POS page exports its own `title` (the layout's template adds "- Admin" / "- POS"); a page about one record uses `lib/pageTitle.ts#recordTitle`.
+
+**The fonts are our own files** (`lib/fonts.ts`, `lib/fonts/`, SIL OFL): `next/font/google` downloaded them on every production build and the build failed when Google answered oddly. Don't go back to it.
+
+**The booking number is `lib/bookingNumber.ts` everywhere** - the last eight characters of the id, what the guest was told and the bookings search finds. On the booking form say only what the system itself guarantees (nothing is charged, the team confirms by email) - no taxes, breakfast or payment methods.
 
 ## Working style
 

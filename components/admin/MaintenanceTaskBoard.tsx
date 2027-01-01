@@ -1,7 +1,8 @@
 "use client";
 
 import { taskOpenLabel } from "@/lib/maintenanceAge";
-import { taskBlockState } from "@/lib/maintenanceBlock";
+import { taskBlockAction, taskBlockState } from "@/lib/maintenanceBlock";
+import { addDaysUTC, dateOnlyUTC, toDateKey } from "@/lib/bookings";
 import { hotelDateKey } from "@/lib/hotelDate";
 import FilePickerButton from "@/components/FilePickerButton";
 
@@ -11,6 +12,7 @@ import { useRouter } from "next/navigation";
 import {
   addMaintenanceTaskBlock,
   createMaintenanceTask,
+  extendMaintenanceTaskBlock,
   updateMaintenanceTaskStatus,
 } from "@/lib/maintenanceTaskClient";
 import type { BlockResponsibleFunction, MaintenanceTask, MaintenanceTaskBlockResult, MaintenanceTaskStatus, RoomUnit } from "@/lib/types";
@@ -158,8 +160,9 @@ function FileTaskForm({ roomUnits, onFiled, onCancel }: { roomUnits: RoomUnit[];
     <form onSubmit={handleSubmit} className="space-y-4 bg-ink2/40 border border-cream/10 rounded-xl p-5">
       <h2 className="font-display italic text-xl">Report a problem</h2>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Room</label>
+        <label htmlFor="maintenance-task-board-room" className="eyebrow text-cream/60 block mb-1">Room</label>
         <select
+          id="maintenance-task-board-room"
           value={roomUnitId}
           onChange={(e) => setRoomUnitId(e.target.value)}
           required
@@ -177,8 +180,9 @@ function FileTaskForm({ roomUnits, onFiled, onCancel }: { roomUnits: RoomUnit[];
       </div>
 
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">What&rsquo;s wrong</label>
+        <label htmlFor="maintenance-task-board-whats-wrong" className="eyebrow text-cream/60 block mb-1">What&rsquo;s wrong</label>
         <textarea
+          id="maintenance-task-board-whats-wrong"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           required
@@ -194,12 +198,12 @@ function FileTaskForm({ roomUnits, onFiled, onCancel }: { roomUnits: RoomUnit[];
           inputRef={fileInputRef}
           accept="image/jpeg,image/png,image/webp"
           multiple
-          capture="environment"
           label="Add photos"
           tone="quiet"
           selectedText={photos.length > 0 ? `${photos.length} ${photos.length === 1 ? "photo" : "photos"} added` : "No photos chosen"}
           onChange={(e) => {
-            // One at a time from a phone's camera: each pick adds to the ones before it.
+            // A phone's camera gives one at a time: each pick adds to the ones before it. No `capture` on the field - with it
+            // the phone opened the camera at once and a photo already taken could not be chosen.
             const picked = Array.from(e.target.files ?? []);
             setPhotos((before) => [...before, ...picked]);
             e.target.value = "";
@@ -258,7 +262,9 @@ function TaskCard({
   const [blockForm, setBlockForm] = useState(false);
 
   const [confirmingDone, setConfirmingDone] = useState(false);
-  const block = taskBlockState(task, hotelDateKey(new Date()));
+  const today = hotelDateKey(new Date());
+  const block = taskBlockState(task, today);
+  const blockAction = canBlock ? taskBlockAction(task, today) : null;
 
   async function handleStatusChange(status: MaintenanceTaskStatus) {
     if (status === "DONE") {
@@ -353,7 +359,7 @@ function TaskCard({
             </div>
           )}
 
-          {(nextActions.length > 0 || (canBlock && !task.blockId)) && (
+          {(nextActions.length > 0 || blockAction) && (
             <div className="flex flex-wrap gap-2">
               {nextActions.map((a) => (
                 <button
@@ -366,19 +372,30 @@ function TaskCard({
                   {busy ? "…" : a.label}
                 </button>
               ))}
-              {canBlock && !task.blockId && (
+              {blockAction && (
                 <button
                   type="button"
                   onClick={() => setBlockForm((v) => !v)}
                   className="rounded-xl border border-coral/40 text-coral hover:bg-coral/10 transition-colors px-4 py-3 text-sm font-medium"
                 >
-                  {blockForm ? "Cancel" : "Block this room"}
+                  {blockForm ? "Cancel" : blockAction === "extend" ? "Extend the block" : "Block this room"}
                 </button>
               )}
             </div>
           )}
 
-          {blockForm && (
+          {blockForm && blockAction === "extend" && task.blockToDate && (
+            <ExtendBlockForm
+              taskId={task.id}
+              blockToDate={task.blockToDate}
+              onDone={(result) => {
+                setBlockForm(false);
+                setBlockResult(result);
+                onChanged();
+              }}
+            />
+          )}
+          {blockForm && blockAction === "block" && (
             <BlockRoomForm
               taskId={task.id}
               onDone={(result) => {
@@ -431,8 +448,9 @@ function BlockRoomForm({
     <form onSubmit={handleSubmit} className="space-y-3 bg-ink2/60 border border-cream/10 rounded-lg p-4">
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">From</label>
+          <label htmlFor="maintenance-task-board-from" className="eyebrow text-cream/60 block mb-1">From</label>
           <input
+            id="maintenance-task-board-from"
             type="date"
             value={fromDate}
             onChange={(e) => setFromDate(e.target.value)}
@@ -440,8 +458,9 @@ function BlockRoomForm({
           />
         </div>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Best-guess end date</label>
+          <label htmlFor="maintenance-task-board-best-guess-end-date" className="eyebrow text-cream/60 block mb-1">Best-guess end date</label>
           <input
+            id="maintenance-task-board-best-guess-end-date"
             type="date"
             value={toDate}
             onChange={(e) => setToDate(e.target.value)}
@@ -450,8 +469,9 @@ function BlockRoomForm({
         </div>
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Reason</label>
+        <label htmlFor="maintenance-task-board-reason" className="eyebrow text-cream/60 block mb-1">Reason</label>
         <input
+          id="maintenance-task-board-reason"
           type="text"
           value={reason}
           onChange={(e) => setReason(e.target.value)}
@@ -467,6 +487,59 @@ function BlockRoomForm({
       >
         {saving ? "Blocking…" : "Block room"}
       </button>
+    </form>
+  );
+}
+
+function ExtendBlockForm({
+  taskId,
+  blockToDate,
+  onDone,
+}: {
+  taskId: string;
+  blockToDate: string;
+  onDone: (result: MaintenanceTaskBlockResult) => void;
+}) {
+  const earliest = toDateKey(addDaysUTC(dateOnlyUTC(blockToDate), 1));
+  const [toDate, setToDate] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!toDate) return;
+    setSaving(true);
+    setError(null);
+    const result = await extendMaintenanceTaskBlock(taskId, toDate);
+    setSaving(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    onDone(result.data);
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-3 bg-ink2/60 border border-cream/10 rounded-lg p-4">
+      <div>
+        <label htmlFor={`extend-block-${taskId}`} className="eyebrow text-cream/60 block mb-1">Blocked until (that day included)</label>
+        <input
+          id={`extend-block-${taskId}`}
+          type="date"
+          min={earliest}
+          value={toDate}
+          onChange={(e) => setToDate(e.target.value)}
+          className="w-full bg-transparent border-b border-cream/25 py-2 text-sm focus:outline-none focus:border-coral"
+        />
+      </div>
+      <button
+        type="submit"
+        disabled={saving || !toDate}
+        className="w-full rounded-xl bg-coral hover:bg-coraldeep transition-colors py-3 text-sm font-medium disabled:opacity-60"
+      >
+        {saving ? "Extending…" : "Extend the block"}
+      </button>
+      {error && <p className="text-sm text-coral">{error}</p>}
     </form>
   );
 }

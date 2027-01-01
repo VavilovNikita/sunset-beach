@@ -35,8 +35,9 @@ export default function GuestChangePasswordForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4 max-w-md">
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Current password</label>
+        <label htmlFor="guest-change-password-form-current-password" className="eyebrow text-cream/60 block mb-1">Current password</label>
         <input
+          id="guest-change-password-form-current-password"
           type="password"
           required
           autoComplete="current-password"
@@ -46,8 +47,9 @@ export default function GuestChangePasswordForm() {
         />
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">New password</label>
+        <label htmlFor="guest-change-password-form-new-password" className="eyebrow text-cream/60 block mb-1">New password</label>
         <input
+          id="guest-change-password-form-new-password"
           type="password"
           required
           minLength={8}

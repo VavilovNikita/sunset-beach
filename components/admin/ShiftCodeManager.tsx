@@ -80,6 +80,7 @@ function KindConfirmRow({ code, onConfirmed }: { code: ShiftCode; onConfirmed: (
     <div className="flex flex-wrap items-center gap-2 mt-1">
       <span className="text-xs text-amber-400">Kind not set{code.suggestedKind ? " - suggested:" : ""}</span>
       <select
+        aria-label={`Kind of ${code.code}`}
         value={selected}
         onChange={(e) => setSelected(e.target.value as ShiftCodeKind)}
         className="bg-ink2 border-b border-cream/25 py-0.5 text-cream text-xs focus:outline-none focus:border-coral"
@@ -519,6 +520,7 @@ export default function ShiftCodeManager({ initialCodes, mayChangeCertificate }:
     <div className="max-w-4xl">
       <div className="flex items-center justify-between mb-4">
         <select
+          aria-label="Area"
           value={filterArea}
           onChange={(e) => setFilterArea(e.target.value as StaffArea | "")}
           className="bg-ink2 border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"

@@ -7,6 +7,8 @@ import DeleteButton from "@/components/admin/DeleteButton";
 import type { Room } from "@/lib/types";
 import { formatBaht } from "@/lib/money";
 
+export const metadata = { title: "Rooms" };
+
 export default async function AdminRoomsPage() {
   // GET /rooms is CASHIER+ on the backend; writing (create/edit/delete a
   // room type) is MANAGER+ — canManage below gates those, this gates the
@@ -36,7 +38,7 @@ export default async function AdminRoomsPage() {
         {rooms.map((room) => (
           <div
             key={room.id}
-            className="flex items-center gap-4 bg-ink2/40 border border-cream/10 rounded-xl p-4"
+            className="flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-3 bg-ink2/40 border border-cream/10 rounded-xl p-4"
           >
             <div className="relative w-24 h-16 rounded-lg overflow-hidden shrink-0 bg-ink3">
               {room.images[0] && (
@@ -50,8 +52,8 @@ export default async function AdminRoomsPage() {
                 />
               )}
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="font-display text-lg truncate">{room.name}</p>
+            <div className="basis-[calc(100%-7rem)] sm:basis-auto sm:flex-1 min-w-0">
+              <p className="font-display text-lg break-words">{room.name}</p>
               <p className="text-sm text-cream/60">
                 {room.capacity} guests · {room.activeUnitCount} active {room.activeUnitCount === 1 ? "room" : "rooms"}{" "}
                 · {formatBaht(room.basePrice)}/night base

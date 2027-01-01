@@ -5,6 +5,8 @@ import NotificationSettingsWorkspace from "@/components/admin/notificationSettin
 import TelegramSetupBanner from "@/components/admin/TelegramSetupBanner";
 import type { NotificationSettings, NotificationStaffMember, NotificationStatus, ShiftRequestDeciders, StaffBotSettings } from "@/lib/types";
 
+export const metadata = { title: "Notification settings" };
+
 // ADMIN only, reads included (everything under /settings/** is): these settings decide who is woken
 // by what, and when.
 export default async function NotificationSettingsPage() {

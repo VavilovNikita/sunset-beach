@@ -4,6 +4,7 @@ import BookingNotes from "@/components/admin/BookingNotes";
 import { overstayFolioLabel } from "@/lib/overstay";
 import { bookingStatusLabel } from "@/lib/bookingStatusLabel";
 
+import { forgetTyped } from "@/lib/dialogKeys";
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -390,18 +391,20 @@ function StatusAndNoteEditor({ booking, folio, onSaved }: { booking: Booking; fo
     }
     setConfirmingCancel(false);
     setConfirmingPaid(false);
+    forgetTyped();
     showNotice(cancellationReason ? "Booking cancelled." : payment ? "Payment recorded, booking marked paid." : "Saved.");
     onSaved();
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-3 bg-ink border border-cream/10 rounded-xl p-4">
+    <form onSubmit={handleSubmit} noValidate aria-busy={saving} className="space-y-3 bg-ink border border-cream/10 rounded-xl p-4">
       <div>
         <div className="flex items-center justify-between mb-1">
-          <label className="eyebrow text-cream/60">Status</label>
+          <label htmlFor="booking-card-panel-status" className="eyebrow text-cream/60">Status</label>
           <OwesBadge balanceDue={booking.balanceDue} owes={booking.owes} settlement={booking.settlement} status={booking.status} creditBalance={booking.creditBalance} />
         </div>
         <select
+          id="booking-card-panel-status"
           value={status}
           onChange={(e) => edit("status", setStatus, e.target.value as Booking["status"])}
           className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
@@ -424,8 +427,9 @@ function StatusAndNoteEditor({ booking, folio, onSaved }: { booking: Booking; fo
         </p>
       )}
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Channel</label>
+        <label htmlFor="booking-card-panel-channel" className="eyebrow text-cream/60 block mb-1">Channel</label>
         <select
+          id="booking-card-panel-channel"
           value={channel}
           onChange={(e) => edit("channel", setChannel, e.target.value as BookingChannel)}
           className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
@@ -457,8 +461,9 @@ function StatusAndNoteEditor({ booking, folio, onSaved }: { booking: Booking; fo
       />
       {fieldError("breakfastGuests", "breakfastRate")}
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Payment note</label>
+        <label htmlFor="booking-card-panel-payment-note" className="eyebrow text-cream/60 block mb-1">Payment note</label>
         <textarea
+          id="booking-card-panel-payment-note"
           rows={2}
           value={paymentNote}
           onChange={(e) => edit("paymentNote", setPaymentNote, e.target.value)}

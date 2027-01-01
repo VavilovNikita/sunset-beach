@@ -10,6 +10,8 @@ import LongOpenShiftNotice from "@/components/LongOpenShiftNotice";
 import { loadStaleShifts } from "@/lib/staleShiftsServer";
 import { formatBaht } from "@/lib/money";
 
+export const metadata = { title: "Dashboard" };
+
 // The hotel's month, read on every request: a module-level constant was frozen at the month the
 // server process started, and in UTC it was still last month until 07:00 on the 1st.
 function hotelMonthLabel(now: Date): string {

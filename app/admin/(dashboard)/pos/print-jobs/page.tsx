@@ -3,6 +3,8 @@ import { loadNotPrintedJobs } from "@/lib/printQueueServer";
 import { requireRoleAtLeast } from "@/lib/rbac";
 import PrintQueue from "@/components/admin/pos/PrintQueue";
 
+export const metadata = { title: "Print queue" };
+
 // Reads the print queue with the visitor's session on every request - never prerendered at build
 // (where there is no backend, and the load failure below printed an error into the build log).
 export const dynamic = "force-dynamic";

@@ -159,7 +159,7 @@ export default function PrintQueue({
             type="button"
             onClick={() => handleFilterChange(f)}
             className={`text-sm rounded-full px-4 py-2 transition-colors ${
-              filter === f ? "bg-coral text-ink" : "bg-ink2/40 border border-cream/10 text-cream/70 hover:text-cream"
+              filter === f ? "bg-coral text-cream" : "bg-ink2/40 border border-cream/10 text-cream/70 hover:text-cream"
             }`}
           >
             {PRINT_QUEUE_FILTER_LABELS[f]}

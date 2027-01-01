@@ -19,8 +19,8 @@ export default function AuditEntityFilter({
   return (
     <>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Entity type</label>
-        <select name="entityType" value={type} onChange={(e) => setType(e.target.value)} className={CONTROL}>
+        <label htmlFor="audit-entity-filter-entity-type" className="eyebrow text-cream/60 block mb-1">Entity type</label>
+        <select id="audit-entity-filter-entity-type" name="entityType" value={type} onChange={(e) => setType(e.target.value)} className={CONTROL}>
           <option value="">All</option>
           {types.map((t) => (
             <option key={t.value} value={t.value}>
@@ -30,8 +30,9 @@ export default function AuditEntityFilter({
         </select>
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Entity ID</label>
+        <label htmlFor="audit-entity-filter-entity-id" className="eyebrow text-cream/60 block mb-1">Entity ID</label>
         <input
+          id="audit-entity-filter-entity-id"
           type="text"
           name="entityId"
           defaultValue={type ? initialId : ""}

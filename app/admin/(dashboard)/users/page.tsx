@@ -4,6 +4,8 @@ import { requireAdminUser } from "@/lib/rbac";
 import UsersList from "@/components/admin/UsersList";
 import type { User } from "@/lib/types";
 
+export const metadata = { title: "Users" };
+
 export default async function AdminUsersPage() {
   const sessionUser = await requireAdminUser();
 

@@ -4,6 +4,8 @@ import LongOpenShiftNotice from "@/components/LongOpenShiftNotice";
 import { staffName } from "@/lib/staffName";
 import { loadStaleShifts } from "@/lib/staleShiftsServer";
 
+export const metadata = { title: "Shift" };
+
 export default async function PosShiftsPage() {
   const user = await requireRoleAtLeast("CASHIER");
   const stale = await loadStaleShifts(user);

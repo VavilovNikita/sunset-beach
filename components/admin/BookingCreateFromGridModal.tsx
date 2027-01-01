@@ -127,7 +127,7 @@ export default function BookingCreateFromGridModal({
   const [keptOpen, setKeptOpen] = useState(false);
   // Back closes this form instead of leaving the calendar; off once the booking exists, because the
   // "Open booking" link then navigates and must not be undone by giving the history entry back.
-  useCloseOnBrowserBack(!created, onClose);
+  useCloseOnBrowserBack(!created, onClose, true);
 
   const [quote, setQuote] = useState<BookingScheduleQuote | null>(null);
   const [quoting, setQuoting] = useState(false);
@@ -300,7 +300,7 @@ export default function BookingCreateFromGridModal({
   return (
     <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(closeFromOutside)}>
       <div
-        role="dialog"
+        role="dialog" aria-busy={saving}
         aria-modal="true"
         aria-label="New booking"
         className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto"

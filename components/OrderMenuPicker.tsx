@@ -180,7 +180,7 @@ export default function OrderMenuPicker({
                 type="button"
                 onClick={() => setCategory(c)}
                 className={`shrink-0 min-h-11 text-sm rounded-full px-4 py-2.5 font-medium transition-colors xl:text-left xl:rounded-xl ${
-                  category === c ? "bg-coral text-ink" : "bg-ink2 text-cream/60 hover:text-cream"
+                  category === c ? "bg-coral text-cream" : "bg-ink2 text-cream/60 hover:text-cream"
                 }`}
               >
                 {c}
@@ -191,7 +191,7 @@ export default function OrderMenuPicker({
                 type="button"
                 onClick={() => setCategory(SPA_TAB)}
                 className={`shrink-0 min-h-11 text-sm rounded-full px-4 py-2.5 font-medium transition-colors xl:text-left xl:rounded-xl ${
-                  category === SPA_TAB ? "bg-coral text-ink" : "bg-sea/15 text-sea"
+                  category === SPA_TAB ? "bg-coral text-cream" : "bg-sea/15 text-sea"
                 }`}
               >
                 Spa

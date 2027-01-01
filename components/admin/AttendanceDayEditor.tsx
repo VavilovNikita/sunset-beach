@@ -1,5 +1,6 @@
 "use client";
 
+import { forgetTyped } from "@/lib/dialogKeys";
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
 import { useEffect, useState } from "react";
 import { correctAttendanceDay, listAttendancePunches } from "@/lib/rosterClient";
@@ -73,6 +74,7 @@ export default function AttendanceDayEditor({
       return;
     }
     setReason("");
+    forgetTyped();
     onSaved();
     load();
   }
@@ -80,7 +82,7 @@ export default function AttendanceDayEditor({
   return (
     <div className="fixed inset-0 z-40 pointer-events-none">
       <div className="absolute inset-0 pointer-events-auto bg-black/30" onClick={onClose} />
-      <div role="dialog" aria-label={`Correct a day, ${employeeName}`} className="absolute top-0 right-0 bottom-0 w-full sm:w-[440px] bg-ink2 border-l border-cream/15 shadow-2xl pointer-events-auto overflow-y-auto p-5 space-y-5">
+      <div role="dialog" aria-busy={saving} aria-label={`Correct a day, ${employeeName}`} className="absolute top-0 right-0 bottom-0 w-full sm:w-[440px] bg-ink2 border-l border-cream/15 shadow-2xl pointer-events-auto overflow-y-auto p-5 space-y-5">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="eyebrow text-sea">Correct a day</p>

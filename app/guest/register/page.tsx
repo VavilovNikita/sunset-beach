@@ -58,8 +58,9 @@ export default function GuestRegisterPage() {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4 bg-ink2/60 border border-cream/10 rounded-xl p-6">
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">Name (optional)</label>
+              <label htmlFor="register-name" className="eyebrow text-cream/60 block mb-1">Name (optional)</label>
               <input
+                id="register-name"
                 type="text"
                 name="name"
                 autoComplete="name"
@@ -69,8 +70,9 @@ export default function GuestRegisterPage() {
               />
             </div>
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">Email</label>
+              <label htmlFor="register-email" className="eyebrow text-cream/60 block mb-1">Email</label>
               <input
+                id="register-email"
                 type="email"
                 name="email"
                 autoComplete="email"
@@ -82,8 +84,9 @@ export default function GuestRegisterPage() {
               />
             </div>
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">Password</label>
+              <label htmlFor="register-password" className="eyebrow text-cream/60 block mb-1">Password</label>
               <input
+                id="register-password"
                 type="password"
                 name="new-password"
                 autoComplete="new-password"

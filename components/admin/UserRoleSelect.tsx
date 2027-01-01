@@ -56,6 +56,7 @@ export default function UserRoleSelect({
   return (
     <span>
       <select
+        aria-label="Role"
         defaultValue={currentRole}
         onChange={handleChange}
         disabled={disabled || saving}

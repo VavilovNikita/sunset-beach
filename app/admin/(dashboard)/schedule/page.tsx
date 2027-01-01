@@ -6,6 +6,8 @@ import { describeShiftHours, endsNextDay } from "@/lib/rosterGrid";
 import type { RosterEntry } from "@/lib/types";
 import { hotelDateKey, hotelYearMonth } from "@/lib/hotelDate";
 
+export const metadata = { title: "My schedule" };
+
 const WEEKDAY_ABBR = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export default async function AdminSchedulePage(props: { searchParams: Promise<{ year?: string; month?: string }> }) {

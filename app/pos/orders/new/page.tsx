@@ -8,6 +8,8 @@ import LoadProblem from "@/components/LoadProblem";
 import OrderTicket from "@/components/OrderTicket";
 import type { MenuItem, Table } from "@/lib/posTypes";
 
+export const metadata = { title: "New order" };
+
 // A ticket that doesn't exist yet - see lib/posDraftOrder.ts and the admin twin at
 // app/admin/(dashboard)/pos/orders/new/page.tsx. Nothing is written until the first item is tapped.
 export default async function PosNewOrderPage(props: { searchParams: Promise<{ tableId?: string; guestName?: string }> }) {

@@ -21,14 +21,14 @@ export default function RosterImportTabs({ initialEmployees }: { initialEmployee
         <button
           type="button"
           onClick={() => setTab("legacy")}
-          className={`px-4 py-2 transition-colors ${tab === "legacy" ? "bg-coral text-ink" : "text-cream/60 hover:text-cream"}`}
+          className={`px-4 py-2 transition-colors ${tab === "legacy" ? "bg-coral text-cream" : "text-cream/60 hover:text-cream"}`}
         >
           Hand-built schedule
         </button>
         <button
           type="button"
           onClick={() => setTab("grid")}
-          className={`px-4 py-2 transition-colors ${tab === "grid" ? "bg-coral text-ink" : "text-cream/60 hover:text-cream"}`}
+          className={`px-4 py-2 transition-colors ${tab === "grid" ? "bg-coral text-cream" : "text-cream/60 hover:text-cream"}`}
         >
           Re-import a grid export
         </button>

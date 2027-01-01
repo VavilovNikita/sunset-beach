@@ -126,8 +126,9 @@ export function BookingScheduleEditor({
           used to cut them to "14.10.20"). */}
       <div className="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-3">
         <div className="min-w-0">
-          <label className="eyebrow text-cream/60 block mb-1">Check-in</label>
+          <label htmlFor="booking-schedule-editor-check-in" className="eyebrow text-cream/60 block mb-1">Check-in</label>
           <input
+            id="booking-schedule-editor-check-in"
             type="date"
             value={checkIn}
             min={earliestArrival(bookingCheckInKey, hotelDateKey(new Date()), mayBackdate)}
@@ -142,8 +143,9 @@ export function BookingScheduleEditor({
           />
         </div>
         <div className="min-w-0">
-          <label className="eyebrow text-cream/60 block mb-1">Check-out</label>
+          <label htmlFor="booking-schedule-editor-check-out" className="eyebrow text-cream/60 block mb-1">Check-out</label>
           <input
+            id="booking-schedule-editor-check-out"
             type="date"
             value={checkOut}
             min={multiSegment ? lastSegment.checkIn : undefined}
@@ -290,6 +292,7 @@ export function RoomUnitAssignmentEditor({
       {roomUnits === null && <p className="text-xs text-coral">Couldn&rsquo;t load the rooms — reload the page to change it.</p>}
       <div className="flex gap-2">
         <select
+          aria-label="Room unit"
           value={roomUnitId}
           onChange={(e) => setRoomUnitId(e.target.value)}
           disabled={roomUnits === null}

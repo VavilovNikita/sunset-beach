@@ -43,6 +43,8 @@ import type {
   TopProductionReport,
 } from "@/lib/types";
 
+export const metadata = { title: "Reports" };
+
 // Every report here is MANAGER+ (same floor as the revenue export), one report per tab, and a tab
 // loads only its own report - one failing shows its error on its own tab. Parameters: the manager
 // report has ?date=, occupancy / top production / market segment / sales mix share ?from=&to=,
@@ -103,8 +105,9 @@ export default async function ReportsPage(
         <form method="get" className="flex items-end gap-3 mb-8">
           <HiddenFields state={state} own={["date"]} />
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">Night of</label>
+            <label htmlFor="reports-night-of" className="eyebrow text-cream/60 block mb-1">Night of</label>
             <input
+              id="reports-night-of"
               type="date"
               name="date"
               defaultValue={report.ok ? report.data.date : date ?? undefined}
@@ -163,8 +166,8 @@ export default async function ReportsPage(
         <form method="get" className="flex flex-wrap items-end gap-3 mb-6">
           <HiddenFields state={state} own={["limit"]} />
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">Show top</label>
-            <select name="limit" defaultValue={limit} className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm">
+            <label htmlFor="reports-show-top" className="eyebrow text-cream/60 block mb-1">Show top</label>
+            <select id="reports-show-top" name="limit" defaultValue={limit} className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm">
               {GUEST_LTV_LIMIT_OPTIONS.map((n) => (
                 <option key={n} value={n}>
                   {n} guests
@@ -252,12 +255,12 @@ function RangeForm({ state, range }: { state: ReportsState; range: ReportRange }
     <form method="get" className="flex flex-wrap items-end gap-3 mb-8">
       <HiddenFields state={state} own={["from", "to"]} />
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">From</label>
-        <input type="date" name="from" defaultValue={range.from} className={inputClass} />
+        <label htmlFor="reports-from" className="eyebrow text-cream/60 block mb-1">From</label>
+        <input id="reports-from" type="date" name="from" defaultValue={range.from} className={inputClass} />
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">To</label>
-        <input type="date" name="to" defaultValue={range.to} className={inputClass} />
+        <label htmlFor="reports-to" className="eyebrow text-cream/60 block mb-1">To</label>
+        <input id="reports-to" type="date" name="to" defaultValue={range.to} className={inputClass} />
       </div>
       <button type="submit" className="rounded-full border border-cream/20 hover:border-coral px-4 py-2 text-sm">
         View

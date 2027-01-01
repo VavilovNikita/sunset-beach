@@ -6,6 +6,8 @@ import PayslipEditor from "@/components/admin/PayslipEditor";
 import { isPrefillSource } from "@/lib/payslipProfiles";
 import type { Payslip, PayslipSummary } from "@/lib/types";
 
+export const metadata = { title: "Payslip" };
+
 // One slip: the editor for a draft, a read-only view with Void / Correct for an issued one. ADMIN or the HR function.
 export default async function PayslipPage(
   props: { params: Promise<{ id: string }>; searchParams: Promise<{ prefilled?: string }> }

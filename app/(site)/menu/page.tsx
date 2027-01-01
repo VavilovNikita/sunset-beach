@@ -3,6 +3,7 @@ import Link from "next/link";
 import MenuThumb from "@/components/MenuThumb";
 import { formatBaht } from "@/lib/money";
 import { groupGuestMenu, guestPhotoCredit } from "@/lib/menuPhoto";
+import { SHARE_IMAGE } from "@/lib/siteMeta";
 import { loadPublicMenu } from "@/lib/publicMenu";
 
 export const metadata: Metadata = {
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
     title: "Menu - The Sunset Beach Resort & Spa",
     description: "The menu of L'Ananas Restaurant & Bar at The Sunset Beach Resort & Spa, Koh Samui.",
     type: "website",
+    images: [SHARE_IMAGE],
   },
 };
 

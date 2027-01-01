@@ -1,6 +1,10 @@
 import ArtBlock from "@/components/ArtBlock";
 
-export const metadata = { title: "Koh Samui — The Sunset Beach Resort & Spa" };
+export const metadata = {
+  title: "Koh Samui — The Sunset Beach Resort & Spa",
+  description:
+    "Taling Ngam on the quiet south-west coast of Koh Samui: nearby attractions and excursions, and help with transport from the resort.",
+};
 
 const attractions = [
   { file: "bigbuddha.jpg", label: "Big Buddha Temple" },

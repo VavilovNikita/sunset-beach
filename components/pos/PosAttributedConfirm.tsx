@@ -60,7 +60,7 @@ export default function PosAttributedConfirm({
     if (!busy) onCancel();
   });
   return (
-    <div className="bg-ink2 border border-coral/50 rounded-2xl p-4 space-y-3">
+    <div role="dialog" aria-busy={busy} aria-label={title} className="bg-ink2 border border-coral/50 rounded-2xl p-4 space-y-3">
       <p className="eyebrow text-cream/60">{title}</p>
       {detail && <p className="font-display italic text-2xl text-coral">{detail}</p>}
       {children}

@@ -9,7 +9,11 @@ import { getRoomQuote } from "@/lib/publicQuote";
 import { formatQuoteTotal } from "@/lib/quote";
 import type { Room } from "@/lib/types";
 
-export const metadata = { title: "Check availability — The Sunset Beach Resort & Spa" };
+export const metadata = {
+  title: "Check availability — The Sunset Beach Resort & Spa",
+  description:
+    "Choose your dates and see the rooms and villas of The Sunset Beach Resort & Spa, Koh Samui, with the price of the whole stay.",
+};
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 

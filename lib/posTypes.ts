@@ -569,6 +569,12 @@ export type SpaAppointment = {
   // every treatment shows as missing (a cancelled order bills nothing - see the backend
   // CLAUDE.md's Spa billing section).
   missingTreatmentNames: string[];
+  // The number of a linked order that is already paid. Absent when none is. Cancelling the appointment leaves such an
+  // order as it is - the money is given back there.
+  paidOrderNumber?: number | null;
+  // COMPLETED / NO_SHOW marked today, whose booking still stands: a manager may put it back to BOOKED. The server still
+  // refuses when the slot has been taken since.
+  mayReturnToBooked: boolean;
   createdByUserId: string;
   cancelledByUserId: string | null;
   cancelReason: string | null;
@@ -602,8 +608,8 @@ export type SpaAppointmentResult = {
   warning: string | null;
 };
 
-// Body of PATCH /spa-appointments/{id}/status. Only COMPLETED/CANCELLED/NO_SHOW are legal
-// targets. cancelReason is only meaningful (and only read) when status is CANCELLED.
+// Body of PATCH /spa-appointments/{id}/status. COMPLETED and NO_SHOW only once the appointment has started; BOOKED puts
+// a completed or no-show one back (MANAGER+, see SpaAppointment.mayReturnToBooked). cancelReason is only meaningful (and only read) when status is CANCELLED.
 export type SpaAppointmentStatusUpdateInput = {
   status: SpaAppointmentStatus;
   cancelReason?: string;

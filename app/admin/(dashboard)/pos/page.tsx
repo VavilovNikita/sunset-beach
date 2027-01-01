@@ -10,6 +10,8 @@ import { summarizeNotPrinted } from "@/lib/printQueue";
 import { requireRoleAtLeast, hasRoleAtLeast } from "@/lib/rbac";
 import type { Order, Table } from "@/lib/posTypes";
 
+export const metadata = { title: "Tables & tickets" };
+
 export default async function AdminPosPage() {
   const user = await requireRoleAtLeast("WAITER");
   const [tables, openOrders, sentOrders, notPrintedJobs] = await Promise.all([

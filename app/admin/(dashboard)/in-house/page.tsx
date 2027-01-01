@@ -1,3 +1,4 @@
+import { bookingNumber } from "@/lib/bookingNumber";
 import { formatDate } from "@/lib/formatDate";
 import Link from "next/link";
 import { backendJson } from "@/lib/backendServer";
@@ -6,6 +7,8 @@ import { parseNightAuditDateParam } from "@/lib/nightAudit";
 import { MARKET_SEGMENT_LABELS } from "@/lib/reports";
 import { overdueLabel } from "@/lib/overstay";
 import type { InHouseReport } from "@/lib/types";
+
+export const metadata = { title: "In house" };
 
 // Who is in which room tonight (the legacy Z180). GET /reports/in-house is CASHIER+ - the front
 // desk's routine daily list, same tier as the night audit, unlike the MANAGER+ reports page.
@@ -34,8 +37,9 @@ export default async function InHousePage(props: { searchParams: Promise<{ date?
 
       <form method="get" className="flex items-end gap-3 mb-8">
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Night of</label>
+          <label htmlFor="in-house-night-of" className="eyebrow text-cream/60 block mb-1">Night of</label>
           <input
+            id="in-house-night-of"
             type="date"
             name="date"
             defaultValue={report.date}
@@ -92,7 +96,7 @@ export default async function InHousePage(props: { searchParams: Promise<{ date?
                     {formatDate(row.departure)}
                     {overdueLabel(row.overdueDays) && <span className="block text-xs text-coral">{overdueLabel(row.overdueDays)}</span>}
                   </td>
-                  <td className={`${td} text-xs text-cream/50 font-mono`}>{row.bookingId.slice(0, 8)}</td>
+                  <td className={`${td} text-xs text-cream/50 font-mono`}>{bookingNumber(row.bookingId)}</td>
                 </tr>
               ))}
             </tbody>

@@ -9,7 +9,7 @@ import { billSpaAppointment } from "@/lib/spaOrderClient";
 import { adminRequest } from "@/lib/adminFetch";
 import { orderNumberLabel } from "@/lib/posOrders";
 import { sumTreatmentPrices } from "@/lib/spaTreatmentPricing";
-import { addMissingLabel, billTreatmentsLabel, canAddMissingToOrder, canRemoveTreatmentFrom, isSpaOverdue } from "@/lib/spaAppointmentDisplay";
+import { addMissingLabel, billTreatmentsLabel, canAddMissingToOrder, canRemoveTreatmentFrom, isSpaOverdue, spaEndingBillNote, spaNotStartedNote } from "@/lib/spaAppointmentDisplay";
 import { SPA_SECTION } from "@/lib/adminNav";
 import { SPA_MENU_TAB } from "@/lib/posMenu";
 import type { MenuItem, Order, SpaAppointment, SpaAppointmentStatus } from "@/lib/posTypes";
@@ -49,6 +49,7 @@ export default function SpaAppointmentPanel({
   appointment,
   treatments: availableTreatments,
   readOnly = false,
+  canManage = false,
   onClose,
   onUpdated,
 }: {
@@ -57,6 +58,8 @@ export default function SpaAppointmentPanel({
   // Details only - no add/remove treatment, billing, completing or cancelling (a THERAPIST below
   // CASHIER; the server refuses all of it as well). The linked order isn't fetched either.
   readOnly?: boolean;
+  // MANAGER+: may put a wrongly completed or no-show appointment back to booked the same day.
+  canManage?: boolean;
   onClose: () => void;
   onUpdated: () => void;
 }) {
@@ -64,7 +67,8 @@ export default function SpaAppointmentPanel({
   const router = useRouter();
   const [current, setCurrent] = useState(appointment);
   const [cancelReason, setCancelReason] = useState("");
-  const [showCancelForm, setShowCancelForm] = useState(false);
+  // Cancelling and a no-show are asked about first, in place: both also settle the bill (see spaEndingBillNote).
+  const [ending, setEnding] = useState<"CANCELLED" | "NO_SHOW" | null>(null);
   const [saving, setSaving] = useState(false);
   const [billing, setBilling] = useState(false);
   const [billedOrderId, setBilledOrderId] = useState<string | null>(null);
@@ -90,6 +94,14 @@ export default function SpaAppointmentPanel({
     setSaving(false);
     if (!result.ok) {
       setError(result.error);
+      return;
+    }
+    // A paid treatment outlives the appointment: the panel stays to say so. Back to booked stays too - it is worked on next.
+    if (status === "BOOKED" || (status !== "COMPLETED" && result.data.paidOrderNumber)) {
+      setCurrent(result.data);
+      setEnding(null);
+      setCancelReason("");
+      router.refresh();
       return;
     }
     onUpdated();
@@ -192,13 +204,16 @@ export default function SpaAppointmentPanel({
   const canAddTreatment = isBooked && !readOnly;
   // Not once the linked order is paid - see canRemoveTreatmentFrom (the server refuses it too).
   const canRemoveTreatment = !readOnly && (isBooked || isCompleted) && canRemoveTreatmentFrom(linkedOrder?.id === orderId ? linkedOrder.status : null);
+  const ended = current.status === "CANCELLED" || current.status === "NO_SHOW";
+  const billNote = spaEndingBillNote(current.paidOrderNumber, orderId, linkedOrder?.id === orderId ? linkedOrder : null);
+  const notStarted = isBooked ? spaNotStartedNote(current, new Date()) : null;
   const totalCurrentPrice = sumTreatmentPrices(current.treatments.map((t) => t.currentPrice));
 
   return (
     <div className="fixed inset-0 z-40 pointer-events-none">
       <div className="absolute inset-0 pointer-events-auto" onClick={onClose} />
       <div
-        role="dialog"
+        role="dialog" aria-busy={saving}
         aria-label="Spa appointment"
         className="absolute top-0 right-0 bottom-0 w-full sm:w-[400px] bg-ink2 border-l border-cream/15 shadow-2xl pointer-events-auto overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
@@ -276,6 +291,7 @@ export default function SpaAppointmentPanel({
             {canAddTreatment && availableTreatments.length > 0 && (
               <form onSubmit={handleAddTreatment} className="flex gap-2 pt-1">
                 <select
+                  aria-label="Treatment to add"
                   value={addTreatmentId}
                   onChange={(e) => setAddTreatmentId(e.target.value)}
                   className="flex-1 bg-ink border border-cream/20 rounded-lg px-2 py-1.5 text-sm"
@@ -297,6 +313,12 @@ export default function SpaAppointmentPanel({
             )}
             {addTreatmentError && <p className="text-sm text-coral">{addTreatmentError}</p>}
           </div>
+
+          {!readOnly && ended && billNote?.paid && (
+            <p role="alert" className="text-sm font-medium text-coral bg-coral/10 border border-coral/50 rounded-lg px-3 py-3">
+              {billNote.text}
+            </p>
+          )}
 
           {readOnly ? null : orderId && linkedOrderCancelled ? (
             <div className="space-y-2">
@@ -380,57 +402,86 @@ export default function SpaAppointmentPanel({
 
           {error && <p className="text-sm text-coral">{error}</p>}
 
-          {!readOnly && isBooked && !showCancelForm && (
-            <div className="flex flex-wrap gap-2 pt-2 border-t border-cream/10">
+          {!readOnly && canManage && current.mayReturnToBooked && (
+            <div className="space-y-2 pt-2 border-t border-cream/10">
+              <p className="text-sm text-cream/60">Marked by mistake? Until the end of today it can be put back, if its time is still free.</p>
               <button
                 type="button"
-                onClick={() => setStatus("COMPLETED")}
-                disabled={saving}
-                className="rounded-full bg-coral hover:bg-coraldeep transition-colors px-4 py-2 text-sm font-medium disabled:opacity-50"
-              >
-                {saving ? "…" : "Complete"}
-              </button>
-              <button
-                type="button"
-                onClick={() => setStatus("NO_SHOW")}
+                onClick={() => setStatus("BOOKED")}
                 disabled={saving}
                 className="rounded-full border border-cream/25 hover:border-cream/50 transition-colors px-4 py-2 text-sm font-medium disabled:opacity-50"
               >
-                No-show
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowCancelForm(true)}
-                disabled={saving}
-                className="rounded-full border border-coral/50 text-coral hover:bg-coral/10 transition-colors px-4 py-2 text-sm font-medium disabled:opacity-50"
-              >
-                Cancel
+                {saving ? "…" : "Back to booked"}
               </button>
             </div>
           )}
 
-          {!readOnly && isBooked && showCancelForm && (
+          {!readOnly && isBooked && !ending && (
             <div className="space-y-2 pt-2 border-t border-cream/10">
-              <label className="eyebrow text-cream/60 block">Cancel reason (optional)</label>
-              <textarea
-                rows={2}
-                value={cancelReason}
-                onChange={(e) => setCancelReason(e.target.value)}
-                className="w-full bg-ink border border-cream/20 rounded-lg px-3 py-2 text-sm resize-none"
-              />
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() => setStatus("CANCELLED", cancelReason || undefined)}
-                  disabled={saving}
-                  className="flex-1 rounded-full bg-coral hover:bg-coraldeep transition-colors py-2 text-sm font-medium disabled:opacity-50"
+                  onClick={() => setStatus("COMPLETED")}
+                  disabled={saving || notStarted !== null}
+                  className="rounded-full bg-coral hover:bg-coraldeep transition-colors px-4 py-2 text-sm font-medium disabled:opacity-50"
                 >
-                  {saving ? "…" : "Confirm cancel"}
+                  {saving ? "…" : "Complete"}
                 </button>
                 <button
                   type="button"
-                  onClick={() => setShowCancelForm(false)}
-                  className="flex-1 rounded-full border border-cream/25 hover:border-cream/50 transition-colors py-2 text-sm font-medium"
+                  onClick={() => setEnding("NO_SHOW")}
+                  disabled={saving || notStarted !== null}
+                  className="rounded-full border border-cream/25 hover:border-cream/50 transition-colors px-4 py-2 text-sm font-medium disabled:opacity-50"
+                >
+                  No-show
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEnding("CANCELLED")}
+                  disabled={saving}
+                  className="rounded-full border border-coral/50 text-coral hover:bg-coral/10 transition-colors px-4 py-2 text-sm font-medium disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+              </div>
+              {notStarted && <p className="text-xs text-cream/50">{notStarted}</p>}
+            </div>
+          )}
+
+          {!readOnly && isBooked && ending && (
+            <div className="space-y-3 pt-2 border-t border-cream/10">
+              <p className="text-sm">{ending === "CANCELLED" ? "Cancel this appointment?" : "Mark this appointment as a no-show?"}</p>
+              {billNote && (
+                <p className={`text-sm rounded-lg px-3 py-2 border ${billNote.paid ? "text-coral bg-coral/10 border-coral/50" : "text-amber-400 bg-amber-400/10 border-amber-400/30"}`}>
+                  {billNote.text}
+                </p>
+              )}
+              {ending === "CANCELLED" && (
+                <div>
+                  <label htmlFor="spa-cancel-reason" className="eyebrow text-cream/60 block mb-1">Cancel reason (optional)</label>
+                  <textarea
+                    id="spa-cancel-reason"
+                    rows={2}
+                    value={cancelReason}
+                    onChange={(e) => setCancelReason(e.target.value)}
+                    className="w-full bg-ink border border-cream/20 rounded-lg px-3 py-2 text-sm resize-none"
+                  />
+                </div>
+              )}
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setStatus(ending, ending === "CANCELLED" ? cancelReason || undefined : undefined)}
+                  disabled={saving}
+                  className="flex-1 rounded-full bg-coral hover:bg-coraldeep transition-colors py-2 text-sm font-medium disabled:opacity-50"
+                >
+                  {saving ? "…" : ending === "CANCELLED" ? "Confirm cancel" : "Confirm no-show"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEnding(null)}
+                  disabled={saving}
+                  className="flex-1 rounded-full border border-cream/25 hover:border-cream/50 transition-colors py-2 text-sm font-medium disabled:opacity-50"
                 >
                   Back
                 </button>

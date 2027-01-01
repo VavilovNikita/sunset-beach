@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { PUBLIC_PROXY_URL } from "@/lib/backend";
+import { bookingNumber } from "@/lib/bookingNumber";
 import {
   DEFAULT_ADULTS,
   bookingRequestBody,
@@ -83,8 +84,8 @@ export default function BookingGuestForm({
       <div className="bg-ink2/40 border border-cream/10 rounded-xl p-6 text-center">
         <p className="font-display italic text-xl text-coral mb-2">Request received</p>
         <p className="text-cream/70 text-sm">
-          Thank you — your booking request (#{bookingId?.slice(-8)}) has been sent to our team. We&rsquo;ll confirm
-          availability and follow up by email shortly.
+          Thank you — your booking request ({bookingId && bookingNumber(bookingId)}) has been sent to our team. We&rsquo;ll confirm
+          availability and follow up by email shortly. Nothing has been charged.
         </p>
       </div>
     );
@@ -163,6 +164,10 @@ export default function BookingGuestForm({
           </Link>
         </p>
       )}
+
+      <p className="text-sm text-cream/60">
+        This is a request: nothing is charged now. Our team checks it and confirms your booking by email.
+      </p>
 
       <button
         type="submit"

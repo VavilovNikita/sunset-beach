@@ -8,6 +8,8 @@ import PosTableBoard from "@/components/pos/PosTableBoard";
 import PosFailedPrintBanner from "@/components/pos/PosFailedPrintBanner";
 import type { Order, Table } from "@/lib/posTypes";
 
+export const metadata = { title: "Tables" };
+
 export default async function PosHomePage() {
   const [user, tables, openOrders, sentOrders, notPrintedJobs] = await Promise.all([
     getSessionUser(),
