@@ -39,6 +39,7 @@ import type {
   StaffArea,
   StaffAreaCoverageRule,
   StaffAreaCoverageRuleInput,
+  TerminalHealth,
   TodayShiftStatus,
   User,
 } from "@/lib/types";
@@ -189,6 +190,10 @@ export async function getAttendanceSummary(employeeUserId: string, year: number,
 // TodayShiftStatus's own comment for who appears here and what referenceTime means per state.
 export async function getTodayShiftBoard(): Promise<AdminResult<TodayShiftStatus[]>> {
   return adminRequest<TodayShiftStatus[]>("/attendance/today", undefined, "Could not load today's shift board.");
+}
+
+export async function getTerminalHealth(): Promise<AdminResult<TerminalHealth>> {
+  return adminRequest<TerminalHealth>("/attendance/terminal-health", undefined, "Could not check the fingerprint terminals.");
 }
 
 export async function listEmployeePayRates(employeeUserId: string): Promise<AdminResult<EmployeePayRate[]>> {

@@ -37,21 +37,13 @@ export function adminPhotoOrigin(item: PhotoFields): string {
 
 type GuestMenuSection = { id: string; category: string; items: MenuItem[] };
 
-// The public menu page: food before drinks (the kitchen's categories first, then the bar's), each group by name,
-// items by name; a category is placed by the earliest department among its items. Anchors are positional ("cat-0"):
-// a category is free text, so it cannot be trusted to make a valid id.
+// The public menu page, category by category in the order the server lists them. Anchors are positional ("cat-0"): a
+// category is free text, so it cannot be trusted to make a valid id.
 export function groupGuestMenu(items: MenuItem[]): GuestMenuSection[] {
-  const rank = (item: MenuItem) => (item.department === "KITCHEN" ? 0 : item.department === "BAR" ? 1 : 2);
   const byCategory = new Map<string, MenuItem[]>();
   for (const item of items) {
     if (item.department === "SPA" || !item.isAvailable) continue;
     byCategory.set(item.category, [...(byCategory.get(item.category) ?? []), item]);
   }
-  return Array.from(byCategory, ([category, list]) => ({
-    category,
-    rank: Math.min(...list.map(rank)),
-    items: [...list].sort((a, b) => a.name.localeCompare(b.name)),
-  }))
-    .sort((a, b) => a.rank - b.rank || a.category.localeCompare(b.category))
-    .map((s, i) => ({ id: `cat-${i}`, category: s.category, items: s.items }));
+  return Array.from(byCategory, ([category, list], i) => ({ id: `cat-${i}`, category, items: list }));
 }

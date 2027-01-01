@@ -1,5 +1,6 @@
 "use client";
 
+import { categoriesInOrder } from "@/lib/menuCategories";
 import { useState } from "react";
 import { addToCart, cartItemCount, CART_NOTE_MAX, removeFromCart, removeOneFromCart, setCartNote, type CartLine } from "@/lib/guestCart";
 import { canAddOne } from "@/lib/orderQuantity";
@@ -31,7 +32,7 @@ export default function GuestBasket({
   menuTitle?: string;
 }) {
   const [picked, setPicked] = useState<string | null>(null);
-  const categories = menu ? Array.from(new Set(menu.map((m) => m.category))).sort() : [];
+  const categories = categoriesInOrder(menu ?? []);
   const category = picked !== null && categories.includes(picked) ? picked : (categories[0] ?? null);
   const visible = (menu ?? []).filter((m) => m.category === category);
 

@@ -1,3 +1,4 @@
+import SubpageBackLink from "@/components/admin/SubpageBackLink";
 import { notFound } from "next/navigation";
 import { backendJson, backendJsonOrDefault } from "@/lib/backendServer";
 import { menuCategoryTabs } from "@/lib/menuCategories";
@@ -31,6 +32,7 @@ export default async function EditMenuItemPage(props: { params: Promise<{ id: st
 
   return (
     <div>
+      <SubpageBackLink href="/admin/pos/menu" label="Menu" />
       <p className="eyebrow text-sea mb-2">Restaurant</p>
       <h1 className="font-display italic text-3xl mb-8">{item.name}</h1>
       <MenuItemForm

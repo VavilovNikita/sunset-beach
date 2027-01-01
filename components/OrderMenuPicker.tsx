@@ -5,6 +5,7 @@ import Link from "next/link";
 import { addOrderItem, createOrderWithItem, fetchTableOrders } from "@/lib/pos/ordersClient";
 import { tableTakenQuestion, type DraftOrderTarget } from "@/lib/posDraftOrder";
 import { SPA_MENU_TAB } from "@/lib/posMenu";
+import { categoriesInOrder } from "@/lib/menuCategories";
 import type { MenuItem, Order } from "@/lib/posTypes";
 import { formatBaht } from "@/lib/money";
 
@@ -64,7 +65,7 @@ export default function OrderMenuPicker({
   const available = useMemo(() => (menu ?? []).filter((m) => m.isAvailable), [menu]);
   const spaItems = useMemo(() => available.filter((m) => m.department === "SPA"), [available]);
   const nonSpaItems = useMemo(() => available.filter((m) => m.department !== "SPA"), [available]);
-  const categories = useMemo(() => Array.from(new Set(nonSpaItems.map((m) => m.category))).sort(), [nonSpaItems]);
+  const categories = useMemo(() => categoriesInOrder(nonSpaItems), [nonSpaItems]);
   const [category, setCategoryState] = useState<string | null>(() => {
     if (initialCategory && (categories.includes(initialCategory) || (initialCategory === SPA_TAB && spaItems.length > 0))) return initialCategory;
     return categories[0] ?? (spaItems.length > 0 ? SPA_TAB : null);

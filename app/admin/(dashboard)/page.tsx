@@ -86,16 +86,6 @@ export default async function AdminDashboardPage() {
             value={`${stats.roomStats.occupancyPct}%`}
             sublabel={`Next ${stats.occupancyWindowDays} days`}
           />
-          {/* Money actually recorded against bookings' folios this month (PaymentsSummary
-              .folioPaymentsTotal) - never a sum over bookings by status. Needs the same MANAGER+ read
-              as the POS block below, so it is simply absent when that read is refused. */}
-          {stats.posSummary.status === "ok" && (
-            <StatCard
-              label="Room payments collected"
-              value={`${formatBaht(stats.posSummary.data.folioPaymentsTotal)}`}
-              sublabel={`${monthLabel} · recorded at the desk against bookings (includes POS charged to rooms once paid)`}
-            />
-          )}
         </div>
       )}
 
@@ -120,12 +110,19 @@ export default async function AdminDashboardPage() {
           — adding either to room revenue would double- or phantom-count it. */}
       {stats.posSummary.status === "ok" && (
         <div className="mt-8 pt-8 border-t border-cream/10">
-          <p className="eyebrow text-cream/50 mb-4">POS</p>
-          <div className="grid sm:grid-cols-2 gap-5">
+          <p className="eyebrow text-cream/50 mb-4">Money in {monthLabel}</p>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {/* Money actually recorded against bookings' folios this month (PaymentsSummary.folioPaymentsTotal) -
+                never a sum over bookings by status. */}
+            <StatCard
+              label="Room payments collected"
+              value={formatBaht(stats.posSummary.data.folioPaymentsTotal)}
+              sublabel="Recorded at the desk against bookings (includes POS charged to rooms once paid)"
+            />
             <StatCard
               label="POS revenue collected"
               value={`${formatBaht(stats.posSummary.data.grandTotal)}`}
-              sublabel={`${monthLabel} · cash + card + other — excludes room charges`}
+              sublabel="Cash + card + other — excludes room charges"
             />
             <StatCard
               label="Charged to rooms this month"
@@ -138,10 +135,10 @@ export default async function AdminDashboardPage() {
 
       {stats.posSummary.status === "error" && (
         <div className="mt-8 pt-8 border-t border-cream/10">
-          <p className="eyebrow text-cream/50 mb-4">POS</p>
+          <p className="eyebrow text-cream/50 mb-4">Money in {monthLabel}</p>
           <div className="bg-coral/10 border border-coral/30 rounded-xl p-5">
             <p className="text-coral text-sm font-medium">
-              Couldn&rsquo;t load POS revenue for this period — check{" "}
+              Couldn&rsquo;t load the money collected this month — check{" "}
               <Link href="/admin/pos/shifts" className="underline underline-offset-4">
                 shifts
               </Link>{" "}
@@ -158,12 +155,16 @@ export default async function AdminDashboardPage() {
             <OpsCard label="On shift now" href="/admin/roster?tab=today" block={ops.shiftBoard}>
               {(d) => (
                 <>
-                  <p className="mt-2 font-display italic text-3xl text-coral">{d.onShift}</p>
-                  <p className="mt-1 text-xs text-cream/40">
-                    of {d.scheduledToday} rostered today
-                    {d.late > 0 && <span className="text-amber-400"> · {d.late} late</span>}
-                    {d.missed > 0 && <span className="text-coral"> · {d.missed} missed</span>}
-                  </p>
+                  <p className="mt-2 font-display italic text-3xl text-cream">{d.arrivalsSeen ? d.onShift : "—"}</p>
+                  {d.arrivalsSeen ? (
+                    <p className="mt-1 text-xs text-cream/40">
+                      of {d.scheduledToday} rostered today
+                      {d.late > 0 && <span className="text-amber-400"> · {d.late} late</span>}
+                      {d.missed > 0 && <span className="text-coral"> · {d.missed} missed</span>}
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-xs text-cream/40">{d.scheduledToday} rostered today · no working fingerprint terminal</p>
+                  )}
                 </>
               )}
             </OpsCard>
@@ -217,7 +218,7 @@ export default async function AdminDashboardPage() {
             <OpsCard label="Maintenance" href="/admin/maintenance" block={ops.maintenance}>
               {(m) => (
                 <>
-                  <p className={`mt-2 font-display italic text-3xl ${m.open + m.inProgress > 0 ? "text-coral" : "text-cream/60"}`}>
+                  <p className={`mt-2 font-display italic text-3xl ${m.open + m.inProgress > 0 ? "text-amber-400" : "text-cream/60"}`}>
                     {m.open + m.inProgress}
                   </p>
                   <p className="mt-1 text-xs text-cream/40">

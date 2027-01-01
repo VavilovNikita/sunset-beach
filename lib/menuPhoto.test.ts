@@ -52,15 +52,15 @@ describe("adminPhotoOrigin", () => {
 });
 
 describe("groupGuestMenu", () => {
-  it("puts the kitchen's categories first, sorts by name and numbers the anchors", () => {
+  it("keeps the server's order and numbers the anchors", () => {
     const sections = groupGuestMenu([
       item({ id: "1", name: "Mojito", category: "Cocktails", department: "BAR" }),
       item({ id: "2", name: "Pad Thai", category: "Mains" }),
       item({ id: "3", name: "Green curry", category: "Mains" }),
       item({ id: "4", name: "Mango", category: "Desserts" }),
     ]);
-    expect(sections.map((s) => s.category)).toEqual(["Desserts", "Mains", "Cocktails"]);
-    expect(sections[1].items.map((i) => i.name)).toEqual(["Green curry", "Pad Thai"]);
+    expect(sections.map((s) => s.category)).toEqual(["Cocktails", "Mains", "Desserts"]);
+    expect(sections[1].items.map((i) => i.name)).toEqual(["Pad Thai", "Green curry"]);
     expect(sections.map((s) => s.id)).toEqual(["cat-0", "cat-1", "cat-2"]);
   });
   it("leaves out spa treatments and unavailable items", () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { auditActionsFor, auditEntityTypesFor, describeAuditActor, describeAuditEntity, describeAuditEntry, humanizeAuditSummary } from "@/lib/auditDisplay";
+import { auditActionGroups, auditActionsFor, auditEntityTypesFor, describeAuditActor, describeAuditEntity, describeAuditEntry, humanizeAuditSummary } from "@/lib/auditDisplay";
+import { AUDIT_ACTIONS } from "@/lib/types";
 
 describe("humanizeAuditSummary - booking statuses", () => {
   it("reads NEW as Tentative in a status change and at creation", () => {
@@ -19,6 +20,22 @@ describe("what the History filters offer", () => {
 
   it("offers everything to an administrator", () => {
     expect(auditActionsFor(actions, "ADMIN")).toEqual(actions);
+  });
+});
+
+describe("auditActionGroups", () => {
+  const groups = auditActionGroups(AUDIT_ACTIONS);
+  const groupOf = (action: string) => groups.find((g) => (g.actions as string[]).includes(action))?.label;
+
+  it("puts every action in exactly one section", () => {
+    expect(groups.flatMap((g) => g.actions).sort()).toEqual([...AUDIT_ACTIONS].sort());
+  });
+
+  it("does not take a cash shift for a roster one, nor a room charge for a room", () => {
+    expect(groupOf("SHIFT_CLOSED")).toBe("Restaurant and cash");
+    expect(groupOf("SHIFT_CODE_CREATED")).toBe("Roster and attendance");
+    expect(groupOf("ROOM_CHARGE_POSTED")).toBe("Restaurant and cash");
+    expect(groupOf("BOOKING_TRACKER_TARGET_UPDATED")).toBe("Settings and reports");
   });
 });
 

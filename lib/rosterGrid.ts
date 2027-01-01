@@ -154,6 +154,9 @@ export function resolveShiftCodesForArea(codes: ShiftCode[], area: StaffArea): S
   return [...areaScoped, ...shared];
 }
 
+// Monday first, as the hotel reads a week.
+export const WEEKDAYS: Weekday[] = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
+
 export const WEEKDAY_LABELS: Record<Weekday, string> = {
   MONDAY: "Monday",
   TUESDAY: "Tuesday",

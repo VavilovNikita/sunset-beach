@@ -54,7 +54,7 @@ export default function BookingBar({
 
   return (
     <form onSubmit={handleSubmit} className="relative z-10 mx-auto max-w-4xl -mt-10 md:-mt-14 px-4">
-      <div className="bg-sand text-ink rounded-2xl shadow-2xl shadow-black/40 px-6 py-5 grid gap-4 sm:grid-cols-3 items-end">
+      <div className="bg-sand text-ink [color-scheme:light] rounded-2xl shadow-2xl shadow-black/40 px-6 py-5 grid gap-4 sm:grid-cols-3 items-end">
         <div>
           <label htmlFor={checkInId} className="eyebrow text-coraldeep block mb-1">Check in</label>
           <input

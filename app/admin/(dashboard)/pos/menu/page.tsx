@@ -8,6 +8,8 @@ import { filterMenuByName, menuCategoryTabs, resolveSelectedCategory } from "@/l
 import type { MenuItem } from "@/lib/posTypes";
 import { formatBaht } from "@/lib/money";
 import MenuThumb from "@/components/MenuThumb";
+import MenuAvailabilityButton from "@/components/admin/MenuAvailabilityButton";
+import MenuCategoryOrder from "@/components/admin/MenuCategoryOrder";
 import MenuGuestQr from "@/components/admin/MenuGuestQr";
 
 export const metadata = { title: "Menu" };
@@ -87,6 +89,7 @@ export default async function AdminMenuPage(props: { searchParams: Promise<{ cat
               {tab.category} <span className="opacity-60">{tab.count}</span>
             </Link>
           ))}
+          {canManage && tabs.length > 1 && <MenuCategoryOrder categories={tabs.map((t) => t.category)} />}
         </div>
       )}
 
@@ -98,15 +101,15 @@ export default async function AdminMenuPage(props: { searchParams: Promise<{ cat
         {items.map((item) => (
           <div
             key={item.id}
-            className="flex items-center gap-4 bg-ink2/40 border border-cream/10 rounded-xl p-4"
+            className="flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-2 bg-ink2/40 border border-cream/10 rounded-xl p-4"
           >
             <MenuThumb imagePath={item.imagePath} alt={item.name} variant="admin" className="w-14 h-14" sizes="56px" />
             <div className="flex-1 min-w-0">
-              <p className="font-display text-lg truncate">{item.name}</p>
+              <p className="font-display text-lg">{item.name}</p>
               <p className="text-sm text-cream/60">
                 {query && <span>{item.category} · </span>}
                 {formatBaht(item.price)}
-                {!item.isAvailable && " · Unavailable"}
+                {!canManage && !item.isAvailable && " · Sold out"}
               </p>
             </div>
             <span
@@ -118,6 +121,7 @@ export default async function AdminMenuPage(props: { searchParams: Promise<{ cat
             </span>
             {canManage && (
               <>
+                <MenuAvailabilityButton itemId={item.id} name={item.name} isAvailable={item.isAvailable} />
                 <Link href={`/admin/pos/menu/${item.id}/edit`} className="text-sm text-sea hover:text-coral transition-colors">
                   Edit
                 </Link>

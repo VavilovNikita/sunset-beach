@@ -3,19 +3,20 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
+import CheckOutDialog from "@/components/admin/CheckOutDialog";
 import NoShowExplanation from "@/components/admin/NoShowExplanation";
 import { checkInBooking, markBookingNoShow } from "@/lib/bookingOccupancyClient";
 
-// The two quick answers to a missed arrival, on the night-audit row itself: the guest turned up late (check in) or
-// never came (mark no-show). The same two calls as the booking page's stay panel, each behind a confirmation. They
-// change no dates and no money - a no-show stays a label, and releasing nights is still a cancellation or a shorter
-// stay on the booking. Anything else (cancel, check out, extend) remains on the booking page, one click away.
+// The quick answers on a night-audit row itself: a missed arrival turned up late (check in) or never came (mark
+// no-show), a missed departure has left (check out, the same dialog as on Today). Each behind a confirmation.
+// Cancelling and extending remain on the booking page, one click away.
 export default function NightAuditRowActions({
   bookingId,
   guestName,
   roomNeededReason,
   canCheckIn,
   canMarkNoShow,
+  checkOut = null,
 }: {
   bookingId: string;
   guestName: string;
@@ -23,12 +24,14 @@ export default function NightAuditRowActions({
   roomNeededReason: string | null;
   canCheckIn: boolean;
   canMarkNoShow: boolean;
+  // The booked departure of a guest still in the house: the row then offers the check-out. Null otherwise.
+  checkOut?: string | null;
 }) {
   const router = useRouter();
-  const [dialog, setDialog] = useState<"checkin" | "noshow" | null>(null);
+  const [dialog, setDialog] = useState<"checkin" | "noshow" | "checkout" | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
-  if (!canCheckIn && !canMarkNoShow) return null;
+  if (!canCheckIn && !canMarkNoShow && checkOut === null) return null;
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -50,6 +53,15 @@ export default function NightAuditRowActions({
           className="rounded-full border border-cream/25 hover:border-cream/50 transition-colors px-3 py-1.5 text-xs font-medium"
         >
           Mark no-show
+        </button>
+      )}
+      {checkOut !== null && (
+        <button
+          type="button"
+          onClick={() => setDialog("checkout")}
+          className="rounded-full border border-cream/25 hover:border-cream/50 transition-colors px-3 py-1.5 text-xs font-medium"
+        >
+          Check out
         </button>
       )}
       {note && <span className="text-xs text-amber-400">{note}</span>}
@@ -75,6 +87,18 @@ export default function NightAuditRowActions({
         >
           <p className="text-sm text-cream/60">If the room has not been cleaned you will be told after.</p>
         </ConfirmActionDialog>
+      )}
+      {dialog === "checkout" && checkOut !== null && (
+        <CheckOutDialog
+          bookingId={bookingId}
+          guestName={guestName}
+          checkOut={checkOut}
+          onDone={() => {
+            setDialog(null);
+            router.refresh();
+          }}
+          onBack={() => setDialog(null)}
+        />
       )}
       {dialog === "noshow" && (
         <ConfirmActionDialog

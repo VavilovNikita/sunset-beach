@@ -1,3 +1,4 @@
+import SubpageBackLink from "@/components/admin/SubpageBackLink";
 import { bookingNumber } from "@/lib/bookingNumber";
 import { bookingStatusLabel } from "@/lib/bookingStatusLabel";
 import { overstayFolioLabel } from "@/lib/overstay";
@@ -89,6 +90,7 @@ export default async function AdminBookingDetailPage(props: { params: Promise<{ 
 
   return (
     <div>
+      <SubpageBackLink href="/admin/bookings" label="Bookings" />
       <p className="eyebrow text-sea mb-2">Reservation <span className="normal-case tracking-normal text-cream/60">{bookingNumber(booking.id)}</span></p>
       <div className="flex flex-wrap items-center gap-3 mb-8">
         <h1 className="font-display italic text-3xl">{booking.guestName}</h1>

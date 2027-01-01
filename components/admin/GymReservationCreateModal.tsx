@@ -45,7 +45,6 @@ export default function GymReservationCreateModal({
         return;
       }
       setBookings(result.data);
-      setBookingId((current) => current || result.data[0]?.id || "");
     });
     return () => {
       stale = true;
@@ -107,6 +106,7 @@ export default function GymReservationCreateModal({
                 onChange={(e) => setBookingId(e.target.value)}
                 className="w-full bg-ink border border-cream/20 rounded-lg px-3 min-h-[44px] text-sm"
               >
+                <option value="">Choose a guest…</option>
                 {bookings.map((b) => {
                   // The room of the session's date, not the booking's last one: a moved guest is told apart by it.
                   const room = roomOn(b, date);

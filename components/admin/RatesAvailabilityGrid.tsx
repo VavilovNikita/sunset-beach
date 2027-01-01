@@ -20,7 +20,8 @@ import {
   type RateCell,
   type RatesView,
 } from "@/lib/ratesGrid";
-import type { AvailabilityDay, PricingResponse } from "@/lib/types";
+import type { AvailabilityDay, PricingResponse, Weekday } from "@/lib/types";
+import { WEEKDAYS, WEEKDAY_LABELS } from "@/lib/rosterGrid";
 import { formatDate, formatMonth } from "@/lib/formatDate";
 import { formatBaht } from "@/lib/money";
 import MoneyField from "@/components/MoneyField";
@@ -562,6 +563,7 @@ function PriceRangeForm({
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [price, setPrice] = useState("");
+  const [weekdays, setWeekdays] = useState<Weekday[]>(WEEKDAYS);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedNote, setSavedNote] = useState<string | null>(null);
@@ -578,10 +580,11 @@ function PriceRangeForm({
     const rangeError = validatePriceRange(from, to);
     const parsed = parsePriceInput(price);
     if (rangeError) return setError(rangeError);
+    if (weekdays.length === 0) return setError("Tick at least one night of the week.");
     if (parsed === null) return setError("Enter a price above 0.");
     setSaving(true);
     setError(null);
-    const result = await setPriceRange(roomId, from, to, parsed);
+    const result = await setPriceRange(roomId, from, to, parsed, weekdays.length === WEEKDAYS.length ? [] : weekdays);
     setSaving(false);
     if (!result.ok) {
       setError(result.error);
@@ -638,6 +641,22 @@ function PriceRangeForm({
               />
             </div>
           </div>
+          <fieldset>
+            <legend className="eyebrow text-cream/60 mb-1">Nights of the week</legend>
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
+              {WEEKDAYS.map((day) => (
+                <label key={day} title={WEEKDAY_LABELS[day]} className="inline-flex items-center gap-1.5 py-1 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={weekdays.includes(day)}
+                    onChange={(e) => setWeekdays(WEEKDAYS.filter((d) => (d === day ? e.target.checked : weekdays.includes(d))))}
+                  />
+                  {WEEKDAY_LABELS[day].slice(0, 3)}
+                </label>
+              ))}
+            </div>
+            <p className="mt-1 text-xs text-cream/50">For example Fri and Sat for a weekend price. Other nights keep theirs.</p>
+          </fieldset>
           <div>
             <label htmlFor="rates-availability-grid-price-night" className="eyebrow text-cream/60 block mb-1">Price / night (฿)</label>
             <input

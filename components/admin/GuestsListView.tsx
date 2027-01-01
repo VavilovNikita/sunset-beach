@@ -9,6 +9,7 @@ import VipBadge from "@/components/admin/VipBadge";
 import type { Guest } from "@/lib/types";
 
 const DEBOUNCE_MS = 300;
+const PAGE = 50; // cards drawn at a time
 
 // Standalone guest search screen - GET /guests?q= is a case-insensitive substring match against
 // name/email/phone, one field matching is enough. initialGuests (every guest, q omitted) is what
@@ -21,6 +22,7 @@ export default function GuestsListView({ initialGuests }: { initialGuests: Guest
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const [shown, setShown] = useState(PAGE);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -35,6 +37,7 @@ export default function GuestsListView({ initialGuests }: { initialGuests: Guest
         return;
       }
       setGuests(result.data);
+      setShown(PAGE);
     }, DEBOUNCE_MS);
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -75,19 +78,32 @@ export default function GuestsListView({ initialGuests }: { initialGuests: Guest
 
       {!searching && guests.length > 0 && (
         <div className="space-y-2">
-          {guests.map((g) => (
+          <p className="text-xs text-cream/50">
+            {guests.length} guest{guests.length === 1 ? "" : "s"}
+            {query.trim() ? " match" : ", newest first"}
+          </p>
+          {guests.slice(0, shown).map((g) => (
             <Link
               key={g.id}
               href={`/admin/guests/${g.id}`}
-              className="flex items-center justify-between gap-4 bg-ink2/40 border border-cream/10 rounded-xl p-4 text-sm hover:bg-cream/5 transition-colors"
+              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-ink2/40 border border-cream/10 rounded-xl px-4 py-3 text-sm hover:bg-cream/5 transition-colors"
             >
               <span className="flex items-center gap-2 min-w-0">
-                <span className="text-cream font-medium truncate">{g.name}</span>
+                <span className="text-cream font-medium">{g.name}</span>
                 <VipBadge vip={g.vip} />
               </span>
-              <span className="text-cream/50 text-xs shrink-0">{g.email || g.phone || ""}</span>
+              <span className="text-cream/50 text-xs break-all">{[g.phone, g.email].filter(Boolean).join(" · ")}</span>
             </Link>
           ))}
+          {guests.length > shown && (
+            <button
+              type="button"
+              onClick={() => setShown((n) => n + PAGE)}
+              className="w-full rounded-xl border border-cream/15 hover:border-cream/40 transition-colors py-3 text-sm text-cream/70"
+            >
+              Show {Math.min(PAGE, guests.length - shown)} more
+            </button>
+          )}
         </div>
       )}
     </div>

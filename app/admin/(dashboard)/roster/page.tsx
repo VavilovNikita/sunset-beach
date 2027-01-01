@@ -32,6 +32,7 @@ import type {
   ServerTime,
   ShiftCode,
   StaffAreaCoverageRule,
+  TerminalHealth,
   TodayShiftStatus,
 } from "@/lib/types";
 import { hotelYearMonth } from "@/lib/hotelDate";
@@ -150,15 +151,16 @@ export default async function AdminRosterPage(
     const rules = await backendJson<StaffAreaCoverageRule[]>("/staff-area-coverage-rules", { auth: true });
     content = <CoverageRuleManager initialRules={rules} readOnly={!changesSetup} />;
   } else if (tab === "today") {
-    const [statuses, serverTime] = await Promise.all([
+    const [statuses, health, serverTime] = await Promise.all([
       backendJson<TodayShiftStatus[]>("/attendance/today", { auth: true }),
+      backendJson<TerminalHealth>("/attendance/terminal-health", { auth: true }).catch(() => null),
       // A terminal diagnostic, ADMIN only on the backend.
       sessionUser.role === "ADMIN" ? backendJson<ServerTime>("/attendance/server-time", { auth: true }) : Promise.resolve(null),
     ]);
     content = (
       <>
         {serverTime && <p className="text-xs text-cream/40 mb-4">Server time: {formatServerTime(serverTime)}</p>}
-        <TodayShiftBoard initialStatuses={statuses} />
+        <TodayShiftBoard initialStatuses={statuses} initialHealth={health} />
       </>
     );
   } else if (tab === "certificates") {

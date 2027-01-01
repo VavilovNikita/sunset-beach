@@ -60,6 +60,26 @@ export function auditEntityTypesFor<T extends string>(types: readonly T[], role:
   return types.filter((t) => role === "ADMIN" || !STAFF_DATA_ENTITIES.has(t));
 }
 
+// The sections of the Action filter, as in the menu; the first rule that fits decides.
+const ACTION_GROUPS: [string, RegExp][] = [
+  ["Bookings and guests", /^(BOOKINGS?_(?!TRACKER)|GUESTS?_|NIGHT_AUDIT_)/],
+  ["Rooms and rates", /^(ROOMS?_(?!CHARGE)|RATE_|PROPERTY_MAP_|MAINTENANCE_)/],
+  ["Restaurant and cash", /^(ORDER_|ROOM_CHARGE_|SHIFT_(OPENED|CLOSED|EXPORTED)|POS_|PRINT|MENU_|RESTAURANT_)/],
+  ["Spa, gym and lighting", /^(SPA_|GYM_|LIGHTING_)/],
+  ["Roster and attendance", /^(ROSTER_|SHIFT_|ATTENDANCE_|EMPLOYEE_|MEDICAL_|STAFF_AREA_|HR_|STAFF_EVE_|STAFF_THERAPIST_)/],
+  ["Users and payslips", /^(USER_|PAYSLIP_)/],
+];
+
+export function auditActionGroups<T extends string>(actions: readonly T[]): { label: string; actions: T[] }[] {
+  const groups = [...ACTION_GROUPS.map(([label]) => ({ label, actions: [] as T[] })), { label: "Settings and reports", actions: [] as T[] }];
+  for (const action of actions) {
+    const at = ACTION_GROUPS.findIndex(([, rule]) => rule.test(action));
+    groups[at === -1 ? ACTION_GROUPS.length : at].actions.push(action);
+  }
+  for (const group of groups) group.actions.sort((a, b) => a.localeCompare(b, "en"));
+  return groups.filter((g) => g.actions.length > 0);
+}
+
 // Same short reference the POS shows next to an order number (lib/posOrders.ts#orderRefLabel).
 function shortRef(id: string): string {
   return id.slice(0, 8).toUpperCase();

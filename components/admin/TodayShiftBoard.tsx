@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getTodayShiftBoard } from "@/lib/rosterClient";
+import { getTerminalHealth, getTodayShiftBoard } from "@/lib/rosterClient";
+import { punchNotSeen, terminalProblem } from "@/lib/terminalHealth";
 import { usePolling } from "@/lib/usePolling";
 import { chipAppearanceFor, STAFF_AREA_LABELS } from "@/lib/rosterGrid";
 import { formatDate } from "@/lib/formatDate";
 import { hotelDateKey } from "@/lib/hotelDate";
-import type { TodayShiftState, TodayShiftStatus } from "@/lib/types";
+import type { TerminalHealth, TodayShiftState, TodayShiftStatus } from "@/lib/types";
 
 // Same 5s cadence SpaTableMapView already uses for a live floor board glanced at repeatedly
 // through a shift - not the tighter cadence an actively-open single record needs, not the looser
@@ -92,8 +93,15 @@ function detailFor(status: TodayShiftStatus): string {
 // "Who's on shift right now" - GET /attendance/today, polled. initialStatuses comes from the
 // page's own server-side fetch (same pattern SpaTableMapView takes initialMap) so the board isn't
 // empty for the few hundred ms before the first poll lands.
-export default function TodayShiftBoard({ initialStatuses }: { initialStatuses: TodayShiftStatus[] }) {
+export default function TodayShiftBoard({
+  initialStatuses,
+  initialHealth,
+}: {
+  initialStatuses: TodayShiftStatus[];
+  initialHealth: TerminalHealth | null;
+}) {
   const [statuses, setStatuses] = useState(initialStatuses);
+  const [health, setHealth] = useState(initialHealth);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -101,7 +109,8 @@ export default function TodayShiftBoard({ initialStatuses }: { initialStatuses: 
   }, [initialStatuses]);
 
   async function refetch() {
-    const result = await getTodayShiftBoard();
+    const [result, healthNow] = await Promise.all([getTodayShiftBoard(), getTerminalHealth()]);
+    if (healthNow.ok) setHealth(healthNow.data);
     if (result.ok) {
       setStatuses(result.data);
       setError(null);
@@ -112,6 +121,7 @@ export default function TodayShiftBoard({ initialStatuses }: { initialStatuses: 
 
   usePolling(refetch, POLL_INTERVAL_MS);
 
+  const problem = terminalProblem(health);
   const today = hotelDateKey(new Date());
   const sorted = [...statuses].sort((a, b) => a.employeeName.localeCompare(b.employeeName, "en", { sensitivity: "base" }));
 
@@ -122,6 +132,10 @@ export default function TodayShiftBoard({ initialStatuses }: { initialStatuses: 
         <span className="text-xs shrink-0 text-cream/40">Updates every {POLL_INTERVAL_MS / 1000}s</span>
       </div>
 
+      {problem && (
+        <p className="text-sm text-amber-400 bg-amber-400/10 border border-amber-400/30 rounded-xl px-4 py-3 mb-4">{problem}</p>
+      )}
+
       {error && <p className="text-sm text-coral bg-coral/10 border border-coral/30 rounded-xl px-4 py-3 mb-4">{error}</p>}
 
       {sorted.length === 0 ? (
@@ -130,6 +144,7 @@ export default function TodayShiftBoard({ initialStatuses }: { initialStatuses: 
         <div className="space-y-1.5">
           {sorted.map((status) => {
             const appearance = chipAppearanceFor(status.shiftCode);
+            const unseen = punchNotSeen(status.state, health);
             return (
               <div
                 key={`${status.employeeUserId}|${status.date}`}
@@ -153,10 +168,10 @@ export default function TodayShiftBoard({ initialStatuses }: { initialStatuses: 
                   {status.shiftCode.code}
                 </span>
                 <div className="text-right shrink-0 w-full sm:w-56">
-                  <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-medium ${STATE_BADGE_CLASS[status.state]}`}>
-                    {STATE_LABEL[status.state]}
+                  <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-medium ${STATE_BADGE_CLASS[unseen ? "NOT_YET_ARRIVED" : status.state]}`}>
+                    {unseen ? "No punch seen" : STATE_LABEL[status.state]}
                   </span>
-                  <p className="text-xs text-cream/40 mt-1">{detailFor(status)}</p>
+                  <p className="text-xs text-cream/40 mt-1">{unseen ? "Shift has begun" : detailFor(status)}</p>
                 </div>
               </div>
             );

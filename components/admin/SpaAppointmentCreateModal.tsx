@@ -185,7 +185,7 @@ export default function SpaAppointmentCreateModal({
               <label htmlFor="spa-create-therapistuserid" className="eyebrow text-cream/60 block mb-1">Therapist</label>
               {therapists.length === 0 ? (
                 <p className="text-sm text-cream/50">
-                  No active staff hold the THERAPIST function yet - add one under Staff → Users.
+                  Nobody active has the Spa therapist function yet - set it under Staff → Users.
                 </p>
               ) : (
                 <select
@@ -213,8 +213,8 @@ export default function SpaAppointmentCreateModal({
                 therapistUserId && (
                   <p className="text-xs text-cream/40 mt-1">
                     {selectedTherapistDay.length === 0
-                      ? "Nothing else booked for this therapist today."
-                      : `Already booked today: ${selectedTherapistDay.map((d) => `${d.from}–${d.to}`).join(", ")}`}
+                      ? `Nothing else booked for this therapist on ${formatDate(date)}.`
+                      : `Already booked on ${formatDate(date)}: ${selectedTherapistDay.map((d) => `${d.from}–${d.to}`).join(", ")}`}
                   </p>
                 )
               )}

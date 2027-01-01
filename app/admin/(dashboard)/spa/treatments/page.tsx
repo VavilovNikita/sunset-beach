@@ -2,6 +2,7 @@ import Link from "next/link";
 import { backendJson } from "@/lib/backendServer";
 import { ADMIN_API_URL } from "@/lib/backend";
 import { requireRoleAtLeast, hasRoleAtLeast } from "@/lib/rbac";
+import MenuAvailabilityButton from "@/components/admin/MenuAvailabilityButton";
 import DeleteButton from "@/components/admin/DeleteButton";
 import SubpageBackLink from "@/components/admin/SubpageBackLink";
 import type { MenuItem } from "@/lib/posTypes";
@@ -41,17 +42,18 @@ export default async function AdminSpaTreatmentsPage() {
 
       <div className="space-y-4">
         {treatments.map((item) => (
-          <div key={item.id} className="flex items-center gap-4 bg-ink2/40 border border-cream/10 rounded-xl p-4">
+          <div key={item.id} className="flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-2 bg-ink2/40 border border-cream/10 rounded-xl p-4">
             <div className="flex-1 min-w-0">
-              <p className="font-display text-lg truncate">{item.name}</p>
+              <p className="font-display text-lg">{item.name}</p>
               <p className="text-sm text-cream/60">
                 {item.category} · {formatBaht(item.price)}
                 {item.durationMinutes != null && ` · ${item.durationMinutes} min`}
-                {!item.isAvailable && " · Unavailable"}
+                {!canManage && !item.isAvailable && " · Not available"}
               </p>
             </div>
             {canManage && (
               <>
+                <MenuAvailabilityButton itemId={item.id} name={item.name} isAvailable={item.isAvailable} offLabel="Not available" />
                 <Link href={`/admin/spa/treatments/${item.id}/edit`} className="text-sm text-sea hover:text-coral transition-colors">
                   Edit
                 </Link>

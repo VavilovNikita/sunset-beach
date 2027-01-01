@@ -3,11 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { setEmployeePattern } from "@/lib/rosterClient";
-import { resolveShiftCodesForArea, STAFF_AREA_LABELS, WEEKDAY_LABELS } from "@/lib/rosterGrid";
+import { resolveShiftCodesForArea, STAFF_AREA_LABELS, WEEKDAYS, WEEKDAY_LABELS } from "@/lib/rosterGrid";
 import type { EmployeePattern, EmployeePatternInput, RosterEmployee, ShiftCode, StaffArea, Weekday } from "@/lib/types";
 
 const STAFF_AREAS: StaffArea[] = ["ADMIN", "FRONT_OFFICE", "MAINTENANCE", "HOUSEKEEPING", "RESTAURANT", "KITCHEN"];
-const WEEKDAYS: Weekday[] = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
 
 function EditRow({
   employee,

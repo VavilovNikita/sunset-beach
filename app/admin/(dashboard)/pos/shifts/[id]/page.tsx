@@ -1,3 +1,4 @@
+import SubpageBackLink from "@/components/admin/SubpageBackLink";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { backendJson } from "@/lib/backendServer";
@@ -31,6 +32,7 @@ export default async function ShiftReportPage(props: { params: Promise<{ id: str
 
   return (
     <div>
+      {canExport ? <SubpageBackLink href="/admin/pos/shifts/history" label="Shift history" /> : <SubpageBackLink href="/admin/pos/shifts" label="Shifts" />}
       <p className="eyebrow text-sea mb-2">Restaurant</p>
       <h1 className="font-display italic text-3xl mb-2">Shift report</h1>
       <p className="text-sm text-cream/50 mb-2">

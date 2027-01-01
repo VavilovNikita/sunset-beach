@@ -20,8 +20,12 @@
   outline: none;
 }
 
+/* The whole site is dark: without this the browser draws its own calendar and clock icons, scrollbars and lists for a
+   light page - black on dark green. A light panel with fields in it says [color-scheme:light] (BookingBar). */
 html {
   scroll-behavior: smooth;
+  color-scheme: dark;
+  accent-color: #E2612F;
 }
 
 body {
