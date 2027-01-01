@@ -57,6 +57,15 @@ function booking(overrides: Partial<Booking>): Booking {
 const computeRoomStats = (now: Date, rooms: Room[], bookings: Booking[]) => compute(now, rooms, { stays: bookings, made: bookings });
 
 describe("computeRoomStats", () => {
+  it("leaves a marked no-show out of the occupied nights, not out of today's arrivals", () => {
+    const came = booking({ id: "a" });
+    const noShow = booking({ id: "b", occupancyStatus: "NO_SHOW" });
+    const rooms = [room({ activeUnitCount: 1 })];
+    expect(computeRoomStats(NOW, rooms, [came, noShow]).occupancyPct).toBe(computeRoomStats(NOW, rooms, [came]).occupancyPct);
+    expect(computeRoomStats(NOW, rooms, [noShow]).occupancyPct).toBe(0);
+    expect(computeRoomStats(NOW, rooms, [came, noShow]).arrivalsToday).toBe(2);
+  });
+
   it("counts a booking created today toward bookingsToday and bookingsThisWeek", () => {
     const stats = computeRoomStats(NOW, [], [booking({ createdAt: "2026-06-15T08:00:00.000Z" })]);
     expect(stats.bookingsToday).toBe(1);

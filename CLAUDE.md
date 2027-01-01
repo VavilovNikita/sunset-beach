@@ -310,6 +310,8 @@ Spa tables are ordinary POS `Table` rows (`zone: "SPA"`), and a spa appointment 
 
 **A date in the reports address is checked as a real day, not by its shape** (`lib/reports.ts#validDateKey`): `2026-13-45` matches the pattern, the date helpers throw on it, and because every tab parses every parameter it took all of them down with a 500. A bad date falls back to the tab's default.
 
+**A booking marked no-show is no occupied night** in any room report (the server's rule) nor in the dashboard's 30-day occupancy (`lib/adminStats.ts`); a past stay that was never checked in does count, because the desk may not have recorded it.
+
 **Forecast, Revenue statistic, Trial balance and Ledger are tabs of `/admin/reports`** (MANAGER+, the server's floor; `components/admin/reports/accountingSections.tsx`), all figures and totals the server's. They share `?from=&to=`; the trial balance has its own `?asOf=`, and the forecast without a chosen range looks 30 days ahead. The Ledger tab is read only on purpose - no reversal or manual entry from the screen - and draws the first 500 entries, saying so.
 
 **The guest's bill (`/admin/bookings/{id}/bill`, CASHIER+) is the payslip print pattern** (`StayBillSheet` a pure layout, `StayBillPrintView` the page, the lines from `lib/stayBill.ts`): printed by a button, never on load. All of its reads or no bill at all - a missing list would print lines that don't make the total. A cancelled payment and its cancellation are both left out; a room the server doesn't charge (`Folio.roomCharged` is zero) says "not charged" with no amount. It says it is not a tax invoice; don't give it a number of its own.

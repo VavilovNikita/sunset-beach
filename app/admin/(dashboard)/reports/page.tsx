@@ -237,8 +237,7 @@ export default async function ReportsPage(
         {(tab === "occupancy" || tab === "production" || tab === "segments") && (
           <p className="text-sm text-cream/60 mb-6">
             Room reports count every night of every booking that isn&apos;t cancelled, with both dates included as
-            nights. No-shows and past stays nobody arrived for are not counted. Room revenue is the agreed room price, not
-            money collected.
+            nights. Bookings marked no-show are not counted. Room revenue is the agreed room price, not money collected.
           </p>
         )}
         <RangeForm state={state} range={shown} />
