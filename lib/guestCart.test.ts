@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addToCart, cartItemCount, cartToItems, removeFromCart, removeOneFromCart } from "@/lib/guestCart";
+import { addToCart, cartItemCount, cartToItems, removeFromCart, removeOneFromCart, setCartNote } from "@/lib/guestCart";
 
 describe("guest cart", () => {
   it("adds a new line, then raises its quantity", () => {
@@ -34,7 +34,18 @@ describe("guest cart", () => {
     expect(removeFromCart([{ menuItemId: "beer", quantity: 5 }], "beer")).toEqual([]);
   });
 
-  it("sends ids and quantities only", () => {
+  it("sends ids, quantities and written notes only", () => {
     expect(cartToItems([{ menuItemId: "beer", quantity: 3 }])).toEqual([{ menuItemId: "beer", quantity: 3 }]);
+    let cart = setCartNote(addToCart(addToCart([], "soup"), "beer"), "soup", "  no chili ");
+    cart = setCartNote(cart, "beer", "   ");
+    expect(cartToItems(cart)).toEqual([
+      { menuItemId: "soup", quantity: 1, note: "no chili" },
+      { menuItemId: "beer", quantity: 1 },
+    ]);
+  });
+
+  it("keeps a note when the quantity changes", () => {
+    const cart = setCartNote(addToCart([], "soup"), "soup", "no chili");
+    expect(removeOneFromCart(addToCart(cart, "soup"), "soup")).toEqual(cart);
   });
 });

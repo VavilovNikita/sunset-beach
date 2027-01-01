@@ -43,7 +43,7 @@ function order(status: OrderStatus): Order {
 
 const SURFACES = [
   { name: "desktop till", basePath: "/admin/pos" as const, actor: null, back: { href: "/admin/pos", label: "← Back to tables" } },
-  { name: "phone", basePath: "/pos" as const, actor: { email: "cashier@example.com", role: "CASHIER" as const }, back: { href: "/pos", label: "← Back to tables" } },
+  { name: "phone", basePath: "/pos" as const, actor: { name: "Cashier Joy", role: "CASHIER" as const }, back: { href: "/pos", label: "← Back to tables" } },
 ];
 
 function render(surface: (typeof SURFACES)[number], o: Order | null, tableZone: Zone | null = "RESTAURANT", canVoidSentItems = false) {
@@ -145,6 +145,24 @@ describe.each(SURFACES)("OrderTicket on the $name", (surface) => {
     expect(render(surface, order("OPEN"), "RESTAURANT", true)).not.toContain(">Void</button>");
   });
 
+  it("edits only the waiter's lines while the guest's own are already at the kitchen", () => {
+    const line = order("OPEN").items[0];
+    const mixed: Order = { ...order("OPEN"), items: [{ ...line, id: "guest", sentAt: "2026-10-01T00:05:00Z" }, line] };
+    const html = render(surface, mixed, "RESTAURANT", true);
+    expect(html).toContain("Items marked Sent were ordered by the guest");
+    expect(html.match(/aria-label="One more"/g)).toHaveLength(1);
+    expect(html.match(/>Void<\/button>/g)).toHaveLength(1);
+    expect(html).toContain(">Send to kitchen</button>");
+    // Cancelling it voids what the kitchen has - a manager's action, as the server says.
+    expect(render(surface, mixed)).toContain("A sent order can only be cancelled by a manager.");
+  });
+
+  it("has nothing to send when the guest ordered everything", () => {
+    const html = render(surface, { ...sentOrder(), status: "OPEN" });
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Sent ✓<\/button>/);
+    expect(html).not.toContain('aria-label="One more"');
+  });
+
   it("lists voided items with the reason, outside the bill", () => {
     const html = render(surface, {
       ...sentOrder(),
@@ -159,12 +177,14 @@ describe.each(SURFACES)("OrderTicket on the $name", (surface) => {
           reason: "Guest sent it back",
           voidedByUserId: "u9",
           voidedByEmail: "manager@example.com",
+          voidedByName: "Malee",
           voidedAt: "2026-10-01T01:00:00Z",
         },
       ],
     });
     expect(html).toContain("Voided after sending");
     expect(html).toContain("Guest sent it back");
-    expect(html).toContain("manager@example.com");
+    expect(html).toContain("Malee");
+    expect(html).not.toContain("manager@example.com");
   });
 });

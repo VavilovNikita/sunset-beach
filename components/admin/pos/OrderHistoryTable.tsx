@@ -6,10 +6,11 @@ import { STATUS_LABELS, STATUS_STYLES, PAYMENT_METHOD_LABELS, orderNumberLabel, 
 import type { Order, Table } from "@/lib/posTypes";
 import { formatTimestamp } from "@/lib/formatDate";
 import { formatBaht } from "@/lib/money";
+import { staffName } from "@/lib/staffName";
 
 // Staff filter is client-side, narrowing rows already fetched for the chosen period/status/table -
 // same reasoning as ShiftHistoryTable: GET /users is ADMIN-only, so the dropdown's options come
-// from openedByEmail on the rows themselves, not a separate staff lookup.
+// from the names on the rows themselves, not a separate staff lookup.
 export default function OrderHistoryTable({ orders, tables }: { orders: Order[]; tables: Table[] }) {
   const [staffFilter, setStaffFilter] = useState("");
 
@@ -17,7 +18,7 @@ export default function OrderHistoryTable({ orders, tables }: { orders: Order[];
 
   const staffOptions = useMemo(() => {
     const byId = new Map<string, string>();
-    for (const o of orders) byId.set(o.openedByUserId, o.openedByEmail);
+    for (const o of orders) byId.set(o.openedByUserId, staffName(o.openedByName, o.openedByEmail));
     return [...byId.entries()].sort((a, b) => a[1].localeCompare(b[1]));
   }, [orders]);
 
@@ -37,9 +38,9 @@ export default function OrderHistoryTable({ orders, tables }: { orders: Order[];
           className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
         >
           <option value="">All staff</option>
-          {staffOptions.map(([id, email]) => (
+          {staffOptions.map(([id, name]) => (
             <option key={id} value={id}>
-              {email}
+              {name}
             </option>
           ))}
         </select>
@@ -79,7 +80,9 @@ export default function OrderHistoryTable({ orders, tables }: { orders: Order[];
                   <td className="py-3 pr-4 text-cream/70">
                     {o.tableId ? (tablesById.get(o.tableId)?.label ?? "Deleted table") : ticketTitle(o)}
                   </td>
-                  <td className="py-3 pr-4 text-cream/70">{o.openedByEmail}</td>
+                  <td className="py-3 pr-4 text-cream/70" title={o.openedByEmail}>
+                    {staffName(o.openedByName, o.openedByEmail)}
+                  </td>
                   <td className="py-3 pr-4">
                     <span className={`text-xs rounded-full px-2.5 py-1 ${STATUS_STYLES[o.status]}`}>{STATUS_LABELS[o.status]}</span>
                   </td>

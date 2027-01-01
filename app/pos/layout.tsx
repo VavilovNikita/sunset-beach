@@ -3,6 +3,7 @@ import { fraunces, worksans } from "@/lib/fonts";
 import { requireSessionUser } from "@/lib/rbac";
 import PosTopBar from "@/components/pos/PosTopBar";
 import PosIdleLogout from "@/components/pos/PosIdleLogout";
+import { staffName } from "@/lib/staffName";
 import HydrationGate from "@/components/HydrationGate";
 import "../globals.css";
 
@@ -46,9 +47,7 @@ export default async function PosRootLayout({ children }: Readonly<{ children: R
       <body className="font-body bg-ink text-cream antialiased min-h-screen">
         <HydrationGate />
         <PosIdleLogout />
-        {/* A no-login account (see lib/types.ts's UserCreateInput) can never reach requireSessionUser -
-            signing in at all requires an email - so this fallback is type-safety only, never real. */}
-        <PosTopBar email={user.email ?? user.name} role={user.role} />
+        <PosTopBar name={staffName(user.name, user.email)} role={user.role} />
         <main className="pb-[max(1rem,env(safe-area-inset-bottom))]">{children}</main>
       </body>
     </html>

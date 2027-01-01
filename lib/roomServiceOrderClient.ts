@@ -19,6 +19,11 @@ export async function guestProxyRequest<T>(path: string, init: RequestInit | und
   return requestJson<T>(`/api/guest-proxy${path}`, { credentials: "include", cache: "no-store", ...init }, fallbackError);
 }
 
+// Everything the guest ordered during the stay they are in now, newest first.
+export function fetchRoomServiceOrders(): Promise<GuestResult<GuestOrderView[]>> {
+  return guestProxyRequest<GuestOrderView[]>("/orders", undefined, "Your orders could not be loaded.");
+}
+
 export function submitRoomServiceOrder(bookingId: string, items: OrderItemInput[]): Promise<GuestResult<GuestOrderView>> {
   return sendOnce(
     keys,

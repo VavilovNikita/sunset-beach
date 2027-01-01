@@ -15,9 +15,11 @@ import type { MenuItem } from "@/lib/posTypes";
 export default function MenuItemPhoto({ item }: { item: MenuItem }) {
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
-  const [credit, setCredit] = useState(item.imageCredit ?? "");
-  const [license, setLicense] = useState(item.imageLicense ?? "");
-  const [sourceUrl, setSourceUrl] = useState(item.imageSourceUrl ?? "");
+  // Empty every time: they describe the next photo. Filled from the present one, its author went onto the hotel's own
+  // photo that replaced it. What is saved now is said beside the picture.
+  const [credit, setCredit] = useState("");
+  const [license, setLicense] = useState("");
+  const [sourceUrl, setSourceUrl] = useState("");
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState<"upload" | "link" | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -28,9 +30,9 @@ export default function MenuItemPhoto({ item }: { item: MenuItem }) {
 
   function applied(result: AdminResult<MenuItem>) {
     if (!result.ok) return;
-    setCredit(result.data.imageCredit ?? "");
-    setLicense(result.data.imageLicense ?? "");
-    setSourceUrl(result.data.imageSourceUrl ?? "");
+    setCredit("");
+    setLicense("");
+    setSourceUrl("");
     router.refresh();
   }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isChargeableToRoom, pickRoomChargeSelection, roomChargeList } from "./roomCharge";
+import { isChargeableToRoom, pickRoomChargeSelection, roomChargeList, searchStayingGuests } from "./roomCharge";
 
 // The bugs this guards: a walk-in (created NEW, checked in) didn't appear in POS's "charge to
 // room" list until someone changed its status to CONFIRMED; before that, a prepaid (PAID) stay
@@ -81,3 +81,23 @@ describe("roomChargeList", () => {
   });
 });
 
+describe("searchStayingGuests", () => {
+  const guests = [
+    { guestName: "Zoe", room: "10" },
+    { guestName: "Bill 101", room: null },
+    { guestName: "Adam", room: "2" },
+    { guestName: "Carla", room: "101" },
+  ];
+  const find = (query: string) => searchStayingGuests(guests, (g) => g.room, query).map((g) => g.guestName);
+
+  it("sorts by room number as a number, guests without a room last", () => {
+    expect(find("")).toEqual(["Adam", "Zoe", "Carla", "Bill 101"]);
+  });
+
+  it("finds by the start of a room number or by any part of a name", () => {
+    expect(find("10")).toEqual(["Zoe", "Carla", "Bill 101"]);
+    expect(find(" Room 101 ")).toEqual(["Carla"]);
+    expect(find("arl")).toEqual(["Carla"]);
+    expect(find("nobody")).toEqual([]);
+  });
+});

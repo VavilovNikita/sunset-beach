@@ -245,6 +245,7 @@ type OrderItemVoid = {
   reason: string;
   voidedByUserId: string;
   voidedByEmail: string;
+  voidedByName?: string;
   voidedAt: string;
 };
 
@@ -290,6 +291,8 @@ export type Order = {
   // Denormalized the same way ShiftListItem.openedByEmail is — a MANAGER building a staff
   // filter can't fall back to GET /users (ADMIN-only).
   openedByEmail: string;
+  // The person's name; absent when the account has none (then the email is shown). lib/staffName.ts.
+  openedByName?: string;
   total: string;
   note: string | null;
   items: OrderItem[];
@@ -362,7 +365,7 @@ type ShiftTotals = {
 
 // openedByEmail/closedByEmail: who opened/closed the drawer, resolved server-side (a CASHIER
 // can't look the ids up through GET /users). closedByEmail is absent while the shift is open.
-export type ShiftSummary = Shift & { totals: ShiftTotals; openedByEmail?: string | null; closedByEmail?: string | null };
+export type ShiftSummary = Shift & { totals: ShiftTotals; openedByEmail?: string | null; closedByEmail?: string | null; openedByName?: string; closedByName?: string };
 
 export type ShiftOpenInput = { openingCashFloat?: number };
 export type ShiftCloseInput = { closingCashCounted?: number; notes?: string };

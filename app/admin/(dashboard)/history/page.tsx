@@ -136,7 +136,7 @@ export default async function AdminHistoryPage(
         className="flex flex-wrap items-end gap-4 mb-8 bg-ink2/40 border border-cream/10 rounded-xl p-4"
       >
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Staff email</label>
+          <label className="eyebrow text-cream/60 block mb-1">Staff name or email</label>
           <input
             type="text"
             name="actorEmail"
@@ -205,7 +205,7 @@ export default async function AdminHistoryPage(
             </div>
             <p className="text-cream/70 mt-1">{humanizeAuditSummary(entry.summary)}</p>
             <p className="text-xs text-cream/40 mt-2">
-              {describeAuditActor(entry.actorEmail, entry.actorRole)}
+              <span title={entry.actorRole === null ? undefined : entry.actorEmail}>{describeAuditActor(entry)}</span>
               {entry.entityId && (
                 <>
                   {" · "}

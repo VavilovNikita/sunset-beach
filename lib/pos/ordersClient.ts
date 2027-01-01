@@ -26,8 +26,8 @@ export function fetchOrder(orderId: string): Promise<PosResult<Order>> {
 // The first item on a draft ticket (lib/posDraftOrder.ts): creates the order and the line in one
 // request, so an order never exists without something on it. With no answer the table is looked at first: the
 // ticket is there - carry on with it, never a second one.
-export async function createOrderWithItem(draft: DraftOrderTarget, item: OrderItemInput): Promise<PosResult<Order>> {
-  const result = await posRequest<Order>("/orders", posJsonInit("POST", draftOrderBody(draft, item)), "Could not start this order.");
+export async function createOrderWithItem(draft: DraftOrderTarget, item: OrderItemInput, separateBill = false): Promise<PosResult<Order>> {
+  const result = await posRequest<Order>("/orders", posJsonInit("POST", draftOrderBody(draft, item, separateBill)), "Could not start this order.");
   if (!answerWasLost(result)) return result;
   if (!draft.tableId && !draft.guestName) return result.status === 0 ? { ok: false, status: 0, error: TICKET_NOT_KNOWN } : result;
   const query = new URLSearchParams({ status: "OPEN", ...(draft.tableId ? { tableId: draft.tableId } : {}) });
@@ -35,6 +35,18 @@ export async function createOrderWithItem(draft: DraftOrderTarget, item: OrderIt
   if (!now.ok) return { ok: false, status: 0, error: TICKET_NOT_KNOWN };
   const started = startedTicket(now.data, draft, item);
   return started ? { ok: true, status: 201, data: started } : result;
+}
+
+// What stands on a table now - asked after the server refused a new order because the table is no longer free.
+export async function fetchTableOrders(tableId: string): Promise<PosResult<Order[]>> {
+  const [open, sent] = await Promise.all(
+    ["OPEN", "SENT"].map((status) =>
+      posRequest<Order[]>(`/orders?${new URLSearchParams({ status, tableId }).toString()}`, undefined, "Could not load this table's orders.")
+    )
+  );
+  if (!open.ok) return open;
+  if (!sent.ok) return sent;
+  return { ok: true, status: 200, data: [...open.data, ...sent.data].sort((a, b) => a.number - b.number) };
 }
 
 // The backend accepts a batch (see OrderCreateInput in openapi.yaml) — sending a single-element

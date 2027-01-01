@@ -1426,6 +1426,8 @@ export type AuditLogEntry = {
   // openapi.yaml's AuditLogEntry.actorEmail description. Still the right field to display: it's
   // who did it, even if that account was since renamed or (were deletion ever added) removed.
   actorEmail: string;
+  // The person's current name; absent for the system and for an account without one.
+  actorName?: string;
   // Null only for a system-initiated action with no authenticated staff principal (e.g. the
   // booking-expiry sweep's auto-cancellation) - see AuditLogService#recordSystemAction's javadoc.
   // Never null for anything a real staff member did.
@@ -1696,6 +1698,7 @@ export type StaffAreaCoverageRule = {
   staffArea: StaffArea;
   minimumWorking: number;
   updatedByEmail: string;
+  updatedByName?: string;
   updatedAt: string;
 };
 
