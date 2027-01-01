@@ -8,6 +8,8 @@ import type { BookingPosOrder, Folio, FolioPayment } from "@/lib/posTypes";
 import { requireRoleAtLeast } from "@/lib/rbac";
 import type { Booking } from "@/lib/types";
 
+export const metadata = { title: "Bill for a stay" };
+
 // The bill of the whole stay, for the guest. CASHIER+, like the folio it is read from. All four reads or nothing: a
 // missing list would print a bill whose lines do not make its total.
 export default async function StayBillPage(props: { params: Promise<{ id: string }> }) {
