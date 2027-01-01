@@ -12,6 +12,7 @@ import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
 import { Fragment, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useScrollToToday } from "@/lib/useScrollToToday";
 import { hotelDateKey } from "@/lib/hotelDate";
 import { useTapOrDoubleClick } from "@/lib/useTapOrDoubleClick";
 import { useOnRosterAction } from "@/lib/rosterActionSignal";
@@ -162,6 +163,7 @@ export default function RosterGrid({
   const dates = datesOfMonth(year, month);
   // The hotel's date, same as the booking calendar - not the browser's or UTC's.
   const todayKey = hotelDateKey(new Date());
+  const scrollRef = useScrollToToday(`${year}-${month}`);
   const entriesByKey = new Map(data.entries.map((e) => [`${e.employeeUserId}|${e.date}`, e]));
 
   // An employee with zero entries anywhere in the visible month doesn't earn a row by default -
@@ -637,7 +639,7 @@ export default function RosterGrid({
         )}
       </label>
 
-      <div className="overflow-auto max-h-[calc(100vh-13rem)] min-h-[20rem] print:max-h-none print:min-h-0 print:overflow-visible border border-cream/10 print:border-0 rounded-xl print:rounded-none">
+      <div ref={scrollRef} className="overflow-auto max-h-[calc(100vh-13rem)] min-h-[20rem] print:max-h-none print:min-h-0 print:overflow-visible border border-cream/10 print:border-0 rounded-xl print:rounded-none">
         <table className="w-full text-sm border-collapse">
           <thead>
             <tr>
@@ -648,6 +650,7 @@ export default function RosterGrid({
                 return (
                   <th
                     key={d}
+                    data-today={isToday || undefined}
                     className={`sticky top-0 z-20 print:static px-1 py-2 text-center text-xs min-w-[44px] border-l ${
                       isToday ? "border-l-2 border-l-cream" : "border-cream/10"
                     } ${isWeekend ? "bg-ink3" : "bg-ink2"} ${isToday ? "text-cream" : "text-cream/40"}`}
@@ -898,12 +901,7 @@ export default function RosterGrid({
             <p className="eyebrow text-sea mb-1">{formatDate(selectedEntry.date)}</p>
             <h2 className="font-display italic text-2xl mb-2">{selectedEntry.employeeName}</h2>
             <p className="text-cream/70 text-sm mb-1">
-              Shift: {selectedEntry.shiftCode.code}
-              {selectedEntry.shiftCode.startTime1
-                ? ` (${selectedEntry.shiftCode.startTime1}–${selectedEntry.shiftCode.endTime1}${
-                    selectedEntry.shiftCode.startTime2 ? `, ${selectedEntry.shiftCode.startTime2}–${selectedEntry.shiftCode.endTime2}` : ""
-                  })`
-                : " (OP)"}
+              Shift: {selectedEntry.shiftCode.code} · {describeShiftHours(selectedEntry.shiftCode)}
             </p>
             {selectedEntry.note && <p className="text-cream/50 text-sm mb-1">Note: {selectedEntry.note}</p>}
             {sickHeld(selectedEntry) && (
@@ -1030,7 +1028,7 @@ export default function RosterGrid({
                       >
                         {c.code}{" "}
                         <span className="text-cream/40">
-                          · {waitingFor === c.id ? "Assigning…" : c.staffArea ? STAFF_AREA_LABELS[c.staffArea] : "Shared"}
+                          · {describeShiftHours(c)} · {waitingFor === c.id ? "Assigning…" : c.staffArea ? STAFF_AREA_LABELS[c.staffArea] : "Shared"}
                         </span>
                       </button>
                     ))}

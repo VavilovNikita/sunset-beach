@@ -135,7 +135,7 @@ export default async function AdminRosterPage(
       </>
     );
   } else if (tab === "codes") {
-    const shiftCodes = await backendJson<ShiftCode[]>("/shift-codes", { auth: true });
+    const shiftCodes = await backendJson<ShiftCode[]>("/shift-codes?includeRetired=true", { auth: true });
     content = <ShiftCodeManager initialCodes={shiftCodes} mayChangeCertificate={canChangeCertificateFlag(sessionUser.role)} />;
   } else if (tab === "patterns") {
     const [employees, patterns, shiftCodes] = await Promise.all([

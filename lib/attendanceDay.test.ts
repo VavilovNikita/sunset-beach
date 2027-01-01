@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { livePunches, punchTimes, removedRepeats, replacedVersions, sameTimes, validateTimes } from "./attendanceDay";
+import { describeTimes, livePunches, nextDayFlags, punchTimes, removedRepeats, replacedVersions, sameTimes, validateTimes } from "./attendanceDay";
 import type { AttendancePunch } from "./types";
 
 function punch(punchAt: string, extra: Partial<AttendancePunch> = {}): AttendancePunch {
@@ -22,7 +22,24 @@ describe("validateTimes", () => {
   it("rejects a blank row, a repeat and an out-of-order pair", () => {
     expect(validateTimes(["09:00", ""])).not.toBeNull();
     expect(validateTimes(["09:00", "09:00"])).not.toBeNull();
-    expect(validateTimes(["17:00", "09:00"])).not.toBeNull();
+    expect(validateTimes(["09:00", "17:00", "12:30"])).not.toBeNull();
+  });
+  it("takes a clock-out after midnight, once, in the morning", () => {
+    expect(validateTimes(["22:00", "06:00"])).toBeNull();
+    expect(validateTimes(["11:00", "15:00", "18:00", "00:30"])).toBeNull();
+    expect(validateTimes(["22:00", "01:00", "02:00", "06:00"])).toBeNull();
+    // Noon or later, or past the day's first time: a mistyped order, not a night.
+    expect(validateTimes(["22:00", "12:00"])).not.toBeNull();
+    expect(validateTimes(["08:00", "20:00", "09:00"])).not.toBeNull();
+    expect(validateTimes(["22:00", "06:00", "05:00"])).not.toBeNull();
+  });
+});
+
+describe("nextDayFlags", () => {
+  it("marks every time from the step over midnight on", () => {
+    expect(nextDayFlags(["22:00", "01:00", "02:00", "06:00"])).toEqual([false, true, true, true]);
+    expect(nextDayFlags(["09:00", "", "17:00"])).toEqual([false, false, false]);
+    expect(describeTimes(["17:00", "00:30"])).toEqual(["17:00", "00:30 (next day)"]);
   });
 });
 

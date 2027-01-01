@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { setEmployeePattern } from "@/lib/rosterClient";
-import { STAFF_AREA_LABELS, WEEKDAY_LABELS } from "@/lib/rosterGrid";
+import { resolveShiftCodesForArea, STAFF_AREA_LABELS, WEEKDAY_LABELS } from "@/lib/rosterGrid";
 import type { EmployeePattern, EmployeePatternInput, RosterEmployee, ShiftCode, StaffArea, Weekday } from "@/lib/types";
 
 const STAFF_AREAS: StaffArea[] = ["ADMIN", "FRONT_OFFICE", "MAINTENANCE", "HOUSEKEEPING", "RESTAURANT", "KITCHEN"];
@@ -39,7 +39,8 @@ function EditRow({
 
   // Illness doesn't repeat by weekday, so a sick-leave code is not offered. A pattern saved before that was
   // refused still shows what it has, unselectable, rather than looking like "None".
-  const areaCodes = shiftCodes.filter((c) => c.staffArea === form.staffArea && c.active && !c.requiresCertificate);
+  // Shared codes are offered too, as on the grid: most areas use them.
+  const areaCodes = resolveShiftCodesForArea(shiftCodes, form.staffArea).filter((c) => c.active && !c.requiresCertificate);
   const chosen = shiftCodes.find((c) => c.id === form.defaultShiftCodeId);
   const sickDefault = chosen?.requiresCertificate ? chosen : undefined;
 

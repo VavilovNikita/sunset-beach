@@ -4,7 +4,7 @@ import FilePickerButton from "@/components/FilePickerButton";
 
 import { useState } from "react";
 import { previewRosterGridImport, commitRosterGridImport } from "@/lib/rosterClient";
-import { STAFF_AREA_LABELS } from "@/lib/rosterGrid";
+import { endsNextDay, STAFF_AREA_LABELS } from "@/lib/rosterGrid";
 import { NameMappingRow, type EmployeeOption } from "@/components/admin/RosterImportManager";
 import type {
   RosterGridImportDiffRow,
@@ -153,6 +153,7 @@ function CodeDefinitionCard({
                 onChange={(e) => setFields({ ...fields, endTime1: e.target.value })}
                 className="w-full bg-transparent border-b border-cream/25 py-1 text-cream text-xs focus:outline-none focus:border-coral"
               />
+              {endsNextDay(fields.startTime1, fields.endTime1) && <p className="text-xs text-cream/60">ends the next day</p>}
             </div>
             <div>
               <label className="eyebrow text-cream/60 block mb-1 text-[10px]">Start 2</label>
@@ -171,6 +172,7 @@ function CodeDefinitionCard({
                 onChange={(e) => setFields({ ...fields, endTime2: e.target.value })}
                 className="w-full bg-transparent border-b border-cream/25 py-1 text-cream text-xs focus:outline-none focus:border-coral"
               />
+              {endsNextDay(fields.startTime2, fields.endTime2) && <p className="text-xs text-cream/60">ends the next day</p>}
             </div>
           </div>
           <div className="flex items-center gap-4">
@@ -426,6 +428,18 @@ export default function RosterGridImportManager({ initialEmployees }: { initialE
             {preview.removeCount} to remove, {preview.unchangedCount} unchanged
             {preview.staleCount > 0 && ` · ${preview.staleCount} flagged stale since export`}
             {preview.lockedConflictCount > 0 && ` · ${preview.lockedConflictCount} locked (will be skipped)`}
+            {preview.notEditedCount > 0 && (
+              <p className="mt-1">
+                {preview.notEditedCount === 1
+                  ? "1 day was changed on the roster after this export and not edited in the file: it stays as it is on the roster."
+                  : `${preview.notEditedCount} days were changed on the roster after this export and not edited in the file: they stay as they are on the roster.`}
+              </p>
+            )}
+            {preview.missingEmployees.length > 0 && (
+              <p className="mt-1 text-amber-400">
+                Not in the file: {preview.missingEmployees.join(", ")}. A deleted row removes nothing - their shifts stay as they are.
+              </p>
+            )}
           </div>
 
           {preview.unmatchedEmployees.length > 0 && (

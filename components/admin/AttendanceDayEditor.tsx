@@ -3,8 +3,9 @@
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
 import { useEffect, useState } from "react";
 import { correctAttendanceDay, listAttendancePunches } from "@/lib/rosterClient";
-import { livePunches, punchTimes, removedRepeats, replacedVersions, sameTimes, validateTimes } from "@/lib/attendanceDay";
+import { describeTimes, livePunches, nextDayFlags, punchTimes, removedRepeats, replacedVersions, sameTimes, validateTimes } from "@/lib/attendanceDay";
 import { formatDate, formatTimestamp } from "@/lib/formatDate";
+import { hotelDateKey } from "@/lib/hotelDate";
 import type { AttendancePunch } from "@/lib/types";
 
 // Fixes one employee's one day. Nothing is deleted: saving voids the day's current punches and
@@ -54,6 +55,7 @@ export default function AttendanceDayEditor({
   const repeats = history ? removedRepeats(history) : [];
   const problem = validateTimes(times);
   const unchanged = sameTimes(times, currentTimes);
+  const nextDay = nextDayFlags(times);
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -96,7 +98,7 @@ export default function AttendanceDayEditor({
         {history && (
           <form onSubmit={handleSave} className="space-y-3">
             <p className="text-xs text-cream/50">
-              The full list of this day&apos;s punches, hotel time. In and out alternate by order. Saving keeps the old punches in the history below — nothing is deleted.
+              The full list of this day&apos;s punches, hotel time. In and out alternate by order. A clock-out after midnight belongs to this day too: put it last. Saving keeps the old punches in the history below — nothing is deleted.
             </p>
             <ul className="space-y-2">
               {times.map((t, i) => (
@@ -108,6 +110,7 @@ export default function AttendanceDayEditor({
                     onChange={(e) => setTimes(times.map((v, n) => (n === i ? e.target.value : v)))}
                     className="bg-transparent border-b border-cream/25 py-1.5 text-cream text-sm focus:outline-none focus:border-coral"
                   />
+                  {nextDay[i] && <span className="text-xs text-cream/60">next day</span>}
                   <button type="button" onClick={() => setTimes(times.filter((_, n) => n !== i))} className="text-xs text-cream/40 hover:text-coral">
                     Remove
                   </button>
@@ -164,6 +167,7 @@ export default function AttendanceDayEditor({
                   <li key={p.id} className="flex justify-between gap-3 tabular-nums">
                     <span>
                       {p.direction === "IN" ? "In" : "Out"} {punchTimes([p])[0]}
+                      {hotelDateKey(new Date(p.punchAt)) > date && " (next day)"}
                     </span>
                     <span className="text-cream/40 text-xs">
                       {p.source === "SCANNER" ? "scanner" : `by hand${p.recordedByEmail ? ` · ${p.recordedByEmail}` : ""}`}
@@ -189,7 +193,7 @@ export default function AttendanceDayEditor({
               <ul className="space-y-3">
                 {[...versions].reverse().map((v) => (
                   <li key={v.id} className="rounded-lg border border-cream/10 p-3 text-sm">
-                    <p className="tabular-nums text-cream/70 line-through decoration-cream/30">{v.times.length ? v.times.join("  ·  ") : "no punches"}</p>
+                    <p className="tabular-nums text-cream/70 line-through decoration-cream/30">{v.times.length ? describeTimes(v.times).join("  ·  ") : "no punches"}</p>
                     <p className="text-xs text-cream/50 mt-1">
                       Replaced {formatTimestamp(v.correctedAt)}
                       {v.correctedByEmail ? ` by ${v.correctedByEmail}` : ""} — “{v.reason}”

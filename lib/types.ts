@@ -1335,6 +1335,8 @@ export type AuditAction =
   | "MENU_ITEM_DELETED"
   | "NIGHT_AUDIT_CLOSED"
   | "SHIFT_CODE_CERTIFICATE_CHANGED"
+  | "SHIFT_CODE_RETIRED"
+  | "SHIFT_CODE_RESTORED"
   | "ROSTER_MEDICAL_LEAVE_RECORDED"
   | "MEDICAL_CERTIFICATE_CREATED"
   | "MEDICAL_CERTIFICATE_FILES_ADDED"
@@ -1741,6 +1743,8 @@ export type RosterImportPreview = {
   entriesToRemove: number;
   entriesUnchanged: number;
   kept: RosterImportKeptEntry[];
+  // Days of the month the sheet has no column for - no entry on them is added or removed.
+  missingDays: number[];
 };
 
 // Body of POST /roster/import/name-mappings - exactly one of employeeUserId or newEmployeeName.
@@ -1860,6 +1864,10 @@ export type RosterGridImportPreview = {
   removeCount: number;
   changeCount: number;
   unchangedCount: number;
+  // Part of unchangedCount: not edited in the file, but changed on the roster since the export - left as they are.
+  notEditedCount: number;
+  // People of this month's roster whose row was deleted from the file. Their shifts are left as they are.
+  missingEmployees: string[];
   staleCount: number;
   lockedConflictCount: number;
   // A row with no matching employee in the metadata and no exact-name match either - resolve
@@ -1941,6 +1949,8 @@ export type AttendancePunch = {
   employeeName: string;
   employeeEmail: string | null;
   punchAt: string;
+  // The work day the punch counts on - the day before its own date for a clock-out after midnight.
+  workDate: string;
   direction: PunchDirection;
   source: PunchSource;
   recordedByEmail: string | null;
@@ -1981,6 +1991,9 @@ export type AttendanceDaySummary = {
   punches: AttendancePunch[];
   workedMinutes: number | null;
   incomplete: boolean;
+  // The work day is behind us. False for yesterday while its night shift can still be running: only a day that is
+  // over is missed or lacks a clock-out.
+  over: boolean;
 };
 
 // "Who's on shift right now" - GET /attendance/today. Computed live from today's ShiftCode
@@ -2005,6 +2018,8 @@ export type TodayShiftState =
 // ON_SHIFT: the actual punch time of the trailing unmatched IN. FINISHED: the punch time of the
 // last completed pair's OUT. NOT_YET_ARRIVED: null - there is nothing to report yet.
 export type TodayShiftStatus = {
+  // The roster day of this shift: today, or yesterday for a night shift still running past midnight.
+  date: string;
   employeeUserId: string;
   employeeName: string;
   staffArea: StaffArea | null;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keptReasonLabel, occurrencesLabel, peopleInFile, replaceQuestion, replaceResultText, replaceSummary } from "@/lib/rosterImportReplace";
+import { keptReasonLabel, missingDaysText, occurrencesLabel, peopleInFile, replaceQuestion, replaceResultText, replaceSummary } from "@/lib/rosterImportReplace";
 import type { RosterImportPreview, RosterImportResult } from "@/lib/types";
 
 const names = [
@@ -18,6 +18,13 @@ const preview = {
   entriesUnchanged: 40,
   kept: [{}, {}, {}],
 } as unknown as RosterImportPreview;
+
+describe("missingDaysText", () => {
+  it("names the days as ranges", () => {
+    expect(missingDaysText([16, 17, 18, 31])).toBe("Days 16-18, 31 are not in the file (the sheet has no column for them): their shifts stay as they are.");
+    expect(missingDaysText([31])).toBe("Day 31 is not in the file (the sheet has no column for it): its shifts stay as they are.");
+  });
+});
 
 describe("replace month wording", () => {
   it("summarises the diff", () => {
