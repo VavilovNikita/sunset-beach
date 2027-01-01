@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import UnsavedEditsGuard from "@/components/admin/UnsavedEditsGuard";
 import { useRouter } from "next/navigation";
 import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
 import type { MenuItem } from "@/lib/posTypes";
@@ -33,6 +34,7 @@ export default function TreatmentForm({
   const [values, setValues] = useState<TreatmentFormValues>(
     initialValues ?? { name: "", description: "", category: "Treatments", price: 1000, isAvailable: true, durationMinutes: 60 }
   );
+  const [opened] = useState(values);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -62,6 +64,7 @@ export default function TreatmentForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 max-w-xl">
+      <UnsavedEditsGuard dirty={JSON.stringify(values) !== JSON.stringify(opened)} />
       <div>
         <label className="eyebrow text-cream/60 block mb-1">Name</label>
         <input

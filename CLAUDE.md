@@ -56,7 +56,7 @@ Gate on amounts, not counts. A count of past charges never returns to zero, so a
 
 **Cancelling a folio payment and refunding are the administrator's** (`FolioCorrectionDialogs`, from the list in `FolioPaymentPanel`; ADMIN on the server). The list's rows carry signed amounts and `kind`; the screen shows them and adds nothing up. A refund is offered only while `Folio.creditBalance` is above zero and sends the credit it was opened with (`expectedCredit`): a 409 means it has changed. Cash for a booking without an open shift is refused by the server, in its own words beside the button.
 
-**A drawer that doesn't match is closed with a note** (`lib/shiftReconciliation.ts#closeNoteRequired/closeNoteMissing`, both shift panels): the server answers 400 on `notes` otherwise. The check on screen only spares the round trip.
+**A drawer that doesn't match, or was not counted, is closed with a note** (`lib/shiftReconciliation.ts#closeNoteRequired/closeNoteMissing`, both shift panels): the server answers 400 on `notes` otherwise. The check on screen only spares the round trip.
 
 ## Requests and failures
 
@@ -290,6 +290,8 @@ Spa tables are ordinary POS `Table` rows (`zone: "SPA"`), and a spa appointment 
 
 **The shift's panel and the assign dialog wait for their request** (`RosterGrid#askFromDialog`): their action buttons are disabled until the answer (Close and Cancel are not), and what the answer may do is `lib/rosterDialogAnswer.ts` - after its dialog is gone it opens and closes nothing, a success only refreshes the grid. A new button that asks the server from either dialog goes through it; a new way to open one uses `openShift`/`openAssign`.
 
+**On the roster grid only what is under the release decides, and a drop that changes nothing says why** (`lib/rosterGrid.ts#classifyRosterDrop/rosterDropProblem`), as on the calendar and the spa grid: there is no "swap attempt" latch. Silent only when the shift was put back where it was.
+
 **A roster grid refusal is shown where its button is** (`RosterGrid#showRefusal`): the shift's panel and the assign dialog show it inside (`dialogError`; one that arrives after the dialog was closed goes above the table), what no dialog started (the paperclip) above the table. `clearGridErrors` drops both when the next action begins - never on `pointerdown` or the first click of a double-click (the line above the table moves the grid, see the drag rules). A new action on the grid calls it; one outside the grid (the toolbar) says so with `announceRosterAction` (`lib/rosterActionSignal.ts`).
 
 ## Sick leave and medical certificates (Roster)
@@ -321,6 +323,10 @@ Spa tables are ordinary POS `Table` rows (`zone: "SPA"`), and a spa appointment 
 **A booking form sends only what was changed in it** (`lib/bookingChanges.ts#changedBookingFields`, `notesPatchBody`): the server leaves an omitted field alone. Sending the status the page was opened with turned a booking paid meanwhile back into Confirmed and reversed its revenue.
 
 **A close sends the total that was on screen** (`CloseOrderInput.expectedTotal`): the dialogs keep the total they were opened with (the ticket refetches itself underneath), and a 409 reloads the order so the next press confirms the new sum. A new way to close an order does the same.
+
+**An admin form with typed, unsaved edits carries `UnsavedEditsGuard`** (`dirty` = differs from what was saved): closing the tab is the browser's prompt, a link to another page asks in our dialog (`lib/unsavedEdits.ts`). The browser's Back button is not covered. A new long form adds it.
+
+**"Undo check-in" / "Undo check-out" are the server's offer** (`Booking.occupancyUndo`, same hotel day, MANAGER+ buttons on the booking page). No screen works out from dates whether a press can be taken back.
 
 **A refused save keeps what was typed** (`lib/bookingFormError.ts`, both booking forms): the server's sentence goes beside the field it names and a line by Save says nothing was saved. Never reset a form's fields in an error branch.
 

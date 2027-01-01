@@ -802,6 +802,8 @@ export type Booking = {
   // The server's: tonight's part of the stay has no room, so check-in is refused until it gets one.
   checkInRoomNeeded?: CheckInRoomNeeded | null;
   // Only on GET /bookings/{id}: another guest still checked into the room this one would be checked into today.
+  // The press that can still be taken back today (the server's word; the two routes are MANAGER+).
+  occupancyUndo?: "CHECK_IN" | "CHECK_OUT" | null;
   roomOccupant?: RoomOccupant | null;
   // True when balanceDue is a debt that has already fallen due (guest in the house or gone,
   // cancelled with charges, stay over) - false for a future unpaid booking. The "Owes" badge shows
@@ -1294,6 +1296,8 @@ export type AuditAction =
   | "BOOKING_STATUS_CHANGED"
   | "BOOKING_PAYMENT_NOTE_CHANGED"
   | "BOOKING_SCHEDULE_CHANGED"
+  | "BOOKING_CHECK_IN_UNDONE"
+  | "BOOKING_CHECK_OUT_UNDONE"
   | "BOOKING_ROOM_ASSIGNED"
   | "BOOKINGS_EXPORTED"
   | "ROOM_PRICE_CHANGED"

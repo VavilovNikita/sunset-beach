@@ -4,6 +4,10 @@
 // Pure, tested in bookingChanges.test.ts.
 
 export type BookingFormValues = {
+  // The booking page's form only; the calendar panel doesn't edit them.
+  guestName?: string;
+  guestEmail?: string | null;
+  guestPhone?: string | null;
   status: string;
   paymentNote: string | null;
   channel: string;

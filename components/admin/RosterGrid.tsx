@@ -19,8 +19,8 @@ import { rosterDialogAnswer, type RosterDialogAnswer } from "@/lib/rosterDialogA
 import {
   chipAppearanceFor,
   classifyRosterDrop,
+  rosterDropProblem,
   groupByStaffArea,
-  isValidSwapTarget,
   rosterDisplayGroups,
   STAFF_AREAS,
   STAFF_AREA_LABELS,
@@ -49,7 +49,6 @@ import { coverageWarningFor, datesOfMonth, describeShiftHours, isWeekendDate, we
 
 type DragState = {
   source: RosterDragSource;
-  hasHoveredSwapTarget: boolean;
   targetEmployeeUserId: string;
   targetDate: string;
   targetEntry: { id: string; locked: boolean } | null;
@@ -441,7 +440,6 @@ export default function RosterGrid({
     e.currentTarget.setPointerCapture(e.pointerId);
     setDragState({
       source: { entryId: entry.id, employeeUserId: entry.employeeUserId, date: entry.date },
-      hasHoveredSwapTarget: false,
       targetEmployeeUserId: entry.employeeUserId,
       targetDate: entry.date,
       targetEntry: null,
@@ -452,15 +450,8 @@ export default function RosterGrid({
     if (!dragState) return;
     const hovered = entryUnderPointer(e, dragState.source.entryId);
     if (hovered) {
-      const asTarget: RosterDropTarget = {
-        employeeUserId: hovered.employeeUserId,
-        date: hovered.date,
-        entry: { id: hovered.entryId, locked: hovered.locked },
-      };
-      const validSwap = isValidSwapTarget(dragState.source, asTarget);
       setDragState({
         ...dragState,
-        hasHoveredSwapTarget: dragState.hasHoveredSwapTarget || validSwap,
         targetEmployeeUserId: hovered.employeeUserId,
         targetDate: hovered.date,
         targetEntry: { id: hovered.entryId, locked: hovered.locked },
@@ -472,12 +463,16 @@ export default function RosterGrid({
     setDragState({ ...dragState, targetEmployeeUserId: cell.employeeUserId, targetDate: cell.date, targetEntry: null });
   }
 
-  // Classifies the drop and opens the matching confirm dialog - never calls the API itself. A
-  // "cancel" classification (locked source/target, dropped back in place, a diagonal drop, or a
-  // swap attempt that missed on release) stays silent, same as before this round: there was
-  // never anything to confirm.
-  function openDragConfirm(source: RosterDragSource, target: RosterDropTarget, hasHoveredSwapTarget: boolean) {
-    const classification = classifyRosterDrop(source, target, hasHoveredSwapTarget);
+  // Classifies the drop and opens the matching confirm dialog - never calls the API itself. A drop that changes nothing
+  // says why above the table, except a shift put back where it was.
+  function openDragConfirm(source: RosterDragSource, target: RosterDropTarget | null) {
+    const problem = rosterDropProblem(source, target);
+    if (problem) {
+      setActionError(problem);
+      return;
+    }
+    if (!target) return;
+    const classification = classifyRosterDrop(source, target);
     if (classification.kind === "cancel") return;
 
     const sourceEntry = entriesByKey.get(`${source.employeeUserId}|${source.date}`);
@@ -540,8 +535,7 @@ export default function RosterGrid({
       : cell
         ? { employeeUserId: cell.employeeUserId, date: cell.date, entry: null }
         : null;
-    if (!target) return;
-    openDragConfirm(finished.source, target, finished.hasHoveredSwapTarget);
+    openDragConfirm(finished.source, target);
   }
 
   function onDragPointerCancel() {

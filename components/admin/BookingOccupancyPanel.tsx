@@ -6,7 +6,7 @@ import CheckInDialog from "@/components/admin/CheckInDialog";
 import AssignSegmentRoom from "@/components/admin/AssignSegmentRoom";
 import CheckOutDialog from "@/components/admin/CheckOutDialog";
 import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
-import { checkInBooking, markBookingNoShow } from "@/lib/bookingOccupancyClient";
+import { checkInBooking, markBookingNoShow, undoOccupancy } from "@/lib/bookingOccupancyClient";
 import ExtendStayButton from "@/components/admin/ExtendStayButton";
 import { overstayText, roomPaidButOwesLine } from "@/lib/bookingStatusLabel";
 import { hotelDateKey } from "@/lib/hotelDate";
@@ -45,6 +45,7 @@ export default function BookingOccupancyPanel({
   overstayNights = null,
   overstayIncludesTonight = false,
   overstayTotal = null,
+  canUndo = false,
 }: {
   booking: Booking;
   balanceDue: string | null;
@@ -52,11 +53,14 @@ export default function BookingOccupancyPanel({
   overstayNights?: number | null;
   overstayIncludesTonight?: boolean;
   overstayTotal?: string | null;
+  // MANAGER+: a check-in or check-out made by mistake can be undone the same day.
+  canUndo?: boolean;
 }) {
   const router = useRouter();
   const [checkingOut, setCheckingOut] = useState(false);
   const [checkingIn, setCheckingIn] = useState(false);
   const [markingNoShow, setMarkingNoShow] = useState(false);
+  const [undoing, setUndoing] = useState<"CHECK_IN" | "CHECK_OUT" | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; tone: "warning" | "error" } | null>(null);
 
@@ -96,6 +100,7 @@ export default function BookingOccupancyPanel({
   const canCheckIn = !cancelled && arrivalDue && !checkInClosed && (occupancy === "EXPECTED" || occupancy === "NO_SHOW");
   const canMarkNoShow = !cancelled && arrivalDue && occupancy === "EXPECTED";
   const canCheckOut = occupancy === "CHECKED_IN";
+  const undo = canUndo ? (booking.occupancyUndo ?? null) : null;
   // The server's: tonight's part of the stay has no room (not the booking's `roomUnit`, which is the last part's).
   const roomNeeded = booking.checkInRoomNeeded ?? null;
   const needsRoom = roomNeeded !== null;
@@ -175,7 +180,7 @@ export default function BookingOccupancyPanel({
         </p>
       )}
 
-      {(canCheckIn || canMarkNoShow || canCheckOut) && (
+      {(canCheckIn || canMarkNoShow || canCheckOut || undo) && (
         <div className="flex flex-wrap gap-2">
           {canCheckIn && (
             <button
@@ -206,6 +211,16 @@ export default function BookingOccupancyPanel({
               className="rounded-full bg-coral hover:bg-coraldeep transition-colors px-4 py-2 text-sm font-medium disabled:opacity-50"
             >
               Check out
+            </button>
+          )}
+          {undo && (
+            <button
+              type="button"
+              onClick={() => setUndoing(undo)}
+              disabled={busy}
+              className="rounded-full border border-cream/25 hover:border-cream/50 transition-colors px-4 py-2 text-sm font-medium disabled:opacity-50"
+            >
+              {undo === "CHECK_IN" ? "Undo check-in" : "Undo check-out"}
             </button>
           )}
         </div>
@@ -249,6 +264,29 @@ export default function BookingOccupancyPanel({
           onBack={() => setMarkingNoShow(false)}
         >
           <p className="text-sm text-cream/60">The booking&rsquo;s dates and price don&rsquo;t change.</p>
+        </ConfirmActionDialog>
+      )}
+      {undoing && (
+        <ConfirmActionDialog
+          eyebrow={undoing === "CHECK_IN" ? "Undo check-in" : "Undo check-out"}
+          title={undoing === "CHECK_IN" ? `${booking.guestName} did not check in?` : `${booking.guestName} has not left?`}
+          confirmLabel={undoing === "CHECK_IN" ? "Undo check-in" : "Undo check-out"}
+          busyLabel="Undoing…"
+          action={async () => {
+            const result = await undoOccupancy(booking.id, undoing);
+            return result.ok ? null : result.error;
+          }}
+          onDone={() => {
+            setUndoing(null);
+            router.refresh();
+          }}
+          onBack={() => setUndoing(null)}
+        >
+          <p className="text-sm text-cream/60">
+            {undoing === "CHECK_IN"
+              ? "The booking goes back to Expected. Anything already charged to it stays."
+              : "The guest is checked in again, with the dates and price from before the check-out. Spa and gym bookings cancelled by the check-out don’t come back, and the room stays marked dirty."}
+          </p>
         </ConfirmActionDialog>
       )}
       {checkingOut && (

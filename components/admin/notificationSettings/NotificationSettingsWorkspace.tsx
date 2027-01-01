@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AttendanceAlertsPanel, RecipientsPanel, RoomBlocksPanel } from "@/components/admin/notificationSettings/AlertPanels";
+import UnsavedEditsGuard from "@/components/admin/UnsavedEditsGuard";
 import BotPanel from "@/components/admin/notificationSettings/BotPanels";
 import NotificationOverview from "@/components/admin/notificationSettings/NotificationOverview";
 import SettingsTabLink from "@/components/admin/notificationSettings/SettingsTabLink";
@@ -75,14 +76,6 @@ export default function NotificationSettingsWorkspace({
   const directors = directorsTelegramSummary(alertForm.directorUserIds, staff);
   // The Overview says what is running now: the directors as saved.
   const savedDirectors = directorsTelegramSummary(alertsSaved.directorUserIds, staff);
-
-  // A page with unsaved edits asks before it is closed or reloaded (the browser's own prompt).
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
 
   // The success note goes by itself; with nothing unsaved the bar is then gone.
   useEffect(() => {
@@ -189,6 +182,7 @@ export default function NotificationSettingsWorkspace({
 
   return (
     <form onSubmit={handleSave} className="space-y-6">
+      <UnsavedEditsGuard dirty={dirty} />
       <nav aria-label="Sections" className="border-b border-cream/10">
         <div ref={rowRef} className="flex flex-wrap gap-x-1 pb-px -mb-px">
           {SETTINGS_TABS.map((t) => {

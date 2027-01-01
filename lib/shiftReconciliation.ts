@@ -31,16 +31,24 @@ export function reconcileCash(shift: ShiftSummary, countedInput: string): Reconc
   return { expectedCash, counted, discrepancy };
 }
 
-// A drawer that does not match the books is closed only with a note saying why (the server answers
-// 400 on `notes` without one - ShiftService#close). Whether it matches is the arithmetic above; the
+// A drawer that does not match the books, or was not counted at all, is closed only with a note saying why (the
+// server answers 400 on `notes` without one - ShiftService#close). Whether it matches is the arithmetic above; the
 // note counts as written when anything visible is left after trimming. The server is the judge
 // (it also ignores no-break spaces and zero-width characters); this only spares the round trip.
 export function closeNoteRequired(discrepancy: number | null): boolean {
-  return discrepancy !== null && discrepancy !== 0;
+  return discrepancy !== 0;
 }
 
-// What the Notes field says when the close is pressed without the required note.
-export const CLOSE_NOTE_MISSING = "Write a note saying why the drawer does not match before closing the shift.";
+// What the Notes field says when the close is pressed without the required note, and beside its label before that.
+export function closeNoteProblem(discrepancy: number | null): string {
+  return discrepancy === null
+    ? "Count the cash, or write a note saying why it was not counted."
+    : "Write a note saying why the drawer does not match before closing the shift.";
+}
+
+export function closeNoteReason(discrepancy: number | null): string {
+  return discrepancy === null ? "required if the cash is not counted" : "required - the drawer does not match";
+}
 
 export function closeNoteMissing(discrepancy: number | null, notes: string): boolean {
   return closeNoteRequired(discrepancy) && notes.replace(/[\s\u200B-\u200D\u2060\uFEFF]/g, "") === "";

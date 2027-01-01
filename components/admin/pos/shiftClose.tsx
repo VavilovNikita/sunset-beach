@@ -7,7 +7,7 @@ import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
 import MoneyField from "@/components/MoneyField";
 import UnsettledOrdersNotice, { useUnsettledOrders } from "@/components/pos/UnsettledOrdersNotice";
 import { splitUnsettledOrders } from "@/lib/shiftOrders";
-import { CLOSE_NOTE_MISSING, closeNoteMissing, closeNoteRequired, reconcileCash } from "@/lib/shiftReconciliation";
+import { closeNoteMissing, closeNoteProblem, closeNoteReason, closeNoteRequired, reconcileCash } from "@/lib/shiftReconciliation";
 import type { ShiftSummary } from "@/lib/posTypes";
 import { formatBaht } from "@/lib/money";
 
@@ -31,8 +31,9 @@ export function useShiftClose(shift: ShiftSummary | null, onClosed: (closed: { i
 
   async function submit() {
     if (!shift || moneyBlocked) return;
-    if (closeNoteMissing(reconcileCash(shift, counted).discrepancy, notes)) {
-      setNoteProblem(CLOSE_NOTE_MISSING);
+    const { discrepancy } = reconcileCash(shift, counted);
+    if (closeNoteMissing(discrepancy, notes)) {
+      setNoteProblem(closeNoteProblem(discrepancy));
       return;
     }
     setSubmitting(true);
@@ -114,12 +115,11 @@ export function ShiftCloseFields({
       <DiscrepancyBlock {...reconciled} />
       <div>
         <label className="eyebrow text-cream/60 block mb-1">
-          Notes{closeNoteRequired(reconciled.discrepancy) && <span className="text-coral"> * required - the drawer does not match</span>}
+          Notes{closeNoteRequired(reconciled.discrepancy) && <span className="text-coral"> * {closeNoteReason(reconciled.discrepancy)}</span>}
         </label>
         <textarea
           rows={2}
           aria-label="Notes"
-          required={closeNoteRequired(reconciled.discrepancy)}
           aria-required={closeNoteRequired(reconciled.discrepancy)}
           value={close.notes}
           onChange={(e) => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import UnsavedEditsGuard from "@/components/admin/UnsavedEditsGuard";
 import {
   deletePrintLogo,
   previewPrintLayout,
@@ -196,6 +197,7 @@ export default function PrintLayoutEditor({ initial }: { initial: PrintLayouts }
 
   return (
     <div className="space-y-6">
+      <UnsavedEditsGuard dirty={dirtyDocs.size > 0} />
       <div className="flex flex-wrap gap-2 border-b border-cream/10 pb-3" role="tablist">
         {PRINT_DOCUMENTS.map((d) => (
           <button

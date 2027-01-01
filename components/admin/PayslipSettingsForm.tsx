@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import UnsavedEditsGuard from "@/components/admin/UnsavedEditsGuard";
 import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
 import { formatTimestamp } from "@/lib/formatDate";
 import { moveTemplateLine, templateChanged, templateFormFrom, templateInput, templateProblem, type PayslipTemplateForm } from "@/lib/payslips";
@@ -56,6 +57,7 @@ export default function PayslipSettingsForm({ initial }: { initial: PayslipSetti
 
   return (
     <form onSubmit={save} noValidate className="space-y-6">
+      <UnsavedEditsGuard dirty={changed} />
       <section className="rounded-xl border border-cream/10 bg-ink2/40 p-5 space-y-4">
         <p className="eyebrow text-cream/60">Printed at the top</p>
         <TextRow label="Title" value={form.title} onChange={(v) => setText("title", v)} maxLength={120} />

@@ -117,7 +117,7 @@ describe("closeNote", () => {
     expect(closeNoteRequired(-50)).toBe(true);
     expect(closeNoteRequired(20)).toBe(true);
     expect(closeNoteRequired(0)).toBe(false);
-    expect(closeNoteRequired(null)).toBe(false);
+    expect(closeNoteRequired(null)).toBe(true); // not counted at all
   });
 
   it("is missing when empty or only invisible characters, present with any text", () => {
@@ -125,6 +125,8 @@ describe("closeNote", () => {
     expect(closeNoteMissing(-50, "  \u00a0\u200b ")).toBe(true);
     expect(closeNoteMissing(-50, "paid the delivery from the drawer")).toBe(false);
     expect(closeNoteMissing(0, "")).toBe(false);
+    expect(closeNoteMissing(null, "")).toBe(true);
+    expect(closeNoteMissing(null, "the drawer was locked")).toBe(false);
   });
 });
 

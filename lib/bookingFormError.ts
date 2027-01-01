@@ -2,6 +2,9 @@
 // reset every field to the saved values, so a refused payment note also threw away the breakfast entry. Pure, tested
 // in bookingFormError.test.ts.
 const BOOKING_FORM_FIELDS = [
+  "guestName",
+  "guestEmail",
+  "guestPhone",
   "status",
   "channel",
   "purpose",
@@ -15,6 +18,9 @@ const BOOKING_FORM_FIELDS = [
 export type BookingFormField = (typeof BOOKING_FORM_FIELDS)[number];
 
 const LABELS: Record<BookingFormField, string> = {
+  guestName: "Guest name",
+  guestEmail: "Email",
+  guestPhone: "Phone",
   status: "Status",
   channel: "Channel",
   purpose: "Purpose",

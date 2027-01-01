@@ -186,9 +186,11 @@ export default async function AdminBookingDetailPage(props: { params: Promise<{ 
             // The form seeds its fields from these props once. A folio payment (or check-out)
             // elsewhere on this page changes them through router.refresh() - e.g. NEW -> PAID -
             // and without remounting, the dropdown kept showing the old status until a reload.
-            key={[booking.status, booking.paymentNote, booking.channel, booking.purpose, booking.adults, booking.children, booking.breakfastGuests, booking.breakfastRate].join("|")}
+            key={[booking.guestName, booking.guestEmail, booking.guestPhone, booking.status, booking.paymentNote, booking.channel, booking.purpose, booking.adults, booking.children, booking.breakfastGuests, booking.breakfastRate].join("|")}
             bookingId={booking.id}
             guestName={booking.guestName}
+            currentEmail={booking.guestEmail ?? null}
+            currentPhone={booking.guestPhone ?? null}
             currentStatus={booking.status}
             occupancyStatus={booking.occupancyStatus}
             balanceDue={booking.balanceDue}
@@ -210,6 +212,7 @@ export default async function AdminBookingDetailPage(props: { params: Promise<{ 
             overstayNights={folio ? folio.overstayNights : null}
             overstayIncludesTonight={folio ? folio.overstayIncludesTonight : false}
             overstayTotal={folio ? folio.overstayTotal : null}
+            canUndo={canManage}
           />
           {/* The target of "Extend the stay" in the overstay notice. */}
           <div id="stay-dates" className="scroll-mt-6" />
