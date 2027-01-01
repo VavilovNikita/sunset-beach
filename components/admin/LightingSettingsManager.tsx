@@ -16,7 +16,7 @@ import type { LightingDeviceCheckResult, LightingDeviceConfig } from "@/lib/type
 // Touch targets of at least 44px, like the Lighting page itself.
 const TOUCH = "min-h-[44px]";
 const CARD = "bg-ink2/40 border border-cream/10 rounded-xl p-4";
-const INPUT = "w-full min-h-[44px] bg-transparent border-b border-cream/25 py-2 text-cream text-sm placeholder:text-cream/40 focus:outline-none focus:border-coral disabled:opacity-50";
+const INPUT = "w-full min-h-[44px] bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm placeholder:text-cream/40 focus:outline-none focus:border-coral disabled:opacity-50";
 const PRIMARY = `${TOUCH} rounded-full bg-coral hover:bg-coraldeep transition-colors px-5 text-sm font-medium disabled:opacity-60`;
 const SECONDARY = `${TOUCH} rounded-full border border-cream/25 hover:border-coral px-5 text-sm transition-colors disabled:opacity-50`;
 const LINK = `${TOUCH} min-w-[44px] px-2 text-sm text-sea hover:text-coral transition-colors disabled:opacity-40`;
@@ -109,13 +109,13 @@ function ControllerForm({
   return (
     <form onSubmit={submit} className={`${CARD} space-y-3`}>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Name</label>
-        <input type="text" maxLength={120} value={values.name} onChange={(e) => set("name", e.target.value)} className={INPUT} />
+        <label className="block"><span className="eyebrow text-cream/60 block mb-1">Name</span>
+        <input type="text" maxLength={120} value={values.name} onChange={(e) => set("name", e.target.value)} className={INPUT} /></label>
         <FieldError message={errors.name} />
       </div>
       <div className="grid sm:grid-cols-[1fr_8rem] gap-3">
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Address (IP)</label>
+          <label className="block"><span className="eyebrow text-cream/60 block mb-1">Address (IP)</span>
           <input
             type="text"
             inputMode="decimal"
@@ -126,19 +126,19 @@ function ControllerForm({
             onChange={(e) => set("host", e.target.value)}
             placeholder="192.168.1.50"
             className={INPUT}
-          />
+          /></label>
           <FieldError message={errors.host} />
         </div>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Port</label>
-          <input type="text" inputMode="numeric" maxLength={5} value={values.port} disabled={addressLocked} onChange={(e) => set("port", e.target.value)} className={INPUT} />
+          <label className="block"><span className="eyebrow text-cream/60 block mb-1">Port</span>
+          <input type="text" inputMode="numeric" maxLength={5} value={values.port} disabled={addressLocked} onChange={(e) => set("port", e.target.value)} className={INPUT} /></label>
           <FieldError message={errors.port} />
         </div>
       </div>
       {addressLocked && <p className="text-xs text-cream/50">The address can&rsquo;t be changed while lighting is not configured on the server.</p>}
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Location (optional)</label>
-        <input type="text" maxLength={200} value={values.location} onChange={(e) => set("location", e.target.value)} placeholder="Pool bar, roof" className={INPUT} />
+        <label className="block"><span className="eyebrow text-cream/60 block mb-1">Location (optional)</span>
+        <input type="text" maxLength={200} value={values.location} onChange={(e) => set("location", e.target.value)} placeholder="Pool bar, roof" className={INPUT} /></label>
       </div>
       <label className={`${TOUCH} flex items-center gap-2 text-sm text-cream/70`}>
         <input type="checkbox" checked={values.active} onChange={(e) => set("active", e.target.checked)} className="accent-coral w-5 h-5" />

@@ -34,7 +34,6 @@ export default function SpaTableMapPanel({ table, onClose }: { table: SpaMapTabl
         <div className="p-5 space-y-6">
           <div>
             <h2 className="font-display italic text-2xl mb-1">{table.label}</h2>
-            <p className="text-sm text-cream/60">Seats {table.capacity}</p>
             {!table.isActive && <p className="text-sm text-cream/40 mt-1">Deactivated — not part of current inventory.</p>}
           </div>
 

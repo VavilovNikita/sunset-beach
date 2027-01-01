@@ -59,7 +59,7 @@ export default function UserFullNameField({ userId, fullName }: { userId: string
 
   return (
     <span className="flex flex-wrap items-center gap-1.5">
-      <input
+      <input aria-label="Full name"
         type="text"
         maxLength={200}
         autoFocus
@@ -71,7 +71,7 @@ export default function UserFullNameField({ userId, fullName }: { userId: string
           if (e.key === "Escape") setEditing(false);
         }}
         placeholder="none"
-        className="w-56 max-w-full bg-transparent border-b border-cream/25 py-1 text-cream text-xs placeholder:text-cream/40 focus:outline-none focus:border-coral"
+        className="w-56 max-w-full bg-ink2 border border-cream/20 rounded-lg px-2 py-1 text-cream text-xs placeholder:text-cream/40 focus:outline-none focus:border-coral"
       />
       <button type="button" onClick={handleSave} disabled={saving} className="text-xs text-sea hover:text-coral transition-colors disabled:opacity-60">
         {saving ? "…" : "Save"}

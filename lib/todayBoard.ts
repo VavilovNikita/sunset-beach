@@ -12,8 +12,8 @@ export function applyCheckedIn(board: TodayBoard, entry: TodayBoardEntry, bookin
   const id = entry.booking.id;
   const moved: TodayBoardEntry = { ...entry, booking, overdueDays: 0 };
   return {
+    ...board,
     arrivingToday: board.arrivingToday.filter((e) => e.booking.id !== id),
-    departingToday: board.departingToday,
     inHouse: [moved, ...board.inHouse.filter((e) => e.booking.id !== id)],
   };
 }
@@ -21,7 +21,7 @@ export function applyCheckedIn(board: TodayBoard, entry: TodayBoardEntry, bookin
 /** A checked-out guest is on none of the three lists. */
 export function applyCheckedOut(board: TodayBoard, bookingId: string): TodayBoard {
   return {
-    arrivingToday: board.arrivingToday,
+    ...board,
     departingToday: board.departingToday.filter((e) => e.booking.id !== bookingId),
     inHouse: board.inHouse.filter((e) => e.booking.id !== bookingId),
   };

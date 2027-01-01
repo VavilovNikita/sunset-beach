@@ -7,7 +7,7 @@ import type { DismissPrintJobsInput, PrintJob, PrintJobStatus } from "@/lib/posT
 // guest receipts — PrinterService#isVisible) — this renders exactly what it's given, no
 // client-side filtering on top of that policy. Dismissed jobs are excluded server-side by
 // default too (see dismissPrintJobs below) - pass includeDismissed to see them anyway.
-export function fetchPrintJobs(status?: PrintJobStatus, includeDismissed?: boolean): Promise<PosResult<PrintJob[]>> {
+function fetchPrintJobs(status?: PrintJobStatus, includeDismissed?: boolean): Promise<PosResult<PrintJob[]>> {
   const params = new URLSearchParams();
   if (status) params.set("status", status);
   if (includeDismissed) params.set("includeDismissed", "true");

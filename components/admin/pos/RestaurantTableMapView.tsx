@@ -109,6 +109,7 @@ export default function RestaurantTableMapView({ initialMap, canManage }: { init
         imageAlt="Restaurant floor plan"
         canManage={canManage}
         pollIntervalMs={POLL_INTERVAL_MS}
+        busyText="Has an open order"
         emptyTablesText="No restaurant tables yet — add them on the POS screen."
         onUpload={async (file) => {
           const result = await uploadRestaurantMapImage(file);

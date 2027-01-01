@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import TabRow from "@/components/admin/TabRow";
+import { tabClass } from "@/lib/ui";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AttendanceAlertsPanel, RecipientsPanel, RoomBlocksPanel } from "@/components/admin/notificationSettings/AlertPanels";
 import UnsavedEditsGuard from "@/components/admin/UnsavedEditsGuard";
@@ -83,12 +85,6 @@ export default function NotificationSettingsWorkspace({
     const timer = window.setTimeout(() => setNote(null), 4000);
     return () => window.clearTimeout(timer);
   }, [note]);
-
-  // On a phone the tab row scrolls; keep the open tab in view when the address changes.
-  const rowRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    rowRef.current?.querySelector<HTMLElement>("[aria-current=page]")?.scrollIntoView({ block: "nearest", inline: "center" });
-  }, [tab]);
 
   function setAlert<K extends keyof SettingsForm>(key: K, value: SettingsForm[K]) {
     setAlertForm((f) => ({ ...f, [key]: value }));
@@ -183,8 +179,8 @@ export default function NotificationSettingsWorkspace({
   return (
     <form onSubmit={handleSave} className="space-y-6">
       <UnsavedEditsGuard dirty={dirty} />
-      <nav aria-label="Sections" className="border-b border-cream/10">
-        <div ref={rowRef} className="flex flex-wrap gap-x-1 pb-px -mb-px">
+      <nav aria-label="Sections">
+        <TabRow current={tab}>
           {SETTINGS_TABS.map((t) => {
             const current = t.id === tab;
             const hasError = errorTabs.includes(t.id);
@@ -194,9 +190,7 @@ export default function NotificationSettingsWorkspace({
                 key={t.id}
                 tab={t.id}
                 current={current}
-                className={`shrink-0 whitespace-nowrap inline-flex items-center min-h-[44px] px-4 text-sm border-b-2 transition-colors ${
-                  current ? "border-coral text-cream" : "border-transparent text-cream/60 hover:text-cream"
-                }`}
+                className={tabClass(current)}
               >
                 {t.label}
                 {hasError ? (
@@ -213,7 +207,7 @@ export default function NotificationSettingsWorkspace({
               </SettingsTabLink>
             );
           })}
-        </div>
+        </TabRow>
       </nav>
 
       {tab === "overview" && (

@@ -27,7 +27,7 @@ export default function BlockFunctionSelect({
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value as BlockResponsibleFunction)}
-        className="w-full min-h-[44px] bg-ink border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral disabled:opacity-60"
+        className="w-full min-h-[44px] bg-ink border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral disabled:opacity-60"
       >
         {BLOCK_FUNCTIONS.map((fn) => (
           <option key={fn} value={fn}>

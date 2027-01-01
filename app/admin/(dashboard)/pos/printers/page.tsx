@@ -22,8 +22,7 @@ export default async function AdminPrintersPage() {
       <p className="text-sm text-cream/60 mb-6 max-w-2xl">
         Each department (Kitchen, Bar, Cashier) can have at most one active printer. Use{" "}
         <span className="text-cream/80">Test print</span> after adding or editing one to confirm the host/port/codepage
-        are actually right — a printer that looks configured but isn&rsquo;t reachable will silently queue failed jobs
-        instead of tickets. Failed jobs show up in the{" "}
+        are right. When a printer can&rsquo;t be reached its tickets wait and are sent again by themselves; what was not printed is in the{" "}
         <Link href="/admin/pos/print-jobs" className="text-sea hover:text-coral transition-colors underline underline-offset-4">
           print queue
         </Link>

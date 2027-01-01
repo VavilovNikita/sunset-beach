@@ -1,5 +1,6 @@
 "use client";
 
+import UnsavedEditsGuard from "@/components/admin/UnsavedEditsGuard";
 import { useState } from "react";
 import { saveLifecycleEmailSettings } from "@/lib/lifecycleEmailSettingsClient";
 import { parseWholeNumberInRange } from "@/lib/lifecycleEmails";
@@ -20,6 +21,15 @@ export default function LifecycleEmailSettingsForm({ initial }: { initial: Lifec
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedAt, setSavedAt] = useState<string | null>(null);
+  const [saved, setSaved] = useState(initial);
+  const dirty =
+    preArrivalEnabled !== saved.preArrivalEnabled ||
+    preArrivalDays !== String(saved.preArrivalDaysBefore) ||
+    postStayEnabled !== saved.postStayEnabled ||
+    postStayDays !== String(saved.postStayDaysAfter) ||
+    reviewUrl.trim() !== (saved.postStayReviewUrl ?? "") ||
+    winBackEnabled !== saved.winBackEnabled ||
+    winBackMonths !== String(saved.winBackMonthsSinceStay);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -55,6 +65,7 @@ export default function LifecycleEmailSettingsForm({ initial }: { initial: Lifec
       return;
     }
     const s = result.data;
+    setSaved(s);
     setPreArrivalEnabled(s.preArrivalEnabled);
     setPreArrivalDays(String(s.preArrivalDaysBefore));
     setPostStayEnabled(s.postStayEnabled);
@@ -67,6 +78,7 @@ export default function LifecycleEmailSettingsForm({ initial }: { initial: Lifec
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      <UnsavedEditsGuard dirty={dirty} />
       <Section
         title="Pre-arrival"
         description="A reminder before the guest arrives, with their room and dates. Not sent for cancelled bookings."
@@ -90,14 +102,14 @@ export default function LifecycleEmailSettingsForm({ initial }: { initial: Lifec
           days after check-out
         </label>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Review link</label>
+          <label className="block"><span className="eyebrow text-cream/60 block mb-1">Review link</span>
           <input
             value={reviewUrl}
             onChange={(e) => setReviewUrl(e.target.value)}
             type="url"
             placeholder="https://…"
             className="w-full bg-ink border border-cream/20 rounded-lg px-3 py-2 text-sm placeholder:text-cream/30"
-          />
+          /></label>
           <p className="text-xs text-cream/40 mt-1">Optional. Left blank, the email goes out without a review section.</p>
         </div>
       </Section>
@@ -118,12 +130,12 @@ export default function LifecycleEmailSettingsForm({ initial }: { initial: Lifec
       <div className="flex items-center gap-3">
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || !dirty}
           className="rounded-full bg-coral hover:bg-coraldeep transition-colors px-5 py-2 text-sm font-medium disabled:opacity-60"
         >
           {saving ? "Saving…" : "Save"}
         </button>
-        {savedAt && <span className="text-sm text-cream/60">{savedAt}</span>}
+        {savedAt && !dirty && <span className="text-sm text-cream/60">{savedAt}</span>}
       </div>
     </form>
   );

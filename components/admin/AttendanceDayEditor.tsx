@@ -106,11 +106,11 @@ export default function AttendanceDayEditor({
               {times.map((t, i) => (
                 <li key={i} className="flex items-center gap-3">
                   <span className="w-10 text-xs eyebrow text-cream/60">{i % 2 === 0 ? "In" : "Out"}</span>
-                  <input
+                  <input aria-label="Time"
                     type="time"
                     value={t}
                     onChange={(e) => setTimes(times.map((v, n) => (n === i ? e.target.value : v)))}
-                    className="bg-transparent border-b border-cream/25 py-1.5 text-cream text-sm focus:outline-none focus:border-coral"
+                    className="bg-ink2 border border-cream/20 rounded-lg px-2 py-1.5 text-cream text-sm focus:outline-none focus:border-coral"
                   />
                   {nextDay[i] && <span className="text-xs text-cream/60">next day</span>}
                   <button type="button" onClick={() => setTimes(times.filter((_, n) => n !== i))} className="text-xs text-cream/40 hover:text-coral">
@@ -138,14 +138,14 @@ export default function AttendanceDayEditor({
             {times.length % 2 === 1 && <p className="text-xs text-amber-400">An odd number of punches leaves the day incomplete (no clock-out).</p>}
             {problem && <p className="text-xs text-coral">{problem}</p>}
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">Reason (required)</label>
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1">Reason (required)</span>
               <input
                 type="text"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="e.g. forgot to clock out, typed the wrong time"
-                className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm placeholder:text-cream/40 focus:outline-none focus:border-coral"
-              />
+                className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm placeholder:text-cream/40 focus:outline-none focus:border-coral"
+              /></label>
             </div>
             <button
               type="submit"

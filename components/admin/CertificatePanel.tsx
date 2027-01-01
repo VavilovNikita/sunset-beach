@@ -109,7 +109,7 @@ export default function CertificatePanel({
     certificate.fromDate === certificate.toDate
       ? formatDate(certificate.fromDate)
       : `${formatDate(certificate.fromDate)} – ${formatDate(certificate.toDate)}`;
-  const input = "w-full bg-ink2 border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral";
+  const input = "w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral";
   const link = "text-sm text-sea hover:text-coral transition-colors disabled:opacity-50";
 
   return (

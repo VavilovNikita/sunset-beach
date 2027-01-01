@@ -83,7 +83,7 @@ function KindConfirmRow({ code, onConfirmed }: { code: ShiftCode; onConfirmed: (
         aria-label={`Kind of ${code.code}`}
         value={selected}
         onChange={(e) => setSelected(e.target.value as ShiftCodeKind)}
-        className="bg-ink2 border-b border-cream/25 py-0.5 text-cream text-xs focus:outline-none focus:border-coral"
+        className="bg-ink2 border border-cream/20 rounded-lg px-3 py-0.5 text-cream text-xs focus:outline-none focus:border-coral"
       >
         {SHIFT_CODE_KINDS.map((k) => (
           <option key={k} value={k}>
@@ -283,13 +283,13 @@ function EditVersionForm({
 
   const timeInput = (key: "startTime1" | "endTime1" | "startTime2" | "endTime2", label: string) => (
     <div>
-      <label className="eyebrow text-cream/60 block mb-1">{label}</label>
+      <label className="block"><span className="eyebrow text-cream/60 block mb-1">{label}</span>
       <input
         type="time"
         value={form[key]}
         onChange={(e) => setForm({ ...form, [key]: e.target.value })}
-        className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
-      />
+        className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+      /></label>
       <NextDayHint
         start={key === "endTime1" ? form.startTime1 : key === "endTime2" ? form.startTime2 : ""}
         end={key === "endTime1" ? form.endTime1 : key === "endTime2" ? form.endTime2 : ""}
@@ -305,22 +305,22 @@ function EditVersionForm({
       </p>
       <div className="grid sm:grid-cols-4 gap-3 items-end">
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Effective from</label>
+          <label className="block"><span className="eyebrow text-cream/60 block mb-1">Effective from</span>
           <input
             type="date"
             required
             value={form.effectiveFrom}
             onChange={(e) => setForm({ ...form, effectiveFrom: e.target.value })}
-            className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
-          />
+            className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+          /></label>
         </div>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Kind</label>
+          <label className="block"><span className="eyebrow text-cream/60 block mb-1">Kind</span>
           <select
             required
             value={form.kind}
             onChange={(e) => setForm({ ...form, kind: e.target.value as ShiftCodeKind })}
-            className="w-full bg-ink2 border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+            className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
           >
             <option value="">Which kind is this?</option>
             {SHIFT_CODE_KINDS.map((k) => (
@@ -328,7 +328,7 @@ function EditVersionForm({
                 {SHIFT_CODE_KIND_LABELS[k]}
               </option>
             ))}
-          </select>
+          </select></label>
         </div>
       </div>
       <div className="grid sm:grid-cols-4 gap-3 items-end">
@@ -523,7 +523,7 @@ export default function ShiftCodeManager({ initialCodes, mayChangeCertificate }:
           aria-label="Area"
           value={filterArea}
           onChange={(e) => setFilterArea(e.target.value as StaffArea | "")}
-          className="bg-ink2 border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+          className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
         >
           <option value="">All areas</option>
           {STAFF_AREAS.map((a) => (
@@ -546,11 +546,11 @@ export default function ShiftCodeManager({ initialCodes, mayChangeCertificate }:
           <p className="eyebrow text-cream/60">New shift code</p>
           <div className="grid sm:grid-cols-4 gap-3 items-end">
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">Area</label>
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1">Area</span>
               <select
                 value={form.staffArea ?? ""}
                 onChange={(e) => setForm({ ...form, staffArea: e.target.value ? (e.target.value as StaffArea) : null })}
-                className="w-full bg-ink2 border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+                className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
               >
                 <option value="">{SHARED_LABEL}</option>
                 {STAFF_AREAS.map((a) => (
@@ -558,10 +558,10 @@ export default function ShiftCodeManager({ initialCodes, mayChangeCertificate }:
                     {STAFF_AREA_LABELS[a]}
                   </option>
                 ))}
-              </select>
+              </select></label>
             </div>
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">Code</label>
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1">Code</span>
               <input
                 type="text"
                 required
@@ -569,26 +569,26 @@ export default function ShiftCodeManager({ initialCodes, mayChangeCertificate }:
                 value={form.code}
                 onChange={(e) => setForm({ ...form, code: e.target.value })}
                 placeholder="9, OP, PH…"
-                className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm placeholder:text-cream/40 focus:outline-none focus:border-coral"
-              />
+                className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm placeholder:text-cream/40 focus:outline-none focus:border-coral"
+              /></label>
             </div>
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">Effective from</label>
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1">Effective from</span>
               <input
                 type="date"
                 required
                 value={form.effectiveFrom}
                 onChange={(e) => setForm({ ...form, effectiveFrom: e.target.value })}
-                className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
-              />
+                className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+              /></label>
             </div>
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">Kind</label>
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1">Kind</span>
               <select
                 required
                 value={form.kind}
                 onChange={(e) => setForm({ ...form, kind: e.target.value as ShiftCodeKind })}
-                className="w-full bg-ink2 border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+                className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
               >
                 <option value="">Which kind is this?</option>
                 {SHIFT_CODE_KINDS.map((k) => (
@@ -596,49 +596,49 @@ export default function ShiftCodeManager({ initialCodes, mayChangeCertificate }:
                     {SHIFT_CODE_KIND_LABELS[k]}
                   </option>
                 ))}
-              </select>
+              </select></label>
             </div>
           </div>
           <p className="text-xs text-cream/40">Leave every time blank for an absence or for OP (worked, no fixed hours). An end before its start is on the next day: 22:00 to 06:00 is a night shift.</p>
           <div className="grid sm:grid-cols-4 gap-3 items-end">
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">Start 1</label>
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1">Start 1</span>
               <input
                 type="time"
                 value={form.startTime1 ?? ""}
                 onChange={(e) => setForm({ ...form, startTime1: e.target.value })}
-                className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
-              />
+                className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+              /></label>
               <NextDayHint start="" end="" />
             </div>
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">End 1</label>
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1">End 1</span>
               <input
                 type="time"
                 value={form.endTime1 ?? ""}
                 onChange={(e) => setForm({ ...form, endTime1: e.target.value })}
-                className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
-              />
+                className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+              /></label>
               <NextDayHint start={form.startTime1} end={form.endTime1} />
             </div>
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">Start 2 (split shift)</label>
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1">Start 2 (split shift)</span>
               <input
                 type="time"
                 value={form.startTime2 ?? ""}
                 onChange={(e) => setForm({ ...form, startTime2: e.target.value })}
-                className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
-              />
+                className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+              /></label>
               <NextDayHint start="" end="" />
             </div>
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">End 2</label>
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1">End 2</span>
               <input
                 type="time"
                 value={form.endTime2 ?? ""}
                 onChange={(e) => setForm({ ...form, endTime2: e.target.value })}
-                className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
-              />
+                className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+              /></label>
               <NextDayHint start={form.startTime2} end={form.endTime2} />
             </div>
           </div>

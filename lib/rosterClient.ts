@@ -14,8 +14,6 @@ import type {
   AttendancePunch,
   EmployeePattern,
   EmployeePatternInput,
-  EmployeePayRate,
-  EmployeePayRateCreateInput,
   RosterEntry,
   RosterEntryCreateInput,
   RosterImportColorMappingInput,
@@ -194,14 +192,6 @@ export async function getTodayShiftBoard(): Promise<AdminResult<TodayShiftStatus
 
 export async function getTerminalHealth(): Promise<AdminResult<TerminalHealth>> {
   return adminRequest<TerminalHealth>("/attendance/terminal-health", undefined, "Could not check the fingerprint terminals.");
-}
-
-export async function listEmployeePayRates(employeeUserId: string): Promise<AdminResult<EmployeePayRate[]>> {
-  return adminRequest<EmployeePayRate[]>(`/employee-pay-rates?employeeUserId=${employeeUserId}`, undefined, "Could not load pay rate history.");
-}
-
-export async function createEmployeePayRate(input: EmployeePayRateCreateInput): Promise<AdminResult<EmployeePayRate>> {
-  return adminRequest<EmployeePayRate>("/employee-pay-rates", adminJsonInit("POST", input), "Could not save this rate.");
 }
 
 // Not JSON (the backend returns the .xlsx workbook's own binary content type), so this bypasses

@@ -90,11 +90,11 @@ export default function ShiftPanel({ canExport }: { canExport: boolean }) {
       <form onSubmit={handleOpen} className="max-w-md space-y-4 bg-ink2/40 border border-cream/10 rounded-xl p-5">
         <p className="eyebrow text-cream/60">Open a shift</p>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Opening cash float (฿)</label>
-          <MoneyField
+          <label htmlFor="shift-float" className="eyebrow text-cream/60 block mb-1">Opening cash float (฿)</label>
+          <MoneyField id="shift-float"
             value={openingFloat}
             onValueChange={setOpeningFloat}
-            className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+            className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
           />
           <p className="text-xs text-cream/40 mt-1">Cash in the drawer before the first sale — the close is counted against it.</p>
         </div>

@@ -15,6 +15,18 @@ export function bookingStatusLabel(status: BookingStatus): string {
   return STATUS_LABELS[status] ?? status;
 }
 
+// The status as a small chip, one look for every list and page; slate is the calendar's colour of a confirmed stay.
+const STATUS_CHIP: Record<BookingStatus, string> = {
+  NEW: "bg-sea/15 text-sea",
+  CONFIRMED: "bg-slate-600 text-cream",
+  PAID: "bg-green-500/15 text-green-400",
+  CANCELLED: "bg-cream/10 text-cream/40",
+};
+
+export function bookingStatusChip(status: BookingStatus): string {
+  return STATUS_CHIP[status] ?? "bg-cream/10 text-cream/80";
+}
+
 type SettlementChip = { text: string; tone: "owes" | "credit" | "settled" };
 
 const baht = (v: string | number) => `${formatBaht(v)}`;

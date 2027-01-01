@@ -1,5 +1,6 @@
 "use client";
 
+import { pillClass } from "@/lib/ui";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -132,18 +133,14 @@ export default function OrderBoard({
         <button
           type="button"
           onClick={() => setTab("tables")}
-          className={`text-sm px-4 py-2 rounded-full transition-colors ${
-            tab === "tables" ? "bg-coral text-cream" : "text-cream/60 hover:text-cream"
-          }`}
+          className={pillClass(tab === "tables")}
         >
           Tables
         </button>
         <button
           type="button"
           onClick={() => setTab("tickets")}
-          className={`text-sm px-4 py-2 rounded-full transition-colors ${
-            tab === "tickets" ? "bg-coral text-cream" : "text-cream/60 hover:text-cream"
-          }`}
+          className={pillClass(tab === "tickets")}
         >
           Open tickets {openTickets.length > 0 && `(${openTickets.length})`}
         </button>
@@ -255,12 +252,12 @@ export default function OrderBoard({
       ) : (
         <div>
           <form onSubmit={handleNewTicket} className="flex gap-3 mb-6 max-w-md">
-            <input
+            <input aria-label="Guest name"
               type="text"
               value={newTicketName}
               onChange={(e) => setNewTicketName(e.target.value)}
               placeholder="Guest name (optional)"
-              className="flex-1 bg-transparent border-b border-cream/25 py-2 text-cream text-sm placeholder:text-cream/30 focus:outline-none focus:border-coral"
+              className="flex-1 bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm placeholder:text-cream/30 focus:outline-none focus:border-coral"
             />
             <button
               type="submit"

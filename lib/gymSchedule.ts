@@ -3,17 +3,9 @@
 // the server's GymSchedule/GymGuestInfo, never from constants here - these functions only do the
 // arithmetic with them. The server still decides every booking; this is what the screens already
 // know, so a slot that cannot work is not offered.
+import { toHHMM, toMinutes } from "@/lib/clockTime";
 import { addDaysToDateKey } from "@/lib/hotelDate";
 import type { GymAutomation, GymAutomationPhase, GymHallSettings, GymReservation } from "@/lib/types";
-
-export function toMinutes(hhmm: string): number {
-  const [h, m] = hhmm.split(":").map(Number);
-  return h * 60 + m;
-}
-
-export function toHHMM(minutes: number): string {
-  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-}
 
 // One column per slot in [open, close).
 export function buildSlots(open: string, close: string, step: number): string[] {

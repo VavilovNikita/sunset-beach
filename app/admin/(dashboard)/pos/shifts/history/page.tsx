@@ -46,22 +46,22 @@ export default async function ShiftHistoryPage(props: { searchParams: Promise<{ 
 
       <form method="get" className="flex flex-wrap items-end gap-4 mb-8 bg-ink2/40 border border-cream/10 rounded-xl p-4">
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">From</label>
+          <label className="block"><span className="eyebrow text-cream/60 block mb-1">From</span>
           <input
             type="date"
             name="from"
             defaultValue={from}
             className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
-          />
+          /></label>
         </div>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">To</label>
+          <label className="block"><span className="eyebrow text-cream/60 block mb-1">To</span>
           <input
             type="date"
             name="to"
             defaultValue={to}
             className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
-          />
+          /></label>
         </div>
         <button
           type="submit"

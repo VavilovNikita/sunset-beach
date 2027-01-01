@@ -3,7 +3,7 @@ import { QUOTE_FALLBACK_ERROR, quotePath, toQuoteResult, type QuoteResult } from
 
 // Client-side counterpart to lib/publicQuote.ts's getRoomQuote: GET /public/rooms/{id}/quote
 // through this app's own same-origin PUBLIC_PROXY_URL (same pattern BookingGuestForm uses for
-// POST /bookings — see that route's comment for why a direct PUBLIC_BACKEND_URL fetch here used
+// POST /bookings — see that route's comment for why a direct fetch of the backend here used
 // to be silently blocked by CSP) since backendFetch() needs next/headers and can't run
 // client-side.
 //

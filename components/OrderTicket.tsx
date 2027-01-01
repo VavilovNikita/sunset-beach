@@ -592,9 +592,9 @@ function LiveOrderTicket({
                     </div>
                   )}
                   <div>
-                    <label className="eyebrow text-cream/60 block mb-1">
+                    <label className="block"><span className="eyebrow text-cream/60 block mb-1">
                       Reason <span className="text-coral">*</span>
-                    </label>
+                    </span>
                     <textarea
                       rows={2}
                       value={voiding.reason}
@@ -605,7 +605,7 @@ function LiveOrderTicket({
                       className={`w-full bg-ink border rounded-xl px-3 py-2 text-sm text-cream placeholder:text-cream/30 focus:outline-none focus:border-coral ${
                         voiding.reasonError ? "border-coral" : "border-cream/20"
                       }`}
-                    />
+                    /></label>
                     {voiding.reasonError && <p className="text-xs text-coral mt-1">{voiding.reasonError}</p>}
                   </div>
                 </PosAttributedConfirm>
@@ -798,9 +798,9 @@ function LiveOrderTicket({
           </p>
           {hasSent && (
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1">
                 Reason <span className="text-coral">*</span>
-              </label>
+              </span>
               <textarea
                 rows={2}
                 value={cancelReason}
@@ -814,7 +814,7 @@ function LiveOrderTicket({
                 className={`w-full bg-ink border rounded-xl px-3 py-2 text-sm text-cream placeholder:text-cream/30 focus:outline-none focus:border-coral ${
                   cancelReasonError ? "border-coral" : "border-cream/20"
                 }`}
-              />
+              /></label>
               {cancelReasonError && <p className="text-xs text-coral mt-1">{cancelReasonError}</p>}
             </div>
           )}

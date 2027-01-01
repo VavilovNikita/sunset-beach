@@ -23,8 +23,8 @@ export default function CashTenderFields({
   const tender = cashTender(total, value);
   return (
     <div className="space-y-2">
-      <label className="eyebrow text-cream/60 block">Received from guest (฿)</label>
-      <MoneyField
+      <label htmlFor="cash-received" className="eyebrow text-cream/60 block">Received from guest (฿)</label>
+      <MoneyField id="cash-received"
         autoFocus
         value={value}
         onValueChange={onChange}

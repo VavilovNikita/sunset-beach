@@ -128,7 +128,7 @@ export default function SickLeaveDialog({
 
   const livePeriod = periodProblem(from, to);
   const beside = (field: MedicalFormField) => (error?.field === field ? <p className="text-sm text-coral mt-1">{error.message}</p> : null);
-  const input = "w-full bg-ink2 border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral";
+  const input = "w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral";
 
   return (
     <ConfirmDialog

@@ -41,7 +41,7 @@ type Loaded = { ok: true; data: BookingTrackerReport } | { ok: false; error: str
 const th = "px-3 py-2 font-normal eyebrow text-cream/50";
 const td = "px-3 py-2";
 const num = "text-right tabular-nums";
-const fieldClass = "bg-transparent border-b border-cream/25 py-1 text-cream text-sm focus:outline-none focus:border-coral";
+const fieldClass = "bg-ink2 border border-cream/20 rounded-lg px-2 py-1 text-cream text-sm focus:outline-none focus:border-coral";
 const buttonClass = "rounded-full border border-cream/20 hover:border-coral px-3 py-1 text-xs disabled:opacity-50 disabled:hover:border-cream/20";
 
 export default function BookingTrackerPanel({ result, state, today }: { result: Loaded; state: ReportsState; today: string }) {

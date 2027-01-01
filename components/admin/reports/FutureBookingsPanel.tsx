@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BOOKING_CHANNEL_LABELS } from "@/lib/bookingChannel";
-import { bookingStatusLabel } from "@/lib/bookingStatusLabel";
+import { bookingStatusChip, bookingStatusLabel } from "@/lib/bookingStatusLabel";
 import { formatDate } from "@/lib/formatDate";
 import { FUTURE_STATUSES, futureQuery, isFutureRangeInverted } from "@/lib/futureBookings";
 import { formatBaht } from "@/lib/reports";
@@ -129,7 +129,7 @@ export default function FutureBookingsPanel({
                       </td>
                       <td className={`${td} text-cream/70`}>{BOOKING_CHANNEL_LABELS[r.channel]}</td>
                       <td className={td}>
-                        <span className="rounded-full px-2.5 py-1 text-xs bg-cream/10 text-cream/80 whitespace-nowrap">{bookingStatusLabel(r.status)}</span>
+                        <span className={`rounded-full px-2.5 py-1 text-xs whitespace-nowrap ${bookingStatusChip(r.status)}`}>{bookingStatusLabel(r.status)}</span>
                       </td>
                       <td className={`${td} text-right whitespace-nowrap`}>{formatBaht(r.totalPrice)}</td>
                       <td className={`${td} text-right whitespace-nowrap`}>{formatBaht(r.balanceDue)}</td>

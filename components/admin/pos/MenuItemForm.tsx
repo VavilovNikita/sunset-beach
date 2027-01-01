@@ -80,31 +80,31 @@ export default function MenuItemForm({
     <form onSubmit={handleSubmit} className="space-y-4 max-w-xl">
       <UnsavedEditsGuard dirty={JSON.stringify(values) !== JSON.stringify(opened)} />
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Name</label>
+        <label className="block"><span className="eyebrow text-cream/60 block mb-1">Name</span>
         <input
           type="text"
           required
           value={values.name}
           onChange={(e) => setValues((v) => ({ ...v, name: e.target.value }))}
-          className="w-full bg-transparent border-b border-cream/25 py-2 text-cream focus:outline-none focus:border-coral"
-        />
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream focus:outline-none focus:border-coral"
+        /></label>
       </div>
 
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">
+        <label className="block"><span className="eyebrow text-cream/60 block mb-1">
           Description <span className="normal-case tracking-normal text-cream/40">(optional)</span>
-        </label>
+        </span>
         <textarea
           rows={3}
           value={values.description}
           onChange={(e) => setValues((v) => ({ ...v, description: e.target.value }))}
-          className="w-full bg-transparent border-b border-cream/25 py-2 text-cream focus:outline-none focus:border-coral resize-none"
-        />
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream focus:outline-none focus:border-coral resize-none"
+        /></label>
       </div>
 
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Category</label>
+          <label className="block"><span className="eyebrow text-cream/60 block mb-1">Category</span>
           <input
             type="text"
             required
@@ -115,7 +115,7 @@ export default function MenuItemForm({
             className={`w-full bg-transparent border-b py-2 text-cream placeholder:text-cream/40 focus:outline-none focus:border-coral ${
               categoryMatch ? "border-amber-400" : "border-cream/25"
             }`}
-          />
+          /></label>
           <datalist id="menu-item-categories">
             {existingCategories.map((c) => (
               <option key={c} value={c} />
@@ -139,25 +139,25 @@ export default function MenuItemForm({
           <p className="text-xs text-cream/40 mt-1">How this item is grouped on the menu display. Doesn&rsquo;t affect printing.</p>
         </div>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Department</label>
+          <label className="block"><span className="eyebrow text-cream/60 block mb-1">Department</span>
           <select
             value={values.department}
             onChange={(e) => setValues((v) => ({ ...v, department: e.target.value as Exclude<MenuDepartment, "SPA"> }))}
-            className="w-full bg-ink2 border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+            className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
           >
             {DEPARTMENTS.map((d) => (
               <option key={d} value={d}>
                 {MENU_DEPARTMENT_LABELS[d]}
               </option>
             ))}
-          </select>
+          </select></label>
           <p className="text-xs text-cream/40 mt-1">Which printer this item&rsquo;s ticket is sent to when the order is sent.</p>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4 items-end">
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Price (฿)</label>
+          <label className="block"><span className="eyebrow text-cream/60 block mb-1">Price (฿)</span>
           <input
             type="number"
             min={0}
@@ -165,8 +165,8 @@ export default function MenuItemForm({
             required
             value={values.price}
             onChange={(e) => setValues((v) => ({ ...v, price: Number(e.target.value) }))}
-            className="w-full bg-transparent border-b border-cream/25 py-2 text-cream focus:outline-none focus:border-coral"
-          />
+            className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream focus:outline-none focus:border-coral"
+          /></label>
         </div>
         <label className="flex items-center gap-2 text-sm text-cream/70 pb-2">
           <input

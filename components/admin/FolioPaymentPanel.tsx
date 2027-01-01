@@ -9,7 +9,7 @@ import { recordFolioPayment } from "@/lib/folioPaymentClient";
 import type { FolioPayment, FolioPaymentMethod } from "@/lib/posTypes";
 import { formatTimestamp } from "@/lib/formatDate";
 import { formatBaht } from "@/lib/money";
-import { folioEntryLabel, mayCancelEntry } from "@/lib/folioEntries";
+import { FOLIO_METHOD_LABELS, folioEntryLabel, mayCancelEntry } from "@/lib/folioEntries";
 import { CancelFolioEntryDialog, RefundFolioDialog } from "@/components/admin/FolioCorrectionDialogs";
 import { afterFolioPayment, followOutstanding, startFolioAmount, typeFolioAmount } from "@/lib/folioAmount";
 
@@ -149,10 +149,10 @@ export default function FolioPaymentPanel({
       )}
 
       {owed > 0 && (
-        <form onSubmit={handleSubmit} className="flex items-end gap-2 flex-wrap">
+        <form onSubmit={handleSubmit} className="flex items-start gap-2 flex-wrap">
           <div>
-            <label className="eyebrow text-cream/50 block mb-1 text-[0.65rem]">Amount collected</label>
-            <MoneyField
+            <label htmlFor="folio-payment-amount" className="eyebrow text-cream/50 block mb-1 text-[0.65rem]">Amount collected</label>
+            <MoneyField id="folio-payment-amount"
               required
               value={amount}
               onValueChange={(v) => {
@@ -163,7 +163,7 @@ export default function FolioPaymentPanel({
             />
           </div>
           <div>
-            <label className="eyebrow text-cream/50 block mb-1 text-[0.65rem]">Method</label>
+            <label className="block"><span className="eyebrow text-cream/50 block mb-1 text-[0.65rem]">Method</span>
             <select
               value={method}
               onChange={(e) => {
@@ -174,15 +174,15 @@ export default function FolioPaymentPanel({
             >
               {METHODS.map((m) => (
                 <option key={m} value={m}>
-                  {m}
+                  {FOLIO_METHOD_LABELS[m]}
                 </option>
               ))}
-            </select>
+            </select></label>
           </div>
           <button
             type="submit"
             disabled={saving || refreshing || moneyBlocked !== null}
-            className="rounded-full bg-coral hover:bg-coraldeep transition-colors px-5 py-2 text-sm font-medium disabled:opacity-60"
+            className="mt-5 rounded-full bg-coral hover:bg-coraldeep transition-colors px-5 py-2 text-sm font-medium disabled:opacity-60"
           >
             {saving ? "Recording…" : "Record payment"}
           </button>

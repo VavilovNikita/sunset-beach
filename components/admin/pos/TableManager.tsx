@@ -17,10 +17,10 @@ function TableFields({ values, onChange, zones }: { values: TableInput; onChange
       <div>
         <label className="eyebrow text-cream/60 block mb-1">Zone</label>
         {zones.length > 1 ? (
-          <select
+          <select aria-label="Zone"
             value={values.zone}
             onChange={(e) => onChange({ ...values, zone: e.target.value as Zone })}
-            className="w-full bg-ink2 border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+            className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
           >
             {zones.map((z) => (
               <option key={z} value={z}>
@@ -35,7 +35,7 @@ function TableFields({ values, onChange, zones }: { values: TableInput; onChange
         )}
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Label</label>
+        <label className="block"><span className="eyebrow text-cream/60 block mb-1">Label</span>
         <input
           type="text"
           required
@@ -43,11 +43,11 @@ function TableFields({ values, onChange, zones }: { values: TableInput; onChange
           maxLength={60}
           value={values.label}
           onChange={(e) => onChange({ ...values, label: e.target.value })}
-          className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
-        />
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+        /></label>
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Capacity</label>
+        <label className="block"><span className="eyebrow text-cream/60 block mb-1">Capacity</span>
         <input
           type="number"
           required
@@ -55,22 +55,22 @@ function TableFields({ values, onChange, zones }: { values: TableInput; onChange
           max={50}
           value={values.capacity}
           onChange={(e) => onChange({ ...values, capacity: Number(e.target.value) })}
-          className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
-        />
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+        /></label>
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Shape</label>
+        <label className="block"><span className="eyebrow text-cream/60 block mb-1">Shape</span>
         <select
           value={values.shape ?? "ROUND"}
           onChange={(e) => onChange({ ...values, shape: e.target.value as TableShape })}
-          className="w-full bg-ink2 border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
         >
           {SHAPES.map((s) => (
             <option key={s} value={s}>
               {SHAPE_LABELS[s]}
             </option>
           ))}
-        </select>
+        </select></label>
       </div>
       <label className="flex items-center gap-2 text-sm text-cream/70 pb-2">
         <input
@@ -276,7 +276,9 @@ export default function TableManager({
                       {table.label} <span className="text-cream/40 text-sm">· {ZONE_LABELS[table.zone]}</span>
                     </p>
                     <p className="text-sm text-cream/60">
-                      Seats {table.capacity} · {SHAPE_LABELS[table.shape]}
+                      {/* A spa table takes one guest: its seats say nothing. */}
+                      {table.zone !== "SPA" && `Seats ${table.capacity} · `}
+                      {SHAPE_LABELS[table.shape]}
                       {!table.isActive && " · Inactive"}
                     </p>
                   </div>

@@ -639,7 +639,7 @@ export default function RosterGrid({
         )}
       </label>
 
-      <div ref={scrollRef} className="overflow-auto max-h-[calc(100vh-13rem)] min-h-[20rem] print:max-h-none print:min-h-0 print:overflow-visible border border-cream/10 print:border-0 rounded-xl print:rounded-none">
+      <div ref={scrollRef} role="region" aria-label="Roster grid" tabIndex={0} className="overflow-auto max-h-[calc(100vh-13rem)] min-h-[20rem] print:max-h-none print:min-h-0 print:overflow-visible border border-cream/10 print:border-0 rounded-xl print:rounded-none">
         <table className="w-full text-sm border-collapse">
           <thead>
             <tr>
@@ -697,7 +697,7 @@ export default function RosterGrid({
                           aria-label="Area for the selected employees"
                           value={bulkArea}
                           onChange={(e) => setBulkArea(e.target.value as StaffArea | "")}
-                          className="bg-ink2 border-b border-cream/25 py-1 text-cream text-xs focus:outline-none focus:border-coral"
+                          className="bg-ink2 border border-cream/20 rounded-lg px-2 py-1 text-cream text-xs focus:outline-none focus:border-coral"
                         >
                           <option value="">Assign area…</option>
                           {STAFF_AREAS.map((a) => (

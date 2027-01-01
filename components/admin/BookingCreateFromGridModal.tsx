@@ -350,17 +350,17 @@ export default function BookingCreateFromGridModal({
 
             <div className="flex gap-3">
               <div className="flex-1">
-                <label className="eyebrow text-cream/60 block mb-1">
+                <label className="block"><span className="eyebrow text-cream/60 block mb-1">
                   Check-in <span className="text-coral">*</span>
-                </label>
-                <input type="date" value={checkIn} min={earliestCheckIn} onChange={(e) => setCheckIn(e.target.value)} className={inputClass("checkIn")} />
+                </span>
+                <input type="date" value={checkIn} min={earliestCheckIn} onChange={(e) => setCheckIn(e.target.value)} className={inputClass("checkIn")} /></label>
                 {fieldError("checkIn")}
               </div>
               <div className="flex-1">
-                <label className="eyebrow text-cream/60 block mb-1">
+                <label className="block"><span className="eyebrow text-cream/60 block mb-1">
                   Check-out <span className="text-coral">*</span>
-                </label>
-                <input type="date" value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className={inputClass("checkOut")} />
+                </span>
+                <input type="date" value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className={inputClass("checkOut")} /></label>
                 {fieldError("checkOut")}
               </div>
             </div>
@@ -468,8 +468,8 @@ export default function BookingCreateFromGridModal({
                           Use calculated price
                         </button>
                       </div>
-                      <label className="eyebrow text-cream/60 block">Price for the whole stay (฿)</label>
-                      <MoneyField
+                      <label htmlFor="new-booking-price" className="eyebrow text-cream/60 block">Price for the whole stay (฿)</label>
+                      <MoneyField id="new-booking-price"
                         value={price.amount}
                         onValueChange={(v) => {
                           setPrice(editManualPrice(price, v));
@@ -494,39 +494,39 @@ export default function BookingCreateFromGridModal({
             </div>
 
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1">
                 Guest name <span className="text-coral">*</span>
-              </label>
+              </span>
               <input
                 type="text"
                 value={guestName}
                 onChange={(e) => setGuestName(e.target.value)}
                 autoFocus
                 className={inputClass("guestName")}
-              />
+              /></label>
               {fieldError("guestName")}
             </div>
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">Email</label>
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1">Email</span>
               <input
                 type="email"
                 value={guestEmail}
                 onChange={(e) => setGuestEmail(e.target.value)}
                 placeholder="Walk-in — leave blank if none"
                 className={inputClass("guestEmail")}
-              />
+              /></label>
               {fieldError("guestEmail")}
             </div>
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">Phone</label>
-              <input type="tel" value={guestPhone} onChange={(e) => setGuestPhone(e.target.value)} className={inputClass("guestPhone")} />
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1">Phone</span>
+              <input type="tel" value={guestPhone} onChange={(e) => setGuestPhone(e.target.value)} className={inputClass("guestPhone")} /></label>
               {fieldError("guestPhone")}
             </div>
 
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1">
                 Channel <span className="text-coral">*</span>
-              </label>
+              </span>
               <select value={channel} onChange={(e) => setChannel(e.target.value as BookingChannel)} className={inputClass("channel")}>
                 <option value="" disabled>
                   How did this booking come in?
@@ -536,7 +536,7 @@ export default function BookingCreateFromGridModal({
                     {BOOKING_CHANNEL_LABELS[c]}
                   </option>
                 ))}
-              </select>
+              </select></label>
               {fieldError("channel")}
             </div>
 
@@ -570,14 +570,14 @@ export default function BookingCreateFromGridModal({
             </fieldset>
 
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">Notes</label>
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1">Notes</span>
               <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 rows={3}
                 placeholder={NOTES_PLACEHOLDER}
                 className={`w-full bg-ink border rounded-lg px-3 py-2 text-sm ${notesProblem ? "border-coral" : "border-cream/20"}`}
-              />
+              /></label>
               <p className={`text-xs mt-1 ${notesProblem ? "text-coral" : "text-cream/40"}`}>{notesProblem ?? notesCounter(notes)}</p>
             </div>
 

@@ -20,7 +20,7 @@ export default async function AdminPosMapPage() {
       <p className="eyebrow text-sea mb-2">Restaurant</p>
       <h1 className="font-display italic text-3xl mb-2">Floor map</h1>
       <p className="text-xs text-cream/40 mb-6 max-w-2xl">
-        Sea is free, dark has an open order, dim is deactivated. Double-click a table (tap once on a touchscreen) to open
+        Double-click a table (tap once on a touchscreen) to open
         its order, or start one.
         {canManage && " Drag a table onto the plan (or back to the list) to place it, then save the layout."}
       </p>

@@ -5,7 +5,7 @@ import { proxyPath } from "@/lib/proxyPath";
 import { forwardedIpHeaders } from "@/lib/clientIp";
 
 // Same-origin stand-in for sunset, used by *unauthenticated* Client Components (the guest
-// booking form and its live price/availability re-quote) that used to fetch PUBLIC_BACKEND_URL
+// booking form and its live price/availability re-quote) that used to fetch the backend
 // directly. That worked at the network/CORS level but is blocked outright by this app's
 // Content-Security-Policy (`connect-src 'self'`) — a real browser on the actual booking page
 // never reached the backend at all, which is exactly the kind of gap a CSP is supposed to close

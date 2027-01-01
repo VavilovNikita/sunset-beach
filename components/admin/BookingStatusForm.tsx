@@ -327,7 +327,7 @@ export default function BookingStatusForm({
           value={paymentNote}
           onChange={(e) => edit("paymentNote", setPaymentNote, e.target.value)}
           placeholder="e.g. terminal receipt #4471 — never enter the guest's card number"
-          className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm placeholder:text-cream/30 focus:outline-none focus:border-coral resize-none"
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm placeholder:text-cream/30 focus:outline-none focus:border-coral resize-none"
         />
         {fieldError("paymentNote")}
       </div>

@@ -1,3 +1,5 @@
+import TabRow from "@/components/admin/TabRow";
+import { tabClass } from "@/lib/ui";
 import { formatMonth, MONTHS } from "@/lib/formatDate";
 import Link from "next/link";
 import { backendJson } from "@/lib/backendServer";
@@ -23,7 +25,6 @@ import CoverageRuleManager from "@/components/admin/CoverageRuleManager";
 import AttendancePanel from "@/components/admin/AttendancePanel";
 import ExportActualsButton from "@/components/admin/ExportActualsButton";
 import TodayShiftBoard from "@/components/admin/TodayShiftBoard";
-import PayRateManager from "@/components/admin/PayRateManager";
 import type {
   EmployeePattern,
   MedicalCertificate,
@@ -182,7 +183,7 @@ export default async function AdminRosterPage(
         />
       </>
     );
-  } else if (tab === "attendance") {
+  } else {
     // The month's own list, not /roster/employees: someone deactivated during the month is on the Grid and
     // in the export, so they are here too.
     const rosterMonth = await backendJson<RosterMonth>(`/roster?year=${year}&month=${month}`, { auth: true });
@@ -201,9 +202,6 @@ export default async function AdminRosterPage(
         />
       </>
     );
-  } else {
-    const employees = await backendJson<RosterEmployee[]>("/roster/employees", { auth: true });
-    content = <PayRateManager employees={employees} readOnly={!changesSetup} />;
   }
 
   return (
@@ -211,19 +209,18 @@ export default async function AdminRosterPage(
       <p className="print:hidden eyebrow text-sea mb-2">Staff</p>
       <h1 className="print:hidden font-display italic text-3xl mb-6">Roster</h1>
 
-      <div className="print:hidden flex flex-wrap gap-1 border-b border-cream/10 mb-6">
+      <TabRow current={tab} className="print:hidden">
         {tabs.map((t) => (
           <Link
             key={t.key}
             href={qs({ tab: t.key })}
-            className={`px-4 py-2 text-sm rounded-t-lg transition-colors ${
-              tab === t.key ? "bg-ink2 text-coral" : "text-cream/60 hover:text-cream"
-            }`}
+            aria-current={tab === t.key ? "page" : undefined}
+            className={tabClass(tab === t.key)}
           >
             {t.label}
           </Link>
         ))}
-      </div>
+      </TabRow>
 
       {content}
     </div>

@@ -24,7 +24,7 @@ export default async function InHousePage(props: { searchParams: Promise<{ date?
   const { total } = report;
 
   return (
-    <div className="max-w-5xl">
+    <div className="max-w-6xl">
       <div className="mb-8">
         <p className="eyebrow text-sea mb-2">Front desk</p>
         <h1 className="font-display italic text-3xl">In house</h1>
@@ -43,7 +43,7 @@ export default async function InHousePage(props: { searchParams: Promise<{ date?
             type="date"
             name="date"
             defaultValue={report.date}
-            className="bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+            className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
           />
         </div>
         <button type="submit" className="rounded-full border border-cream/20 hover:border-coral px-4 py-2 text-sm">
@@ -64,14 +64,14 @@ export default async function InHousePage(props: { searchParams: Promise<{ date?
             <thead className="text-left">
               <tr className="border-b border-cream/10">
                 <th className={th}>Room</th>
-                <th className={th}>Room type</th>
+                <th className={`${th} ${wide}`}>Room type</th>
                 <th className={th}>Guest</th>
-                <th className={`${th} text-right`}>Adults</th>
-                <th className={`${th} text-right`}>Children</th>
-                <th className={th}>Segment</th>
-                <th className={th}>Arrival</th>
+                <th className={`${th} ${wide} text-right`}>Adults</th>
+                <th className={`${th} ${wide} text-right`}>Children</th>
+                <th className={`${th} ${wide}`}>Segment</th>
+                <th className={`${th} ${wide}`}>Arrival</th>
                 <th className={th}>Departure</th>
-                <th className={th}>Booking</th>
+                <th className={`${th} ${wide}`}>Booking</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-cream/10">
@@ -80,23 +80,26 @@ export default async function InHousePage(props: { searchParams: Promise<{ date?
                   <td className={`${td} whitespace-nowrap`}>
                     {row.roomUnitLabel ?? <span className="text-amber-400">Unassigned</span>}
                   </td>
-                  <td className={td}>{row.roomName}</td>
-                  <td className={td}>
+                  <td className={`${td} ${wide}`}>{row.roomName}</td>
+                  <td className={`${td} md:whitespace-nowrap`}>
                     <Link href={`/admin/bookings/${row.bookingId}`} className="text-cream hover:text-coral transition-colors">
                       {row.guestName}
                     </Link>
+                    <span className="lg:hidden block text-xs text-cream/50">
+                      {row.adults + row.children} {row.adults + row.children === 1 ? "person" : "people"} · from {formatDate(row.arrival)}
+                    </span>
                   </td>
-                  <td className={`${td} text-right`}>{row.adults}</td>
-                  <td className={`${td} text-right`}>{row.children}</td>
-                  <td className={`${td} whitespace-nowrap`} title={MARKET_SEGMENT_LABELS[row.marketSegment]}>
+                  <td className={`${td} ${wide} text-right`}>{row.adults}</td>
+                  <td className={`${td} ${wide} text-right`}>{row.children}</td>
+                  <td className={`${td} ${wide} whitespace-nowrap`} title={MARKET_SEGMENT_LABELS[row.marketSegment]}>
                     {MARKET_SEGMENT_LABELS[row.marketSegment]}
                   </td>
-                  <td className={`${td} whitespace-nowrap`}>{formatDate(row.arrival)}</td>
+                  <td className={`${td} ${wide} whitespace-nowrap`}>{formatDate(row.arrival)}</td>
                   <td className={`${td} whitespace-nowrap`}>
                     {formatDate(row.departure)}
                     {overdueLabel(row.overdueDays) && <span className="block text-xs text-coral">{overdueLabel(row.overdueDays)}</span>}
                   </td>
-                  <td className={`${td} text-xs text-cream/50 font-mono`}>{bookingNumber(row.bookingId)}</td>
+                  <td className={`${td} ${wide} text-xs text-cream/50 font-mono`}>{bookingNumber(row.bookingId)}</td>
                 </tr>
               ))}
             </tbody>
@@ -104,10 +107,11 @@ export default async function InHousePage(props: { searchParams: Promise<{ date?
               <tr className="border-t border-cream/20 font-medium">
                 <td className={td} colSpan={3}>
                   Total: {total.rooms} {total.rooms === 1 ? "room" : "rooms"}
+                  <span className="lg:hidden">, {total.adults + total.children} guests</span>
                 </td>
-                <td className={`${td} text-right`}>{total.adults}</td>
-                <td className={`${td} text-right`}>{total.children}</td>
-                <td className={td} colSpan={4} />
+                <td className={`${td} ${wide} text-right`}>{total.adults}</td>
+                <td className={`${td} ${wide} text-right`}>{total.children}</td>
+                <td className={`${td} ${wide}`} colSpan={4} />
               </tr>
             </tfoot>
           </table>
@@ -123,3 +127,5 @@ export default async function InHousePage(props: { searchParams: Promise<{ date?
 
 const th = "px-4 py-2 font-normal eyebrow text-cream/50";
 const td = "px-4 py-2";
+// Not on a phone: what matters there stands under the guest's name.
+const wide = "hidden lg:table-cell";

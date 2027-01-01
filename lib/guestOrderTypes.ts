@@ -5,7 +5,7 @@
 // frontend types mirror that split.
 import type { OrderStatus } from "@/lib/posTypes";
 
-export type GuestOrderItem = {
+type GuestOrderItem = {
   name: string;
   quantity: number;
   note: string | null;

@@ -17,7 +17,7 @@ import type { GymDeviceConfig, GymDeviceConfigInput, GymDeviceType, GymTuyaUsage
 // Touch targets of at least 44px, like the Gym page itself.
 const TOUCH = "min-h-[44px]";
 const CARD = "bg-ink2/40 border border-cream/10 rounded-xl p-4";
-const INPUT = "w-full min-h-[44px] bg-transparent border-b border-cream/25 py-2 text-cream text-sm placeholder:text-cream/40 focus:outline-none focus:border-coral";
+const INPUT = "w-full min-h-[44px] bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm placeholder:text-cream/40 focus:outline-none focus:border-coral";
 const PRIMARY = `${TOUCH} rounded-full bg-coral hover:bg-coraldeep transition-colors px-5 text-sm font-medium disabled:opacity-60`;
 const LINK = `${TOUCH} min-w-[44px] px-2 text-sm text-sea hover:text-coral transition-colors disabled:opacity-40`;
 
@@ -104,23 +104,23 @@ function ConfigRow({
     return (
       <div className={`${CARD} space-y-3`}>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Name</label>
-          <input type="text" required maxLength={120} value={values.name} onChange={(e) => setValues({ ...values, name: e.target.value })} className={INPUT} />
+          <label className="block"><span className="eyebrow text-cream/60 block mb-1">Name</span>
+          <input type="text" required maxLength={120} value={values.name} onChange={(e) => setValues({ ...values, name: e.target.value })} className={INPUT} /></label>
         </div>
         {config.type === "RELAY" ? (
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">Switch code</label>
-            <input type="text" required maxLength={64} value={values.switchCode ?? ""} onChange={(e) => setValues({ ...values, switchCode: e.target.value })} className={INPUT} />
+            <label className="block"><span className="eyebrow text-cream/60 block mb-1">Switch code</span>
+            <input type="text" required maxLength={64} value={values.switchCode ?? ""} onChange={(e) => setValues({ ...values, switchCode: e.target.value })} className={INPUT} /></label>
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">IR hub (id)</label>
-              <input type="text" required maxLength={64} value={values.infraredId ?? ""} onChange={(e) => setValues({ ...values, infraredId: e.target.value })} className={INPUT} />
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1">IR hub (id)</span>
+              <input type="text" required maxLength={64} value={values.infraredId ?? ""} onChange={(e) => setValues({ ...values, infraredId: e.target.value })} className={INPUT} /></label>
             </div>
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">Remote (id)</label>
-              <input type="text" maxLength={64} value={values.remoteId ?? ""} onChange={(e) => setValues({ ...values, remoteId: e.target.value })} className={INPUT} />
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1">Remote (id)</span>
+              <input type="text" maxLength={64} value={values.remoteId ?? ""} onChange={(e) => setValues({ ...values, remoteId: e.target.value })} className={INPUT} /></label>
             </div>
           </div>
         )}
@@ -348,22 +348,22 @@ function AddFromTuya({
         <form onSubmit={submit} className={`${CARD} space-y-3 mt-4`}>
           <p className="eyebrow text-cream/60">New device</p>
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">Name on the page</label>
-            <input type="text" required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} className={INPUT} />
+            <label className="block"><span className="eyebrow text-cream/60 block mb-1">Name on the page</span>
+            <input type="text" required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} className={INPUT} /></label>
           </div>
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">Type</label>
+            <label className="block"><span className="eyebrow text-cream/60 block mb-1">Type</span>
             <select value={type} onChange={(e) => setType(e.target.value as GymDeviceType)} className={`${INPUT} bg-ink`}>
               <option value="RELAY">{TYPE_LABEL.RELAY}</option>
               <option value="AC_IR">{TYPE_LABEL.AC_IR}</option>
-            </select>
+            </select></label>
           </div>
 
           {type === "RELAY" ? (
             <div>
               <label className="eyebrow text-cream/60 block mb-1">Switch code</label>
               {codes && codes.length > 0 ? (
-                <select value={switchCode} onChange={(e) => setSwitchCode(e.target.value)} className={`${INPUT} bg-ink`}>
+                <select aria-label="Switch code" value={switchCode} onChange={(e) => setSwitchCode(e.target.value)} className={`${INPUT} bg-ink`}>
                   {codes.map((c) => (
                     <option key={c} value={c}>
                       {c}
@@ -371,7 +371,7 @@ function AddFromTuya({
                   ))}
                 </select>
               ) : (
-                <input type="text" required maxLength={64} value={switchCode} onChange={(e) => setSwitchCode(e.target.value)} className={INPUT} />
+                <input aria-label="Switch code" type="text" required maxLength={64} value={switchCode} onChange={(e) => setSwitchCode(e.target.value)} className={INPUT} />
               )}
               <p className="text-xs text-cream/50 mt-1">{checking ? "Reading the device's codes…" : "The code comes from the device's state in Tuya."}</p>
             </div>
@@ -380,7 +380,7 @@ function AddFromTuya({
               <div>
                 <label className="eyebrow text-cream/60 block mb-1">IR hub the air conditioner is under</label>
                 {checking && <p className="text-xs text-cream/50 mb-1">Looking for the hub in the hubs' remote lists…</p>}
-                <select required value={hub} onChange={(e) => setHub(e.target.value)} className={`${INPUT} bg-ink`}>
+                <select aria-label="IR hub" required value={hub} onChange={(e) => setHub(e.target.value)} className={`${INPUT} bg-ink`}>
                   {hubs.length === 0 && <option value="">No IR hubs in the project</option>}
                   {hubs.map((h) => (
                     <option key={h.id} value={h.id}>
@@ -390,8 +390,8 @@ function AddFromTuya({
                 </select>
               </div>
               <div>
-                <label className="eyebrow text-cream/60 block mb-1">Remote (remote_id)</label>
-                <input type="text" maxLength={64} value={remoteId} onChange={(e) => setRemoteId(e.target.value)} className={INPUT} />
+                <label className="block"><span className="eyebrow text-cream/60 block mb-1">Remote (remote_id)</span>
+                <input type="text" maxLength={64} value={remoteId} onChange={(e) => setRemoteId(e.target.value)} className={INPUT} /></label>
                 <p className="text-xs text-cream/50 mt-1">Defaults to the device's own id. Check it against the hub's remote list.</p>
               </div>
               <button type="button" disabled={checking || !hub} onClick={checkRemotes} className={`${TOUCH} rounded-full border border-cream/25 hover:border-coral px-5 text-sm transition-colors disabled:opacity-50`}>

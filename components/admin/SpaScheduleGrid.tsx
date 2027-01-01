@@ -1,5 +1,6 @@
 "use client";
 
+import Legend from "@/components/admin/Legend";
 import { closeOnBackdrop } from "@/lib/backdrop";
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
 import { useEffect, useRef, useState } from "react";
@@ -22,6 +23,7 @@ import { pressMoved, type DragPoint, type DragPress } from "@/lib/dragPress";
 
 const ROW_HEIGHT = 44;
 const LABEL_WIDTH = 160;
+const NARROW_LABEL_WIDTH = 88;
 
 const STATUS_STYLES: Record<SpaAppointment["status"], string> = {
   BOOKED: "bg-sea text-ink",
@@ -75,6 +77,7 @@ export default function SpaScheduleGrid({
   // Until the person moves the slider the columns are sized to fit the screen (fitColWidth); once they do, their
   // choice is stored and wins.
   const [userChoseDensity, setUserChoseDensity] = useState(false);
+  const [labelWidth, setLabelWidth] = useState(LABEL_WIDTH);
   useEffect(() => {
     const stored = loadStoredSpaGridDensity();
     if (stored !== null) {
@@ -89,10 +92,13 @@ export default function SpaScheduleGrid({
   }
   const columnCount = columns.length;
   useEffect(() => {
-    if (userChoseDensity) return;
     const box = gridRef.current;
     if (!box) return;
-    const apply = () => setColWidth(fitColWidth(box.clientWidth, LABEL_WIDTH, columnCount));
+    const apply = () => {
+      const label = box.clientWidth < 640 ? NARROW_LABEL_WIDTH : LABEL_WIDTH;
+      setLabelWidth(label);
+      if (!userChoseDensity) setColWidth(fitColWidth(box.clientWidth, label, columnCount));
+    };
     apply();
     const observer = new ResizeObserver(apply);
     observer.observe(box);
@@ -422,15 +428,25 @@ export default function SpaScheduleGrid({
         {effectiveAppointments.length === 0 && (
           <p className="mb-3 text-sm text-cream/50 bg-ink2/40 border border-cream/10 rounded-xl px-4 py-3">No appointments on this day.</p>
         )}
+        <Legend
+          className="mb-3"
+          items={[
+            { swatch: "bg-sea", label: "Booked" },
+            { swatch: "bg-green-600", label: "Completed" },
+            { swatch: "border border-dashed border-cream/40", label: "Cancelled" },
+            { swatch: "border border-dashed border-coral/60", label: "No-show" },
+            { swatch: "bg-ink/60 border border-cream/15", label: "Already passed" },
+          ].filter((i) => !(readOnly && i.label === "Cancelled"))}
+        />
         {gridMessage && (
           <p role="status" className="mb-3 text-sm text-amber-400 bg-amber-400/10 border border-amber-400/30 rounded-lg px-4 py-2">
             {gridMessage}
           </p>
         )}
-        <div ref={gridRef} className="overflow-auto border border-cream/10 rounded-xl">
-          <div style={{ width: LABEL_WIDTH + columns.length * colWidth }}>
+        <div ref={gridRef} role="region" aria-label="Spa schedule grid" tabIndex={0} className="overflow-auto border border-cream/10 rounded-xl">
+          <div style={{ width: labelWidth + columns.length * colWidth }}>
             <div className="flex sticky top-0 z-20 bg-ink2 border-b border-cream/10">
-              <div className="sticky left-0 z-30 bg-ink2 shrink-0" style={{ width: LABEL_WIDTH }} />
+              <div className="sticky left-0 z-30 bg-ink2 shrink-0" style={{ width: labelWidth }} />
               {columns.map((c) => (
                 <div
                   key={c}
@@ -458,7 +474,7 @@ export default function SpaScheduleGrid({
                 <div key={table.id} className="flex border-b border-cream/5 relative" style={{ height: ROW_HEIGHT }}>
                   <div
                     className="sticky left-0 z-10 bg-ink shrink-0 flex items-center px-3 text-sm text-cream/80 truncate"
-                    style={{ width: LABEL_WIDTH }}
+                    style={{ width: labelWidth }}
                     title={table.label}
                   >
                     {table.label}
@@ -474,7 +490,7 @@ export default function SpaScheduleGrid({
                         disabled={readOnly || occupiedCols.has(i) || startsInPast(c)}
                         onClick={readOnly ? undefined : () => setCreateTarget({ tableId: table.id, tableLabel: table.label, startTime: c })}
                         className={`absolute top-0 bottom-0 border-r border-cream/5 ${
-                          readOnly || occupiedCols.has(i) || startsInPast(c) ? "" : "hover:bg-cream/5 cursor-cell"
+                          startsInPast(c) ? "bg-ink/60" : readOnly || occupiedCols.has(i) ? "" : "hover:bg-cream/5 cursor-cell"
                         }`}
                         style={{ left: i * colWidth, width: colWidth }}
                         title={startsInPast(c) ? "Already passed" : undefined}

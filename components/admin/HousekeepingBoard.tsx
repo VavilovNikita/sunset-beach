@@ -185,11 +185,11 @@ function UnitRow({ room, selected, onToggle }: { room: HousekeepingRoom; selecte
 
   return (
     <div
-      className={`bg-ink2/40 border rounded-xl p-4 flex items-center justify-between gap-4 flex-wrap ${
+      className={`bg-ink2/40 border rounded-xl p-3 sm:p-4 flex items-center justify-between gap-3 sm:gap-4 ${
         dirty ? "border-sand/30" : "border-cream/10"
       }`}
     >
-      <div className="flex items-center gap-3 min-w-0">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
         {actionable && <input type="checkbox" checked={selected} onChange={onToggle} aria-label={`Select ${room.unitLabel}`} className="h-4 w-4" />}
         <span className={`text-cream ${room.isActive ? "" : "text-cream/40"}`}>{room.unitLabel}</span>
         {!room.isActive && <span className="text-xs text-cream/40">Out of service</span>}
@@ -201,7 +201,7 @@ function UnitRow({ room, selected, onToggle }: { room: HousekeepingRoom; selecte
         {room.arrivingToday && <span className="text-xs text-amber-400">Arriving today</span>}
         {room.outOfOrder && <span className="text-xs text-coral">Out of order</span>}
       </div>
-      <div className="flex items-center gap-3 shrink-0">
+      <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-3 shrink-0 max-w-[45%]">
         {error && <p className="text-xs text-coral">{error}</p>}
         {actionable && (
           <button

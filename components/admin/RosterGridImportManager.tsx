@@ -88,11 +88,11 @@ function CodeDefinitionCard({
         <div className="space-y-2">
           <div className="grid sm:grid-cols-4 gap-2 items-end">
             <div>
-              <label className="eyebrow text-cream/60 block mb-1 text-[10px]">Area</label>
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1 text-[10px]">Area</span>
               <select
                 value={fields.staffArea ?? ""}
                 onChange={(e) => setFields({ ...fields, staffArea: e.target.value ? (e.target.value as StaffArea) : null })}
-                className="w-full bg-ink2 border-b border-cream/25 py-1 text-cream text-xs focus:outline-none focus:border-coral"
+                className="w-full bg-ink2 border border-cream/20 rounded-lg px-2 py-1 text-cream text-xs focus:outline-none focus:border-coral"
               >
                 <option value="">{SHARED_LABEL}</option>
                 {STAFF_AREAS.map((a) => (
@@ -100,78 +100,78 @@ function CodeDefinitionCard({
                     {STAFF_AREA_LABELS[a]}
                   </option>
                 ))}
-              </select>
+              </select></label>
             </div>
             <div>
-              <label className="eyebrow text-cream/60 block mb-1 text-[10px]">Code</label>
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1 text-[10px]">Code</span>
               <input
                 type="text"
                 value={fields.code}
                 onChange={(e) => setFields({ ...fields, code: e.target.value })}
-                className="w-full bg-transparent border-b border-cream/25 py-1 text-cream text-xs focus:outline-none focus:border-coral"
-              />
+                className="w-full bg-ink2 border border-cream/20 rounded-lg px-2 py-1 text-cream text-xs focus:outline-none focus:border-coral"
+              /></label>
             </div>
             <div>
-              <label className="eyebrow text-cream/60 block mb-1 text-[10px]">Kind</label>
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1 text-[10px]">Kind</span>
               <select
                 value={fields.kind}
                 onChange={(e) => setFields({ ...fields, kind: e.target.value as ShiftCodeKind })}
-                className="w-full bg-ink2 border-b border-cream/25 py-1 text-cream text-xs focus:outline-none focus:border-coral"
+                className="w-full bg-ink2 border border-cream/20 rounded-lg px-2 py-1 text-cream text-xs focus:outline-none focus:border-coral"
               >
                 {SHIFT_CODE_KINDS.map((k) => (
                   <option key={k} value={k}>
                     {SHIFT_CODE_KIND_LABELS[k]}
                   </option>
                 ))}
-              </select>
+              </select></label>
             </div>
             <div>
-              <label className="eyebrow text-cream/60 block mb-1 text-[10px]">Colour</label>
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1 text-[10px]">Colour</span>
               <input
                 type="color"
                 value={fields.displayColor || "#153138"}
                 onChange={(e) => setFields({ ...fields, displayColor: e.target.value })}
                 className="h-7 w-full rounded border border-cream/20 bg-transparent p-0 cursor-pointer"
-              />
+              /></label>
             </div>
           </div>
           <div className="grid sm:grid-cols-4 gap-2 items-end">
             <div>
-              <label className="eyebrow text-cream/60 block mb-1 text-[10px]">Start 1</label>
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1 text-[10px]">Start 1</span>
               <input
                 type="time"
                 value={fields.startTime1}
                 onChange={(e) => setFields({ ...fields, startTime1: e.target.value })}
-                className="w-full bg-transparent border-b border-cream/25 py-1 text-cream text-xs focus:outline-none focus:border-coral"
-              />
+                className="w-full bg-ink2 border border-cream/20 rounded-lg px-2 py-1 text-cream text-xs focus:outline-none focus:border-coral"
+              /></label>
             </div>
             <div>
-              <label className="eyebrow text-cream/60 block mb-1 text-[10px]">End 1</label>
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1 text-[10px]">End 1</span>
               <input
                 type="time"
                 value={fields.endTime1}
                 onChange={(e) => setFields({ ...fields, endTime1: e.target.value })}
-                className="w-full bg-transparent border-b border-cream/25 py-1 text-cream text-xs focus:outline-none focus:border-coral"
-              />
+                className="w-full bg-ink2 border border-cream/20 rounded-lg px-2 py-1 text-cream text-xs focus:outline-none focus:border-coral"
+              /></label>
               {endsNextDay(fields.startTime1, fields.endTime1) && <p className="text-xs text-cream/60">ends the next day</p>}
             </div>
             <div>
-              <label className="eyebrow text-cream/60 block mb-1 text-[10px]">Start 2</label>
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1 text-[10px]">Start 2</span>
               <input
                 type="time"
                 value={fields.startTime2}
                 onChange={(e) => setFields({ ...fields, startTime2: e.target.value })}
-                className="w-full bg-transparent border-b border-cream/25 py-1 text-cream text-xs focus:outline-none focus:border-coral"
-              />
+                className="w-full bg-ink2 border border-cream/20 rounded-lg px-2 py-1 text-cream text-xs focus:outline-none focus:border-coral"
+              /></label>
             </div>
             <div>
-              <label className="eyebrow text-cream/60 block mb-1 text-[10px]">End 2</label>
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1 text-[10px]">End 2</span>
               <input
                 type="time"
                 value={fields.endTime2}
                 onChange={(e) => setFields({ ...fields, endTime2: e.target.value })}
-                className="w-full bg-transparent border-b border-cream/25 py-1 text-cream text-xs focus:outline-none focus:border-coral"
-              />
+                className="w-full bg-ink2 border border-cream/20 rounded-lg px-2 py-1 text-cream text-xs focus:outline-none focus:border-coral"
+              /></label>
               {endsNextDay(fields.startTime2, fields.endTime2) && <p className="text-xs text-cream/60">ends the next day</p>}
             </div>
           </div>
@@ -365,27 +365,27 @@ export default function RosterGridImportManager({ initialEmployees }: { initialE
       <form onSubmit={handlePreviewSubmit} className="bg-ink2/40 border border-cream/10 rounded-xl p-4 space-y-3 mb-6">
         <div className="grid sm:grid-cols-3 gap-3 items-end">
           <div className="sm:col-span-1">
-            <label className="eyebrow text-cream/60 block mb-1">Year</label>
+            <label className="block"><span className="eyebrow text-cream/60 block mb-1">Year</span>
             <input
               type="number"
               value={year}
               onChange={(e) => setYear(Number(e.target.value))}
-              className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
-            />
+              className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+            /></label>
           </div>
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">Month</label>
+            <label className="block"><span className="eyebrow text-cream/60 block mb-1">Month</span>
             <select
               value={month}
               onChange={(e) => setMonth(Number(e.target.value))}
-              className="w-full bg-ink2 border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+              className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
             >
               {MONTH_NAMES.map((m, i) => (
                 <option key={m} value={i + 1}>
                   {m}
                 </option>
               ))}
-            </select>
+            </select></label>
           </div>
           <div>
             <label className="eyebrow text-cream/60 block mb-1">Workbook</label>

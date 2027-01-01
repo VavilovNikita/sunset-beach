@@ -12,6 +12,8 @@ Rules below were learned from real bugs. Where one looks arbitrary, the reason i
 
 No state manager. No date library. No drag-and-drop library. No UI kit. These are choices, not gaps — do not add one without asking.
 
+The browser never calls the backend itself (the CSP forbids it): `BACKEND_API_URL` is for this server only, there is no `NEXT_PUBLIC_` address.
+
 Data comes from `fetch` in Server Components and `useState` in client ones. Drag interactions use native Pointer Events; `BookingCalendarGrid` and the property map are the reference implementations.
 
 **A drag source needs `touch-none` as a static class, never set only from its own `pointerdown` handler.** A browser fixes a touch gesture's `touch-action` when the finger lands, before `pointerdown` runs — so `setTouchActionNone(true)` inside the handler is already too late: the first finger move pans instead and fires `pointercancel`, killing the drag. `BookingCalendarGrid`, `SpaScheduleGrid` and `RosterGrid` all shipped that way and could not be dragged by touch at all, despite this file once claiming the calendar "works on tablets" — found by a synthetic-touch test, not by reading the code. `PropertyMapView`'s tiles had it right. Put `touch-none` only on what's actually draggable (conditioned the same way the drag itself is: `canManage`, `allowDrag`, `status === "BOOKED"`, `!locked`), never on a grid's background cells, or the grid can no longer be scrolled by touch — which is why the calendar's drag-to-select-a-range stays mouse-only (a tap on a free cell still opens the create form).
@@ -55,6 +57,8 @@ Gate on amounts, not counts. A count of past charges never returns to zero, so a
 **The `MarkPaidDialog` amount is the server's figure, read-only.** Part-payments are recorded from the folio payment form (any amount up to the balance); marking `PAID` settles in full.
 
 **Cancelling a folio payment and refunding are the administrator's** (`FolioCorrectionDialogs`, from the list in `FolioPaymentPanel`; ADMIN on the server). The list's rows carry signed amounts and `kind`; the screen shows them and adds nothing up. A refund is offered only while `Folio.creditBalance` is above zero and sends the credit it was opened with (`expectedCredit`): a 409 means it has changed. Cash for a booking without an open shift is refused by the server, in its own words beside the button.
+
+**What the drawer should hold, and how far the count is off, is the server's** (`expectedCash`/`discrepancy`), shown by one list on the till, the phone, the history and the report (`lib/shiftReconciliation.ts#shiftMoney`): orders first, then the drawer with "Cash for bookings". The live difference while somebody types the counted cash is the only subtraction here.
 
 **A drawer that doesn't match, or was not counted, is closed with a note** (`lib/shiftReconciliation.ts#closeNoteRequired/closeNoteMissing`, both shift panels): the server answers 400 on `notes` otherwise. The check on screen only spares the round trip.
 
@@ -110,7 +114,7 @@ Any action that can fail shows its failure next to the control that triggered it
 
 Hide actions a role cannot perform — do not show a working form that fails on save. Guard the page itself too, not only the link: a hidden link is not access control.
 
-**Attendance, pay and health data are for ADMIN and the HR function, not for MANAGER** (the server's rule, backend CLAUDE.md "Authorization"). `lib/rosterAccess.ts#seesStaffData` is the one test: roster tabs Patterns, Coverage, Today, Attendance, Medical certificates and Pay rates, the actuals export, every sick-leave action and mark, Shift requests, and the dashboard's staff and coverage blocks. ADMIN only: day correction, a shift code's certificate flag (`canChangeCertificateFlag`), pattern / coverage / pay-rate edits (`canChangeStaffSetup`; HR reads them), Fingerprint terminals, the notification log. Everyone but ADMIN gets the shift codes without "Needs medical certificate", and nothing is sent for it. A manager without HR gets the grid, those codes and Notification channels. Don't ask the server for what the reader may not see and then hide the failure - leave the element out.
+**Attendance, pay and health data are for ADMIN and the HR function, not for MANAGER** (the server's rule, backend CLAUDE.md "Authorization"). `lib/rosterAccess.ts#seesStaffData` is the one test: roster tabs Patterns, Coverage, Today, Attendance and Medical certificates, the actuals export, every sick-leave action and mark, Shift requests, and the dashboard's staff and coverage blocks. ADMIN only: day correction, a shift code's certificate flag (`canChangeCertificateFlag`), pattern / coverage edits (`canChangeStaffSetup`; HR reads them), Fingerprint terminals, the notification log. Everyone but ADMIN gets the shift codes without "Needs medical certificate", and nothing is sent for it. A manager without HR gets the grid, those codes and Notification channels. Don't ask the server for what the reader may not see and then hide the failure - leave the element out.
 
 **HOUSEKEEPER opens `/admin/housekeeping` whatever the role** (`requireRoleAtLeastOrFunction("CASHIER", "HOUSEKEEPER")`, `NavLink.orFunction`; the server's gate is the same on `GET /housekeeping/rooms` and the clean/dirty PATCH). The page reads only that narrow board - no guest names, no money - so it must not link to bookings or any CASHIER+ page, and must not go back to `GET /property-map` or `GET /rooms`.
 
@@ -119,6 +123,8 @@ Landing after sign-in (`lib/staffLanding.ts`): for STAFF, WAITER and CASHIER a j
 **Every role gate sends to `/admin/access-denied`.** `requireRoleAtLeast` takes no redirect parameter any more: the same mistake used to land on `/admin/pos`, `/admin/rooms` or the access-denied page depending on the page, and some of those looked like a working page that did nothing. Don't add one back.
 
 Nav grouping and visibility live in `lib/adminNav.ts` — `NAV_GROUPS` data plus `isNavLinkVisible`/`visibleNavGroups`, both pure and tested in `adminNav.test.ts` (including "no group ever renders empty"); keep new links there rather than scattering role checks through JSX. Seven groups (Front desk, Rooms, Restaurant, Spa, Gym & lighting, Staff, Reports), each with everyday `links` and, under a divider, its own `setup` links (`navSections` draws the divider only when both exist) - put a new link in the group of the people who use it, never a catch-all "Setup". On a desktop with a mouse (`md`+ and `(hover: hover) and (pointer: fine)`) the sidebar shows only group headings and a hover/click/keyboard flyout panel whose state and 200 ms close timer are the pure reducer in `lib/navFlyout.ts`; on touch and below `md` it stays an accordion (the only place the open groups are remembered in localStorage). Which link is highlighted and which group is forced open are `activeNavHref`/`activeNavGroupTitle`, also tested there.
+
+**`AUDIT_ACTIONS` (`lib/types.ts`) mirrors `AuditAction` in openapi.yaml:** the History filter is built from it, so an action missing here can't be found there. Add both together.
 
 **History shows staff data to ADMIN only** (the server leaves those entries out for a manager): the page says so and its filters offer only what the reader can get (`lib/auditDisplay.ts#auditActionsFor/auditEntityTypesFor`). On Notification channels `mayManageLink` is the server's word on whose Telegram the reader may link or unlink.
 
@@ -140,13 +146,25 @@ The palette is full. Distinguish new states by shape, hatching or an icon rather
 
 **Text reaches 4.5:1, and that is arranged in one place.** In `tailwind.config.ts` coral, sea and green have a lighter step as text (`textColor`) and a darker one as a fill (`backgroundColor`) - one shade can't be readable on the dark panels and carry cream text at once; `app/globals.css` gives the faint creams (`text-cream/20` ... `/70`) the least opacity that passes. Same hues, same meanings, same class names - change the token, not the class on one screen. Text on a coral fill is `text-cream`, never `text-ink`.
 
-**A field has a name:** a `<label>` carries `htmlFor` of its field's `id` (or wraps it); a control without visible text has an `aria-label`. Not all older forms do yet.
+**A field has a name:** a `<label>` carries `htmlFor` of its field's `id` (or wraps it); a control without visible text has an `aria-label`.
 
 **Scoped exception: shift-code chips.** `ShiftCode.displayColor` (`RosterGrid.tsx`, `ShiftCodeManager.tsx`) is an admin-chosen, per-code colour — the one deliberate departure from "no new colour" in this app. The roster grid's chips are a closed, small legend (a couple dozen codes at most) that accountants and staff already read off a paper schedule by real colour, not by a narrow lightness ramp — the fixed palette above has no room to give each code its own distinguishable hue, and forcing one through it would defeat the reason this exception exists. This does not reopen the rule anywhere else: every other screen in this app still picks from the fixed palette above, unchanged.
 
 `chipAppearanceFor` (`lib/rosterGrid.ts`, shared by `RosterGrid.tsx` and `TodayShiftBoard.tsx`) now does the opposite of what this section used to say: where an admin has set a `displayColor`, every `kind` renders as a plain solid fill in that colour, full stop — no border, hatch, or glyph, regardless of what `kind` is. The old per-`kind` shape cues (neutral time-based shading for MORNING/EVENING, two-tone diagonal hatch for SPLIT, transparent+border for OPEN_SCHEDULE, transparent+dashed-border+"–"-glyph for ABSENCE) only apply when no `displayColor` is set at all. This was a deliberate simplification — the fill/hatch/outline/hollow system was found unreadable in practice — not a partial state to "finish"; don't reintroduce shape distinctions under a set colour without raising it as its own design question first.
 
 **`RosterExportService#chipCellStyle` (Java, Excel export) is a second, independent implementation of this same visual scheme and needs to be checked against this file whenever one changes** — there is no shared code between them. The two are in sync since December 2026 (a set colour fills the cell whatever the kind; `RosterExportChipStyleTests` pins it).
+
+**A colour or a mark on a grid, map or table is explained beside it in plain words** (`components/admin/Legend.tsx`, the same classes the thing is drawn with) - never by the palette's own names ("sea", "sand"). A booking status has one chip everywhere: `bookingStatusChip` + `bookingStatusLabel`.
+
+## Layout
+
+**Two ways of choosing what a page shows, one look each** (`lib/ui.ts`): a page's sections are tabs (`TabRow`, which brings the open one into view on a phone, and `tabClass`), a filter of the list below is a pill (`pillClass`). Coral stays for actions and for what needs a person; a page has one coral button.
+
+**A table fits the phone.** A column that does not fit is hidden by its breakpoint (`lg`, `xl`) and its value is shown under the row's name on smaller screens - never dropped, never a sideways scroll to find the status or a button. Grids that must scroll (calendar, spa, rates) keep a narrower sticky label on a phone (`NARROW_LABEL_WIDTH`). Check a changed page at 390, 834 and 1440.
+
+**Small links and buttons in the admin are big enough for a finger** through `.touch-targets` (`app/globals.css`, a wider hit area, no change of look); `tailwind.config.ts` scans `lib/` too, because class names live there. The pages are `color-scheme: dark`, so the browser's own pickers and scrollbars match; a light panel with fields in it says `[color-scheme:light]` (`BookingBar`).
+
+**Lists come in the server's order** (rooms, tables, staff, menu categories): don't sort again on the screen.
 
 ## Testing
 
@@ -164,7 +182,7 @@ Components are not covered by tests. Restructuring them is verified in the brows
 
 ## Before JavaScript has loaded
 
-The admin, POS, login and guest-account layouts render `HydrationGate`: until React has taken over, buttons are dimmed and inert and a submit or button click is swallowed by a tiny inline script. Without it a click on server-rendered HTML went nowhere, and a form submitted natively (a GET with the typed fields - a password included - in the address). Links are untouched. The public site doesn't use it. Every modal, dialog and side panel uses `lib/useCloseOnBrowserBack.ts` (Back closes it and keeps the page; `ConfirmDialog` and `PosAttributedConfirm` carry it, so everything built on them does too) - a new overlay calls it, and its comment says what to check before one that contains a link. A modal's backdrop closes it through `lib/backdrop.ts#closeOnBackdrop`, never a bare `onClick={onClose}`: a text selection begun in a field and let go outside is a click on the backdrop too, and it used to close the New booking form with everything typed in it. The box itself is `role="dialog"` with a name.
+The admin, POS, login and guest-account layouts render `HydrationGate`: until React has taken over, buttons are dimmed and inert and a submit or button click is swallowed by a tiny inline script. Without it a click on server-rendered HTML went nowhere, and a form submitted natively (a GET with the typed fields - a password included - in the address). Links are untouched. The public site doesn't use it. (A rare React #418 on an admin page whose HTML is the same on both sides is a bug of the React that Next 15.5 carries: a tag whose text arrives late is hydrated twice. React redraws the page by itself; don't hunt for it in our components.) Every modal, dialog and side panel uses `lib/useCloseOnBrowserBack.ts` (Back closes it and keeps the page; `ConfirmDialog` and `PosAttributedConfirm` carry it, so everything built on them does too) - a new overlay calls it, and its comment says what to check before one that contains a link. A modal's backdrop closes it through `lib/backdrop.ts#closeOnBackdrop`, never a bare `onClick={onClose}`: a text selection begun in a field and let go outside is a click on the backdrop too, and it used to close the New booking form with everything typed in it. The box itself is `role="dialog"` with a name.
 
 **Escape, the focus and Tab belong to the same hook** (`useCloseOnBrowserBack` -> `lib/useDialogKeys.ts` -> `lib/dialogKeys.ts`), so an overlay that uses it has nothing to add: the focus goes to the `role="dialog"` box (or stays in its `autoFocus` field), Tab stays inside, Escape is its own Cancel for the topmost overlay only, and the focus returns to what opened it. A box (or a form in it) marks itself `aria-busy` while its request runs and Escape then does nothing. When something has been typed, Escape asks first (`DiscardTypedText`, rendered by `HydrationGate`); a panel that stays open after a save calls `forgetTyped()`. Escape during a drag on a grid is the grid's own and is not an overlay's. Don't add a keydown listener to a dialog.
 
@@ -312,6 +330,8 @@ Spa tables are ordinary POS `Table` rows (`zone: "SPA"`), and a spa appointment 
 
 ## Attendance (Roster tab)
 
+**"Late" and "missed" are said only while a fingerprint terminal is answering** (`lib/terminalHealth.ts`, `GET /attendance/terminal-health`): the Today board and the dashboard say what is wrong first and then show who is rostered. A health check that failed is not a silent terminal.
+
 **Attendance lists the people the Grid and the exports list** - `employees` of `GET /roster?year&month` (someone deactivated during a month stays, greyed out), never `/roster/employees` (active only). Its month is the page's `?year=&month=` and Prev/Next, like Grid and Medical certificates; the panel holds no month of its own and is keyed by it. Both tables split people with `lib/rosterGrid.ts#groupByStaffArea` under `StaffAreaHeaderRow`; Attendance has no Coverage row and hides nobody. "Export actuals (Excel)" is one component (`ExportActualsButton`) on both tabs, ADMIN and HR (the HR director below MANAGER has no toolbar, so the Grid renders it alone). Only ADMIN corrects a day.
 
 **A night shift lives on the day it began, and the server says so.** A punch after midnight comes in the summary of the day before (`AttendancePunch.workDate`), and whether a day is over is `AttendanceDaySummary.over` - never `date < today` (at 02:00 yesterday's night is still running). The day editor reads `22:00, 06:00` as a clock-out the next day and says "next day" beside it (`lib/attendanceDay.ts#nextDayFlags/validateTimes`, the server's own rule). A shift's hours are worded by one function, `lib/rosterGrid.ts#describeShiftHours` ("22:00–06:00 (next day)", "Absence", "Open schedule"); don't print `startTime1`/`endTime1` by hand.
@@ -341,6 +361,8 @@ Spa tables are ordinary POS `Table` rows (`zone: "SPA"`), and a spa appointment 
 **An upload is up to 5 x 10 MB in one request**: the host nginx needs `client_max_body_size 60m` (`nginx/conf.d/app.conf`; the production server's own site file is edited by hand).
 
 ## Reports and the guest's bill
+
+**The quick periods of a report are `lib/reports.ts#quickRanges`** (hotel days); a new report with a period gets them from `RangeForm`.
 
 **A date in the reports address is checked as a real day, not by its shape** (`lib/reports.ts#validDateKey`): `2026-13-45` matches the pattern, the date helpers throw on it, and because every tab parses every parameter it took all of them down with a 500. A bad date falls back to the tab's default.
 

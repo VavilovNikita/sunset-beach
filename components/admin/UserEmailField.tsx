@@ -72,7 +72,7 @@ export default function UserEmailField({ userId, email, isSelf }: { userId: stri
           if (e.key === "Enter") handleSave();
           if (e.key === "Escape") setEditing(false);
         }}
-        className="w-64 max-w-full bg-transparent border-b border-cream/25 py-1 text-cream text-xs focus:outline-none focus:border-coral"
+        className="w-64 max-w-full bg-ink2 border border-cream/20 rounded-lg px-2 py-1 text-cream text-xs focus:outline-none focus:border-coral"
       />
       <button type="button" onClick={handleSave} disabled={saving} className="text-xs text-sea hover:text-coral transition-colors disabled:opacity-60">
         {saving ? "…" : "Save"}

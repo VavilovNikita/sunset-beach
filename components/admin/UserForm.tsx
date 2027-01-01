@@ -57,7 +57,7 @@ export default function UserForm() {
           required
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="w-full bg-transparent border-b border-cream/25 py-2 text-cream focus:outline-none focus:border-coral"
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream focus:outline-none focus:border-coral"
         />
       </div>
 
@@ -71,7 +71,7 @@ export default function UserForm() {
           maxLength={200}
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
-          className="w-full bg-transparent border-b border-cream/25 py-2 text-cream focus:outline-none focus:border-coral"
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream focus:outline-none focus:border-coral"
         />
       </div>
 
@@ -98,7 +98,7 @@ export default function UserForm() {
               required={canLogIn}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-transparent border-b border-cream/25 py-2 text-cream focus:outline-none focus:border-coral"
+              className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream focus:outline-none focus:border-coral"
             />
           </div>
           <div>
@@ -113,7 +113,7 @@ export default function UserForm() {
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-transparent border-b border-cream/25 py-2 text-cream focus:outline-none focus:border-coral"
+                className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream focus:outline-none focus:border-coral"
               />
               <button type="button" onClick={() => setShowPassword((v) => !v)} className="text-xs text-sea hover:text-coral shrink-0">
                 {showPassword ? "Hide" : "Show"}

@@ -57,6 +57,7 @@ export default function GuestsListView({ initialGuests }: { initialGuests: Guest
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search by name, email, or phone…"
+          aria-label="Search guests"
           className="flex-1 min-w-[240px] bg-ink2 border border-cream/20 rounded-xl px-4 py-3 text-sm placeholder:text-cream/30 focus:outline-none focus:border-coral"
         />
         {!creating && (

@@ -63,9 +63,9 @@ export default function MarkPaidDialog({
       </p>
       <div className="flex gap-3 flex-wrap">
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">
+          <label className="block"><span className="eyebrow text-cream/60 block mb-1">
             Amount collected <span className="text-coral">*</span>
-          </label>
+          </span>
           <input
             type="text"
             readOnly
@@ -73,12 +73,12 @@ export default function MarkPaidDialog({
             value={`${formatBaht(amount)}`}
             title="The amount owed, as the server worked it out"
             className="w-32 bg-ink/60 border border-cream/10 rounded-lg px-3 py-2 text-sm text-cream/80 cursor-default"
-          />
+          /></label>
         </div>
         <div className="flex-1 min-w-[10rem]">
-          <label className="eyebrow text-cream/60 block mb-1">
+          <label className="block"><span className="eyebrow text-cream/60 block mb-1">
             Paid by <span className="text-coral">*</span>
-          </label>
+          </span>
           <select
             value={method}
             onChange={(e) => setMethod(e.target.value as FolioPaymentMethod | "")}
@@ -91,7 +91,7 @@ export default function MarkPaidDialog({
                 {m.label}
               </option>
             ))}
-          </select>
+          </select></label>
         </div>
       </div>
       {problem && <p className="text-xs text-coral -mt-2">{problem}</p>}

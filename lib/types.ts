@@ -240,7 +240,7 @@ export type RoomUnitPositionInput = {
 // The booking a room unit is showing on the property map right now - either a guest checked in
 // this moment, or (only when the unit isn't currently occupied) a guest expected to check in
 // today. See PropertyMapUnit — never both at once.
-export type PropertyMapCurrentBooking = {
+type PropertyMapCurrentBooking = {
   bookingId: string;
   guestName: string;
   checkOut: string; // YYYY-MM-DD
@@ -496,7 +496,7 @@ export type RevenueStatisticReport = {
 
 // GET /reports/trial-balance?asOf= (MANAGER+, legacy Z120): every ledger account's totals up to and including asOf,
 // from the day the ledger began. balance is on the account's normal side; below zero is an abnormal balance.
-export type TrialBalanceRow = {
+type TrialBalanceRow = {
   accountCode: string;
   accountName: string;
   accountType: "ASSET" | "LIABILITY" | "EQUITY" | "REVENUE" | "EXPENSE";
@@ -528,12 +528,12 @@ export type ForecastRow = {
   occupancyPercent: string | null;
 };
 
-export type ForecastDay = { date: string; rooms: ForecastRow[]; total: ForecastRow };
+type ForecastDay = { date: string; rooms: ForecastRow[]; total: ForecastRow };
 
 export type ForecastReport = { from: string; to: string; days: ForecastDay[] };
 
 // GET /ledger/entries (MANAGER+): posted entries, never edited; a correction is a reversing entry.
-export type JournalSourceType = "BOOKING" | "POS_ORDER" | "FOLIO_PAYMENT" | "MANUAL" | "OVERSTAY";
+type JournalSourceType = "BOOKING" | "POS_ORDER" | "FOLIO_PAYMENT" | "MANUAL" | "OVERSTAY";
 
 export type JournalEntry = {
   id: string;
@@ -716,7 +716,7 @@ export type InHouseReport = {
   total: InHouseTotal;
 };
 
-export type InHouseRow = {
+type InHouseRow = {
   bookingId: string;
   roomName: string;
   roomUnitLabel: string | null;
@@ -1759,7 +1759,6 @@ export type EmployeePattern = {
   employeeEmail: string | null;
   staffArea: StaffArea;
   defaultShiftCodeId: string | null;
-  workDaysPerWeek: number;
   weeklyDayOff: Weekday;
   updatedByEmail: string;
   updatedAt: string;
@@ -1768,7 +1767,6 @@ export type EmployeePattern = {
 export type EmployeePatternInput = {
   staffArea: StaffArea;
   defaultShiftCodeId?: string | null;
-  workDaysPerWeek: number;
   weeklyDayOff: Weekday;
 };
 
@@ -2294,28 +2292,6 @@ export type AttendanceDeviceInput = {
   port?: number;
   timezone: string;
   active?: boolean;
-};
-
-// One version of an employee's daily rate - never edited, only superseded, same "agreed terms are
-// frozen" shape as ShiftCode and BookingSegmentNightlyRate, so a rate change partway through a
-// month prices each day against whichever rate was actually in effect that day. employeeEmail is
-// null for a no-login account (see UserCreateInput) - employeeName is the field to display,
-// never absent.
-export type EmployeePayRate = {
-  id: string;
-  employeeUserId: string;
-  employeeName: string;
-  employeeEmail: string | null;
-  dailyRate: string;
-  effectiveFrom: string;
-  createdByEmail: string;
-  createdAt: string;
-};
-
-export type EmployeePayRateCreateInput = {
-  employeeUserId: string;
-  dailyRate: string;
-  effectiveFrom: string;
 };
 
 // Gym equipment over the Tuya cloud (GET /gym/devices and friends). A relay (a fan) reports its real

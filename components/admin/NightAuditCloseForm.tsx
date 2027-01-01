@@ -54,6 +54,7 @@ export default function NightAuditCloseForm({ date, initialClosure }: { date: st
         maxLength={2000}
         rows={3}
         placeholder="Notes (optional)"
+        aria-label="Notes"
         className="w-full bg-ink border border-cream/20 rounded-lg px-3 py-2 text-sm placeholder:text-cream/30"
       />
       {error && <p className="text-xs text-coral">{error}</p>}

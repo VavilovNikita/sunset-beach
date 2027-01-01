@@ -48,7 +48,7 @@ export default async function NightAuditPage(props: { searchParams: Promise<{ da
             type="date"
             name="date"
             defaultValue={audit.date}
-            className="bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+            className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
           />
         </div>
         <button type="submit" className="rounded-full border border-cream/20 hover:border-coral px-4 py-2 text-sm">

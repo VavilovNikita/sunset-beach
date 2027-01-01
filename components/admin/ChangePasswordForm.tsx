@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { newPasswordProblem, PASSWORD_HINT, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/passwordForm";
 import { jsonInit, requestJson } from "@/lib/requestJson";
 
-const INPUT = "w-full bg-transparent border-b border-cream/25 py-2 text-cream focus:outline-none focus:border-coral";
+const INPUT = "w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream focus:outline-none focus:border-coral";
 
 export default function ChangePasswordForm({ email }: { email?: string | null }) {
   const router = useRouter();

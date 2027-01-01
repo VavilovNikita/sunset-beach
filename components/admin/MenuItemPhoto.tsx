@@ -70,7 +70,7 @@ export default function MenuItemPhoto({ item }: { item: MenuItem }) {
     return null;
   }
 
-  const field = "w-full bg-transparent border-b border-cream/25 py-2 text-cream placeholder:text-cream/40 focus:outline-none focus:border-coral";
+  const field = "w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream placeholder:text-cream/40 focus:outline-none focus:border-coral";
 
   return (
     <section className="mt-12 max-w-xl border-t border-cream/10 pt-8">
@@ -99,16 +99,16 @@ export default function MenuItemPhoto({ item }: { item: MenuItem }) {
       <div className="space-y-4 mb-6">
         <p className="eyebrow text-cream/60">Where the photo comes from</p>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">
+          <label className="block"><span className="eyebrow text-cream/60 block mb-1">
             Author <span className="normal-case tracking-normal text-cream/40">(optional)</span>
-          </label>
-          <input type="text" maxLength={200} value={credit} onChange={(e) => setCredit(e.target.value)} className={field} />
+          </span>
+          <input type="text" maxLength={200} value={credit} onChange={(e) => setCredit(e.target.value)} className={field} /></label>
         </div>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">
+            <label className="block"><span className="eyebrow text-cream/60 block mb-1">
               Licence <span className="normal-case tracking-normal text-cream/40">(optional)</span>
-            </label>
+            </span>
             <input
               type="text"
               maxLength={60}
@@ -116,13 +116,13 @@ export default function MenuItemPhoto({ item }: { item: MenuItem }) {
               onChange={(e) => setLicense(e.target.value)}
               placeholder="e.g. Unsplash License, CC BY 2.0"
               className={field}
-            />
+            /></label>
           </div>
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">
+            <label className="block"><span className="eyebrow text-cream/60 block mb-1">
               Source page <span className="normal-case tracking-normal text-cream/40">(optional)</span>
-            </label>
-            <input type="url" maxLength={500} value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} placeholder="https://" className={field} />
+            </span>
+            <input type="url" maxLength={500} value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} placeholder="https://" className={field} /></label>
           </div>
         </div>
         <p className="text-xs text-cream/40">
@@ -145,7 +145,7 @@ export default function MenuItemPhoto({ item }: { item: MenuItem }) {
       <form onSubmit={handleLink}>
         <label className="eyebrow text-cream/60 block mb-1">Photo from link</label>
         <div className="flex flex-wrap items-end gap-3">
-          <input
+          <input aria-label="Photo from link"
             type="url"
             value={link}
             onChange={(e) => setLink(e.target.value)}

@@ -5,18 +5,7 @@
 // is a 30-minute slot within one fixed day, not a variable-length range of whole calendar days -
 // forcing the two into one shape would be exactly the "copying the reference implementation
 // badly" mistake, since a half-hour slot isn't a smaller day and never spans midnight here.
-function toMinutes(hhmm: string): number {
-  const [h, m] = hhmm.split(":").map(Number);
-  return h * 60 + m;
-}
-
-function toHHMM(minutes: number): string {
-  const h = Math.floor(minutes / 60)
-    .toString()
-    .padStart(2, "0");
-  const m = (minutes % 60).toString().padStart(2, "0");
-  return `${h}:${m}`;
-}
+import { toHHMM, toMinutes } from "@/lib/clockTime";
 
 // One column per slot in [openingTime, closingTime).
 export function buildSlotColumns(openingTime: string, closingTime: string, slotMinutes: number): string[] {

@@ -3,7 +3,7 @@ import { requireRoleAtLeastOrFunction } from "@/lib/rbac";
 import HousekeepingBoard from "@/components/admin/HousekeepingBoard";
 import type { HousekeepingRoom } from "@/lib/types";
 
-export const metadata = { title: "Room status" };
+export const metadata = { title: "Housekeeping" };
 
 // Every physical room's cleaning state in one flat list, CASHIER+ or the HOUSEKEEPER job function (a deliberately
 // lower bar than RoomUnitManager's label/isActive edit, MANAGER+). One read, GET /housekeeping/rooms: whether a room
@@ -16,7 +16,7 @@ export default async function HousekeepingPage() {
   return (
     <div>
       <p className="eyebrow text-sea mb-2">Housekeeping</p>
-      <h1 className="font-display italic text-3xl mb-8">Room status</h1>
+      <h1 className="font-display italic text-3xl mb-8">Housekeeping</h1>
       <HousekeepingBoard rooms={rooms} />
     </div>
   );

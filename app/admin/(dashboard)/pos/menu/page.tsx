@@ -1,3 +1,4 @@
+import { pillClass } from "@/lib/ui";
 import Link from "next/link";
 import { backendJson } from "@/lib/backendServer";
 import { ADMIN_API_URL } from "@/lib/backend";
@@ -82,9 +83,7 @@ export default async function AdminMenuPage(props: { searchParams: Promise<{ cat
             <Link
               key={tab.category}
               href={`/admin/pos/menu?category=${encodeURIComponent(tab.category)}`}
-              className={`text-sm rounded-full px-4 py-2 font-medium transition-colors ${
-                tab.category === selectedCategory ? "bg-coral text-cream" : "bg-ink2 text-cream/60 hover:text-cream"
-              }`}
+              className={pillClass(tab.category === selectedCategory)}
             >
               {tab.category} <span className="opacity-60">{tab.count}</span>
             </Link>

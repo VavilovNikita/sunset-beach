@@ -121,10 +121,10 @@ export function NameMappingRow({
           </button>
         </div>
         {mode === "pick" ? (
-          <select
+          <select aria-label="Existing employee"
             value={selectedId}
             onChange={(e) => setSelectedId(e.target.value)}
-            className="bg-ink2 border-b border-cream/25 py-1 text-cream text-xs focus:outline-none focus:border-coral flex-1 min-w-[8rem]"
+            className="bg-ink2 border border-cream/20 rounded-lg px-2 py-1 text-cream text-xs focus:outline-none focus:border-coral flex-1 min-w-[8rem]"
           >
             <option value="">Select an account…</option>
             {employees.map((u) => (
@@ -135,11 +135,11 @@ export function NameMappingRow({
             ))}
           </select>
         ) : (
-          <input
+          <input aria-label="Name of the new employee"
             type="text"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            className="bg-transparent border-b border-cream/25 py-1 text-cream text-xs flex-1 min-w-[8rem] focus:outline-none focus:border-coral"
+            className="bg-ink2 border border-cream/20 rounded-lg px-2 py-1 text-cream text-xs flex-1 min-w-[8rem] focus:outline-none focus:border-coral"
           />
         )}
         <button
@@ -236,11 +236,11 @@ function ColorMappingRow({
         </p>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
-          <select
+          <select aria-label="Shift code"
             value={selectedId}
             onChange={(e) => setSelectedId(e.target.value)}
             disabled={!shiftCodes}
-            className="bg-ink2 border-b border-cream/25 py-1 text-cream text-xs focus:outline-none focus:border-coral flex-1 min-w-[10rem]"
+            className="bg-ink2 border border-cream/20 rounded-lg px-2 py-1 text-cream text-xs focus:outline-none focus:border-coral flex-1 min-w-[10rem]"
           >
             <option value="">{shiftCodes ? "Which shift code is this?" : "Loading shift codes…"}</option>
             {shiftCodes?.map((c) => (
@@ -407,29 +407,29 @@ export default function RosterImportManager({ initialEmployees }: { initialEmplo
       )}
 
       <form onSubmit={handlePreviewSubmit} className="bg-ink2/40 border border-cream/10 rounded-xl p-4 space-y-3 mb-6">
-        <div className="grid sm:grid-cols-3 gap-3 items-end">
+        <div className="grid sm:grid-cols-3 gap-3 items-start">
           <div className="sm:col-span-1">
-            <label className="eyebrow text-cream/60 block mb-1">Year</label>
+            <label className="block"><span className="eyebrow text-cream/60 block mb-1">Year</span>
             <input
               type="number"
               value={year}
               onChange={(e) => setYear(Number(e.target.value))}
-              className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
-            />
+              className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+            /></label>
           </div>
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">Month</label>
+            <label className="block"><span className="eyebrow text-cream/60 block mb-1">Month</span>
             <select
               value={month}
               onChange={(e) => setMonth(Number(e.target.value))}
-              className="w-full bg-ink2 border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+              className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
             >
               {MONTH_NAMES.map((m, i) => (
                 <option key={m} value={i + 1}>
                   {m}
                 </option>
               ))}
-            </select>
+            </select></label>
           </div>
           <div>
             <label className="eyebrow text-cream/60 block mb-1">Workbook</label>

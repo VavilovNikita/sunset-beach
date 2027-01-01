@@ -44,7 +44,8 @@ export default function PayslipPrintView({ slips, backHref, heading }: { slips: 
 
       {slips.length === 0 && <p className="print:hidden text-sm text-cream/60">There is nothing to print for this month.</p>}
 
-      <div className="space-y-8 print:space-y-0">
+      {/* A sheet is 190 mm wide: on a phone it scrolls inside its own box, not with the page. */}
+      <div className="space-y-8 print:space-y-0 overflow-x-auto print:overflow-visible">
         {slips.map((slip) => (
           <div key={slip.id} className="payslip-page bg-white p-0 print:p-0 shadow-lg print:shadow-none" style={{ width: "190mm", height: "270mm", overflow: "hidden" }}>
             <PayslipSheet slip={slip} />

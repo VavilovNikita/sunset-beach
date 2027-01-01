@@ -95,13 +95,13 @@ export default async function AdminHistoryPage(
             className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
           />
         </div>
-        <div>
+        <div className="max-w-full">
           <label htmlFor="history-action" className="eyebrow text-cream/60 block mb-1">Action</label>
           <select
             id="history-action"
             name="action"
             defaultValue={action ?? ""}
-            className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
+            className="max-w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
           >
             <option value="">All</option>
             {auditActionGroups(auditActionsFor(AUDIT_ACTIONS, role)).map((group) => (

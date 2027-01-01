@@ -130,7 +130,7 @@ export default function PosTableBoard({
           type="button"
           onClick={() => setTab("tables")}
           className={`flex-1 text-sm py-3 rounded-xl font-medium transition-colors ${
-            tab === "tables" ? "bg-coral text-cream" : "bg-ink2 text-cream/60"
+            tab === "tables" ? "bg-cream text-ink" : "bg-ink2 text-cream/60"
           }`}
         >
           Tables
@@ -139,7 +139,7 @@ export default function PosTableBoard({
           type="button"
           onClick={() => setTab("tickets")}
           className={`flex-1 text-sm py-3 rounded-xl font-medium transition-colors ${
-            tab === "tickets" ? "bg-coral text-cream" : "bg-ink2 text-cream/60"
+            tab === "tickets" ? "bg-cream text-ink" : "bg-ink2 text-cream/60"
           }`}
         >
           No table {openTickets.length > 0 && `(${openTickets.length})`}
@@ -172,7 +172,7 @@ export default function PosTableBoard({
                           type="button"
                           disabled={busy}
                           onClick={() => handleTableClick(table)}
-                          className={`min-h-[76px] rounded-2xl text-base flex flex-col items-center justify-center gap-1.5 transition-colors ${
+                          className={`min-h-[76px] px-2 py-3 rounded-2xl text-base flex flex-col items-center justify-center gap-1.5 transition-colors ${
                             tableOrders.length > 0 ? "bg-coral/20 text-coral" : "bg-sea/10 text-cream/80 active:bg-sea/20"
                           } ${!table.isActive ? "border border-dashed border-cream/30" : ""} ${stale ? "ring-2 ring-amber-400" : ""} ${
                             busy ? "opacity-50" : ""
@@ -245,7 +245,7 @@ export default function PosTableBoard({
       ) : (
         <div>
           <form onSubmit={handleNewTicket} className="flex flex-col gap-3 mb-6">
-            <input
+            <input aria-label="Guest name"
               type="text"
               value={newTicketName}
               onChange={(e) => setNewTicketName(e.target.value)}

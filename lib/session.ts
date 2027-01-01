@@ -63,8 +63,8 @@ export type SessionUser = {
   // cleared via PATCH /users/{id}/enrollment-number (ADMIN only, matching /users/** generally).
   enrollmentNumber: number | null;
   // What department this person belongs to - a fact about the person, not part of an
-  // EmployeePattern (which also needs workDaysPerWeek/weeklyDayOff, neither of which one month of
-  // attendance reliably establishes). Absent until set, at creation or via
+  // EmployeePattern (which also needs weeklyDayOff, which one month of attendance does not
+  // reliably establish). Absent until set, at creation or via
   // PATCH /users/{id}/staff-area (ADMIN only, matching /users/** generally). The roster grid
   // groups by this field, so an account without one sits under "No area set".
   staffArea: StaffArea | null;

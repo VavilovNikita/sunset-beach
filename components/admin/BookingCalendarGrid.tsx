@@ -1,5 +1,6 @@
 "use client";
 
+import Legend from "@/components/admin/Legend";
 import { closeOnBackdrop } from "@/lib/backdrop";
 import { bookingStatusLabel } from "@/lib/bookingStatusLabel";
 
@@ -49,6 +50,8 @@ const RETURN_REFRESH_DELAY_MS = 300;
 // No connection, or a server that is restarting: nobody knows yet whether the request was done.
 const isUnanswered = (status: number) => status === 0 || status >= 500;
 const LABEL_WIDTH = 208;
+// On a phone the rooms column took two thirds of the screen and left a day and a half of calendar.
+const NARROW_LABEL_WIDTH = 104;
 // A bar starts this far inside its first day column (and ends as far inside its last).
 const BAR_INSET_PX = 2;
 
@@ -65,6 +68,13 @@ const STATUS_BAR_STYLES: Record<string, string> = {
   CONFIRMED: "bg-slate-600 text-cream",
   PAID: "bg-green-600 text-cream",
 };
+
+const LEGEND = [
+  { swatch: STATUS_BAR_STYLES.CONFIRMED, label: "Confirmed" },
+  { swatch: STATUS_BAR_STYLES.PAID, label: "Room paid" },
+  { swatch: STATUS_BAR_STYLES.NEW, label: "Tentative" },
+  { swatch: "bg-coral", label: "Blocked, or more bookings than rooms" },
+];
 
 // All three mouse interactions (range-select, edge-resize, whole-bar move) are implemented on
 // native Pointer Events, no drag library — pointer capture is set on whichever element the drag
@@ -113,7 +123,8 @@ export default function BookingCalendarGrid({
   }, []);
   // What a column really measures: the chosen density, or wider when the period doesn't fill the grid. Everything
   // below - layout, hit offsets and the drag rule - works on this figure, never on the slider's own.
-  const dayWidth = fitDayWidth(gridWidth, LABEL_WIDTH, buildDayColumns(data.from, data.to).length, chosenDayWidth);
+  const labelWidth = gridWidth > 0 && gridWidth < 640 ? NARROW_LABEL_WIDTH : LABEL_WIDTH;
+  const dayWidth = fitDayWidth(gridWidth, labelWidth, buildDayColumns(data.from, data.to).length, chosenDayWidth);
   // One rule, not two: whether the mouse can be trusted to land on an intended day at all -
   // dragging an existing booking's edge/whole bar, dragging a free-cell range to create one, and
   // (below) whether a single click on a free cell should open the create form immediately instead
@@ -893,7 +904,7 @@ export default function BookingCalendarGrid({
   function renderDayHeader() {
     return (
       <div className="flex sticky top-0 z-30">
-        <div className="sticky left-0 z-40 shrink-0 bg-ink2 border-b border-r border-cream/10" style={{ width: LABEL_WIDTH }} />
+        <div className="sticky left-0 z-40 shrink-0 bg-ink2 border-b border-r border-cream/10" style={{ width: labelWidth }} />
         {days.map((d) => {
           const key = toDateKey(d);
           const isToday = key === todayKey;
@@ -930,9 +941,9 @@ export default function BookingCalendarGrid({
       <div className="flex border-b border-cream/10">
         <div
           className="sticky left-0 z-20 shrink-0 bg-ink2/95 px-3 py-2 flex items-center"
-          style={{ width: LABEL_WIDTH }}
+          style={{ width: labelWidth }}
         >
-          <p className="eyebrow text-sea text-xs truncate" title={roomName}>
+          <p className="text-sea text-xs font-medium leading-tight line-clamp-2" title={roomName}>
             {roomName}
           </p>
         </div>
@@ -972,7 +983,7 @@ export default function BookingCalendarGrid({
           className={`sticky left-0 z-10 shrink-0 flex items-center gap-1.5 px-3 text-sm bg-ink ${
             roomUnitId === "" ? "text-amber-400" : isActive ? "text-cream/80" : "text-cream/30"
           }`}
-          style={{ width: LABEL_WIDTH, height: rowHeight }}
+          style={{ width: labelWidth, height: rowHeight }}
         >
           <span className="truncate" title={label}>
             {label}
@@ -1242,7 +1253,8 @@ export default function BookingCalendarGrid({
 
   return (
     <div>
-      <div className="flex items-center justify-end gap-3 mb-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-3">
+        <Legend className="mr-auto" label="Calendar legend" items={LEGEND} />
         {/* Independent of the period controls above the grid on purpose - see calendarRange.ts's
             comment on why period and density use two separate storage keys. A column always
             represents one day at any position on this slider; only its pixel width changes, so
@@ -1261,7 +1273,7 @@ export default function BookingCalendarGrid({
           aria-label="Calendar column density"
         />
         <span className="text-[10px] text-cream/30">Spacious</span>
-        <span className="text-xs text-cream/50 w-16 text-right" title={dayWidth > chosenDayWidth ? "Widened to fill the screen" : undefined}>
+        <span className="text-xs text-cream/50 w-16 text-right hidden sm:inline" title={dayWidth > chosenDayWidth ? "Widened to fill the screen" : undefined}>
           {Math.floor(dayWidth)}px/day
         </span>
       </div>
@@ -1307,7 +1319,7 @@ export default function BookingCalendarGrid({
         aria-label="Booking calendar"
         className="overflow-auto max-h-[75vh] border border-cream/10 rounded-xl relative select-none"
       >
-        <div style={{ width: LABEL_WIDTH + dayCount * dayWidth }}>
+        <div style={{ width: labelWidth + dayCount * dayWidth }}>
           {renderDayHeader()}
           {data.roomTypes.map((rt) => (
             <div key={rt.roomId}>

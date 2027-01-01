@@ -28,7 +28,7 @@ function randomKey(): string {
 }
 
 // No answer (0), or a gateway's word that it got none from the server: the request may have been carried out.
-export function answerLost(status: number): boolean {
+function answerLost(status: number): boolean {
   return status === 0 || status === 502 || status === 503 || status === 504;
 }
 

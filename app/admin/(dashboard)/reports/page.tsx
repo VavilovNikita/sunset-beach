@@ -1,3 +1,5 @@
+import TabRow from "@/components/admin/TabRow";
+import { pillClass, tabClass } from "@/lib/ui";
 import Link from "next/link";
 import { requireRoleAtLeast } from "@/lib/rbac";
 import { hotelDateKey } from "@/lib/dashboardOps";
@@ -8,6 +10,7 @@ import {
   parseForecastRange,
   parseGuestLtvLimit,
   parseReportRange,
+  quickRanges,
   validDateKey,
   type ReportRange,
 } from "@/lib/reports";
@@ -136,14 +139,12 @@ export default async function ReportsPage(
         </form>
         {report.ok ? (
           <>
-            <div className="flex flex-wrap gap-1 border-b border-cream/10 mb-6">
+            <div className="flex flex-wrap gap-2 mb-6">
               {MANAGER_REPORT_SECTIONS.map((x) => (
                 <Link
                   key={x.key}
                   href={reportsHref(state, { section: x.key })}
-                  className={`px-3 py-1.5 text-xs rounded-t-md transition-colors ${
-                    section === x.key ? "bg-ink2/60 text-coral" : "text-cream/50 hover:text-cream"
-                  }`}
+                  className={pillClass(section === x.key)}
                 >
                   {x.title}
                 </Link>
@@ -206,8 +207,8 @@ export default async function ReportsPage(
         <form method="get" className="flex items-end gap-3 mb-8">
           <HiddenFields state={state} own={["asOf"]} />
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">As of</label>
-            <input type="date" name="asOf" defaultValue={shown} className={inputClass} />
+            <label className="block"><span className="eyebrow text-cream/60 block mb-1">As of</span>
+            <input type="date" name="asOf" defaultValue={shown} className={inputClass} /></label>
           </div>
           <button type="submit" className="rounded-full border border-cream/20 hover:border-coral px-4 py-2 text-sm">
             View
@@ -243,7 +244,7 @@ export default async function ReportsPage(
             nights. Bookings marked no-show are not counted. Room revenue is the agreed room price, not money collected.
           </p>
         )}
-        <RangeForm state={state} range={shown} />
+        <RangeForm state={state} range={shown} today={hotelDateKey(new Date())} />
         {inverted ? (
           <p className="text-sm text-coral mb-8">&ldquo;From&rdquo; must be on or before &ldquo;To&rdquo;.</p>
         ) : (
@@ -254,32 +255,31 @@ export default async function ReportsPage(
   }
 
   return (
-    <div className={tab === "tracker" || tab === "future" || tab === "ledger" ? "max-w-7xl" : "max-w-4xl"}>
+    <div className="max-w-7xl">
       <div className="mb-6">
         <p className="eyebrow text-sea mb-2">Reports</p>
         <h1 className="font-display italic text-3xl">Reports</h1>
       </div>
 
-      <div className="flex flex-wrap gap-1 border-b border-cream/10 mb-6">
+      <TabRow current={tab}>
         {REPORT_TABS.map((t) => (
           <Link
             key={t.key}
             href={reportsHref(state, { tab: t.key })}
-            className={`px-4 py-2 text-sm rounded-t-lg transition-colors ${
-              tab === t.key ? "bg-ink2 text-coral" : "text-cream/60 hover:text-cream"
-            }`}
+            aria-current={tab === t.key ? "page" : undefined}
+            className={tabClass(tab === t.key)}
           >
             {t.label}
           </Link>
         ))}
-      </div>
+      </TabRow>
 
-      {content}
+      <div className={tab === "tracker" || tab === "future" || tab === "ledger" ? "" : "max-w-4xl"}>{content}</div>
     </div>
   );
 }
 
-const inputClass = "bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral";
+const inputClass = "bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral";
 
 function HiddenFields({ state, own }: { state: ReportsState; own: ReportsParamName[] }) {
   return (
@@ -291,7 +291,7 @@ function HiddenFields({ state, own }: { state: ReportsState; own: ReportsParamNa
   );
 }
 
-function RangeForm({ state, range }: { state: ReportsState; range: ReportRange }) {
+function RangeForm({ state, range, today }: { state: ReportsState; range: ReportRange; today: string }) {
   return (
     <form method="get" className="flex flex-wrap items-end gap-3 mb-8">
       <HiddenFields state={state} own={["from", "to"]} />
@@ -306,6 +306,17 @@ function RangeForm({ state, range }: { state: ReportsState; range: ReportRange }
       <button type="submit" className="rounded-full border border-cream/20 hover:border-coral px-4 py-2 text-sm">
         View
       </button>
+      <div className="flex flex-wrap gap-2">
+        {quickRanges(today).map((q) => (
+          <Link
+            key={q.label}
+            href={reportsHref(state, { from: q.range.from, to: q.range.to })}
+            className={pillClass(q.range.from === range.from && q.range.to === range.to)}
+          >
+            {q.label}
+          </Link>
+        ))}
+      </div>
     </form>
   );
 }

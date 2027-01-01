@@ -202,7 +202,7 @@ function GuestPicker({
         />
       ) : (
         <>
-          <input
+          <input aria-label="Search guests"
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}

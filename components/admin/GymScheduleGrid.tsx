@@ -1,5 +1,7 @@
 "use client";
 
+import Legend from "@/components/admin/Legend";
+import { pillClass } from "@/lib/ui";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatDate } from "@/lib/formatDate";
@@ -118,7 +120,7 @@ export default function GymScheduleGrid({
               type="button"
               aria-pressed={view === v}
               onClick={() => go({ view: v })}
-              className={`${button} ${view === v ? "bg-coral border-coral text-cream" : ""}`}
+              className={pillClass(view === v)}
             >
               {v === "day" ? "Day" : "Week"}
             </button>
@@ -130,7 +132,17 @@ export default function GymScheduleGrid({
         </div>
       </div>
 
-      <div className="overflow-auto border border-cream/10 rounded-xl">
+      <Legend
+        className="mb-3"
+        items={[
+          { swatch: "bg-sea", label: "Booked" },
+          { swatch: "bg-green-600", label: "Completed" },
+          ...(showCancelled ? [{ swatch: "border border-dashed border-cream/40", label: "Cancelled" }] : []),
+          { swatch: "bg-ink/60 border border-cream/15", label: "Passed or closed" },
+        ]}
+      />
+
+      <div role="region" aria-label="Gym schedule grid" tabIndex={0} className="overflow-auto border border-cream/10 rounded-xl">
         <div style={{ width: LABEL_WIDTH + slots.length * COL_WIDTH }}>
           <div className="flex sticky top-0 z-20 bg-ink2 border-b border-cream/10">
             <div className="sticky left-0 z-30 bg-ink2 shrink-0" style={{ width: LABEL_WIDTH }} />
@@ -169,15 +181,16 @@ export default function GymScheduleGrid({
                 <div className="relative shrink-0" style={{ width: slots.length * COL_WIDTH, height: rowHeight }}>
                   {slots.map((c, i) => {
                     const inHours = isSlotWithinHours(c, schedule.stepMinutes, schedule.openTime, schedule.closeTime);
-                    const bookable = inHours && !occupied.has(i) && isSlotBookableByStaff(day, c, schedule.stepMinutes, new Date());
+                    const passed = inHours && !isSlotBookableByStaff(day, c, schedule.stepMinutes, new Date());
+                    const bookable = inHours && !occupied.has(i) && !passed;
                     return (
                       <button
                         key={c}
                         type="button"
                         disabled={!bookable}
                         onClick={() => setCreateTarget({ date: day, startTime: c })}
-                        className={`absolute top-0 bottom-0 border-r border-cream/5 ${bookable ? "hover:bg-cream/5 cursor-cell" : ""} ${inHours ? "" : "bg-ink/60"}`}
-                        title={inHours ? undefined : "Outside the opening hours"}
+                        className={`absolute top-0 bottom-0 border-r border-cream/5 ${bookable ? "hover:bg-cream/5 cursor-cell" : ""} ${inHours && !passed ? "" : "bg-ink/60"}`}
+                        title={!inHours ? "Outside the opening hours" : passed ? "Already passed" : undefined}
                         style={{ left: i * COL_WIDTH, width: COL_WIDTH }}
                         aria-label={`Reserve ${formatDate(day)} at ${c}`}
                       />

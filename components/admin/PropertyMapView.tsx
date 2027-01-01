@@ -1,5 +1,6 @@
 "use client";
 
+import Legend from "@/components/admin/Legend";
 import FilePickerButton from "@/components/FilePickerButton";
 
 import { useEffect, useRef, useState } from "react";
@@ -57,8 +58,9 @@ const BADGE_DOT_CLASS: Record<UnitBadge, string> = {
   "arrival-waiting": "bg-amber-400",
   debt: "bg-amber-400",
   dirty: "bg-sand",
-  "departing-today": "bg-cream",
-  "arriving-today": "bg-cream",
+  // A ring, not a filled dot: cream and sand look the same at this size.
+  "departing-today": "bg-ink2 ring-2 ring-inset ring-cream",
+  "arriving-today": "bg-ink2 ring-2 ring-inset ring-cream",
   "blocked-while-occupied": "bg-coral",
 };
 
@@ -92,20 +94,14 @@ const DOT_LEGEND: { badge: UnitBadge; label: string }[] = [
 
 function PropertyMapLegend() {
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-cream/70 mt-4" aria-label="Map legend">
-      {FILL_LEGEND.map(({ fill, label }) => (
-        <span key={fill} className="flex items-center gap-2">
-          <span className={`inline-block w-4 h-4 rounded border ${FILL_CLASS[fill]}`} />
-          {label}
-        </span>
-      ))}
-      {DOT_LEGEND.map(({ badge, label }) => (
-        <span key={badge} className="flex items-center gap-2">
-          <span className={`inline-block w-2.5 h-2.5 rounded-full ${BADGE_DOT_CLASS[badge]}`} />
-          {label}
-        </span>
-      ))}
-    </div>
+    <Legend
+      className="mt-4"
+      label="Map legend"
+      items={[
+        ...FILL_LEGEND.map(({ fill, label }) => ({ swatch: `border ${FILL_CLASS[fill]}`, label })),
+        ...DOT_LEGEND.map(({ badge, label }) => ({ swatch: BADGE_DOT_CLASS[badge], label, dot: true })),
+      ]}
+    />
   );
 }
 
@@ -473,6 +469,7 @@ function PropertyMapUploadForm({
         <FilePickerButton
           accept="image/jpeg,image/png,image/webp"
           disabled={uploading}
+          tone="quiet"
           label={hasImage ? "Choose a new image" : "Choose an image"}
           onChange={(e) => {
             const file = e.target.files?.[0];

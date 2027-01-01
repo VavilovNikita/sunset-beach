@@ -1,5 +1,6 @@
 "use client";
 
+import Legend from "@/components/admin/Legend";
 import FilePickerButton from "@/components/FilePickerButton";
 
 import { useEffect, useRef, useState } from "react";
@@ -80,6 +81,7 @@ export default function TableFloorPlan({
   canManage,
   pollIntervalMs,
   emptyTablesText,
+  busyText,
   onUpload,
   onOpenTable,
   onEditingChange,
@@ -92,6 +94,8 @@ export default function TableFloorPlan({
   canManage: boolean;
   pollIntervalMs: number;
   emptyTablesText: string;
+  // What a dark tile means on this map.
+  busyText: string;
   onUpload: (file: File) => Promise<UploadResult>;
   onOpenTable: (tableId: string) => void;
   // The caller owns the poll, and must not move the ground under a manager mid-placement - see
@@ -229,6 +233,15 @@ export default function TableFloorPlan({
           </span>
         </span>
       </div>
+
+      <Legend
+        label="Floor plan legend"
+        items={[
+          { swatch: `border ${FILL_CLASS.free}`, label: "Free" },
+          { swatch: `border ${FILL_CLASS.busy}`, label: busyText },
+          { swatch: `border ${FILL_CLASS.inactive}`, label: "Switched off" },
+        ]}
+      />
 
       {showsTileGrid(imageState) ? (
         // No plan to place tables on (never uploaded, or its file is gone): every table is still a
@@ -389,7 +402,7 @@ function TableTile({
       } ${dragging ? "opacity-30" : ""}`}
     >
       <span>{table.label}</span>
-      <span className={tray ? "text-xs opacity-60" : "text-[0.6rem] font-normal opacity-70"}>{table.capacity}p</span>
+      <span className={tray ? "text-xs" : "text-[0.6rem] font-normal opacity-70"}>{table.capacity}p</span>
     </button>
   );
 }
@@ -414,6 +427,7 @@ function FloorPlanUploadForm({
         <FilePickerButton
           accept="image/jpeg,image/png,image/webp"
           disabled={uploading}
+          tone="quiet"
           label={hasImage ? "Choose a new image" : "Choose an image"}
           onChange={(e) => {
             const file = e.target.files?.[0];

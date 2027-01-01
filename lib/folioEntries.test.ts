@@ -15,10 +15,10 @@ const entry = (over: Partial<FolioPayment>): FolioPayment => ({
 
 describe("folioEntryLabel", () => {
   it("says what the line is", () => {
-    expect(folioEntryLabel(entry({}))).toBe("CASH");
-    expect(folioEntryLabel(entry({ kind: "REFUND", amount: "-700.00" }))).toBe("Refund · CASH");
-    expect(folioEntryLabel(entry({ kind: "CANCELLATION", amount: "-700.00" }))).toBe("Cancelled payment · CASH");
-    expect(folioEntryLabel(entry({ kind: "CANCELLATION", amount: "700.00" }))).toBe("Cancelled refund · CASH");
+    expect(folioEntryLabel(entry({}))).toBe("Cash");
+    expect(folioEntryLabel(entry({ kind: "REFUND", amount: "-700.00" }))).toBe("Refund · Cash");
+    expect(folioEntryLabel(entry({ kind: "CANCELLATION", amount: "-700.00" }))).toBe("Cancelled payment · Cash");
+    expect(folioEntryLabel(entry({ kind: "CANCELLATION", amount: "700.00" }))).toBe("Cancelled refund · Cash");
   });
 });
 

@@ -31,7 +31,7 @@ export default function FilePickerButton({
       ? "bg-coral hover:bg-coraldeep text-cream"
       : "bg-cream/10 hover:bg-cream/20 text-cream";
   return (
-    <label className={`inline-flex items-center gap-3 text-sm ${disabled ? "opacity-60" : ""}`}>
+    <label className={`inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-sm ${disabled ? "opacity-60" : ""}`}>
       <input
         ref={inputRef}
         type="file"
@@ -43,7 +43,7 @@ export default function FilePickerButton({
         className="sr-only peer"
       />
       <span
-        className={`inline-flex items-center rounded-full px-4 py-2 font-medium transition-colors cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-coral ${button}`}
+        className={`inline-flex items-center whitespace-nowrap rounded-full px-4 py-2 font-medium transition-colors cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-coral ${button}`}
       >
         {label}
       </span>
