@@ -292,6 +292,9 @@ export type PropertyMapUnit = {
   openMaintenanceTask: PropertyMapMaintenanceTask | null;
   // Arriving into this room today, and check-in would be refused: currentBooking is still checked into it.
   waitingArrival?: { bookingId: string; guestName: string } | null;
+  // No guest today, yet a booking has the room tonight (missed arrival, no-show, left early without shortening the
+  // stay), so it can't be sold. `message` is the server's sentence.
+  heldTonight?: { bookingId: string; guestName: string; message: string } | null;
 };
 
 // GET /property-map (CASHIER+) — every physical room (placed on the map or not) plus the current

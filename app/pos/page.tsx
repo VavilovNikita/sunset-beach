@@ -5,6 +5,7 @@ import LongOpenShiftNotice from "@/components/LongOpenShiftNotice";
 import { loadNotPrintedJobs } from "@/lib/printQueueServer";
 import { summarizeNotPrinted } from "@/lib/printQueue";
 import PosTableBoard from "@/components/pos/PosTableBoard";
+import PosShiftLink from "@/components/pos/PosShiftLink";
 import PosFailedPrintBanner from "@/components/pos/PosFailedPrintBanner";
 import type { Order, Table } from "@/lib/posTypes";
 
@@ -44,6 +45,7 @@ export default async function PosHomePage() {
         initialSummary={notPrintedJobs ? summarizeNotPrinted(notPrintedJobs) : null}
         limited={!user || !hasRoleAtLeast(user.role, "MANAGER")}
       />
+      {user && stale && hasRoleAtLeast(user.role, "CASHIER") && <PosShiftLink hasOwnShift={stale.viewerHasOwnShift} />}
       <PosTableBoard initialTables={tables} initialOrders={[...openOrders, ...sentOrders]} />
     </div>
   );

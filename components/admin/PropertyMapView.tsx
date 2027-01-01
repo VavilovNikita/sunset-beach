@@ -41,6 +41,8 @@ const FILL_CLASS: Record<UnitFill, string> = {
   inactive: "bg-cream/10 text-cream/40 border-cream/15",
   occupied: "bg-ink2 text-cream border-cream/30",
   blocked: "bg-coral text-cream border-coraldeep",
+  // Told apart by its dashed outline, not by a new colour; amber is "attention, not urgent" everywhere.
+  held: "bg-ink2 text-cream border-dashed border-amber-400",
   vacant: "bg-sea text-ink border-sea",
 };
 
@@ -74,6 +76,7 @@ const BADGE_LABEL: Record<UnitBadge, string> = {
 const FILL_LEGEND: { fill: UnitFill; label: string }[] = [
   { fill: "vacant", label: "Vacant - ready to sell" },
   { fill: "occupied", label: "Guest checked in" },
+  { fill: "held", label: "Held by a booking, guest not here" },
   { fill: "blocked", label: "Blocked (out of order)" },
   { fill: "inactive", label: "Out of service" },
 ];
