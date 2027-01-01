@@ -74,6 +74,16 @@ export type UserCreateInput = {
   functions?: JobFunction[];
 };
 
+// An extra name the SiteMinder import knows a room type by (GET /integrations/siteminder/room-type-mappings, MANAGER+).
+export type SiteMinderRoomTypeMapping = {
+  id: string;
+  siteMinderRoomType: string;
+  roomId: string;
+  roomName: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type Room = {
   id: string;
   name: string;
