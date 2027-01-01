@@ -11,7 +11,13 @@ export function useScrollToToday(monthKey: string) {
     if (!box) return;
     const today = box.querySelector<HTMLTableCellElement>("th[data-today]");
     const frozen = today?.parentElement?.firstElementChild as HTMLElement | null | undefined;
-    box.scrollLeft = today && frozen ? Math.max(0, today.offsetLeft - frozen.offsetWidth - today.offsetWidth) : 0;
+    if (!today || !frozen) {
+      box.scrollLeft = 0;
+      return;
+    }
+    // Measured against the box itself: the head cells are sticky, so their offsetLeft counts from the page, not the table.
+    const left = today.getBoundingClientRect().left - box.getBoundingClientRect().left - box.clientLeft + box.scrollLeft;
+    box.scrollLeft = Math.max(0, left - frozen.offsetWidth - today.offsetWidth);
   }, [monthKey]);
   return boxRef;
 }
