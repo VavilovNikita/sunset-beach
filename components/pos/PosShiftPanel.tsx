@@ -208,7 +208,7 @@ export default function PosShiftPanel({ actorEmail, actorRole }: { actorEmail: s
         <StatTile label="Card" value={`${formatBaht(shift.totals.card)}`} />
         <StatTile label="Room charge" value={`${formatBaht(shift.totals.roomCharge)}`} />
         <StatTile label="Payments" value={String(shift.totals.paymentCount)} />
-        {Number(shift.totals.folioCash ?? 0) > 0 && (
+        {Number(shift.totals.folioCash ?? 0) !== 0 && (
           <StatTile label="Folio cash (reception)" value={`${formatBaht(shift.totals.folioCash)}`} />
         )}
       </div>

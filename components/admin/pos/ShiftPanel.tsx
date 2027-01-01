@@ -128,7 +128,7 @@ export default function ShiftPanel({ canExport }: { canExport: boolean }) {
         <StatCard label="Room charge" value={`${formatBaht(shift.totals.roomCharge)}`} />
         <StatCard label="Payments" value={String(shift.totals.paymentCount)} />
         {/* Cash taken at reception against a booking's folio - in the drawer, so in expected cash. */}
-        {Number(shift.totals.folioCash ?? 0) > 0 && (
+        {Number(shift.totals.folioCash ?? 0) !== 0 && (
           <StatCard label="Folio cash (reception)" value={`${formatBaht(shift.totals.folioCash)}`} />
         )}
       </div>

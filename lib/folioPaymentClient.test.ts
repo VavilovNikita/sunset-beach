@@ -7,6 +7,7 @@ const payment = (id: string, amount: string, method: FolioPayment["method"] = "C
   bookingId: "b1",
   method,
   amount,
+  kind: "PAYMENT",
   recordedByUserId: "u1",
   createdAt: "2026-12-26T10:00:00.000Z",
 });

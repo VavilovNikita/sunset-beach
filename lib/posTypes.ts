@@ -422,7 +422,7 @@ export type BookingPosOrder = {
 // (folio payments, applied to POS charges first) + settledOutside (the rest of the room on a
 // booking marked PAID by hand - OTA/bank transfer). roomChargesTotal is the POS charges still
 // uncollected. creditBalance is money taken beyond what was charged (a stay shortened after it
-// was paid) - there's no refund record for it.
+// was paid, the deposit of a cancelled booking) - what an administrator can refund (FolioRefundInput).
 export type Folio = {
   roomTotal: string;
   earlyDepartureFee: string;
@@ -452,12 +452,20 @@ export type FolioPaymentMethod = "CASH" | "CARD" | "OTHER";
 // shiftId is the recorder's open cash shift, if any: the payment counts in that shift's
 // totals.folio* and its cash in the shift's expected cash. When a payment covers the room, the
 // backend marks the booking PAID itself. Rows accumulate (a guest can pay part now, the rest
-// later) and are never edited or deleted.
+// later) and are never edited or deleted: a mistake is a CANCELLATION row, money given back a REFUND
+// row, both with a signed amount (below zero for a refund and for a cancelled payment).
+export type FolioPaymentKind = "PAYMENT" | "REFUND" | "CANCELLATION";
+
 export type FolioPayment = {
   id: string;
   bookingId: string;
+  kind: FolioPaymentKind;
   method: FolioPaymentMethod;
   amount: string;
+  reason?: string | null;
+  // On a CANCELLATION: the row it takes back.
+  cancelsPaymentId?: string | null;
+  cancelled?: boolean;
   recordedByUserId: string;
   shiftId?: string | null;
   createdAt: string;
@@ -469,6 +477,15 @@ export type FolioPayment = {
 export type FolioPaymentInput = {
   method: FolioPaymentMethod;
   amount: string;
+};
+
+// Body of POST /bookings/{id}/folio-refunds (ADMIN). expectedCredit is the Folio.creditBalance on screen: a
+// 409 when the credit has changed, so the same refund sent again after a lost answer pays nothing twice.
+export type FolioRefundInput = {
+  method: FolioPaymentMethod;
+  amount: string;
+  reason: string;
+  expectedCredit: string;
 };
 
 // GET /payments/summary?from&to — MANAGER+. grandTotal deliberately excludes

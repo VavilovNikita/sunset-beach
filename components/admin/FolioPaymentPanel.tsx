@@ -9,6 +9,8 @@ import { recordFolioPayment } from "@/lib/folioPaymentClient";
 import type { FolioPayment, FolioPaymentMethod } from "@/lib/posTypes";
 import { formatTimestamp } from "@/lib/formatDate";
 import { formatBaht } from "@/lib/money";
+import { folioEntryLabel, mayCancelEntry } from "@/lib/folioEntries";
+import { CancelFolioEntryDialog, RefundFolioDialog } from "@/components/admin/FolioCorrectionDialogs";
 import { afterFolioPayment, followOutstanding, startFolioAmount, typeFolioAmount } from "@/lib/folioAmount";
 
 const METHODS: FolioPaymentMethod[] = ["CASH", "CARD", "OTHER"];
@@ -17,15 +19,23 @@ const METHODS: FolioPaymentMethod[] = ["CASH", "CARD", "OTHER"];
 // up to the folio's balanceDue (`outstanding`). Payments go to POS charges first, then the room;
 // once the room is covered the backend marks the booking PAID itself, so the desk never has to
 // flip the status by hand after collecting. Cash recorded here counts in the recorder's open cash
-// shift. This page already gates on CASHIER+ before rendering at all, so there's no additional
+// shift, and is refused without one. This page already gates on CASHIER+ before rendering at all, so there's no additional
 // role check here.
 export default function FolioPaymentPanel({
   bookingId,
   outstanding,
   payments,
+  credit,
+  guestName,
+  isAdmin,
 }: {
   bookingId: string;
   outstanding: string;
+  /** Folio.creditBalance: collected beyond what is charged, the most that can be refunded. */
+  credit: string;
+  guestName: string;
+  /** Cancelling a payment and refunding are the administrator's (the server's rule too). */
+  isAdmin: boolean;
   /** null when the list could not be loaded. */
   payments: FolioPayment[] | null;
 }) {
@@ -51,6 +61,17 @@ export default function FolioPaymentPanel({
   }
 
   const moneyBlocked = moneyProblem([amount]);
+  const [cancelling, setCancelling] = useState<FolioPayment | null>(null);
+  const [refunding, setRefunding] = useState(false);
+
+  function corrected() {
+    setCancelling(null);
+    setRefunding(false);
+    setError(null);
+    startRefresh(() => {
+      router.refresh();
+    });
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -79,14 +100,52 @@ export default function FolioPaymentPanel({
       {payments !== null && payments.length > 0 && (
         <div className="space-y-1">
           {payments.map((p) => (
-            <div key={p.id} className="flex items-center justify-between text-xs text-cream/50">
-              <span>
-                {p.method} · {formatTimestamp(p.createdAt)}
+            <div key={p.id} className="flex items-start justify-between gap-4 text-xs text-cream/50">
+              <span className="min-w-0 break-words">
+                <span className={p.cancelled ? "line-through" : undefined}>
+                  {folioEntryLabel(p)} · {formatTimestamp(p.createdAt)}
+                </span>
+                {p.reason && <span className="block text-cream/40">{p.reason}</span>}
               </span>
-              <span>{formatBaht(p.amount)}</span>
+              <span className="flex items-center gap-3 shrink-0">
+                {mayCancelEntry(p, isAdmin) && (
+                  <button
+                    type="button"
+                    onClick={() => setCancelling(p)}
+                    disabled={saving || refreshing}
+                    className="underline underline-offset-2 hover:text-cream disabled:opacity-60"
+                  >
+                    Cancel {p.kind === "REFUND" ? "refund" : "payment"}
+                  </button>
+                )}
+                <span className={p.cancelled ? "line-through" : undefined}>{formatBaht(p.amount)}</span>
+              </span>
             </div>
           ))}
         </div>
+      )}
+
+      {isAdmin && Number(credit) > 0 && (
+        <button
+          type="button"
+          onClick={() => setRefunding(true)}
+          disabled={refreshing}
+          className="rounded-full border border-cream/30 hover:bg-cream/10 transition-colors px-5 py-2 text-sm font-medium disabled:opacity-60"
+        >
+          Refund
+        </button>
+      )}
+      {cancelling && (
+        <CancelFolioEntryDialog bookingId={bookingId} entry={cancelling} onDone={corrected} onBack={() => setCancelling(null)} />
+      )}
+      {refunding && (
+        <RefundFolioDialog
+          bookingId={bookingId}
+          guestName={guestName}
+          credit={credit}
+          onDone={corrected}
+          onBack={() => setRefunding(false)}
+        />
       )}
 
       {owed > 0 && (

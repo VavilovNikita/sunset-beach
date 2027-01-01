@@ -273,11 +273,20 @@ export default async function AdminBookingDetailPage(props: { params: Promise<{ 
                   {formatBaht(folio.creditBalance)} was collected beyond what&rsquo;s charged &mdash;{" "}
                   {booking.status === "CANCELLED"
                     ? "the booking was cancelled after it was paid."
-                    : "the price fell after it was paid."}{" "}
-                  There&rsquo;s no refund record in the system — settle it with the guest and note it.
+                    : booking.occupancyStatus === "NO_SHOW"
+                      ? "the guest did not come."
+                      : "the price fell after it was paid."}{" "}
+                  {user?.role === "ADMIN" ? "Give it back to the guest and record it with Refund." : "An administrator records the refund here."}
                 </p>
               )}
-              <FolioPaymentPanel bookingId={booking.id} outstanding={folio.balanceDue} payments={folioPayments} />
+              <FolioPaymentPanel
+                bookingId={booking.id}
+                outstanding={folio.balanceDue}
+                payments={folioPayments}
+                credit={folio.creditBalance}
+                guestName={booking.guestName}
+                isAdmin={user?.role === "ADMIN"}
+              />
             </div>
           </div>
         )
