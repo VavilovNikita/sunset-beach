@@ -62,7 +62,7 @@ export default async function NightAuditPage(props: { searchParams: Promise<{ da
         <StatCard
           label="Room-nights sold"
           value={String(snapshot.roomNightsSold)}
-          sublabel={`of ${snapshot.roomNightsAvailable} available`}
+          sublabel={`of ${snapshot.roomNightsAvailable} available${audit.blockedRooms > 0 ? ` · ${audit.blockedRooms} out of service` : ""}`}
         />
         <StatCard label="Occupancy" value={snapshot.occupancyPercent === null ? "—" : `${snapshot.occupancyPercent}%`} />
         <StatCard

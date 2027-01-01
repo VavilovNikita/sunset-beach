@@ -572,8 +572,8 @@ export type MarketSegmentReport = {
 
 // GET /night-audit (CASHIER+). missedArrivals: EXPECTED, not CANCELLED, checkIn on or before
 // date. missedDepartures: CHECKED_IN, checkOut on or before date. Both are the bookings' state
-// now, not a historical snapshot. snapshot is exactly GET /reports/occupancy?from=date&to=date's
-// total row. closure is null until someone closes the date.
+// now, not a historical snapshot. snapshot counts rooms as the manager report does: a blocked room
+// is not available that night. closure is null until someone closes the date.
 export type NightAudit = {
   date: string;
   missedArrivals: NightAuditBooking[];
@@ -587,6 +587,8 @@ export type NightAudit = {
   // Orders still open although their guest is not in the house: on no folio, to be collected or cancelled.
   unpaidOrders?: OpenBookingOrder[];
   snapshot: OccupancyReportRow;
+  // Rooms out of service that night; they are not in snapshot.roomNightsAvailable.
+  blockedRooms: number;
   closure: NightAuditClosure | null;
 };
 
@@ -980,11 +982,26 @@ export type RoomConflict = {
 // any date — departingToday is a same-day subset, not a separate population). A booking marked
 // NO_SHOW or already CHECKED_OUT appears in none of the three.
 export type TodayBoard = {
+  // Booking requests from the website nobody has answered yet (still Tentative), oldest first.
+  webRequests?: WebBookingRequest[];
   // The server's list of today's room conflicts, the ones to act on first; informational ones are an ordinary turnover.
   roomConflicts?: RoomConflict[];
   arrivingToday: TodayBoardEntry[];
   departingToday: TodayBoardEntry[];
   inHouse: TodayBoardEntry[];
+};
+
+export type WebBookingRequest = {
+  bookingId: string;
+  guestName: string;
+  roomName: string;
+  checkIn: string;
+  checkOut: string;
+  adults: number;
+  children: number;
+  requestedAt: string;
+  // From this moment the system cancels it by itself if it is still unanswered.
+  cancelsAt: string;
 };
 
 export type PricingDay = { date: string; price: number; isOverride: boolean };
@@ -1121,6 +1138,9 @@ export type BookingScheduleInput = {
   checkIn: string;
   checkOut: string;
   roomUnitId: string | null;
+  // What the screen showed when the change was made. If the booking is no longer like that the server refuses (409, and
+  // `changedMeanwhile` on the quote) instead of writing over somebody else's change.
+  expected?: { checkIn: string; checkOut: string; roomUnitId: string | null };
 };
 
 // Response of POST /bookings/{id}/schedule/quote — a
@@ -1133,6 +1153,8 @@ export type BookingScheduleQuote = {
   nights: number;
   available: boolean;
   reason: string | null;
+  // The booking is no longer as `expected` says: `reason` names its present dates and room.
+  changedMeanwhile?: boolean;
   // A later departure into nights another booking holds in this room: `reason` says who, from when and what to do
   // first. The server picks that for the caller and flags the link: relocate this guest, or change the room unit.
   // Neither flag with "Ask a manager ...".
@@ -1223,6 +1245,14 @@ export type RelocationUndoInput = {
   splitDate: string;
 };
 
+// POST /bookings/{id}/undo-relocation/quote: the whole booking's total now and after the undo.
+export type RelocationUndoQuote = {
+  currentTotalPrice: string;
+  newTotalPrice: string;
+  reopensPaid?: boolean;
+  paidWarning?: string;
+};
+
 // Body of POST /bookings/{id}/reprice and POST /bookings/{id}/reprice/quote — the one explicit,
 // manager-only way to move an already-agreed price forward to today's rates. segmentId is
 // required (not inferred) since a relocated booking has more than one segment and there is no
@@ -1298,6 +1328,8 @@ export type AuditAction =
   | "BOOKING_SCHEDULE_CHANGED"
   | "BOOKING_CHECK_IN_UNDONE"
   | "BOOKING_CHECK_OUT_UNDONE"
+  | "BOOKING_NO_SHOW_UNDONE"
+  | "GUESTS_MERGED"
   | "BOOKING_ROOM_ASSIGNED"
   | "BOOKINGS_EXPORTED"
   | "ROOM_PRICE_CHANGED"

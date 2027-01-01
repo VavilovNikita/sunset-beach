@@ -5,7 +5,7 @@ import { overstayFolioLabel } from "@/lib/overstay";
 import { bookingStatusLabel } from "@/lib/bookingStatusLabel";
 
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ADMIN_API_URL } from "@/lib/backend";
 import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
@@ -66,6 +66,14 @@ export default function BookingCardPanel({
   const [roomUnits, setRoomUnits] = useState<RoomUnit[] | null>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  // Something was typed or chosen since the last save: a click beside the panel then keeps it, and says so.
+  const typed = useRef(false);
+  const [keptOpen, setKeptOpen] = useState(false);
+
+  function closeFromOutside() {
+    if (typed.current) setKeptOpen(true);
+    else onClose();
+  }
 
   async function refetch() {
     setLoadError(false);
@@ -109,6 +117,8 @@ export default function BookingCardPanel({
   // Every save in the panel goes through this: reload the panel's own data, then tell the grid, so a
   // moved booking or a new status shows on the calendar while the panel is still open.
   async function refetchAndNotify() {
+    typed.current = false;
+    setKeptOpen(false);
     await refetch();
     onChanged?.();
   }
@@ -124,18 +134,28 @@ export default function BookingCardPanel({
       {/* No dimming backdrop over the grid on purpose - the whole point of a side panel over a
           modal is that reception keeps the surrounding dates/rooms in view while working this
           booking. Clicking outside the panel still closes it. */}
-      <div className="absolute inset-0 pointer-events-auto" onClick={onClose} />
+      <div className="absolute inset-0 pointer-events-auto" onClick={closeFromOutside} />
       <div
+        onInput={() => {
+          typed.current = true;
+        }}
         role="dialog"
         aria-label="Booking"
         className="absolute top-0 right-0 bottom-0 w-full sm:w-[440px] bg-ink2 border-l border-cream/15 shadow-2xl pointer-events-auto overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="p-5 border-b border-cream/10 flex items-center justify-between sticky top-0 bg-ink2 z-10">
-          <p className="eyebrow text-sea">Booking</p>
-          <button type="button" onClick={onClose} aria-label="Close" className="text-cream/50 hover:text-cream transition-colors text-xl leading-none">
-            ×
-          </button>
+        <div className="p-5 border-b border-cream/10 sticky top-0 bg-ink2 z-10">
+          <div className="flex items-center justify-between">
+            <p className="eyebrow text-sea">Booking</p>
+            <button type="button" onClick={onClose} aria-label="Close" className="text-cream/50 hover:text-cream transition-colors text-xl leading-none">
+              ×
+            </button>
+          </div>
+          {keptOpen && (
+            <p role="status" className="mt-2 text-sm text-amber-400">
+              Something here is not saved yet. Save it, or press × to close without saving.
+            </p>
+          )}
         </div>
 
         {loading && <p className="p-5 text-sm text-cream/50">Loading…</p>}

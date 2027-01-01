@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { closeOnBackdrop } from "@/lib/backdrop";
 import { ADMIN_API_URL } from "@/lib/backend";
-import { quoteBookingRelocation, applyBookingRelocation, undoBookingRelocation } from "@/lib/bookingRelocationClient";
+import { quoteBookingRelocation, applyBookingRelocation, quoteUndoRelocation, undoBookingRelocation } from "@/lib/bookingRelocationClient";
 import { quoteBookingReprice, applyBookingReprice } from "@/lib/bookingRepriceClient";
 import { mayUndoRelocation, defaultRelocationDate, relocationDateBounds } from "@/lib/bookingRelocationDefaults";
 import { describeDifference, figuresFor, rateChoices, rateModeToSend, relocationNeedsUnit } from "@/lib/bookingRelocation";
@@ -12,7 +12,7 @@ import { sortRoomsByName, sortUnitsByLabel } from "@/lib/sortRooms";
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
 import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
 import PaidPriceNotice from "@/components/admin/PaidPriceNotice";
-import type { Booking, RelocationQuote, RelocationRateMode, RepriceQuote, Room, RoomUnit } from "@/lib/types";
+import type { Booking, RelocationQuote, RelocationRateMode, RelocationUndoQuote, RepriceQuote, Room, RoomUnit } from "@/lib/types";
 import { formatBaht } from "@/lib/money";
 import { fetchAvailability } from "@/lib/availabilityClient";
 import { busyUnits, monthsOfRange, movedRange } from "@/lib/relocationUnits";
@@ -464,8 +464,41 @@ export function UndoRelocationButton({
           onBack={() => setAsking(false)}
         >
           <p className="text-sm text-cream/60">The earlier room will cover the full merged range again.</p>
+          <UndoRelocationTotals bookingId={bookingId} splitDate={splitDate} />
         </ConfirmActionDialog>
       )}
+    </div>
+  );
+}
+
+// What the undo does to the price, from the server. Not loaded: said so - the undo itself is still possible.
+function UndoRelocationTotals({ bookingId, splitDate }: { bookingId: string; splitDate: string }) {
+  const [quote, setQuote] = useState<RelocationUndoQuote | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    quoteUndoRelocation(bookingId, { splitDate }).then((result) => {
+      if (cancelled) return;
+      if (result.ok) setQuote(result.data);
+      else setError(result.error);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [bookingId, splitDate]);
+
+  if (error) return <p className="text-sm text-coral">The new price is not shown: {error}</p>;
+  if (!quote) return <p className="text-sm text-cream/50">Pricing…</p>;
+  return (
+    <div className="space-y-2">
+      <dl className="text-sm grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+        <dt className="text-cream/40">Current total</dt>
+        <dd className="text-cream/60">{formatBaht(quote.currentTotalPrice)}</dd>
+        <dt className="text-cream/40">New booking total</dt>
+        <dd className="text-cream">{formatBaht(quote.newTotalPrice)}</dd>
+      </dl>
+      <PaidPriceNotice reopensPaid={quote.reopensPaid} paidWarning={quote.paidWarning} />
     </div>
   );
 }

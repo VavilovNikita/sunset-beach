@@ -6,6 +6,7 @@ import { daysBetweenUTC, parseDateKey, toDateKey } from "@/lib/bookings";
 import { MAX_CALENDAR_RANGE_DAYS, periodFromToday, toExclusiveFromParam } from "@/lib/calendarRange";
 import { hotelDateKey } from "@/lib/hotelDate";
 import BookingCalendarGrid from "@/components/admin/BookingCalendarGrid";
+import NewBookingButton from "@/components/admin/NewBookingButton";
 import CalendarPeriodPersistence from "@/components/admin/CalendarPeriodPersistence";
 import CalendarPeriodControls from "@/components/admin/CalendarPeriodControls";
 import type { BookingCalendarResponse } from "@/lib/types";
@@ -86,7 +87,10 @@ export default async function AdminBookingCalendarPage(
 
       <div className="mb-2">
         <p className="eyebrow text-sea mb-2">Reservations</p>
-        <h1 className="font-display italic text-3xl mb-6">Calendar</h1>
+        <div className="flex items-center justify-between gap-4 flex-wrap mb-6">
+          <h1 className="font-display italic text-3xl">Calendar</h1>
+          <NewBookingButton canSetPrice={canManage} />
+        </div>
       </div>
 
       {bareVisit ? (

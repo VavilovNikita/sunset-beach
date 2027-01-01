@@ -8,6 +8,7 @@ import CheckInDialog from "@/components/admin/CheckInDialog";
 import AssignSegmentRoom from "@/components/admin/AssignSegmentRoom";
 import CheckOutDialog from "@/components/admin/CheckOutDialog";
 import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
+import NoShowExplanation from "@/components/admin/NoShowExplanation";
 import { checkInBooking, markBookingNoShow } from "@/lib/bookingOccupancyClient";
 import GuestLinkEditor from "@/components/admin/GuestLinkEditor";
 import { overstayText } from "@/lib/bookingStatusLabel";
@@ -15,6 +16,7 @@ import { overdueLabel } from "@/lib/overstay";
 import { roomOccupantWarning } from "@/lib/roomOccupant";
 import RoomStillHeldLine from "@/components/admin/RoomStillHeldLine";
 import RoomConflictsBlock from "@/components/admin/RoomConflictsBlock";
+import WebRequestsBlock from "@/components/admin/WebRequestsBlock";
 import { currentRoomUnit, roomSegment } from "@/lib/bookingRooms";
 import { applyCheckedIn, applyCheckedOut, applyNoShow, todayMoney } from "@/lib/todayBoard";
 import type { CheckInResult, CheckOutResult, TodayBoard, TodayBoardEntry } from "@/lib/types";
@@ -91,6 +93,7 @@ export default function TodayBoardView({ initialBoard }: { initialBoard: TodayBo
         </div>
       )}
       <RoomConflictsBlock conflicts={board.roomConflicts ?? []} />
+      <WebRequestsBlock requests={board.webRequests ?? []} />
       <Section title="Arriving today" entries={board.arrivingToday} action="checkin" empty="No arrivals today." {...handlers} />
       <Section title="Departing today" entries={departing} action="checkout" empty="No departures today." {...handlers} />
       <Section title="In-house" entries={inHouse} action="checkout" empty="No one else is checked in." {...handlers} />
@@ -338,7 +341,7 @@ function TodayRow({
           }}
           onBack={() => setMarkingNoShow(false)}
         >
-          <p className="text-sm text-cream/60">The booking&rsquo;s dates and price don&rsquo;t change.</p>
+          <NoShowExplanation />
         </ConfirmActionDialog>
       )}
     </div>

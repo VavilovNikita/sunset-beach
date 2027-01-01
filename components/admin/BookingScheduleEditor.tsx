@@ -81,10 +81,18 @@ export function BookingScheduleEditor({
   // shortening the stay, and (single-segment) the only segment either way.
   const targetSegment = multiSegment ? (checkOutChanged ? lastSegment : firstSegment) : firstSegment;
 
+  // With what this form was opened on, so a change somebody else has made since is not written over (the server's 409).
+  const change = {
+    checkIn,
+    checkOut,
+    roomUnitId: targetSegment.roomUnitId ?? null,
+    expected: { checkIn: bookingCheckInKey, checkOut: bookingCheckOutKey, roomUnitId: targetSegment.roomUnitId ?? null },
+  };
+
   async function handleQuote() {
     setStatus("quoting");
     setError(null);
-    const result = await quoteBookingSchedule(booking.id, { checkIn, checkOut, roomUnitId: targetSegment.roomUnitId ?? null });
+    const result = await quoteBookingSchedule(booking.id, change);
     if (!result.ok) {
       setError(result.error);
       setStatus("error");
@@ -96,7 +104,7 @@ export function BookingScheduleEditor({
 
   async function handleApply() {
     setStatus("applying");
-    const result = await applyBookingSchedule(booking.id, { checkIn, checkOut, roomUnitId: targetSegment.roomUnitId ?? null });
+    const result = await applyBookingSchedule(booking.id, change);
     if (!result.ok) {
       setError(result.error);
       setStatus("error");
@@ -164,6 +172,19 @@ export function BookingScheduleEditor({
       )}
       {status === "ready" && quote && quote.available && <PaidPriceNotice reopensPaid={quote.reopensPaid} paidWarning={quote.paidWarning} />}
       {status === "ready" && quote && !quote.available && <p className="text-xs text-coral">{quote.reason}</p>}
+      {status === "ready" && quote?.changedMeanwhile && (
+        <button
+          type="button"
+          onClick={() => {
+            setQuote(null);
+            setStatus("idle");
+            onSaved();
+          }}
+          className="text-xs text-sea hover:text-coral transition-colors underline underline-offset-4"
+        >
+          Show it as it is now
+        </button>
+      )}
       {status === "ready" && quote && !quote.available && moveFirst && <MoveFirstLink bookingId={booking.id} target={moveFirst} />}
       {/* What a rearranged extension would cost is read before its button, like any other change's. */}
       {status === "ready" && quote && quote.canRearrange && (

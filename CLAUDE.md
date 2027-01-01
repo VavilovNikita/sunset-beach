@@ -80,6 +80,8 @@ Any action that can fail shows its failure next to the control that triggered it
 
 **What a guest sends goes through `lib/guestRequest.ts#sendOnce`** (the booking form, room service, the table QR order): it carries an `Idempotency-Key`, repeats a request whose answer was lost once by itself, and keeps the key for the guest's own next press, so the server never does it twice. Both guest proxies pass the header on. A new guest write that creates something uses it (and the backend endpoint has to accept the key). Staff screens don't use keys.
 
+**A new guest card is checked against the ones on file** (`lib/guestDuplicates.ts`: email, phone by its digits, or the same name) - a warning with the card's link, "Use this card" and "Create anyway". Two cards are merged from the card that stays (MANAGER+, "Merge with another card"); Delete is offered only without stays.
+
 **`COOKIE_SECURE` (`lib/session.ts`, shared by the staff and guest session cookies) must be `true` in production.** This site is HTTPS-only in production (nginx terminates TLS, port 80 only redirects) — `COOKIE_SECURE=false` was found still set in `.env.production` on the live server, dropping both session cookies without the `Secure` attribute. It's environment-specific, not a constant: keep it `false` for local plain-HTTP development, `true` wherever the site is actually served over HTTPS. Don't "fix" it back to `false` because an old comment or `.env.production.example` default says to — check how the site is actually being served first.
 
 ## Calendar address
@@ -196,6 +198,10 @@ Show an order by `orderNumberLabel` ("#1234", `lib/posOrders.ts`) with `orderRef
 
 **"Room conflicts today" is `TodayBoard.roomConflicts`** (`RoomConflictsBlock` at the top of Today, the server's lines, informational ones grey, nothing when empty; the cards keep their own warnings). No screen works out a conflict itself.
 
+**"Web requests to answer" is `TodayBoard.webRequests`** (`WebRequestsBlock`), with the server's own time of the automatic cancellation; no screen counts business days.
+
+**"New booking" on Today, Bookings and the calendar is the calendar's form** (`NewBookingButton` over `BookingCreateFromGridModal` without `room`). A click beside a form somebody has typed in does not close it: the form, and the calendar's booking panel, stay open and say that nothing is saved.
+
 **"Undo this relocation" is not offered to a role below MANAGER for a move from a past date** (`mayUndoRelocation`; the server answers 403).
 
 **A stay that is over offers no change of dates or room, and a past arrival is a manager's** (`lib/stayChange.ts`, both the server's rules): the booking page and the calendar panel show `stayOverNote` in place of the controls; a drag of a departed bar (`CalendarBooking.checkedOut`), or onto one for a swap, ends in a sentence, not a dialog; below MANAGER the check-in date picker starts at today, or at the stay's own arrival once it has begun.
@@ -215,6 +221,8 @@ Show an order by `orderNumberLabel` ("#1234", `lib/posOrders.ts`) with `orderRef
 **Nothing above a grid changes height while a pointer is down on it.** The sentence from the last drop (here and on the spa schedule) used to be removed on `pointerdown`, which moved the grid up under the pointer: a release aimed at one room or table landed on the one below, and the second click of a double-click missed the bar. It is removed when the press ends as a drag. **No row changes height during a drag** (`layoutRow`): lanes come from the saved bookings, and a bar visiting another row is drawn over it. A bar passing over an occupied room used to give that row a second lane, which pushed every row below down under the pointer - a release aimed at the free room beneath then offered a swap with the occupied one. Anything added to a row must not depend on the drag state for its height.
 
 **On the booking calendar a drop on a booking in the SAME room is a date shift, never a swap** (`lib/calendarDrop.ts#isSwapPartner`; the backend refuses a same-room swap too). A clash with that booking is said by name in the confirm dialog, which shows the old and new dates and room side by side. Only a bar in a different room is a swap partner. **A drop never ends in nothing** (`lib/calendarDrop.ts#dropOutcomeMessage`, `BookingCalendarGrid#onDragPointerUp`): it ends in a dialog or in a sentence next to the grid - a release on no night of any room (off the grid or off the window) changes nothing and says so, for a move, a resize and a selection alike. Two causes of silence were found and are closed. (1) A drag from one room to another passes over the bars between them and latched "swap attempt"; releasing on a free night then cancelled the whole drop. Now the latch only decides what a release *on a booking* means - released on a free night it is an ordinary move there (a dialog), released on no cell at all it says nothing was changed, like every drag. A swap across room types says so by name. (2) Dropping a booking on another with the **same dates** was never recognised as a swap: the dragged bar enters the target row and is laid out beside the booking underneath (they overlap, so each takes a lane), so the pointer landed on a lane, not on that bar. The partner is therefore also found from the data (`findOccupant`: who holds that room on that night), not only from the element under the pointer - keep it independent of how the bars happen to be laid out. The booking panel opens by **double-click** with a mouse (`useTapOrDoubleClick`, deliberate - a single click may start a drag) and a tap on touch; the hint above the calendar says so.
+
+**A change of dates says what it was made from** (`BookingScheduleInput.expected`, the calendar and the dates form): if a colleague changed the booking since, the server answers with its present dates (`changedMeanwhile`) instead of writing over them. The same makes a repeat safe, so after an unanswered confirmation the dialog keeps Confirm. The calendar reads itself again when its tab comes back (`usePolling(…, 0)`), not under a drag or an open dialog or panel.
 
 ## Gym reservations (`/admin/gym/schedule`, `/guest/gym`)
 
@@ -327,6 +335,8 @@ Spa tables are ordinary POS `Table` rows (`zone: "SPA"`), and a spa appointment 
 **An admin form with typed, unsaved edits carries `UnsavedEditsGuard`** (`dirty` = differs from what was saved): closing the tab is the browser's prompt, a link to another page asks in our dialog (`lib/unsavedEdits.ts`). The browser's Back button is not covered. A new long form adds it.
 
 **"Undo check-in" / "Undo check-out" are the server's offer** (`Booking.occupancyUndo`, same hotel day, MANAGER+ buttons on the booking page). No screen works out from dates whether a press can be taken back.
+
+**"Undo no-show"** (booking page, whoever may mark one) goes back to Expected while the stay is not over (`checkInClosedReason` empty). The three places that ask before a no-show share `NoShowExplanation`.
 
 **A refused save keeps what was typed** (`lib/bookingFormError.ts`, both booking forms): the server's sentence goes beside the field it names and a line by Save says nothing was saved. Never reset a form's fields in an error branch.
 

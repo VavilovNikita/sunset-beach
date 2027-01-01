@@ -1,6 +1,9 @@
 "use client";
 
 import { closeOnBackdrop } from "@/lib/backdrop";
+import { fetchAvailability } from "@/lib/availabilityClient";
+import { busyUnits, monthsOfRange } from "@/lib/relocationUnits";
+import { sortRoomsByName, sortUnitsByLabel } from "@/lib/sortRooms";
 import { hotelDateKey } from "@/lib/hotelDate";
 import { earliestArrival } from "@/lib/stayChange";
 import MoneyField from "@/components/MoneyField";
@@ -34,14 +37,17 @@ import {
   type StaffBookingFormErrors,
 } from "@/lib/staffBookingForm";
 import { quoteStaffBooking } from "@/lib/staffBookingQuoteClient";
-import type { Booking, BookingChannel, BookingPurpose, BookingScheduleQuote, Guest, StaffBookingCreateInput } from "@/lib/types";
+import type { Booking, BookingChannel, BookingPurpose, BookingScheduleQuote, Guest, Room, RoomUnit, StaffBookingCreateInput } from "@/lib/types";
 import BookingPurposePartyFields from "@/components/admin/BookingPurposePartyFields";
 import GuestSearchPicker from "@/components/admin/GuestSearchPicker";
 import { formatBaht } from "@/lib/money";
 
 const QUOTE_DEBOUNCE_MS = 300;
 
-// Opened two ways from the booking calendar grid, both landing here with the same props shape:
+// Without `room` (the New booking button on Today, Bookings and the calendar - NewBookingButton) the form also asks for
+// the room type and, optionally, the room; rooms taken on the chosen nights are marked from the server's availability.
+//
+// From the booking calendar grid it is opened two ways, both landing here with the same props shape:
 // dragging out a date range on a free row (wide-enough columns - the range is already precise,
 // see DRAG_THRESHOLD_PX in lib/calendarLayout.ts), or a single click on a free cell at a denser
 // zoom where a drag can't reliably land on the intended day (checkIn/checkOut default to that one
@@ -69,20 +75,15 @@ const QUOTE_DEBOUNCE_MS = 300;
 // Validation is this form's own (lib/staffBookingForm.ts), in English, next to each field - the
 // form is noValidate, because the browser's own "required" bubble speaks the browser's language.
 export default function BookingCreateFromGridModal({
-  roomId,
-  roomTypeName,
-  roomUnitId,
-  roomUnitLabel,
+  room,
   checkIn: initialCheckIn,
   checkOut: initialCheckOut,
   canSetPrice,
   onClose,
   onCreated,
 }: {
-  roomId: string;
-  roomTypeName: string;
-  roomUnitId: string;
-  roomUnitLabel: string;
+  /** The room the calendar was clicked on; omitted = chosen in the form. */
+  room?: { roomId: string; roomTypeName: string; roomUnitId: string; roomUnitLabel: string };
   checkIn: string;
   checkOut: string;
   // MANAGER+ - the server refuses agreedTotal from anyone else (403); this only hides the button.
@@ -91,6 +92,12 @@ export default function BookingCreateFromGridModal({
   onCreated: () => void;
 }) {
   const [checkIn, setCheckIn] = useState(initialCheckIn);
+  const [roomId, setRoomId] = useState(room?.roomId ?? "");
+  const [roomUnitId, setRoomUnitId] = useState<string | null>(room?.roomUnitId ?? null);
+  const [rooms, setRooms] = useState<Room[] | null>(null);
+  const [units, setUnits] = useState<RoomUnit[] | null>(null);
+  const [roomsError, setRoomsError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<Map<string, string>>(new Map());
   // Below MANAGER a booking cannot start before today (the server's 403): the same rule as the dates form of a booking.
   const todayKey = hotelDateKey(new Date());
   const earliestCheckIn = earliestArrival(todayKey, todayKey, canSetPrice);
@@ -117,6 +124,7 @@ export default function BookingCreateFromGridModal({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<Booking | null>(null);
+  const [keptOpen, setKeptOpen] = useState(false);
   // Back closes this form instead of leaving the calendar; off once the booking exists, because the
   // "Open booking" link then navigates and must not be undone by giving the history entry back.
   useCloseOnBrowserBack(!created, onClose);
@@ -147,9 +155,59 @@ export default function BookingCreateFromGridModal({
   const priceError =
     price.manual && (submitAttempted || price.touched) ? (validateManualPrice(price.amount) ?? priceServerError) : null;
   const notesProblem = submitAttempted || notes.length > NOTES_MAX_LENGTH ? notesError(notes) : null;
-  const hasFieldErrors = Object.keys(fieldErrors).length > 0 || priceError !== null || notesProblem !== null;
+  const roomProblem = submitAttempted && !roomId ? "Choose a room type." : null;
+  const hasFieldErrors = roomProblem !== null || Object.keys(fieldErrors).length > 0 || priceError !== null || notesProblem !== null;
 
   const datesValid = staffBookingDatesValid(checkIn, checkOut) && !pastArrival;
+
+  // A click beside the form closes it only while nothing has been typed: one stray click used to lose a whole booking.
+  const typedIn = Boolean(
+    guestName || guestEmail || guestPhone || pickedGuest || channel || notes || price.manual ||
+      checkIn !== initialCheckIn || checkOut !== initialCheckOut || adults !== "1" || children !== "0" || purpose !== "STANDARD" ||
+      roomId !== (room?.roomId ?? ""),
+  );
+  const closeFromOutside = saving ? undefined : typedIn && !created ? () => setKeptOpen(true) : created ? onCreated : onClose;
+
+  useEffect(() => {
+    if (room) return;
+    adminRequest<Room[]>("/rooms", undefined, "Could not load the room types.").then((result) => {
+      if (result.ok) setRooms(sortRoomsByName(result.data.filter((r) => r.activeUnitCount > 0)));
+      else setRoomsError(result.error);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (room || !roomId) return;
+    let cancelled = false;
+    setUnits(null);
+    adminRequest<RoomUnit[]>(`/room-units?roomId=${roomId}`, undefined, "Could not load the rooms of this type.").then((result) => {
+      if (cancelled) return;
+      if (result.ok) setUnits(sortUnitsByLabel(result.data.filter((u) => u.isActive)));
+      else setRoomsError(result.error);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roomId]);
+
+  // Which rooms are taken on these nights. Only a hint: a failed read marks nothing and the server still decides.
+  useEffect(() => {
+    setBusy(new Map());
+    if (room || !roomId || !datesValid) return;
+    let cancelled = false;
+    Promise.all(monthsOfRange(checkIn, checkOut).map((month) => fetchAvailability(roomId, month))).then((results) => {
+      if (cancelled) return;
+      const taken = busyUnits(results.flatMap((r) => (r.ok ? r.days : [])), checkIn, checkOut, "");
+      setBusy(taken);
+      setRoomUnitId((current) => (current && taken.has(current) ? null : current));
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roomId, checkIn, checkOut, datesValid]);
   const manualMoneyBlocked = price.manual ? moneyProblem([price.amount]) : null;
   const nights = datesValid ? getNights(checkIn, checkOut).length : 0;
   const headline = priceHeadline(price, quote?.totalPrice ?? null);
@@ -159,7 +217,7 @@ export default function BookingCreateFromGridModal({
   useEffect(() => {
     setQuote(null);
     setQuoteError(null);
-    if (!datesValid) {
+    if (!datesValid || !roomId) {
       setQuoting(false);
       return;
     }
@@ -193,7 +251,7 @@ export default function BookingCreateFromGridModal({
     setSubmitAttempted(true);
     setError(null);
     const errors = validateStaffBookingForm({ guestName, guestEmail, guestPhone, checkIn, checkOut, channel, adults, children }, earliestCheckIn);
-    if (Object.keys(errors).length > 0 || !channel) return;
+    if (Object.keys(errors).length > 0 || !channel || !roomId) return;
     if (manualMoneyBlocked) return;
     if (price.manual && validateManualPrice(price.amount)) return; // shown under the amount
     if (notesError(notes)) return; // shown under the notes
@@ -240,7 +298,7 @@ export default function BookingCreateFromGridModal({
     fieldErrors[field] ? <p className="text-xs text-coral mt-1">{fieldErrors[field]}</p> : null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(onClose)}>
+    <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(closeFromOutside)}>
       <div
         role="dialog"
         aria-modal="true"
@@ -252,7 +310,7 @@ export default function BookingCreateFromGridModal({
           <div className="space-y-4">
             <p className="eyebrow text-sea">Booking created</p>
             <p className="text-cream">
-              {created.guestName} — {roomUnitLabel} ({roomTypeName})
+              {created.guestName} — {created.roomUnit?.label ?? "no room assigned yet"} ({created.room.name})
             </p>
             <p className="text-sm text-cream/60">
               {formatDateRange(created.checkIn, created.checkOut)} ({nights} night{nights === 1 ? "" : "s"})
@@ -280,9 +338,11 @@ export default function BookingCreateFromGridModal({
           <form onSubmit={submit} noValidate className="space-y-4">
             <div>
               <p className="eyebrow text-sea mb-1">New booking</p>
-              <p className="text-cream">
-                {roomTypeName} — {roomUnitLabel}
-              </p>
+              {room && (
+                <p className="text-cream">
+                  {room.roomTypeName} — {room.roomUnitLabel}
+                </p>
+              )}
               <p className="text-xs text-cream/40 mt-1">
                 Fields marked <span className="text-coral">*</span> are required.
               </p>
@@ -305,6 +365,59 @@ export default function BookingCreateFromGridModal({
               </div>
             </div>
 
+            {!room && (
+              <>
+                <div>
+                  <label htmlFor="new-booking-room-type" className="eyebrow text-cream/60 block mb-1">
+                    Room type <span className="text-coral">*</span>
+                  </label>
+                  <select
+                    id="new-booking-room-type"
+                    value={roomId}
+                    onChange={(e) => {
+                      setRoomId(e.target.value);
+                      setRoomUnitId(null);
+                    }}
+                    className={`w-full bg-ink border rounded-lg px-3 py-2 text-sm ${roomProblem ? "border-coral" : "border-cream/20"}`}
+                  >
+                    <option value="" disabled>
+                      {rooms === null && !roomsError ? "Loading…" : "Choose a room type"}
+                    </option>
+                    {(rooms ?? []).map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.name}
+                      </option>
+                    ))}
+                  </select>
+                  {roomProblem && <p className="text-xs text-coral mt-1">{roomProblem}</p>}
+                </div>
+                {roomId && (
+                  <div>
+                    <label htmlFor="new-booking-room-unit" className="eyebrow text-cream/60 block mb-1">
+                      Room
+                    </label>
+                    <select
+                      id="new-booking-room-unit"
+                      value={roomUnitId ?? ""}
+                      onChange={(e) => setRoomUnitId(e.target.value || null)}
+                      className="w-full bg-ink border border-cream/20 rounded-lg px-3 py-2 text-sm"
+                    >
+                      <option value="">Not assigned yet</option>
+                      {(units ?? []).map((u) => {
+                        const taken = busy.get(u.id);
+                        return (
+                          <option key={u.id} value={u.id} disabled={taken !== undefined}>
+                            {taken !== undefined ? `${u.label} — ${taken}` : u.label}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </div>
+                )}
+                {roomsError && <p className="text-xs text-coral">{roomsError}</p>}
+              </>
+            )}
+
             {/* Prefilled from the click/drag on the grid but always editable above - a single
                 click at a dense zoom only aims at the day, not the exact range, so this is where
                 a wrong guess gets caught before the booking is created, not after. The price is
@@ -316,6 +429,8 @@ export default function BookingCreateFromGridModal({
                 ) : (
                   <span className="text-cream/50">Pick a check-out after check-in to see the price.</span>
                 )
+              ) : !roomId ? (
+                <span className="text-cream/50">Choose a room type to see the price.</span>
               ) : quoting ? (
                 <span className="text-cream/50">
                   {nights} night{nights === 1 ? "" : "s"} · pricing…
@@ -337,7 +452,7 @@ export default function BookingCreateFromGridModal({
                 </div>
               ) : null}
 
-              {canSetPrice && datesValid && (
+              {canSetPrice && datesValid && roomId && (
                 <div className="mt-2 pt-2 border-t border-cream/10">
                   {price.manual ? (
                     <div className="space-y-2">
@@ -468,6 +583,7 @@ export default function BookingCreateFromGridModal({
 
             {hasFieldErrors && <p className="text-sm text-coral">Fix the highlighted fields.</p>}
             {error && <p className="text-sm text-coral">{error}</p>}
+            {keptOpen && <p className="text-sm text-amber-400">Still open: nothing is saved yet. Press Cancel to close it without saving.</p>}
             {manualMoneyBlocked && <p className="text-sm text-coral" role="alert">{manualMoneyBlocked}</p>}
 
             <div className="flex gap-3">
