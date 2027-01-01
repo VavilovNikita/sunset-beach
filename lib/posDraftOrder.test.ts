@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { draftOrderBody, draftOrderHref, parseDraftTarget } from "@/lib/posDraftOrder";
+import { draftOrderBody, draftOrderHref, parseDraftTarget, tableTakenQuestion } from "@/lib/posDraftOrder";
 
 describe("draftOrderHref / parseDraftTarget", () => {
   it("round-trips a table", () => {
@@ -22,7 +22,24 @@ describe("draftOrderBody", () => {
   it("creates the order with its first line in the same request", () => {
     expect(draftOrderBody({ tableId: "t1", guestName: null }, { menuItemId: "m1", quantity: 2, note: "" })).toEqual({
       tableId: "t1",
+      onlyIfTableFree: true,
       items: [{ menuItemId: "m1", quantity: 2, note: null }],
     });
+  });
+  it("asks for a free table unless a separate bill was chosen, and never without a table", () => {
+    const item = { menuItemId: "m1", quantity: 1 };
+    expect(draftOrderBody({ tableId: "t1", guestName: null }, item, true)).toMatchObject({ onlyIfTableFree: false });
+    expect(draftOrderBody({ tableId: null, guestName: "Anna" }, item)).not.toHaveProperty("onlyIfTableFree");
+  });
+});
+
+describe("tableTakenQuestion", () => {
+  it("names the table, the order and the guest", () => {
+    expect(tableTakenQuestion("P1", [{ number: 30, guestName: "Anna" }])).toBe(
+      "Table P1 already has order #30 (Anna) — open it, or start a separate bill?"
+    );
+    expect(tableTakenQuestion(null, [{ number: 30, guestName: null }, { number: 31, guestName: null }])).toBe(
+      "This table already has orders #30, #31 — open one, or start a separate bill?"
+    );
   });
 });

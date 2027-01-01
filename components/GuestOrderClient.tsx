@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePolling } from "@/lib/usePolling";
-import { canAddOne } from "@/lib/orderQuantity";
 import { fetchGuestMenu, fetchGuestOrder, addGuestOrderItems } from "@/lib/guestOrderClient";
-import { addToCart, cartItemCount, cartToItems, removeFromCart, removeOneFromCart, type CartLine } from "@/lib/guestCart";
+import { cartToItems, type CartLine } from "@/lib/guestCart";
 import type { MenuItem } from "@/lib/posTypes";
 import type { GuestOrderView } from "@/lib/guestOrderTypes";
 import { formatBaht } from "@/lib/money";
-import MenuThumb from "@/components/MenuThumb";
+import GuestBasket from "@/components/GuestBasket";
+import { sentNotice, type SentNotice } from "@/lib/guestOrderNotice";
 
 const STATUS_LABELS: Record<GuestOrderView["status"], string> = {
   OPEN: "Open",
@@ -33,13 +33,14 @@ const STATUS_LABELS: Record<GuestOrderView["status"], string> = {
 export default function GuestOrderClient({ orderId, token }: { orderId: string; token: string }) {
   const [order, setOrder] = useState<GuestOrderView | null>(null);
   const [menu, setMenu] = useState<MenuItem[] | null>(null);
-  const [category, setCategory] = useState<string | null>(null);
+  const [menuError, setMenuError] = useState<string | null>(null);
   // Picked but not sent: nothing reaches the kitchen until the guest confirms (see lib/guestCart.ts).
   const [cart, setCart] = useState<CartLine[]>([]);
   const [sending, setSending] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [transientError, setTransientError] = useState<string | null>(null);
   const [gateError, setGateError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<SentNotice | null>(null);
 
   async function refetchOrder(currentOrder: GuestOrderView | null) {
     const result = await fetchGuestOrder(orderId, token);
@@ -71,6 +72,7 @@ export default function GuestOrderClient({ orderId, token }: { orderId: string; 
     refetchOrder(null);
     fetchGuestMenu().then((result) => {
       if (result.ok) setMenu(result.data);
+      else setMenuError("The menu could not be loaded. Reload the page, or order with a member of staff.");
     });
     // Only ever needs to run once per (orderId, token) pair - refetchOrder/fetchGuestMenu read
     // no other reactive state.
@@ -79,11 +81,10 @@ export default function GuestOrderClient({ orderId, token }: { orderId: string; 
 
   usePolling(() => refetchOrder(order), 5000, Boolean(token) && gateError === null);
 
-  useEffect(() => {
-    if (category !== null || !menu) return;
-    const first = Array.from(new Set(menu.map((m) => m.category))).sort()[0];
-    if (first) setCategory(first);
-  }, [menu, category]);
+  function changeCart(change: (cart: CartLine[]) => CartLine[]) {
+    setNotice(null);
+    setCart(change);
+  }
 
   async function handleSend() {
     if (cart.length === 0 || sending) return;
@@ -94,6 +95,7 @@ export default function GuestOrderClient({ orderId, token }: { orderId: string; 
     if (result.ok) {
       setOrder(result.data);
       setCart([]);
+      setNotice(sentNotice(result.data));
       return;
     }
     if (result.status === 404) {
@@ -126,8 +128,6 @@ export default function GuestOrderClient({ orderId, token }: { orderId: string; 
   }
 
   const canOrder = order.status === "OPEN" || order.status === "SENT";
-  const categories = menu ? Array.from(new Set(menu.map((m) => m.category))).sort() : [];
-  const visibleMenuItems = (menu ?? []).filter((m) => m.category === category);
 
   return (
     <div className="max-w-lg mx-auto px-4 py-6 pb-16">
@@ -169,100 +169,14 @@ export default function GuestOrderClient({ orderId, token }: { orderId: string; 
       )}
       {order.items.length === 0 && canOrder && <p className="text-cream/50 text-sm mb-8">No items yet — add something below.</p>}
 
-      {canOrder && cart.length > 0 && (
-        <div className="mb-8 bg-ink2 border border-sea/40 rounded-xl p-4">
-          <p className="eyebrow text-sea mb-3">To send ({cartItemCount(cart)})</p>
-          <div className="space-y-2">
-            {cart.map((line) => {
-              const item = menu?.find((m) => m.id === line.menuItemId);
-              return (
-                <div key={line.menuItemId} className="flex items-center justify-between gap-2">
-                  <p className="text-cream text-sm min-w-0 truncate">{item?.name ?? "Item"}</p>
-                  <div className="flex items-center gap-1 shrink-0">
-                    <button
-                      type="button"
-                      aria-label={`One fewer ${item?.name ?? ""}`}
-                      disabled={sending}
-                      onClick={() => setCart((c) => removeOneFromCart(c, line.menuItemId))}
-                      className="w-11 h-11 rounded-full bg-ink text-cream active:bg-cream/10 disabled:opacity-50"
-                    >
-                      −
-                    </button>
-                    <span className="w-8 text-center text-cream text-sm">{line.quantity}</span>
-                    <button
-                      type="button"
-                      aria-label={`One more ${item?.name ?? ""}`}
-                      disabled={sending || !canAddOne(line.quantity)}
-                      onClick={() => setCart((c) => addToCart(c, line.menuItemId))}
-                      className="w-11 h-11 rounded-full bg-ink text-cream active:bg-cream/10 disabled:opacity-50"
-                    >
-                      +
-                    </button>
-                    <button
-                      type="button"
-                      disabled={sending}
-                      onClick={() => setCart((c) => removeFromCart(c, line.menuItemId))}
-                      className="ml-1 min-h-[44px] min-w-[44px] text-xs text-cream/50 active:text-coral px-2 py-2 disabled:opacity-50"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          {actionError && <p className="text-sm text-coral mt-3">{actionError}</p>}
-          <button
-            type="button"
-            onClick={handleSend}
-            disabled={sending}
-            className="mt-4 w-full rounded-xl bg-coral active:bg-coraldeep transition-colors py-3 text-sm font-medium disabled:opacity-60"
-          >
-            {sending ? "Sending…" : "Send order"}
-          </button>
-          <p className="text-xs text-cream/40 mt-2">Nothing is ordered until you press Send. The total is confirmed once it is sent.</p>
-        </div>
+      {notice && (
+        <p role="status" className={`text-sm rounded-xl px-4 py-3 mb-6 border ${notice.problem ? "text-coral bg-coral/10 border-coral/30" : "text-cream/70 bg-ink2 border-cream/10"}`}>
+          {notice.text}
+        </p>
       )}
 
-      {canOrder && menu && (
-        <div>
-          <p className="eyebrow text-cream/50 mb-3">Menu</p>
-          {categories.length > 0 && (
-            <div className="flex gap-2 overflow-x-auto pb-1 mb-4 -mx-1 px-1">
-              {categories.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setCategory(c)}
-                  className={`shrink-0 min-h-[44px] text-sm rounded-full px-4 py-2.5 font-medium transition-colors ${
-                    category === c ? "bg-coral text-ink" : "bg-ink2 text-cream/60"
-                  }`}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 gap-2.5">
-            {visibleMenuItems.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                disabled={sending}
-                onClick={() => setCart((c) => addToCart(c, item.id))}
-                className="rounded-xl bg-ink2 border border-cream/10 active:bg-sea/15 active:border-sea/40 transition-colors min-h-[44px] px-3 py-2.5 text-left disabled:opacity-50 flex items-center gap-2.5"
-              >
-                <MenuThumb imagePath={item.imagePath} alt="" className="w-10 h-10" sizes="40px" />
-                <div className="min-w-0">
-                  <p className="text-cream text-sm leading-snug">{item.name}</p>
-                  <p className="text-cream/50 text-xs mt-0.5">{formatBaht(item.price)}</p>
-                </div>
-              </button>
-            ))}
-            {visibleMenuItems.length === 0 && <p className="col-span-2 text-cream/50 text-sm py-2">No items in this category.</p>}
-          </div>
-        </div>
+      {canOrder && (
+        <GuestBasket menu={menu} menuError={menuError} cart={cart} onCartChange={changeCart} sending={sending} error={actionError} onSend={handleSend} />
       )}
     </div>
   );

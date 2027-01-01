@@ -1,5 +1,6 @@
 "use client";
 
+import { staffName } from "@/lib/staffName";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { setStaffAreaCoverageRule } from "@/lib/rosterClient";
@@ -61,7 +62,7 @@ function Row({
         </button>
       )}
       {error && <p className="text-sm text-coral">{error}</p>}
-      {rule && <p className="text-xs text-cream/40">set by {rule.updatedByEmail}</p>}
+      {rule && <p className="text-xs text-cream/40" title={rule.updatedByEmail}>set by {staffName(rule.updatedByName, rule.updatedByEmail)}</p>}
     </div>
   );
 }

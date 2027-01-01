@@ -1,6 +1,7 @@
 import { backendJsonOrDefault } from "@/lib/backendServer";
 import { requireSessionUser, hasRoleAtLeast } from "@/lib/rbac";
 import { parseDraftTarget } from "@/lib/posDraftOrder";
+import { tableTitle } from "@/lib/posOrders";
 import { orderBackLink } from "@/lib/posOrderBack";
 import LoadProblem from "@/components/LoadProblem";
 import OrderTicket from "@/components/OrderTicket";
@@ -25,7 +26,7 @@ export default async function NewOrderTicketPage(props: { searchParams: Promise<
   return (
     <div>
       <p className="eyebrow text-sea mb-2">Restaurant</p>
-      <h1 className="font-display italic text-3xl mb-8">{table ? table.label : draft.guestName ?? "New ticket"}</h1>
+      <h1 className="font-display italic text-3xl mb-8">{table ? tableTitle(table.label) : draft.guestName ?? "New ticket"}</h1>
 
       <LoadProblem what={[draft.tableId !== null && tables === null && "the table’s name"]} hint="The ticket is still for that table." />
       <OrderTicket
@@ -33,6 +34,7 @@ export default async function NewOrderTicketPage(props: { searchParams: Promise<
         draft={draft}
         menu={menu}
         tableZone={table?.zone ?? null}
+        tableLabel={table?.label ?? null}
         canManagePayments={canManagePayments}
         canVoidSentItems={false}
         basePath="/admin/pos"

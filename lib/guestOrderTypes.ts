@@ -18,4 +18,9 @@ export type GuestOrderView = {
   locationLabel: string;
   items: GuestOrderItem[];
   total: string;
+  // The order number printed on the ticket, and when it was opened.
+  number?: number;
+  createdAt?: string;
+  // Only on the answer to a send: the order is saved, but no printer told the kitchen or the bar about it.
+  staffNotice?: string;
 };

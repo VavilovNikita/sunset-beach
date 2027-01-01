@@ -3,6 +3,7 @@ import type { ShiftSummary } from "@/lib/posTypes";
 import { formatTimestamp } from "@/lib/formatDate";
 import { formatBaht } from "@/lib/money";
 import { moneyProblem } from "@/lib/moneyInput";
+import { staffName } from "@/lib/staffName";
 
 // expectedCash/discrepancy are never returned by the API - the backend computes the same
 // arithmetic (openingFloat + POS cash + folio cash taken at reception, counted - expected) several times
@@ -59,9 +60,9 @@ export function closeNoteMissing(discrepancy: number | null, notes: string): boo
 // is the server's own figure, never re-derived.
 type ShiftOpeningFacts = { openedBy: string; openedAt: string; openingFloat: string };
 
-export function shiftOpeningFacts(shift: Pick<ShiftSummary, "openedByEmail" | "openedAt" | "openingCashFloat">): ShiftOpeningFacts {
+export function shiftOpeningFacts(shift: Pick<ShiftSummary, "openedByName" | "openedByEmail" | "openedAt" | "openingCashFloat">): ShiftOpeningFacts {
   return {
-    openedBy: shift.openedByEmail || "Unknown staff member",
+    openedBy: staffName(shift.openedByName, shift.openedByEmail),
     openedAt: formatTimestamp(shift.openedAt),
     openingFloat: shift.openingCashFloat != null ? `${formatBaht(shift.openingCashFloat)}` : "Not entered",
   };

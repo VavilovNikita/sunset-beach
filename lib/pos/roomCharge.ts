@@ -17,9 +17,27 @@ export function isChargeableToRoom(booking: Pick<Booking, "status" | "occupancyS
   return booking.status !== "CANCELLED" && booking.occupancyStatus === "CHECKED_IN";
 }
 
+// The guests in the house by room number ("2" before "10"), those without a room last; narrowed by what was typed - the
+// start of the room number ("10", "room 101") or any part of the name.
+export function searchStayingGuests<T extends { guestName: string }>(
+  guests: ReadonlyArray<T>,
+  roomLabelOf: (guest: T) => string | null,
+  query: string
+): T[] {
+  const typed = query.trim().toLowerCase();
+  const room = typed.replace(/^room\s+/, "");
+  return guests
+    .map((guest) => ({ guest, label: roomLabelOf(guest) }))
+    .filter(({ guest, label }) => typed === "" || guest.guestName.toLowerCase().includes(typed) || (label !== null && label.toLowerCase().startsWith(room)))
+    .sort((a, b) => {
+      if (a.label === null || b.label === null) return a.label === b.label ? a.guest.guestName.localeCompare(b.guest.guestName) : a.label === null ? 1 : -1;
+      return a.label.localeCompare(b.label, "en", { numeric: true }) || a.guest.guestName.localeCompare(b.guest.guestName);
+    })
+    .map(({ guest }) => guest);
+}
+
 // The list as it is shown: the guest the order already belongs to goes first, so the row that is selected is on
-// screen - the list is a short scrolling box ordered by arrival, and a guest who arrived today sat below its edge,
-// looking unselected. `orderGuest` is that booking when the search did not return it (loaded on its own, and only if
+// screen - the list is a short scrolling box, and a guest further down sat below its edge, looking unselected. `orderGuest` is that booking when the search did not return it (loaded on its own, and only if
 // chargeable); it is added to the unfiltered list only, never to the results of a typed name it may not match.
 export function roomChargeList<T extends { id: string }>(
   found: ReadonlyArray<T>,

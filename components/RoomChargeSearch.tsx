@@ -1,20 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { chargeableBooking, searchActiveBookings } from "@/lib/pos/bookingSearchClient";
+import { useEffect, useMemo, useState } from "react";
+import { chargeableBooking, fetchStayingGuests } from "@/lib/pos/bookingSearchClient";
 import { closeOrder, fetchOrder } from "@/lib/pos/ordersClient";
-import { pickRoomChargeSelection, roomChargeList } from "@/lib/pos/roomCharge";
+import { pickRoomChargeSelection, roomChargeList, searchStayingGuests } from "@/lib/pos/roomCharge";
 import { currentRoomUnitLabel, roomSegment } from "@/lib/bookingRooms";
 import { formatBaht } from "@/lib/money";
 import type { Order } from "@/lib/posTypes";
 import type { Booking } from "@/lib/types";
 
-const DEBOUNCE_MS = 300;
-
-// "Charge to room" on the order ticket (OrderTicket.tsx), on both POS surfaces: search-as-you-type
-// over currently-staying bookings. It replaced the desktop's long <select> of every staying
-// booking - a phone can't reasonably scroll that list, and a till gains nothing from it either.
-// Debounced so a fast typist doesn't fire a request per keystroke.
+// "Charge to room" on the order ticket (OrderTicket.tsx), on both POS surfaces: everybody in the house, by
+// room number, narrowed on screen by what is typed - a room number or a name. Loaded once when it opens: a small
+// hotel's list is short, and the server's own search knows the name only.
 function roomLabel(booking: Booking): string {
   const unit = currentRoomUnitLabel(booking);
   return unit ? `Room ${unit}` : "No room assigned";
@@ -40,43 +37,55 @@ export default function RoomChargeSearch({
   // Whoever is currently logged in - shown once a booking is picked, right where Confirm is
   // tapped, so a swapped identity is caught before the charge is recorded, not after. null on the
   // desktop till, which has no such step (see PosAttributedConfirm.tsx for why).
-  actor: { email: string; role: string } | null;
+  actor: { name: string; role: string } | null;
   onClose: () => void;
   onSettled: (order: Order) => void;
 }) {
   const [query, setQuery] = useState("");
   const [shownTotal, setShownTotal] = useState(total);
-  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [staying, setStaying] = useState<Booking[]>([]);
+  const [orderGuest, setOrderGuest] = useState<Booking | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [searching, setSearching] = useState(true);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(async () => {
-      setSearching(true);
-      setSearchError(null);
-      const result = await searchActiveBookings(query);
+    let current = true;
+    setSearching(true);
+    setSearchError(null);
+    fetchStayingGuests().then(async (result) => {
+      const missing = preferredBookingId && result.ok && !result.data.some((b) => b.id === preferredBookingId);
+      const own = missing ? await chargeableBooking(preferredBookingId) : null;
+      if (!current) return;
+      setSearching(false);
       if (!result.ok) {
-        setSearching(false);
         setSearchError(result.error);
         return;
       }
-      const missing = preferredBookingId && query.trim() === "" && !result.data.some((b) => b.id === preferredBookingId);
-      const orderGuest = missing ? await chargeableBooking(preferredBookingId) : null;
-      const shown = roomChargeList(result.data, preferredBookingId, orderGuest, query);
-      setSearching(false);
-      setBookings(shown);
-      setSelectedId((prev) => pickRoomChargeSelection(shown, prev, preferredBookingId));
-    }, DEBOUNCE_MS);
+      setStaying(result.data);
+      setOrderGuest(own);
+      setSelectedId((prev) => pickRoomChargeSelection(own ? [own, ...result.data] : result.data, prev, preferredBookingId));
+    });
     return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
+      current = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query]);
+  }, [preferredBookingId, attempt]);
+
+  const bookings = useMemo(
+    () => roomChargeList(searchStayingGuests(staying, currentRoomUnitLabel, query), preferredBookingId, orderGuest, query),
+    [staying, orderGuest, preferredBookingId, query]
+  );
+
+  // Only somebody on screen can be charged: a pick the typed text has hidden is dropped, not remembered.
+  function handleQuery(next: string) {
+    setQuery(next);
+    const shown = roomChargeList(searchStayingGuests(staying, currentRoomUnitLabel, next), preferredBookingId, orderGuest, next);
+    setSelectedId((prev) => pickRoomChargeSelection(shown, prev, preferredBookingId));
+  }
 
   async function handleConfirm() {
     if (!selectedId) return;
@@ -107,16 +116,24 @@ export default function RoomChargeSearch({
       <input
         type="text"
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="Guest name…"
+        onChange={(e) => handleQuery(e.target.value)}
+        placeholder="Room number or guest name…"
+        aria-label="Room number or guest name"
         autoFocus
         className="w-full bg-ink border border-cream/20 rounded-xl px-4 py-3 text-cream text-base placeholder:text-cream/30 focus:outline-none focus:border-coral"
       />
 
-      {searchError && <p className="text-sm text-coral">{searchError}</p>}
-      {!searchError && searching && <p className="text-sm text-cream/50">Searching…</p>}
+      {searchError && (
+        <p className="text-sm text-coral">
+          {searchError}{" "}
+          <button type="button" onClick={() => setAttempt((n) => n + 1)} className="inline-flex items-center min-h-11 underline underline-offset-4">
+            Try again
+          </button>
+        </p>
+      )}
+      {!searchError && searching && <p className="text-sm text-cream/50">Loading guests…</p>}
       {!searchError && !searching && bookings.length === 0 && (
-        <p className="text-sm text-cream/50">No currently-staying bookings match.</p>
+        <p className="text-sm text-cream/50">No guest staying now matches.</p>
       )}
 
       {!searching && bookings.length > 0 && (
@@ -143,7 +160,7 @@ export default function RoomChargeSearch({
       {selectedId && actor && (
         <div className="bg-ink border border-coral/30 rounded-xl px-4 py-3">
           <p className="eyebrow text-coral/80 mb-1">Will be recorded as</p>
-          <p className="text-cream text-base font-medium break-words">{actor.email}</p>
+          <p className="text-cream text-base font-medium break-words">{actor.name}</p>
           <p className="text-xs text-cream/50">{actor.role}</p>
         </div>
       )}

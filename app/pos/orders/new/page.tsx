@@ -1,7 +1,9 @@
 import { backendJsonOrDefault } from "@/lib/backendServer";
 import { getSessionUser, hasRoleAtLeast } from "@/lib/rbac";
 import { parseDraftTarget } from "@/lib/posDraftOrder";
+import { tableTitle } from "@/lib/posOrders";
 import { orderBackLink } from "@/lib/posOrderBack";
+import { staffName } from "@/lib/staffName";
 import LoadProblem from "@/components/LoadProblem";
 import OrderTicket from "@/components/OrderTicket";
 import type { MenuItem, Table } from "@/lib/posTypes";
@@ -22,7 +24,7 @@ export default async function PosNewOrderPage(props: { searchParams: Promise<{ t
   return (
     <div>
       <div className="px-4 pt-4">
-        <h1 className="font-display italic text-2xl">{table ? table.label : (draft.guestName ?? "New ticket")}</h1>
+        <h1 className="font-display italic text-2xl">{table ? tableTitle(table.label) : (draft.guestName ?? "New ticket")}</h1>
       </div>
       <div className="p-4">
         <LoadProblem what={[draft.tableId !== null && tables === null && "the table’s name"]} hint="The ticket is still for that table." />
@@ -31,11 +33,12 @@ export default async function PosNewOrderPage(props: { searchParams: Promise<{ t
           draft={draft}
           menu={menu}
           tableZone={table?.zone ?? null}
+          tableLabel={table?.label ?? null}
           canManagePayments={canManagePayments}
           canVoidSentItems={false}
           basePath="/pos"
           back={orderBackLink("/pos", { spaAppointmentId: null, createdAt: new Date().toISOString() }, table?.zone ?? null)}
-          actor={{ email: user?.email ?? "", role: user?.role ?? "WAITER" }}
+          actor={{ name: staffName(user?.name, user?.email), role: user?.role ?? "WAITER" }}
         />
       </div>
     </div>
