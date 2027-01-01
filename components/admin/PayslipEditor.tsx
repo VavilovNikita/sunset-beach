@@ -10,7 +10,7 @@ import UnsavedEditsGuard from "@/components/admin/UnsavedEditsGuard";
 import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
 import { formatTimestamp, formatTimestampDate } from "@/lib/formatDate";
 import MoneyField from "@/components/MoneyField";
-import { moneyProblem } from "@/lib/moneyInput";
+import { strictMoneyProblem } from "@/lib/moneyInput";
 import { formatBaht } from "@/lib/money";
 import { PREFILL_TEXT } from "@/lib/payslipProfiles";
 import {
@@ -85,7 +85,7 @@ export default function PayslipEditor({
     });
   }
 
-  const moneyBlocked = moneyProblem(Object.values(form.lines).map((l) => l.amount));
+  const moneyBlocked = strictMoneyProblem(Object.values(form.lines).map((l) => l.amount));
 
   async function save() {
     if (moneyBlocked) return;
@@ -475,6 +475,7 @@ function LinesColumn({
               </div>
               <div>
                 <MoneyField
+                  strict
                   id={`amount-${line.id}`}
                   value={typed.amount}
                   placeholder="-"

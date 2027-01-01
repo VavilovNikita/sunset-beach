@@ -5,8 +5,7 @@ import UnsavedEditsGuard from "@/components/admin/UnsavedEditsGuard";
 import { useRouter } from "next/navigation";
 import type { Role, UserCreateInput } from "@/lib/types";
 import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
-
-const ROLES: Role[] = ["WAITER", "CASHIER", "MANAGER", "ADMIN"];
+import { ROLES, roleOption } from "@/lib/roles";
 
 export default function UserForm() {
   const router = useRouter();
@@ -124,10 +123,15 @@ export default function UserForm() {
         >
           {ROLES.map((r) => (
             <option key={r} value={r}>
-              {r}
+              {roleOption(r)}
             </option>
           ))}
         </select>
+        {role === "STAFF" && (
+          <p className="text-xs text-cream/40 mt-1">
+            Sees their own schedule and the pages their functions open (set on the users list). No tables, orders, menu or print queue.
+          </p>
+        )}
       </div>
 
       {error && <p className="text-sm text-coral">{error}</p>}

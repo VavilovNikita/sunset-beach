@@ -1354,6 +1354,8 @@ export type AuditAction =
   | "USER_ROLE_CHANGED"
   | "USER_ACTIVE_CHANGED"
   | "USER_PASSWORD_RESET"
+  | "USER_EMAIL_CHANGED"
+  | "USER_SIGNED_OUT_EVERYWHERE"
   | "ROOM_UNIT_CREATED"
   | "ROOM_UNIT_UPDATED"
   | "ROOM_UNIT_DELETED"
@@ -2831,6 +2833,9 @@ export type PayslipSummary = {
   netIncome: string;
   issuedAt?: string | null;
 };
+
+// POST /payslips/issue-all: every draft of a month issued one by one; `failed` names the ones that stayed drafts.
+export type PayslipIssueAllResult = { issuedCount: number; failed: { id: string; employeeName: string; reason: string }[] };
 
 export type PayslipTemplateLine = { label: string; allowsNote: boolean };
 

@@ -2,7 +2,7 @@
 
 import { useState, type InputHTMLAttributes } from "react";
 import { formatBaht } from "@/lib/money";
-import { parseMoneyInput, typingMoneyText } from "@/lib/moneyInput";
+import { parseMoneyInput, parseStrictMoneyInput, typingMoneyText } from "@/lib/moneyInput";
 
 // An amount of money typed by a person. The text in the box is theirs and is not rewritten while they type (no
 // jumping cursor); the parent gets the figure the text means (`parseMoneyInput`, so "12,345.50" is 12345.50) on every
@@ -13,13 +13,16 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | 
   onValueChange: (value: string) => void;
   // false for a cramped cell that has room for no line under it; the error still shows as the box's title.
   showHint?: boolean;
+  // true: what is not part of an amount (a minus, a letter) stays in the box with an error instead of being dropped.
+  strict?: boolean;
 };
 
-export default function MoneyField({ value, onValueChange, showHint = true, onBlur, className, ...rest }: Props) {
+export default function MoneyField({ value, onValueChange, showHint = true, strict = false, onBlur, className, ...rest }: Props) {
+  const parse = strict ? parseStrictMoneyInput : parseMoneyInput;
   const [text, setText] = useState(value);
   // The parent changed the figure on its own (a reset, a balance that moved): the box follows it.
-  if (parseMoneyInput(text).value !== value) setText(value);
-  const parsed = parseMoneyInput(text);
+  if (parse(text).value !== value) setText(value);
+  const parsed = parse(text);
   // Any amount that can be read is echoed ("= ฿7,000.50" for 7000.5 too), so the person sees the figure that will be used.
   const understood = text !== "" && parsed.error === null && /\d/.test(parsed.value);
   return (
@@ -32,9 +35,9 @@ export default function MoneyField({ value, onValueChange, showHint = true, onBl
         title={parsed.error ?? rest.title}
         aria-invalid={parsed.error ? true : undefined}
         onChange={(e) => {
-          const next = typingMoneyText(e.target.value);
+          const next = strict ? e.target.value : typingMoneyText(e.target.value);
           setText(next);
-          onValueChange(parseMoneyInput(next).value);
+          onValueChange(parse(next).value);
         }}
         onBlur={(e) => {
           if (parsed.error === null) setText(parsed.value);

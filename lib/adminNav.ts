@@ -6,9 +6,9 @@ import type { JobFunction, Role } from "@/lib/session";
 type NavLink = {
   href: string;
   label: string;
-  // Undefined = any authenticated staff role, including WAITER (matches a backend endpoint with
-  // no lower-privilege read). Otherwise the minimum role the backend actually requires.
-  minRole?: Exclude<Role, "WAITER">;
+  // Undefined = anyone signed in, STAFF included (matches a backend endpoint that asks only for a
+  // sign-in). Otherwise the minimum role the backend actually requires.
+  minRole?: Exclude<Role, "STAFF">;
   // A job function that unlocks the link whatever the role - OR'd with minRole, never ANDed (a
   // function opens a link a role floor alone would hide). Mirrors a backend gate of the form
   // "CASHIER+ or FUNCTION_<name>" (or MANAGER+ ...): THERAPIST reading the spa schedule, HR reading the roster and the
@@ -65,14 +65,14 @@ export const NAV_GROUPS: NavGroup[] = [
       // GET /housekeeping/rooms and the clean/dirty PATCH: CASHIER+ or the HOUSEKEEPER function, whatever the role.
       { href: "/admin/housekeeping", label: "Housekeeping", minRole: "CASHIER", orFunction: "HOUSEKEEPER" },
       // Room tasks (a broken air conditioner, a leak) - about the rooms, so it sits beside
-      // Housekeeping rather than under Staff. Any authenticated staff role, including WAITER:
-      // GET/POST /maintenance-tasks have no role floor on the backend, and the whole point is
-      // that whoever notices a problem can report it, not just an ENGINEER or a manager. A hidden
+      // Housekeeping rather than under Staff. WAITER+ or the ENGINEER function, like
+      // GET/POST /maintenance-tasks: the whole point is that whoever notices a problem on the floor
+      // can report it, not just an ENGINEER or a manager. A hidden
       // link would mean a waiter who spots a broken air conditioner - the actual common case - has
       // no way to reach the one screen that lets them say so. (Blocking a room and moving a task
       // through its statuses stay MANAGER+ / the ENGINEER function respectively - gated inside the
       // page itself, per action, not by hiding the page.) The only Rooms link a WAITER sees.
-      { href: "/admin/maintenance", label: "Maintenance" },
+      { href: "/admin/maintenance", label: "Maintenance", minRole: "WAITER", orFunction: "ENGINEER" },
       // Prices and RoomUnitBlocks (the merged Pricing + Availability month table; /admin/pricing
       // and /admin/availability redirect to it). It's the front desk that sells these rooms, on
       // the same CASHIER+ floor - their per-booking view is Calendar.
@@ -85,17 +85,17 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     title: "Restaurant",
-    // POS, the print queue, and the menu are open to any staff role, including WAITER - a waiter
+    // POS, the print queue, and the menu are WAITER+ (a STAFF account has no POS at all) - a waiter
     // genuinely uses all three to do their own job (take orders, check a failed kitchen ticket,
     // look up a menu item), even though only a MANAGER can edit the menu itself. Shifts is
     // CASHIER+ (cash-drawer open/close), matching GET /shifts/current. Printers is MANAGER+
     // (registering/editing physical hardware) - the kitchen/bar/receipt printers the POS prints
     // to, so it lives in the same group as the Print queue.
     links: [
-      { href: "/admin/pos", label: "POS" },
-      { href: "/admin/pos/print-jobs", label: "Print queue" },
+      { href: "/admin/pos", label: "POS", minRole: "WAITER" },
+      { href: "/admin/pos/print-jobs", label: "Print queue", minRole: "WAITER" },
       { href: "/admin/pos/shifts", label: "Shifts", minRole: "CASHIER" },
-      { href: "/admin/pos/menu", label: "Menu" },
+      { href: "/admin/pos/menu", label: "Menu", minRole: "WAITER" },
     ],
     setup: [
       { href: "/admin/pos/printers", label: "Printers", minRole: "MANAGER" },
@@ -142,7 +142,7 @@ export const NAV_GROUPS: NavGroup[] = [
     title: "Staff",
     // Attendance, pay and health data are for ADMIN and the HR job function; a MANAGER without it works with shifts
     // (the roster page's grid and shift codes - lib/rosterAccess.ts). "My schedule" has no role floor: GET /roster/me
-    // is any authenticated staff member. GET /users and POST /roster/import/* are ADMIN-only - the importer can create
+    // is anyone signed in - the one link every STAFF account has. GET /users and POST /roster/import/* are ADMIN-only - the importer can create
     // User accounts on the spot.
     links: [
       { href: "/admin/schedule", label: "My schedule" },
@@ -190,8 +190,9 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-function meetsMinRole(minRole: Exclude<Role, "WAITER">, role: Role): boolean {
-  if (minRole === "CASHIER") return role !== "WAITER";
+function meetsMinRole(minRole: Exclude<Role, "STAFF">, role: Role): boolean {
+  if (minRole === "WAITER") return role !== "STAFF";
+  if (minRole === "CASHIER") return role !== "WAITER" && role !== "STAFF";
   if (minRole === "MANAGER") return role === "MANAGER" || role === "ADMIN";
   return role === "ADMIN";
 }

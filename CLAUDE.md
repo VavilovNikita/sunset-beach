@@ -62,7 +62,7 @@ Gate on amounts, not counts. A count of past charges never returns to zero, so a
 
 Authorized calls go through the same-origin proxy (`/api/admin-proxy/...`). The public site uses `/api/public-proxy/...`, which has a strict allowlist — it is unauthenticated, so it must never forward arbitrary paths to the backend.
 
-Use `adminRequest` / `posRequest`. They distinguish a connection failure from a server rejection and surface the backend's own message.
+Use `adminRequest` / `posRequest`. They distinguish a connection failure from a server rejection and surface the backend's own message; a 401 is always worded as the end of the sign-in (`withSignInEnded`), and what was typed stays.
 
 **Never swallow a failure into a plausible-looking empty state.** A failed load once rendered as "no bookings found for today", which a cashier would read as "no guests". Say what happened.
 
@@ -98,7 +98,9 @@ Any action that can fail shows its failure next to the control that triggered it
 
 ## Roles
 
-`hasRoleAtLeast` and the `requireRoleAtLeast` guards. Hierarchy: `ADMIN > MANAGER > CASHIER > WAITER`.
+`hasRoleAtLeast` and the `requireRoleAtLeast` guards. Hierarchy: `ADMIN > MANAGER > CASHIER > WAITER > STAFF`.
+
+**STAFF ("Staff (no POS)") signs in to My schedule and to what its job functions open, and to nothing of the POS** (owner's decision, January 2027; the server has a WAITER floor on every POS route). So "signed in" no longer means "may use the POS": a POS page starts with `requireRoleAtLeast("WAITER")` before it fetches, a nav link without `minRole` is open to STAFF too, and Maintenance is WAITER+ or ENGINEER. Role names and lists live in `lib/roles.ts` only.
 
 **Who is in the house is the backend's call (`OverstayRule`).** A guest still checked in past `checkOut` arrives flagged (`overdueDays`, `CalendarBooking.overstayUntil`); `lib/overstay.ts` only words it. Don't re-derive presence from dates on a screen. **The nights a guest stays past check-out are charged to the booking** (the server's overstay charge): `Folio.overstayNights`/`overstayTotal` are a line of their own between Room and POS room charges and are already inside `folioTotal`/`balanceDue` - show them, never add them. The booking page's notice ("Overstaying N nights", button to the stay dates `#stay-dates`) reads the folio; the Today board has no per-night figure and does not derive one.
 
@@ -108,7 +110,7 @@ Hide actions a role cannot perform — do not show a working form that fails on 
 
 **HOUSEKEEPER opens `/admin/housekeeping` whatever the role** (`requireRoleAtLeastOrFunction("CASHIER", "HOUSEKEEPER")`, `NavLink.orFunction`; the server's gate is the same on `GET /housekeeping/rooms` and the clean/dirty PATCH). The page reads only that narrow board - no guest names, no money - so it must not link to bookings or any CASHIER+ page, and must not go back to `GET /property-map` or `GET /rooms`.
 
-Landing after sign-in (`lib/staffLanding.ts`): for WAITER and CASHIER a job function wins - ENGINEER opens the maintenance tasks, THERAPIST the spa schedule, HOUSEKEEPER room status, in that order if several (HR after them); without one WAITER lands on `/pos` and CASHIER on `/admin/today`. MANAGER and ADMIN always open the dashboard. A deep-link `callbackUrl` outranks all of it.
+Landing after sign-in (`lib/staffLanding.ts`): for STAFF, WAITER and CASHIER a job function wins - ENGINEER opens the maintenance tasks, THERAPIST the spa schedule, HOUSEKEEPER room status, in that order if several (HR after them); without one STAFF lands on `/admin/schedule`, WAITER on `/pos` and CASHIER on `/admin/today`. MANAGER and ADMIN always open the dashboard. A deep-link `callbackUrl` outranks all of it.
 
 **Every role gate sends to `/admin/access-denied`.** `requireRoleAtLeast` takes no redirect parameter any more: the same mistake used to land on `/admin/pos`, `/admin/rooms` or the access-denied page depending on the page, and some of those looked like a working page that did nothing. Don't add one back.
 
@@ -330,7 +332,9 @@ Spa tables are ordinary POS `Table` rows (`zone: "SPA"`), and a spa appointment 
 
 **Salaries are not shown to managers.** The route, the page guard and the nav link are "ADMIN or `FUNCTION_HR`" (`requireRoleAtLeastOrFunction("ADMIN", "HR")`, `{ minRole: "ADMIN", orFunction: "HR" }`) - deliberately not the "MANAGER+ or HR" of the roster and shift requests; `adminNav.test.ts` pins a manager without HR seeing neither the link nor the template. The template page is ADMIN only; HR edits amounts, never labels.
 
-**Every figure is the server's, and unsaved edits show no totals** (`lib/payslips.ts#hasUnsavedEdits/totalsView`): the three totals under the lines are from the last save, and while anything typed has not been saved the box says "Save to update the totals" - never a sum made on the client. The Issue button waits for a save. Amounts are plain text fields through `normalizeMoneyInput` (`updateBody` reuses it); a refused save keeps what was typed and shows the server's sentence beside the field it names (`payslipFieldErrors`).
+**Every figure is the server's, and unsaved edits show no totals** (`lib/payslips.ts#hasUnsavedEdits/totalsView`): the three totals under the lines are from the last save, and while anything typed has not been saved the box says "Save to update the totals" - never a sum made on the client. The Issue button waits for a save. Amounts are `MoneyField strict` (`parseStrictMoneyInput`): a minus, a letter or a second point stays in the box with an error and holds the save back - dropped silently, "-500" used to be paid as 500; a refused save keeps what was typed and shows the server's sentence beside the field it names (`payslipFieldErrors`).
+
+**"Issue all drafts" is the server's loop** (`POST /payslips/issue-all`): the dialog names the number and the month and the drafts with a zero net, the number goes along (`expectedDrafts`) and a 409 reloads the list; what could not be issued is listed by name with the reason.
 
 **Print is the browser's** (`PayslipSheet` is a pure layout, `PayslipPrintView` the page): `/admin/payslips/{id}/print` and `/admin/payslips/print?period=`, a button calls `window.print()` - never on load - and "Save as PDF" is Chrome's destination, so there is no PDF library on either side. A4 portrait, one slip per page in its top half (`break-after: page`), black on white whatever the dark theme says, everything else `print:hidden`. Thai needs a font with Thai glyphs: the stack lists Leelawadee UI / Tahoma / Noto Sans Thai before the fallbacks. DRAFT and VOID slips carry a diagonal mark. "Print all" is `printableOfMonth` (drafts and issued, never void). The month line is `periodRangeText` ("01-31 December 2026"), tested for February and a leap year.
 
@@ -355,6 +359,8 @@ Spa tables are ordinary POS `Table` rows (`zone: "SPA"`), and a spa appointment 
 **Money typed into a field is `components/MoneyField` (a text input, `inputMode="decimal"`)** and its text is never rewritten while typed (a jumping cursor): the form takes `lib/moneyInput.ts#parseMoneyInput(text).value` and the field says under itself how it was read ("= ฿12,345.50") or why not. The comma: with a point in the text every comma is a thousands separator; with none, a comma followed by exactly three digits is one too, and a single comma followed by one or two digits is the decimal point (`7000,5`); more than two decimals is an error at the field, never cut off. A new money field uses `MoneyField`, not an `<input>` with its own normalising. `<input type="number">` prints "7000,00" in a Russian browser; whole-baht prices that are integers keep `type="number"`.
 
 **A file field is `FilePickerButton`** (hidden input, our button, English text). The browser's own control speaks the browser's language and cannot be styled.
+
+**"Sign out on all devices" is a second, explicit action beside Sign out** (`SignOutEverywhereButton`, staff and guests; the POS bar shows it on the board). Its own routes clear the cookie only after the server killed the person's tokens. The ordinary Sign out stays local: the shared floor phone uses it all day.
 
 **One login page, `/login`.** `/admin/login` only redirects there (keeping `callbackUrl`, `lib/loginRedirect.ts#safeCallbackUrl` - same-site paths only, no open redirect); the middleware, the sidebar's sign-out and the phone's idle logout all point at it. `/guest/login` stays the guest-only form ("Guest sign-in"). **`/login` redirects a member of staff who is already signed in, on the server before the form is drawn** (`lib/loginGate.ts#loginGateDestination`: a safe `callbackUrl`, else `staffLanding` - the rule "Sign in" uses); only the staff cookie counts, an expired token or a backend that cannot be asked shows the form (never a redirect that could loop). Next refuses a root `not-found.tsx` when the app has no root layout, so an unmatched address is routed into a section by a catch-all (`app/(site)/[...slug]`, and `app/admin/(dashboard)/[...slug]` for `/admin/...`) that calls `notFound()`: the site's or the admin's own `not-found.tsx` renders inside that section's frame. A missing record inside a section does the same. The admin's not-found and access-denied buttons lead to the role's own start page (`staffHomeLink`), never to a dashboard the role cannot open.
 

@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import SignOutEverywhereButton from "@/components/SignOutEverywhereButton";
 import type { Role } from "@/lib/session";
+import { ROLE_LABELS } from "@/lib/roles";
 
-const ROLE_LABELS: Record<Role, string> = { WAITER: "Waiter", CASHIER: "Cashier", MANAGER: "Manager", ADMIN: "Admin" };
 
 // Always visible, on every /pos screen — this is the actual fix for a shared floor device
 // mis-attributing history to whoever happened to be logged in last (see the "shared device"
@@ -57,7 +58,8 @@ export default function PosTopBar({ name, role }: { name: string; role: Role }) 
             ← Table board
           </Link>
         ) : (
-          <span />
+          // Only on the board: everywhere else this place is the way back.
+          <SignOutEverywhereButton audience="staff" className="min-h-11 text-left text-sm text-cream/60 active:text-cream" />
         )}
         <button
           type="button"

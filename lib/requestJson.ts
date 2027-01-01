@@ -2,6 +2,15 @@ import { extractApiError } from "@/lib/apiError";
 
 export const NO_CONNECTION = "No connection — check the network and try again.";
 
+// A 401 on a signed-in screen means one thing: the session is over (expired, signed out on all devices, a changed role).
+// What was typed is still on the screen, so the sentence says how to keep it. The sign-in forms, whose 401 is "wrong
+// password", call requestJson itself and never see this.
+export const SIGN_IN_ENDED = "Your sign-in has ended. Sign in again in another tab, then come back here and repeat this.";
+
+export function withSignInEnded<T>(result: JsonResult<T>): JsonResult<T> {
+  return !result.ok && result.status === 401 ? { ...result, error: SIGN_IN_ENDED } : result;
+}
+
 // `body` on a failure is the parsed error response (null when there was none) - for the few forms that put a field
 // error under its field instead of only showing the joined text.
 export type JsonResult<T> = { ok: true; data: T; status: number } | { ok: false; error: string; status: number; body?: unknown };

@@ -1,5 +1,5 @@
 import { backendJsonOrDefault } from "@/lib/backendServer";
-import { requireSessionUser, hasRoleAtLeast } from "@/lib/rbac";
+import { requireRoleAtLeast, hasRoleAtLeast } from "@/lib/rbac";
 import { parseDraftTarget } from "@/lib/posDraftOrder";
 import { tableTitle } from "@/lib/posOrders";
 import { orderBackLink } from "@/lib/posOrderBack";
@@ -13,7 +13,7 @@ import type { MenuItem, Table } from "@/lib/posTypes";
 // [id] page next to it.
 export default async function NewOrderTicketPage(props: { searchParams: Promise<{ tableId?: string; guestName?: string }> }) {
   const searchParams = await props.searchParams;
-  const user = await requireSessionUser();
+  const user = await requireRoleAtLeast("WAITER");
   const canManagePayments = hasRoleAtLeast(user.role, "CASHIER");
   const draft = parseDraftTarget(searchParams);
 
