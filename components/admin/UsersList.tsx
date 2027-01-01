@@ -7,12 +7,14 @@ import UserOvertimeEligibilityToggle from "@/components/admin/UserOvertimeEligib
 import UserFunctionsSelect from "@/components/admin/UserFunctionsSelect";
 import UserEnrollmentNumberField from "@/components/admin/UserEnrollmentNumberField";
 import UserFullNameField from "@/components/admin/UserFullNameField";
+import UserEmailField from "@/components/admin/UserEmailField";
 import UserNameField from "@/components/admin/UserNameField";
 import ResetPasswordButton from "@/components/admin/ResetPasswordButton";
 import GrantCredentialsButton from "@/components/admin/GrantCredentialsButton";
 import { STAFF_AREAS, STAFF_AREA_LABELS } from "@/lib/rosterGrid";
 import type { StaffArea, User } from "@/lib/types";
 import { formatTimestampDate } from "@/lib/formatDate";
+import { roleOption } from "@/lib/roles";
 
 // Hidden by default, shown via the toggle below - deactivated is now the exception, not most of
 // this list. Filters on `u.active` alone: a no-login account (email null) is still an active
@@ -99,7 +101,9 @@ export default function UsersList({ users, sessionUserId }: { users: User[]; ses
                           {u.email ?? "No login"} · Joined {formatTimestampDate(u.createdAt)}
                         </p>
                       </div>
-                      <span className="text-xs text-cream/40">{u.role}</span>
+                      <span className="text-xs text-cream/40 text-right shrink-0 max-w-[50%]">
+                        {[roleOption(u.role), ...u.functions].join(" · ")}
+                      </span>
                       <span aria-hidden className={`text-cream/40 transition-transform ${isOpen ? "rotate-180" : ""}`}>
                         ▾
                       </span>
@@ -142,7 +146,14 @@ export default function UsersList({ users, sessionUserId }: { users: User[]; ses
 
                         <span className="eyebrow text-cream/40">Login</span>
                         <div>
-                          {u.email ? <ResetPasswordButton userId={u.id} email={u.email} /> : <GrantCredentialsButton userId={u.id} name={u.name} />}
+                          {u.email ? (
+                            <span className="flex flex-wrap items-start gap-3">
+                              <UserEmailField userId={u.id} email={u.email} isSelf={u.id === sessionUserId} />
+                              <ResetPasswordButton userId={u.id} email={u.email} />
+                            </span>
+                          ) : (
+                            <GrantCredentialsButton userId={u.id} name={u.name} />
+                          )}
                         </div>
 
                         <span className="eyebrow text-cream/40">Account</span>

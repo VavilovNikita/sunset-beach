@@ -3,12 +3,14 @@ import { redirect } from "next/navigation";
 import { getDashboardStats } from "@/lib/adminStats";
 import { getDashboardOps, type DashboardBlock } from "@/lib/dashboardOps";
 import { STAFF_AREA_LABELS } from "@/lib/rosterGrid";
-import { requireSessionUser } from "@/lib/rbac";
+import { hasRoleAtLeast, requireSessionUser } from "@/lib/rbac";
 import { staffLanding } from "@/lib/staffLanding";
 import StatCard from "@/components/admin/StatCard";
 import LongOpenShiftNotice from "@/components/LongOpenShiftNotice";
 import { loadStaleShifts } from "@/lib/staleShiftsServer";
 import { formatBaht } from "@/lib/money";
+
+export const metadata = { title: "Dashboard" };
 
 // The hotel's month, read on every request: a module-level constant was frozen at the month the
 // server process started, and in UTC it was still last month until 07:00 on the 1st.
@@ -41,11 +43,11 @@ function OpsCard<T>({
 export default async function AdminDashboardPage() {
   const monthLabel = hotelMonthLabel(new Date());
   // Every figure below needs a CASHIER+ read (see getDashboardStats/adminStats.ts) - for a
-  // WAITER there is nothing this page can ever show, "forbidden" both times, so land them on
+  // WAITER or STAFF there is nothing this page can ever show, "forbidden" both times, so land them on
   // their own start page (a housekeeper's is room status, not the till) instead of a heading with nothing under it. Not reachable from the sidebar
   // any more (see AdminSidebar), but a bookmark or a typed URL still could be.
   const user = await requireSessionUser();
-  if (user.role === "WAITER") redirect(staffLanding(user.role, user.functions));
+  if (!hasRoleAtLeast(user.role, "CASHIER")) redirect(staffLanding(user.role, user.functions));
 
   const [stats, ops, stale] = await Promise.all([getDashboardStats(), getDashboardOps(user), loadStaleShifts(user)]);
   const anyOpsVisible = [ops.shiftBoard, ops.coverage, ops.devices, ops.maintenance].some((b) => b.status !== "forbidden");

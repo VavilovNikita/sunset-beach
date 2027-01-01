@@ -40,12 +40,13 @@ import OrderMenuPicker from "@/components/OrderMenuPicker";
 import RoomChargeSearch from "@/components/RoomChargeSearch";
 import PosAttributedConfirm from "@/components/pos/PosAttributedConfirm";
 import type { Role } from "@/lib/session";
+import { ROLE_LABELS } from "@/lib/roles";
 import { formatTimestamp } from "@/lib/formatDate";
 import { MAX_LINE_QUANTITY, canAddOne } from "@/lib/orderQuantity";
 import type { Order, MenuItem, PaymentMethod, PrintAttemptResult, Zone } from "@/lib/posTypes";
 import { formatBaht } from "@/lib/money";
+import { staffName } from "@/lib/staffName";
 
-const ROLE_LABELS: Record<Role, string> = { WAITER: "Waiter", CASHIER: "Cashier", MANAGER: "Manager", ADMIN: "Admin" };
 
 // The one order ticket both POS surfaces render - the desktop till (/admin/pos/orders/...) and the
 // phone (/pos/orders/...). They used to be two separate components that had drifted apart (the
@@ -62,7 +63,7 @@ const ROLE_LABELS: Record<Role, string> = { WAITER: "Waiter", CASHIER: "Cashier"
 // from `xl` up the menu on the left with the ticket and its actions in a column on the right.
 type Surface = {
   basePath: "/admin/pos" | "/pos";
-  actor: { email: string; role: Role } | null;
+  actor: { name: string; role: Role } | null;
   back: { href: string; label: string };
 };
 
@@ -72,6 +73,8 @@ type TicketProps = Surface & {
   // The zone of the order's table, or null for a table-less ticket - decides which menu items can
   // be rung up at all (lib/posMenu.ts#menuForOrder).
   tableZone: Zone | null;
+  // That table's label, on a draft: names the table when it turns out to have an order already.
+  tableLabel?: string | null;
   // Computed by the page from the session role (CASHIER+), not just used to hide the payment
   // section here - a WAITER must never see a payment button that only fails once clicked.
   canManagePayments: boolean;
@@ -102,6 +105,8 @@ export default function OrderTicket({
           <OrderMenuPicker
             orderId={null}
             draft={draft}
+            tableLabel={props.tableLabel}
+            basePath={props.basePath}
             menu={props.menu && menuForOrder(props.menu, props.tableZone)}
             onCategoryChange={setDraftCategory}
             onAdded={(order) => {
@@ -207,9 +212,14 @@ function LiveOrderTicket({
   const [cancelReason, setCancelReason] = useState("");
   const [cancelReasonError, setCancelReasonError] = useState<string | null>(null);
 
+  // "Sent" is a fact of each line, not only of the order: what a guest ordered from the table's QR code goes to the
+  // kitchen at once while the waiter's own lines still wait for Send (status OPEN). Those lines are voided, not
+  // edited, and cancelling such an order is a manager's void - the server's rules.
+  const hasSent = order.status === "SENT" || order.items.some((i) => i.sentAt !== null);
+
   // OrderItem only carries menuItemId (no denormalized name), so names are joined from the menu.
   const menuById = useMemo(() => new Map((menu ?? []).map((m) => [m.id, m])), [menu]);
-  const actorLabel = actor ? { email: actor.email, role: ROLE_LABELS[actor.role] } : null;
+  const actorLabel = actor ? { name: actor.name, role: ROLE_LABELS[actor.role] } : null;
 
   useEffect(() => {
     if (!canManagePayments) return; // nothing that reads hasOpenShift renders without this
@@ -271,7 +281,7 @@ function LiveOrderTicket({
   }
 
   async function handleCancel() {
-    const wasSent = order.status === "SENT";
+    const wasSent = hasSent;
     if (wasSent) {
       const reasonError = validateCancelReason(cancelReason);
       if (reasonError) {
@@ -377,14 +387,17 @@ function LiveOrderTicket({
 
   const cash = cashTender(confirmingTotal, cashReceived);
   // Adding items is allowed for OPEN and SENT (a dispatched order can still take a re-order);
-  // editing/removing an existing line is OPEN-only - once sent, that line already went to the
-  // kitchen/bar and can't be walked back.
+  // editing/removing an existing line only while the order is OPEN and that line isn't with the
+  // kitchen/bar yet (`item.sentAt`).
   const canAddItems = order.status === "OPEN" || order.status === "SENT";
   const canEditItems = order.status === "OPEN";
   const closable = order.status === "OPEN" || order.status === "SENT";
   const payDisabled = closingMethod !== null || hasOpenShift !== true || order.items.length === 0;
+  const unsent = order.items.filter((i) => i.sentAt === null);
+  // Everything is with the kitchen or the bar already: a table whose guest ordered everything by QR has nothing to send.
+  const allSent = !canEditItems || (order.items.length > 0 && unsent.length === 0);
   const send = sendButtonLabel(
-    order.items.filter((i) => i.sentAt === null).map((i) => menuById.get(i.menuItemId)?.department ?? "KITCHEN"),
+    unsent.map((i) => menuById.get(i.menuItemId)?.department ?? "KITCHEN"),
   );
   // Rendered for as long as the order is open, disabled once sent - never removed. When it
   // disappeared after sending, the next button slid up into exactly the spot just clicked, so a
@@ -393,10 +406,10 @@ function LiveOrderTicket({
     <button
       type="button"
       onClick={handleSend}
-      disabled={!canEditItems || sending || order.items.length === 0}
+      disabled={allSent || sending || order.items.length === 0}
       className="w-full rounded-xl bg-coral hover:bg-coraldeep active:bg-coraldeep transition-colors py-3.5 text-base font-medium disabled:opacity-60"
     >
-      {sending ? "Sending…" : canEditItems ? send.label : "Sent ✓"}
+      {sending ? "Sending…" : allSent ? "Sent ✓" : send.label}
     </button>
   );
 
@@ -434,7 +447,15 @@ function LiveOrderTicket({
       {isLongOpen(order, new Date()) && (
         <p className="text-sm text-amber-400 bg-amber-400/10 border border-amber-400/40 rounded-xl px-4 py-3">
           This order has been open {staleAge(order.createdAt, new Date())}. If the guests have left, take payment below to close it
-          {order.status === "SENT" ? " (or ask a manager to cancel it)" : " or cancel it"}.
+          {hasSent ? " (or ask a manager to cancel it)" : " or cancel it"}.
+        </p>
+      )}
+
+      {order.status === "OPEN" && hasSent && (
+        <p className="text-sm text-cream/50 bg-ink2 border border-cream/10 rounded-xl px-4 py-3">
+          {unsent.length > 0
+            ? "Items marked Sent were ordered by the guest and are already with the kitchen or bar. Send covers the rest."
+            : "The guest ordered these items and they are already with the kitchen or bar."}
         </p>
       )}
 
@@ -472,7 +493,7 @@ function LiveOrderTicket({
               </div>
               <p className="text-cream/70 text-sm shrink-0">{formatBaht(Number(item.unitPrice) * item.quantity)}</p>
             </div>
-            {canEditItems ? (
+            {canEditItems && !item.sentAt ? (
               <div className="flex items-center justify-between mt-3">
                 <div className="flex items-center gap-1">
                   <button
@@ -507,7 +528,9 @@ function LiveOrderTicket({
               </div>
             ) : (
               <div className="flex items-center justify-between mt-2">
-                <p className="text-xs text-cream/40">{item.quantity}×</p>
+                <p className="text-xs text-cream/40">
+                  {item.quantity}×{canEditItems && " · Sent ✓"}
+                </p>
                 {canVoidSentItems && closable && item.sentAt && voiding?.itemId !== item.id && (
                   <button
                     type="button"
@@ -527,7 +550,7 @@ function LiveOrderTicket({
                 <PosAttributedConfirm
                   title={`Void — ${menuById.get(item.menuItemId)?.name ?? "item"}`}
                   detail={`${voiding.quantity} × ${formatBaht(item.unitPrice)}`}
-                  actorEmail={actorLabel?.email}
+                  actorName={actorLabel?.name}
                   actorRole={actorLabel?.role}
                   confirmLabel="Void item"
                   cancelLabel="Keep item"
@@ -606,7 +629,7 @@ function LiveOrderTicket({
               </div>
               <p className="text-xs text-cream/50 mt-1">&ldquo;{v.reason}&rdquo;</p>
               <p className="text-xs text-cream/40">
-                {v.voidedByEmail} · {formatTimestamp(v.voidedAt)}
+                {staffName(v.voidedByName, v.voidedByEmail)} · {formatTimestamp(v.voidedAt)}
               </p>
             </div>
           ))}
@@ -621,7 +644,7 @@ function LiveOrderTicket({
       <div className="hidden xl:block space-y-2">
         {printNotice}
         {sendButton}
-        {canEditItems && send.note && <p className="text-xs text-cream/40">{send.note}</p>}
+        {!allSent && send.note && <p className="text-xs text-cream/40">{send.note}</p>}
       </div>
 
       <div>
@@ -682,7 +705,7 @@ function LiveOrderTicket({
             <PosAttributedConfirm
               title={`Close order — ${PAYMENT_METHOD_LABELS[confirmingMethod]}`}
               detail={`${formatBaht(confirmingTotal)}`}
-              actorEmail={actorLabel?.email}
+              actorName={actorLabel?.name}
               actorRole={actorLabel?.role}
               confirmLabel={actorLabel ? "Confirm payment" : "Close order"}
               busy={closingMethod !== null}
@@ -754,9 +777,9 @@ function LiveOrderTicket({
         <PosAttributedConfirm
           title="Cancel order"
           detail={`Order ${orderNumberLabel(order)}`}
-          actorEmail={actorLabel?.email}
+          actorName={actorLabel?.name}
           actorRole={actorLabel?.role}
-          confirmLabel={order.status === "SENT" ? "Void and cancel" : "Cancel order"}
+          confirmLabel={hasSent ? "Void and cancel" : "Cancel order"}
           cancelLabel="Keep order"
           busy={cancelBusy}
           error={error}
@@ -769,11 +792,11 @@ function LiveOrderTicket({
           }}
         >
           <p className="text-sm text-cream/60">
-            {order.status === "SENT"
+            {hasSent
               ? "Everything already sent is voided - a void ticket goes to the kitchen/bar for each line. Nothing is charged and the table is freed. This can\u2019t be undone."
               : "Nothing is charged and the table is freed. This can\u2019t be undone."}
           </p>
-          {order.status === "SENT" && (
+          {hasSent && (
             <div>
               <label className="eyebrow text-cream/60 block mb-1">
                 Reason <span className="text-coral">*</span>
@@ -796,7 +819,7 @@ function LiveOrderTicket({
             </div>
           )}
         </PosAttributedConfirm>
-      ) : order.status === "SENT" && !canVoidSentItems ? (
+      ) : hasSent && !canVoidSentItems ? (
         // The server refuses it too (403); no button that can only fail.
         <p className="text-sm text-cream/50 text-center py-2">A sent order can only be cancelled by a manager.</p>
       ) : (
@@ -855,7 +878,7 @@ function LiveOrderTicket({
     <TicketLayout
       withMenu={canAddItems}
       ticket={ticket}
-      menu={<OrderMenuPicker orderId={order.id} menu={menu && menuForOrder(menu, tableZone)} onAdded={applyWritten} quantityOf={(menuItemId) => quantityOnTicket(order, menuItemId)} initialCategory={initialMenuCategory} />}
+      menu={<OrderMenuPicker orderId={order.id} basePath={basePath} menu={menu && menuForOrder(menu, tableZone)} onAdded={applyWritten} quantityOf={(menuItemId) => quantityOnTicket(order, menuItemId)} initialCategory={initialMenuCategory} />}
       actions={actions}
       bar={
         closable ? (
@@ -873,7 +896,7 @@ function LiveOrderTicket({
               </div>
               <div className="flex-1 min-w-0">
                 {sendButton}
-                {canEditItems && send.note && <p className="mt-1 text-xs text-cream/40 text-center">{send.note}</p>}
+                {!allSent && send.note && <p className="mt-1 text-xs text-cream/40 text-center">{send.note}</p>}
               </div>
             </div>
           </div>

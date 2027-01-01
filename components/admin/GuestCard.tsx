@@ -4,22 +4,24 @@ import { stayStatusLabel } from "@/lib/stayStatus";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { updateGuest, deleteGuest } from "@/lib/guestClient";
+import { updateGuest, deleteGuest, mergeGuests } from "@/lib/guestClient";
 import { formatDate } from "@/lib/formatDate";
 import { formatTagsInput, isRepeatGuest, parseTagsInput } from "@/lib/guestProfile";
 import { LIFECYCLE_EMAIL_LABELS, formatSentAt } from "@/lib/lifecycleEmails";
 import VipBadge from "@/components/admin/VipBadge";
-import type { GuestDetail } from "@/lib/types";
+import type { Guest, GuestDetail } from "@/lib/types";
 import { roomTypeSummary } from "@/lib/bookingRooms";
 import { formatDateRange } from "@/lib/formatDate";
 import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
+import ConfirmDialog from "@/components/admin/ConfirmDialog";
+import GuestSearchPicker from "@/components/admin/GuestSearchPicker";
 import { formatBaht } from "@/lib/money";
 
 // The guest card: contact details plus this guest's entire stay history (every booking with
 // this guestId, any status - cancelled included, see GuestDetail's own description). Each
 // booking already shows its own totalPrice/status; deliberately no lifetime-spend/stay-count
 // total here.
-export default function GuestCard({ guest }: { guest: GuestDetail }) {
+export default function GuestCard({ guest, canMerge }: { guest: GuestDetail; /** MANAGER+ (the server's rule). */ canMerge: boolean }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
 
@@ -49,10 +51,18 @@ export default function GuestCard({ guest }: { guest: GuestDetail }) {
               >
                 Edit
               </button>
-              <DeleteGuestButton guestId={guest.id} guestName={guest.name} />
+              {canMerge && <MergeGuestButton guest={guest} />}
+              {guest.bookings.length === 0 && <DeleteGuestButton guestId={guest.id} guestName={guest.name} />}
             </div>
           )}
         </div>
+
+        {!editing && guest.bookings.length > 0 && (
+          <p className="text-xs text-cream/40 mb-3">
+            This card can&rsquo;t be deleted: {guest.bookings.length === 1 ? "a stay is" : `${guest.bookings.length} stays are`} on record.
+            {canMerge ? " If the guest has two cards, merge them." : " If the guest has two cards, a manager can merge them."}
+          </p>
+        )}
 
         {!editing ? (
           <div className="space-y-1 text-sm">
@@ -219,8 +229,9 @@ function GuestEditForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Name</label>
+        <label htmlFor="guest-card-name" className="eyebrow text-cream/60 block mb-1">Name</label>
         <input
+          id="guest-card-name"
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -229,8 +240,9 @@ function GuestEditForm({
         />
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Email</label>
+        <label htmlFor="guest-card-email" className="eyebrow text-cream/60 block mb-1">Email</label>
         <input
+          id="guest-card-email"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -238,8 +250,9 @@ function GuestEditForm({
         />
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Phone</label>
+        <label htmlFor="guest-card-phone" className="eyebrow text-cream/60 block mb-1">Phone</label>
         <input
+          id="guest-card-phone"
           type="text"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
@@ -247,9 +260,10 @@ function GuestEditForm({
         />
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Date of birth</label>
+        <label htmlFor="guest-card-date-of-birth" className="eyebrow text-cream/60 block mb-1">Date of birth</label>
         <div className="flex items-center gap-3">
           <input
+            id="guest-card-date-of-birth"
             type="date"
             value={dateOfBirth}
             onChange={(e) => setDateOfBirth(e.target.value)}
@@ -263,8 +277,9 @@ function GuestEditForm({
         </div>
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Tags</label>
+        <label htmlFor="guest-card-tags" className="eyebrow text-cream/60 block mb-1">Tags</label>
         <input
+          id="guest-card-tags"
           type="text"
           value={tags}
           onChange={(e) => setTags(e.target.value)}
@@ -277,8 +292,9 @@ function GuestEditForm({
         VIP
       </label>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Notes</label>
+        <label htmlFor="guest-card-notes" className="eyebrow text-cream/60 block mb-1">Notes</label>
         <textarea
+          id="guest-card-notes"
           rows={2}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
@@ -302,9 +318,94 @@ function GuestEditForm({
   );
 }
 
-// Blocked server-side (409) while any booking, past or future, still references this guest -
-// see GuestService#delete's own comment for why past stays count too. The 409's message already
-// says so; this just surfaces it rather than pre-checking client-side.
+// Two cards of one person into one: this card stays, the one picked here goes, and the dialog names both. What the
+// other card has - stays, notes, tags, the website account - is moved by the server (GuestService#merge).
+function MergeGuestButton({ guest }: { guest: GuestDetail }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [duplicate, setDuplicate] = useState<Guest | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  function close() {
+    setOpen(false);
+    setDuplicate(null);
+    setError(null);
+  }
+
+  async function merge() {
+    if (!duplicate) {
+      setError("Choose the other card first.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    const result = await mergeGuests(guest.id, duplicate.id);
+    setBusy(false);
+    if (!result.ok) {
+      setError(result.error);
+      return;
+    }
+    close();
+    router.refresh();
+  }
+
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className="text-sm text-sea hover:text-coral transition-colors">
+        Merge with another card
+      </button>
+      {open && (
+        <ConfirmDialog
+          eyebrow="Merge guest cards"
+          title={duplicate ? `Merge ${duplicate.name} into ${guest.name}?` : `Which card is also ${guest.name}?`}
+          confirmLabel={duplicate ? "Merge cards" : "Choose a card"}
+          busyLabel="Merging…"
+          busy={busy}
+          error={error}
+          onConfirm={merge}
+          onBack={close}
+        >
+          <div className="space-y-3">
+            <GuestSearchPicker
+              picked={duplicate}
+              onPick={(picked) => {
+                if (picked.id === guest.id) {
+                  setError("That is this card. Choose the other one.");
+                  return;
+                }
+                setError(null);
+                setDuplicate(picked);
+              }}
+              onClear={() => setDuplicate(null)}
+            />
+            {duplicate && (
+              <div className="text-sm text-cream/70 space-y-2">
+                <p>
+                  Stays: <span className="text-cream">{guest.name}</span> ({contactLine(guest)}).
+                </p>
+                <p>
+                  Goes: <span className="text-cream">{duplicate.name}</span> ({contactLine(duplicate)}).
+                </p>
+                <p className="text-cream/60">
+                  All stays, notes, tags and the website account move to the card that stays; a different email, phone or name is kept in its
+                  notes. This can&rsquo;t be undone.
+                </p>
+              </div>
+            )}
+          </div>
+        </ConfirmDialog>
+      )}
+    </>
+  );
+}
+
+function contactLine(guest: Guest): string {
+  return [guest.email, guest.phone].filter(Boolean).join(", ") || "no contact details";
+}
+
+// Offered only without stays; the server refuses it (409) while any booking, past or future, still references this
+// guest - see GuestService#delete's own comment for why past stays count too.
 function DeleteGuestButton({ guestId, guestName }: { guestId: string; guestName: string }) {
   const router = useRouter();
   const [asking, setAsking] = useState(false);

@@ -116,7 +116,7 @@ export default function CertificatePanel({
     <>
       <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/60 p-4" {...closeOnBackdrop(onClose)}>
         <div
-          role="dialog"
+          role="dialog" aria-busy={saving}
           aria-modal="true"
           className="bg-ink2 border border-cream/10 rounded-xl p-6 max-w-lg w-full max-h-[85vh] overflow-y-auto text-left"
           onClick={(e) => e.stopPropagation()}

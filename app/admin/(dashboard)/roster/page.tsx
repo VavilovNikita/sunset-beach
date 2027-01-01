@@ -37,6 +37,8 @@ import type {
 import { hotelYearMonth } from "@/lib/hotelDate";
 import type { RosterTabKey } from "@/lib/rosterAccess";
 
+export const metadata = { title: "Roster" };
+
 // Same "slice the ISO string, don't reformat through Date" convention TodayShiftBoard's own
 // timeLabel already uses - `serverTime.now` is already the backend clock's own zone, so parsing
 // it through a Date here would re-interpret it through this server's own ambient zone, exactly
@@ -135,7 +137,7 @@ export default async function AdminRosterPage(
       </>
     );
   } else if (tab === "codes") {
-    const shiftCodes = await backendJson<ShiftCode[]>("/shift-codes", { auth: true });
+    const shiftCodes = await backendJson<ShiftCode[]>("/shift-codes?includeRetired=true", { auth: true });
     content = <ShiftCodeManager initialCodes={shiftCodes} mayChangeCertificate={canChangeCertificateFlag(sessionUser.role)} />;
   } else if (tab === "patterns") {
     const [employees, patterns, shiftCodes] = await Promise.all([

@@ -1,4 +1,6 @@
 import type { Role } from "@/lib/session";
+import { staffName } from "@/lib/staffName";
+import { ROLE_LABELS } from "@/lib/roles";
 
 // How the History page shows an audit entry to a person. The server writes each entry's summary
 // once, as plain text, and it embeds raw values - full record ids ("from order 41f8b768-4105-…")
@@ -30,6 +32,7 @@ const SINGLE_WORD_ENUMS = new Set([
   "MANAGER",
   "CASHIER",
   "WAITER",
+  "STAFF",
   "DIRECT",
   "CLEAN",
   "DIRTY",
@@ -43,13 +46,6 @@ const SINGLE_WORD_ENUMS = new Set([
   "ABSENCE",
 ]);
 const SINGLE_WORD = /\b[A-Z]{2,}\b/g;
-
-const ROLE_LABELS: Record<Role, string> = {
-  ADMIN: "Admin",
-  MANAGER: "Manager",
-  CASHIER: "Cashier",
-  WAITER: "Waiter",
-};
 
 // Entries about attendance, pay, sick leave, payslips and shift requests are sent to an ADMIN only (the server leaves
 // them out for a manager, AuditLogService#ADMIN_ONLY_ACTIONS). A filter that could only come back empty is not offered.
@@ -99,10 +95,13 @@ export function humanizeAuditSummary(summary: string): string {
     .replace(SINGLE_WORD, (token) => (SINGLE_WORD_ENUMS.has(token) ? words(token) : token));
 }
 
+type AuditActor = { actorEmail: string; actorName?: string; actorRole: Role | null };
+
 // Who did it: "Anna (Manager)", or "System" for a scheduled sweep (actorRole null - see the
 // backend's AuditLogService#recordSystemAction), whose sentinel email means nothing to a reader.
-export function describeAuditActor(actorEmail: string, actorRole: Role | null): string {
-  return actorRole === null ? "System" : `${actorEmail} (${ROLE_LABELS[actorRole] ?? describeEnumValue(actorRole)})`;
+export function describeAuditActor(entry: AuditActor): string {
+  const { actorEmail, actorName, actorRole } = entry;
+  return actorRole === null ? "System" : `${staffName(actorName, actorEmail)} (${ROLE_LABELS[actorRole] ?? describeEnumValue(actorRole)})`;
 }
 
 // "Order 41F8B768" for the record an entry is about.
@@ -113,6 +112,6 @@ export function describeAuditEntity(entityType: string, entityId: string): strin
 // One audit entry as a person reads it - the sentence and who did it. The booking page's History and the
 // calendar panel's both render through this, so the page can no longer show "status CONFIRMED" / "from NEW to
 // PAID" where the panel shows "Confirmed" / "from Tentative to Room paid".
-export function describeAuditEntry(entry: { summary: string; actorEmail: string; actorRole: Role | null }): { text: string; actor: string } {
-  return { text: humanizeAuditSummary(entry.summary), actor: describeAuditActor(entry.actorEmail, entry.actorRole) };
+export function describeAuditEntry(entry: AuditActor & { summary: string }): { text: string; actor: string } {
+  return { text: humanizeAuditSummary(entry.summary), actor: describeAuditActor(entry) };
 }

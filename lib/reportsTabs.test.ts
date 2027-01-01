@@ -39,6 +39,14 @@ describe("the booking tracker's months", () => {
   });
 });
 
+describe("the trial balance's date", () => {
+  it("is apart from the day range and survives a tab switch", () => {
+    const s: ReportsState = { tab: "trial", asOf: "2026-12-31", from: "2026-12-01", to: "2026-12-15" };
+    expect(reportsHref(s, { tab: "revenue" })).toBe("/admin/reports?tab=revenue&from=2026-12-01&to=2026-12-15&asOf=2026-12-31");
+    expect(reportsHiddenFields(s, ["asOf"]).map(([n]) => n)).toEqual(["tab", "from", "to"]);
+  });
+});
+
 describe("reportsHiddenFields", () => {
   it("carries the tab and the other tabs' parameters, not the form's own", () => {
     expect(reportsHiddenFields(state, ["from", "to"])).toEqual([

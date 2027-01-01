@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
+import NoShowExplanation from "@/components/admin/NoShowExplanation";
 import { checkInBooking, markBookingNoShow } from "@/lib/bookingOccupancyClient";
 
 // The two quick answers to a missed arrival, on the night-audit row itself: the guest turned up late (check in) or
@@ -91,7 +92,7 @@ export default function NightAuditRowActions({
           }}
           onBack={() => setDialog(null)}
         >
-          <p className="text-sm text-cream/60">The booking&rsquo;s dates and price don&rsquo;t change; the nights are not released.</p>
+          <NoShowExplanation />
         </ConfirmActionDialog>
       )}
     </div>

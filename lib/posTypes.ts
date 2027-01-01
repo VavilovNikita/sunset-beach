@@ -245,6 +245,7 @@ type OrderItemVoid = {
   reason: string;
   voidedByUserId: string;
   voidedByEmail: string;
+  voidedByName?: string;
   voidedAt: string;
 };
 
@@ -290,6 +291,8 @@ export type Order = {
   // Denormalized the same way ShiftListItem.openedByEmail is — a MANAGER building a staff
   // filter can't fall back to GET /users (ADMIN-only).
   openedByEmail: string;
+  // The person's name; absent when the account has none (then the email is shown). lib/staffName.ts.
+  openedByName?: string;
   total: string;
   note: string | null;
   items: OrderItem[];
@@ -362,7 +365,7 @@ type ShiftTotals = {
 
 // openedByEmail/closedByEmail: who opened/closed the drawer, resolved server-side (a CASHIER
 // can't look the ids up through GET /users). closedByEmail is absent while the shift is open.
-export type ShiftSummary = Shift & { totals: ShiftTotals; openedByEmail?: string | null; closedByEmail?: string | null };
+export type ShiftSummary = Shift & { totals: ShiftTotals; openedByEmail?: string | null; closedByEmail?: string | null; openedByName?: string; closedByName?: string };
 
 export type ShiftOpenInput = { openingCashFloat?: number };
 export type ShiftCloseInput = { closingCashCounted?: number; notes?: string };
@@ -409,6 +412,8 @@ export type Payment = {
 
 export type BookingPosOrder = {
   orderId: string;
+  // Order.number - the number printed on the receipt ("#1234").
+  orderNumber: number;
   amount: string;
   paidAt: string;
   items: { name: string; quantity: number }[];
@@ -443,6 +448,11 @@ export type Folio = {
   overstayIncludesTonight: boolean;
   overstayTotal: string;
   roomChargeCount: number;
+  // For the printed bill: the room as it counts in folioTotal (roomTotal + earlyDepartureFee, "0.00" when the room is
+  // not owed - cancelled, no-show, nobody arrived), and the VAT already inside folioTotal with the rate it was taken at.
+  roomCharged: string;
+  vatRate: string;
+  vatIncluded: string;
 };
 
 // Excludes ROOM_CHARGE — a room charge can't be settled by charging it to the room.
@@ -566,6 +576,12 @@ export type SpaAppointment = {
   // every treatment shows as missing (a cancelled order bills nothing - see the backend
   // CLAUDE.md's Spa billing section).
   missingTreatmentNames: string[];
+  // The number of a linked order that is already paid. Absent when none is. Cancelling the appointment leaves such an
+  // order as it is - the money is given back there.
+  paidOrderNumber?: number | null;
+  // COMPLETED / NO_SHOW marked today, whose booking still stands: a manager may put it back to BOOKED. The server still
+  // refuses when the slot has been taken since.
+  mayReturnToBooked: boolean;
   createdByUserId: string;
   cancelledByUserId: string | null;
   cancelReason: string | null;
@@ -599,8 +615,8 @@ export type SpaAppointmentResult = {
   warning: string | null;
 };
 
-// Body of PATCH /spa-appointments/{id}/status. Only COMPLETED/CANCELLED/NO_SHOW are legal
-// targets. cancelReason is only meaningful (and only read) when status is CANCELLED.
+// Body of PATCH /spa-appointments/{id}/status. COMPLETED and NO_SHOW only once the appointment has started; BOOKED puts
+// a completed or no-show one back (MANAGER+, see SpaAppointment.mayReturnToBooked). cancelReason is only meaningful (and only read) when status is CANCELLED.
 export type SpaAppointmentStatusUpdateInput = {
   status: SpaAppointmentStatus;
   cancelReason?: string;

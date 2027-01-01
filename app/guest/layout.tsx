@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_ICONS } from "@/lib/siteMeta";
 import { fraunces, worksans } from "@/lib/fonts";
 import HydrationGate from "@/components/HydrationGate";
 import "../globals.css";
@@ -12,6 +13,7 @@ import "../globals.css";
 export const metadata: Metadata = {
   title: "Your account — The Sunset Beach Resort & Spa",
   robots: { index: false, follow: false },
+  icons: SITE_ICONS,
 };
 
 export default function GuestAccountLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -16,10 +16,10 @@ import { closeNoteMissing, closeNoteProblem, closeNoteReason, closeNoteRequired,
 import { longOpenLabel } from "@/lib/posOrders";
 import PosAttributedConfirm from "@/components/pos/PosAttributedConfirm";
 import type { Role } from "@/lib/session";
+import { ROLE_LABELS } from "@/lib/roles";
 import type { ShiftSummary } from "@/lib/posTypes";
 import { formatBaht } from "@/lib/money";
 
-const ROLE_LABELS: Record<Role, string> = { WAITER: "Waiter", CASHIER: "Cashier", MANAGER: "Manager", ADMIN: "Admin" };
 
 function StatTile({ label, value }: { label: string; value: string }) {
   return (
@@ -85,7 +85,7 @@ function DiscrepancyBlock({ expectedCash, counted, discrepancy }: { expectedCash
 // cash drawer against everything they took during the shift) is a two-step review-then-confirm,
 // same pattern as order payment, so the identity it'll be recorded under is shown right before
 // it's committed - see PosAttributedConfirm's comment for why that matters on a shared device.
-export default function PosShiftPanel({ actorEmail, actorRole }: { actorEmail: string; actorRole: Role }) {
+export default function PosShiftPanel({ actorName, actorRole }: { actorName: string; actorRole: Role }) {
   // The notice above this panel (LongOpenShiftNotice) is drawn by the server from who has a shift open, so the
   // page is read again after opening or closing one.
   const router = useRouter();
@@ -230,7 +230,7 @@ export default function PosShiftPanel({ actorEmail, actorRole }: { actorEmail: s
             <PosAttributedConfirm
               title="Close shift"
               detail={closingCounted ? `${formatBaht(closingCounted)} counted` : "Cash not counted"}
-              actorEmail={actorEmail}
+              actorName={actorName}
               actorRole={ROLE_LABELS[actorRole]}
               confirmLabel="Confirm close"
               busy={submitting}

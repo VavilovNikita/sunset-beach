@@ -32,6 +32,7 @@ import type { DragPoint, DragPress } from "@/lib/dragPress";
 import { roomDropIntent } from "@/lib/bookingRelocation";
 import { adminRequest } from "@/lib/adminFetch";
 import { useBookingSiblingsCache } from "@/lib/useBookingSiblingsCache";
+import { usePolling } from "@/lib/usePolling";
 import { useTapOrDoubleClick } from "@/lib/useTapOrDoubleClick";
 import { DEFAULT_DAY_WIDTH_PX, MIN_DAY_WIDTH_PX, MAX_DAY_WIDTH_PX, loadStoredDensity, saveStoredDensity } from "@/lib/calendarRange";
 import BookingCreateFromGridModal from "@/components/admin/BookingCreateFromGridModal";
@@ -43,6 +44,10 @@ import { formatDate, formatDateRange } from "@/lib/formatDate";
 import { formatBaht } from "@/lib/money";
 
 const ROW_HEIGHT = 40;
+const RETURN_REFRESH_DELAY_MS = 300;
+
+// No connection, or a server that is restarting: nobody knows yet whether the request was done.
+const isUnanswered = (status: number) => status === 0 || status >= 500;
 const LABEL_WIDTH = 208;
 // A bar starts this far inside its first day column (and ends as far inside its last).
 const BAR_INSET_PX = 2;
@@ -254,6 +259,11 @@ export default function BookingCalendarGrid({
     status: "loading" | "ready" | "error";
     quote?: BookingScheduleQuote;
     error?: string;
+    // The confirmation got no answer: the dialog stays ready. Pressing Confirm again is safe - the request names fixed
+    // dates and what it was made from, and a repeat of one that did arrive changes nothing.
+    unanswered?: string;
+    // The price could not be asked for at all (no answer): asks again.
+    retry?: () => void;
   } | null>(null);
   // Swap needs a real confirmation naming both guests, not a warning after the fact - the gesture
   // moves two guests at once and only one was being looked at when the drag started.
@@ -274,6 +284,18 @@ export default function BookingCalendarGrid({
   const pressRef = useRef<DragPress | null>(null);
   // The room-move dialog opened by a drop on another room type (or on a guest in the house).
   const [relocation, setRelocation] = useState<{ booking: Booking; preset: RelocationPreset } | null>(null);
+
+  // A calendar left open shows yesterday's picture: read again when the page comes back. Not under a drag or an open
+  // dialog, and a moment later than the return itself, so the click that brought the window back can begin one.
+  const occupiedByUser = useRef(false);
+  occupiedByUser.current = Boolean(
+    dragState || createModal || scheduleConfirm || swapConfirm || relocation || selectedBookingId || selectedBlockRange,
+  );
+  usePolling(() => {
+    setTimeout(() => {
+      if (!occupiedByUser.current) router.refresh();
+    }, RETURN_REFRESH_DELAY_MS);
+  }, 0);
 
   function setTouchActionNone(active: boolean) {
     if (gridRef.current) gridRef.current.style.touchAction = active ? "none" : "";
@@ -545,10 +567,19 @@ export default function BookingCalendarGrid({
       return;
     }
     setScheduleConfirm({ bookingId: booking.bookingId, guestName: booking.guestName, checkIn, checkOut, roomUnitId, from, status: "loading" });
-    quoteBookingSchedule(booking.bookingId, { checkIn, checkOut, roomUnitId }).then((result) => {
+    quoteBookingSchedule(booking.bookingId, { checkIn, checkOut, roomUnitId, expected: from }).then((result) => {
+      // Somebody changed it since this calendar was loaded: the sentence says how it is now, and the grid catches up.
+      if (result.ok && result.data.changedMeanwhile) router.refresh();
       setScheduleConfirm((prev) => {
         if (!prev || prev.bookingId !== booking.bookingId || prev.checkIn !== checkIn || prev.checkOut !== checkOut) return prev;
-        return result.ok ? { ...prev, status: "ready", quote: result.data } : { ...prev, status: "error", error: result.error };
+        return result.ok
+          ? { ...prev, status: "ready", quote: result.data }
+          : {
+              ...prev,
+              status: "error",
+              error: result.error,
+              retry: isUnanswered(result.status) ? () => openScheduleConfirm(booking, checkIn, checkOut, roomUnitId, from) : undefined,
+            };
       });
     });
   }
@@ -804,14 +835,19 @@ export default function BookingCalendarGrid({
 
   async function confirmScheduleChange() {
     if (!scheduleConfirm || scheduleConfirm.status !== "ready") return;
-    setScheduleConfirm({ ...scheduleConfirm, status: "loading" });
+    setScheduleConfirm({ ...scheduleConfirm, status: "loading", unanswered: undefined });
     const result = await applyBookingSchedule(scheduleConfirm.bookingId, {
       checkIn: scheduleConfirm.checkIn,
       checkOut: scheduleConfirm.checkOut,
       roomUnitId: scheduleConfirm.roomUnitId,
+      expected: scheduleConfirm.from,
     });
     if (!result.ok) {
-      setScheduleConfirm((prev) => (prev ? { ...prev, status: "error", error: result.error } : prev));
+      const unanswered = isUnanswered(result.status);
+      setScheduleConfirm((prev) =>
+        prev ? (unanswered ? { ...prev, status: "ready", unanswered: result.error } : { ...prev, status: "error", error: result.error }) : prev,
+      );
+      if (!unanswered) router.refresh();
       return;
     }
     setScheduleConfirm(null);
@@ -1265,6 +1301,10 @@ export default function BookingCalendarGrid({
       */}
       <div
         ref={gridRef}
+        // Reachable with Tab, so the arrow keys can scroll it without a mouse.
+        tabIndex={0}
+        role="region"
+        aria-label="Booking calendar"
         className="overflow-auto max-h-[75vh] border border-cream/10 rounded-xl relative select-none"
       >
         <div style={{ width: LABEL_WIDTH + dayCount * dayWidth }}>
@@ -1285,10 +1325,7 @@ export default function BookingCalendarGrid({
 
       {createModal && (
         <BookingCreateFromGridModal
-          roomId={createModal.roomId}
-          roomTypeName={createModal.roomTypeName}
-          roomUnitId={createModal.roomUnitId}
-          roomUnitLabel={createModal.roomUnitLabel}
+          room={createModal}
           checkIn={createModal.checkIn}
           checkOut={createModal.checkOut}
           canSetPrice={canManage}
@@ -1302,16 +1339,21 @@ export default function BookingCalendarGrid({
 
       {scheduleConfirm && (
         <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(() => setScheduleConfirm(null))}>
-          <div role="dialog" aria-modal="true" aria-label="Confirm change" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-busy={scheduleConfirm.status === "loading" && Boolean(scheduleConfirm.quote)} aria-modal="true" aria-label="Confirm change" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
             <p className="eyebrow text-sea mb-1">Confirm change</p>
             <p className="text-cream mb-2">{scheduleConfirm.guestName}</p>
             <dl className="text-sm mb-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-              <dt className="text-cream/40">Now</dt>
-              <dd className="text-cream/60">
-                {formatDateRange(scheduleConfirm.from.checkIn, scheduleConfirm.from.checkOut)}
-                {" · "}
-                {unitLabelOrUnassigned(scheduleConfirm.from.roomUnitId)}
-              </dd>
+              {/* Changed by somebody else meanwhile: the dates of this calendar are not "now", the sentence below is. */}
+              {!scheduleConfirm.quote?.changedMeanwhile && (
+                <>
+                  <dt className="text-cream/40">Now</dt>
+                  <dd className="text-cream/60">
+                    {formatDateRange(scheduleConfirm.from.checkIn, scheduleConfirm.from.checkOut)}
+                    {" · "}
+                    {unitLabelOrUnassigned(scheduleConfirm.from.roomUnitId)}
+                  </dd>
+                </>
+              )}
               <dt className="text-cream/40">New</dt>
               <dd className="text-cream">
                 {formatDateRange(scheduleConfirm.checkIn, scheduleConfirm.checkOut)}
@@ -1324,14 +1366,17 @@ export default function BookingCalendarGrid({
 
             {scheduleConfirm.status === "ready" && scheduleConfirm.quote && (
               <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-cream/60">
-                    {scheduleConfirm.quote.nights} night{scheduleConfirm.quote.nights === 1 ? "" : "s"}
-                  </span>
-                  <span className="font-display italic text-3xl text-coral">
-                    {formatBaht(scheduleConfirm.quote.totalPrice)}
-                  </span>
-                </div>
+                {/* A refused quote has no price: its zero would read as "the stay is now ฿0". */}
+                {(scheduleConfirm.quote.available || scheduleConfirm.quote.canRearrange) && (
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-cream/60">
+                      {scheduleConfirm.quote.nights} night{scheduleConfirm.quote.nights === 1 ? "" : "s"}
+                    </span>
+                    <span className="font-display italic text-3xl text-coral">
+                      {formatBaht(scheduleConfirm.quote.totalPrice)}
+                    </span>
+                  </div>
+                )}
                 {!scheduleConfirm.quote.available && <p className="text-sm text-coral">{scheduleConfirm.quote.reason}</p>}
                 {!scheduleConfirm.quote.available && moveFirstTarget(scheduleConfirm.quote) && (
                   <MoveFirstLink bookingId={scheduleConfirm.bookingId} target={moveFirstTarget(scheduleConfirm.quote)!} />
@@ -1358,6 +1403,7 @@ export default function BookingCalendarGrid({
                     }}
                   />
                 )}
+                {scheduleConfirm.unanswered && <p className="text-sm text-coral">{scheduleConfirm.unanswered} You can press Confirm again.</p>}
                 <div className="flex gap-3 flex-wrap">
                   <button
                     type="button"
@@ -1381,6 +1427,15 @@ export default function BookingCalendarGrid({
             {scheduleConfirm.status === "error" && (
               <div className="space-y-3">
                 <p className="text-sm text-coral">{scheduleConfirm.error}</p>
+                {scheduleConfirm.retry && (
+                  <button
+                    type="button"
+                    onClick={scheduleConfirm.retry}
+                    className="rounded-full bg-coral hover:bg-coraldeep transition-colors px-5 py-2 text-sm font-medium mr-3"
+                  >
+                    Try again
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setScheduleConfirm(null)}
@@ -1396,7 +1451,7 @@ export default function BookingCalendarGrid({
 
       {swapConfirm && (
         <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(() => setSwapConfirm(null))}>
-          <div role="dialog" aria-modal="true" aria-label="Confirm room swap" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-busy={swapConfirm.status === "loading"} aria-modal="true" aria-label="Confirm room swap" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
             <p className="eyebrow text-sea mb-1">Confirm room swap</p>
             <p className="text-sm text-cream/60 mb-4">This moves two guests at once - check both before confirming.</p>
             <div className="space-y-2 mb-4 text-sm">

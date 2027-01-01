@@ -335,7 +335,7 @@ export function GuestLtvSection({ result }: { result: Loaded<GuestLtvReport> }) 
     <section className="mb-8">
       <SectionHeader
         title="Guest lifetime value"
-        hint="Every booking ever made, future ones included - not affected by the dates above. Only bookings linked to a guest card count, cancelled ones excluded. Ranked by room revenue; room charges (POS orders charged to the room) are shown alongside but don't affect the rank."
+        hint="Every booking ever made, future ones included - not affected by the dates above. Only bookings linked to a guest card count, cancelled ones and no-shows excluded. Ranked by room revenue; room charges (POS orders charged to the room) are shown alongside but don't affect the rank."
       />
       {!result.ok ? (
         <p className="text-sm text-coral">Couldn&apos;t load guest lifetime value: {result.error}</p>

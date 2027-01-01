@@ -2,8 +2,11 @@ import { formatMonth } from "@/lib/formatDate";
 import Link from "next/link";
 import { backendJson } from "@/lib/backendServer";
 import { requireSessionUser } from "@/lib/rbac";
+import { describeShiftHours, endsNextDay } from "@/lib/rosterGrid";
 import type { RosterEntry } from "@/lib/types";
 import { hotelDateKey, hotelYearMonth } from "@/lib/hotelDate";
+
+export const metadata = { title: "My schedule" };
 
 const WEEKDAY_ABBR = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -89,16 +92,18 @@ export default async function AdminSchedulePage(props: { searchParams: Promise<{
                     <p className="text-cream/70">
                       {entry.shiftCode.startTime1}–<wbr />
                       {entry.shiftCode.endTime1}
+                      {endsNextDay(entry.shiftCode.startTime1, entry.shiftCode.endTime1) && " next day"}
                     </p>
                     {entry.shiftCode.startTime2 && (
                       <p className="text-cream/70">
                         {entry.shiftCode.startTime2}–<wbr />
                         {entry.shiftCode.endTime2}
+                        {endsNextDay(entry.shiftCode.startTime2, entry.shiftCode.endTime2) && " next day"}
                       </p>
                     )}
                   </>
                 ) : (
-                  <p className="text-cream/70">OP</p>
+                  <p className="text-cream/70">{describeShiftHours(entry.shiftCode)}</p>
                 )}
                 {/* Too long for a cell: a marker on phones (tap to reveal), the text itself from sm up. */}
                 {entry.note && (

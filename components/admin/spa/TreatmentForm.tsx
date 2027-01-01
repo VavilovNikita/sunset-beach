@@ -66,8 +66,9 @@ export default function TreatmentForm({
     <form onSubmit={handleSubmit} className="space-y-4 max-w-xl">
       <UnsavedEditsGuard dirty={JSON.stringify(values) !== JSON.stringify(opened)} />
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Name</label>
+        <label htmlFor="treatment-form-name" className="eyebrow text-cream/60 block mb-1">Name</label>
         <input
+          id="treatment-form-name"
           type="text"
           required
           value={values.name}
@@ -77,10 +78,11 @@ export default function TreatmentForm({
       </div>
 
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">
+        <label htmlFor="treatment-form-description" className="eyebrow text-cream/60 block mb-1">
           Description <span className="normal-case tracking-normal text-cream/40">(optional)</span>
         </label>
         <textarea
+          id="treatment-form-description"
           rows={3}
           value={values.description}
           onChange={(e) => setValues((v) => ({ ...v, description: e.target.value }))}
@@ -90,8 +92,9 @@ export default function TreatmentForm({
 
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Category</label>
+          <label htmlFor="treatment-form-category" className="eyebrow text-cream/60 block mb-1">Category</label>
           <input
+            id="treatment-form-category"
             type="text"
             required
             value={values.category}
@@ -102,8 +105,9 @@ export default function TreatmentForm({
           <p className="text-xs text-cream/40 mt-1">How this treatment is grouped on the menu display.</p>
         </div>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Duration (minutes)</label>
+          <label htmlFor="treatment-form-duration" className="eyebrow text-cream/60 block mb-1">Duration (minutes)</label>
           <input
+            id="treatment-form-duration"
             type="number"
             min={1}
             step="1"
@@ -120,8 +124,9 @@ export default function TreatmentForm({
 
       <div className="grid grid-cols-2 gap-4 items-end">
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Price (฿)</label>
+          <label htmlFor="treatment-form-price" className="eyebrow text-cream/60 block mb-1">Price (฿)</label>
           <input
+            id="treatment-form-price"
             type="number"
             min={0}
             step="1"

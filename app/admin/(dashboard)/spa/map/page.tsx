@@ -4,6 +4,8 @@ import SpaTableMapView from "@/components/admin/SpaTableMapView";
 import SubpageBackLink from "@/components/admin/SubpageBackLink";
 import type { SpaMap } from "@/lib/posTypes";
 
+export const metadata = { title: "Spa table map" };
+
 // GET /spa-map is CASHIER+ on the backend, same floor as GET /spa-appointments - a receptionist
 // reading which table is free right now is exactly the reader that mattered once the map started
 // carrying busy/free/next-appointment state, not the exception this page used to assume didn't

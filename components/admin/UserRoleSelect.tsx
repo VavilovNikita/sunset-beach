@@ -4,8 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Role } from "@/lib/types";
 import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
-
-const ROLES: Role[] = ["WAITER", "CASHIER", "MANAGER", "ADMIN"];
+import { ROLES, roleOption } from "@/lib/roles";
 
 export default function UserRoleSelect({
   userId,
@@ -57,6 +56,7 @@ export default function UserRoleSelect({
   return (
     <span>
       <select
+        aria-label="Role"
         defaultValue={currentRole}
         onChange={handleChange}
         disabled={disabled || saving}
@@ -64,7 +64,7 @@ export default function UserRoleSelect({
       >
         {ROLES.map((r) => (
           <option key={r} value={r}>
-            {r}
+            {roleOption(r)}
           </option>
         ))}
       </select>

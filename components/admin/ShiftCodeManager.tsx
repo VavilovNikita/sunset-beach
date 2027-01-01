@@ -2,14 +2,16 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
 import {
   createShiftCode,
   createShiftCodeVersion,
+  updateShiftCodeActive,
   updateShiftCodeDisplayColor,
   updateShiftCodeKind,
   updateShiftCodeRequiresCertificate,
 } from "@/lib/rosterClient";
-import { STAFF_AREA_LABELS } from "@/lib/rosterGrid";
+import { describeShiftHours, endsNextDay, STAFF_AREA_LABELS } from "@/lib/rosterGrid";
 import type { ShiftCode, ShiftCodeCreateInput, ShiftCodeKind, ShiftCodeVersionInput, StaffArea } from "@/lib/types";
 import { formatDate } from "@/lib/formatDate";
 import { hotelDateKey } from "@/lib/hotelDate";
@@ -49,6 +51,11 @@ function emptyForm(): FormState {
   };
 }
 
+// Under an end time that is before its start: a night shift, said before it is saved.
+function NextDayHint({ start, end }: { start: string | null | undefined; end: string | null | undefined }) {
+  return <p className="text-xs text-cream/60 mt-1 min-h-4">{endsNextDay(start, end) ? "ends the next day" : ""}</p>;
+}
+
 // The one row-level action here that mutates an existing ShiftCode in place instead of creating a
 // new version - see ShiftCode.kind's own comment. Pre-filled with the backend's own suggestion
 // (computed from the code's shape), editable before confirming.
@@ -73,6 +80,7 @@ function KindConfirmRow({ code, onConfirmed }: { code: ShiftCode; onConfirmed: (
     <div className="flex flex-wrap items-center gap-2 mt-1">
       <span className="text-xs text-amber-400">Kind not set{code.suggestedKind ? " - suggested:" : ""}</span>
       <select
+        aria-label={`Kind of ${code.code}`}
         value={selected}
         onChange={(e) => setSelected(e.target.value as ShiftCodeKind)}
         className="bg-ink2 border-b border-cream/25 py-0.5 text-cream text-xs focus:outline-none focus:border-coral"
@@ -238,7 +246,7 @@ function EditVersionForm({
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     if (form.startTime2 && !form.startTime1) {
-      setError("A second interval needs a first one.");
+      setError("Fill in Start 1 and End 1 before Start 2 and End 2.");
       return;
     }
     if (!form.kind) {
@@ -281,6 +289,10 @@ function EditVersionForm({
         value={form[key]}
         onChange={(e) => setForm({ ...form, [key]: e.target.value })}
         className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+      />
+      <NextDayHint
+        start={key === "endTime1" ? form.startTime1 : key === "endTime2" ? form.startTime2 : ""}
+        end={key === "endTime1" ? form.endTime1 : key === "endTime2" ? form.endTime2 : ""}
       />
     </div>
   );
@@ -395,9 +407,10 @@ function EditVersionForm({
   );
 }
 
-// Codes are versioned, never changed in place (see ShiftCode's own description). "New shift code"
-// creates a row - with the same (staffArea, code) as an active one it retires that one on the
-// backend; "Edit" on a row saves a new version of that code effective today (EditVersionForm).
+// Codes are versioned, never changed in place (see ShiftCode's own description). "New shift code" creates a code
+// that does not exist yet (409 otherwise); "Edit" on a row saves a new version of it effective today
+// (EditVersionForm). "Retire" takes a code out of the pickers, "Bring back" (under Retired) returns it; days that
+// already have it keep it. `initialCodes` carries the retired ones too (GET /shift-codes?includeRetired=true).
 // `mayChangeCertificate`: whether a code needs a medical certificate is the administrators'
 // to set. For anyone else the box is not shown and nothing is sent, so a new version keeps the code's own.
 export default function ShiftCodeManager({ initialCodes, mayChangeCertificate }: { initialCodes: ShiftCode[]; mayChangeCertificate: boolean }) {
@@ -409,11 +422,13 @@ export default function ShiftCodeManager({ initialCodes, mayChangeCertificate }:
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [retiring, setRetiring] = useState<ShiftCode | null>(null);
+  const [restoring, setRestoring] = useState<string | null>(null);
+  const [restoreError, setRestoreError] = useState<{ id: string; text: string } | null>(null);
 
-  const visible = filterArea ? codes.filter((c) => c.staffArea === filterArea) : codes;
-  // What the new code would inherit if the box is left alone: the same code's current flag.
-  const inheritsCertificate =
-    codes.find((c) => c.code === form.code && (c.staffArea ?? null) === (form.staffArea ?? null))?.requiresCertificate ?? false;
+  const inArea = filterArea ? codes.filter((c) => c.staffArea === filterArea) : codes;
+  const visible = inArea.filter((c) => c.active);
+  const retired = inArea.filter((c) => !c.active).sort((a, b) => a.code.localeCompare(b.code, "en", { numeric: true }));
   // This list is the raw, unresolved "every code as stored" view (see GET /shift-codes's own
   // description) - a shared and an area-scoped row for the same code both show up here, each in
   // its own group, which is the point: this screen is for seeing the collision, not resolving it
@@ -426,7 +441,7 @@ export default function ShiftCodeManager({ initialCodes, mayChangeCertificate }:
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     if (form.startTime2 && !form.startTime1) {
-      setError("A second interval needs a first one.");
+      setError("Fill in Start 1 and End 1 before Start 2 and End 2.");
       return;
     }
     if (!form.kind) {
@@ -452,7 +467,7 @@ export default function ShiftCodeManager({ initialCodes, mayChangeCertificate }:
       setError(result.error);
       return;
     }
-    setCodes((prev) => [...prev.filter((c) => !(c.staffArea === result.data.staffArea && c.code === result.data.code)), result.data]);
+    setCodes((prev) => [...prev, result.data]);
     setForm(emptyForm());
     setCreating(false);
     router.refresh();
@@ -481,10 +496,31 @@ export default function ShiftCodeManager({ initialCodes, mayChangeCertificate }:
     router.refresh();
   }
 
+  function handleActiveChanged(updated: ShiftCode) {
+    setCodes((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+    router.refresh();
+  }
+
+  async function handleRestore(code: ShiftCode) {
+    setRestoring(code.id);
+    setRestoreError(null);
+    const result = await updateShiftCodeActive(code.id, true);
+    setRestoring(null);
+    if (!result.ok) {
+      setRestoreError({ id: code.id, text: result.error });
+      return;
+    }
+    handleActiveChanged(result.data);
+  }
+
+  // A code that needs a medical certificate is the administrators' to take out of use (the server's rule).
+  const mayRetire = (c: ShiftCode) => mayChangeCertificate || !c.requiresCertificate;
+
   return (
     <div className="max-w-4xl">
       <div className="flex items-center justify-between mb-4">
         <select
+          aria-label="Area"
           value={filterArea}
           onChange={(e) => setFilterArea(e.target.value as StaffArea | "")}
           className="bg-ink2 border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
@@ -507,7 +543,7 @@ export default function ShiftCodeManager({ initialCodes, mayChangeCertificate }:
 
       {creating && (
         <form onSubmit={handleCreate} className="bg-ink2/40 border border-cream/10 rounded-xl p-4 space-y-3 mb-4">
-          <p className="eyebrow text-cream/60">New shift code version</p>
+          <p className="eyebrow text-cream/60">New shift code</p>
           <div className="grid sm:grid-cols-4 gap-3 items-end">
             <div>
               <label className="eyebrow text-cream/60 block mb-1">Area</label>
@@ -563,7 +599,7 @@ export default function ShiftCodeManager({ initialCodes, mayChangeCertificate }:
               </select>
             </div>
           </div>
-          <p className="text-xs text-cream/40">Leave every time blank for OP - worked, no fixed hours.</p>
+          <p className="text-xs text-cream/40">Leave every time blank for an absence or for OP (worked, no fixed hours). An end before its start is on the next day: 22:00 to 06:00 is a night shift.</p>
           <div className="grid sm:grid-cols-4 gap-3 items-end">
             <div>
               <label className="eyebrow text-cream/60 block mb-1">Start 1</label>
@@ -573,6 +609,7 @@ export default function ShiftCodeManager({ initialCodes, mayChangeCertificate }:
                 onChange={(e) => setForm({ ...form, startTime1: e.target.value })}
                 className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
               />
+              <NextDayHint start="" end="" />
             </div>
             <div>
               <label className="eyebrow text-cream/60 block mb-1">End 1</label>
@@ -582,6 +619,7 @@ export default function ShiftCodeManager({ initialCodes, mayChangeCertificate }:
                 onChange={(e) => setForm({ ...form, endTime1: e.target.value })}
                 className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
               />
+              <NextDayHint start={form.startTime1} end={form.endTime1} />
             </div>
             <div>
               <label className="eyebrow text-cream/60 block mb-1">Start 2 (split shift)</label>
@@ -591,6 +629,7 @@ export default function ShiftCodeManager({ initialCodes, mayChangeCertificate }:
                 onChange={(e) => setForm({ ...form, startTime2: e.target.value })}
                 className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
               />
+              <NextDayHint start="" end="" />
             </div>
             <div>
               <label className="eyebrow text-cream/60 block mb-1">End 2</label>
@@ -600,6 +639,7 @@ export default function ShiftCodeManager({ initialCodes, mayChangeCertificate }:
                 onChange={(e) => setForm({ ...form, endTime2: e.target.value })}
                 className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
               />
+              <NextDayHint start={form.startTime2} end={form.endTime2} />
             </div>
           </div>
           <div className="flex gap-6">
@@ -620,7 +660,7 @@ export default function ShiftCodeManager({ initialCodes, mayChangeCertificate }:
               <label className="flex items-center gap-2 text-sm text-cream/70">
                 <input
                   type="checkbox"
-                  checked={form.requiresCertificate ?? inheritsCertificate}
+                  checked={form.requiresCertificate ?? false}
                   onChange={(e) => setForm({ ...form, requiresCertificate: e.target.checked })}
                   className="accent-coral"
                 />
@@ -664,11 +704,9 @@ export default function ShiftCodeManager({ initialCodes, mayChangeCertificate }:
                   <div className="flex-1 min-w-0">
                     <p className="font-display text-lg">
                       {c.code}
-                      {!c.active && <span className="text-cream/40 text-sm"> · retired</span>}
                     </p>
                     <p className="text-sm text-cream/60">
-                      {c.startTime1 ? `${c.startTime1}–${c.endTime1}` : "OP"}
-                      {c.startTime2 ? `, ${c.startTime2}–${c.endTime2}` : ""}
+                      {describeShiftHours(c)}
                       {" · "}
                       {c.countsAsWorked ? "Counts as worked" : "Does not count as worked"}
                       {" · "}
@@ -692,9 +730,14 @@ export default function ShiftCodeManager({ initialCodes, mayChangeCertificate }:
                   </div>
                   <div className="flex flex-col items-end gap-1 self-start">
                     <p className="text-xs text-cream/40">from {formatDate(c.effectiveFrom)}</p>
-                    {c.active && editingId !== c.id && (
+                    {editingId !== c.id && (
                       <button type="button" onClick={() => setEditingId(c.id)} className="text-xs text-sea hover:text-coral transition-colors">
                         Edit
+                      </button>
+                    )}
+                    {editingId !== c.id && mayRetire(c) && (
+                      <button type="button" onClick={() => setRetiring(c)} className="text-xs text-cream/50 hover:text-coral transition-colors">
+                        Retire
                       </button>
                     )}
                   </div>
@@ -704,6 +747,56 @@ export default function ShiftCodeManager({ initialCodes, mayChangeCertificate }:
           </div>
         ))}
       </div>
+
+      {retired.length > 0 && (
+        <div className="mt-8">
+          <p className="eyebrow text-cream/40 mb-2">Retired</p>
+          <p className="text-xs text-cream/40 mb-2">Not offered for new shifts. Days that already have one of these codes keep it.</p>
+          <div className="space-y-2">
+            {retired.map((c) => (
+              <div key={c.id} className="flex items-center gap-4 bg-ink2/20 border border-cream/10 rounded-xl p-3">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm text-cream/60">
+                    <span className="font-display text-lg">{c.code}</span> · {describeShiftHours(c)} · {c.staffArea ? STAFF_AREA_LABELS[c.staffArea] : SHARED_LABEL}
+                  </p>
+                  {restoreError?.id === c.id && <p role="alert" className="text-xs text-coral mt-1">{restoreError.text}</p>}
+                </div>
+                {mayRetire(c) && (
+                  <button
+                    type="button"
+                    onClick={() => handleRestore(c)}
+                    disabled={restoring === c.id}
+                    className="text-xs text-sea hover:text-coral transition-colors disabled:opacity-50"
+                  >
+                    {restoring === c.id ? "Bringing back…" : "Bring back"}
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {retiring && (
+        <ConfirmActionDialog
+          eyebrow="Retire a code"
+          title={`Retire ${retiring.code} (${describeShiftHours(retiring)})?`}
+          confirmLabel="Retire"
+          busyLabel="Retiring…"
+          action={async () => {
+            const result = await updateShiftCodeActive(retiring.id, false);
+            if (!result.ok) return result.error;
+            handleActiveChanged(result.data);
+            return null;
+          }}
+          onDone={() => setRetiring(null)}
+          onBack={() => setRetiring(null)}
+        >
+          <p className="text-sm text-cream/60">
+            It is no longer offered for new shifts. Days that already have it, past and planned, keep it. You can bring it back at any time.
+          </p>
+        </ConfirmActionDialog>
+      )}
     </div>
   );
 }

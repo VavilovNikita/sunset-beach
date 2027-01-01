@@ -31,8 +31,8 @@ export default function BookingPurposePartyFields({
   return (
     <>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Purpose</label>
-        <select value={purpose} onChange={(e) => onPurposeChange(e.target.value as BookingPurpose)} className={inputClassName}>
+        <label htmlFor="booking-purpose-party-fields-purpose" className="eyebrow text-cream/60 block mb-1">Purpose</label>
+        <select id="booking-purpose-party-fields-purpose" value={purpose} onChange={(e) => onPurposeChange(e.target.value as BookingPurpose)} className={inputClassName}>
           {BOOKING_PURPOSES.map((p) => (
             <option key={p} value={p}>
               {BOOKING_PURPOSE_LABELS[p]}
@@ -42,10 +42,11 @@ export default function BookingPurposePartyFields({
       </div>
       <div className="flex gap-3">
         <div className="flex-1">
-          <label className="eyebrow text-cream/60 block mb-1">
+          <label htmlFor="booking-purpose-party-fields-adults" className="eyebrow text-cream/60 block mb-1">
             Adults <span className="text-coral">*</span>
           </label>
           <input
+            id="booking-purpose-party-fields-adults"
             type="number"
             min={1}
             step={1}
@@ -57,8 +58,9 @@ export default function BookingPurposePartyFields({
           {adultsError && <p className="text-xs text-coral mt-1">{adultsError}</p>}
         </div>
         <div className="flex-1">
-          <label className="eyebrow text-cream/60 block mb-1">Children</label>
+          <label htmlFor="booking-purpose-party-fields-children" className="eyebrow text-cream/60 block mb-1">Children</label>
           <input
+            id="booking-purpose-party-fields-children"
             type="number"
             min={0}
             step={1}

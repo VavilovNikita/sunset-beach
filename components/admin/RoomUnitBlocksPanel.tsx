@@ -223,8 +223,9 @@ export default function RoomUnitBlocksPanel({
             <form onSubmit={handleAddBlock} className="space-y-4 bg-ink2/40 border border-cream/10 rounded-xl p-5">
               <h3 className="font-display italic">Add block</h3>
               <div>
-                <label className="eyebrow text-cream/60 block mb-1">From</label>
+                <label htmlFor="room-unit-blocks-panel-from" className="eyebrow text-cream/60 block mb-1">From</label>
                 <input
+                  id="room-unit-blocks-panel-from"
                   type="date"
                   value={from}
                   onChange={(e) => {
@@ -236,8 +237,9 @@ export default function RoomUnitBlocksPanel({
                 />
               </div>
               <div>
-                <label className="eyebrow text-cream/60 block mb-1">To</label>
+                <label htmlFor="room-unit-blocks-panel-to" className="eyebrow text-cream/60 block mb-1">To</label>
                 <input
+                  id="room-unit-blocks-panel-to"
                   type="date"
                   value={to}
                   min={from || undefined}
@@ -246,8 +248,9 @@ export default function RoomUnitBlocksPanel({
                 />
               </div>
               <div>
-                <label className="eyebrow text-cream/60 block mb-1">Reason</label>
+                <label htmlFor="room-unit-blocks-panel-reason" className="eyebrow text-cream/60 block mb-1">Reason</label>
                 <input
+                  id="room-unit-blocks-panel-reason"
                   type="text"
                   required
                   value={reason}

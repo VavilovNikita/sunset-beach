@@ -46,11 +46,11 @@ describe("humanizeAuditSummary", () => {
 
 describe("describeAuditActor", () => {
   it("shows a role label, not the raw enum", () => {
-    expect(describeAuditActor("anna@example.com", "MANAGER")).toBe("anna@example.com (Manager)");
+    expect(describeAuditActor({ actorEmail: "anna@example.com", actorRole: "MANAGER" })).toBe("anna@example.com (Manager)");
   });
 
   it("shows a system action as System, without the sentinel email", () => {
-    expect(describeAuditActor("system@sunsetbeach.internal", null)).toBe("System");
+    expect(describeAuditActor({ actorEmail: "system@sunsetbeach.internal", actorRole: null })).toBe("System");
   });
 });
 
@@ -74,6 +74,10 @@ describe("describeAuditEntry - the one reading of an entry (booking page History
     });
     expect(entry.text).toBe("Status changed from Confirmed to Room paid for Jane in Villa");
     expect(entry.actor).toBe("anna@example.com (Manager)");
+  });
+
+  it("names the person, not their email, when the account has a name", () => {
+    expect(describeAuditEntry({ summary: "x", actorEmail: "anna@example.com", actorName: "Anna", actorRole: "MANAGER" }).actor).toBe("Anna (Manager)");
   });
 
   it("shows a creation entry's status as a label and a system row as System", () => {

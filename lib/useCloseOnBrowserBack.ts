@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useDialogKeys } from "@/lib/useDialogKeys";
 
 // The browser's Back button while a modal, dialog or side panel is open: without this it leaves the
 // page and whatever was typed goes with it. While `active`, the overlay owns one extra history
@@ -27,6 +28,9 @@ import { useEffect, useRef } from "react";
 // uses for clicks. It and this module share one counter, `globalThis.__overlayOwnBacks`. The
 // listener this module adds itself when the first overlay opens is the fallback for a page without
 // that script (it keeps the overlay stack right, but is too late to keep the router out of it).
+//
+// The same hook gives the overlay its keyboard: Escape, the focus and Tab (lib/dialogKeys.ts). Escape calls the same
+// `onClose` as Back, so "not while the request is running" is said once, in the overlay.
 //
 // - The entry is pushed one tick late and a cleanup that ran before the push cancels it, so React
 //   strict mode's mount/unmount/mount in development leaves exactly one entry.
@@ -78,9 +82,12 @@ function onPopState(event: Event) {
   stack.pop()?.close();
 }
 
-export function useCloseOnBrowserBack(active: boolean, onClose: () => void) {
+// `keysActive` is for an overlay that stays open after it gave its history entry back (`active` turned false).
+export function useCloseOnBrowserBack(active: boolean, onClose: () => void, keysActive: boolean = active) {
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+
+  useDialogKeys(keysActive, onClose);
 
   useEffect(() => {
     if (!active) return;

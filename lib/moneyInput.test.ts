@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { MONEY_DECIMALS_ERROR, MONEY_FIX_FIRST, moneyProblem, normalizeMoneyInput, parseMoneyInput, typingMoneyText } from "@/lib/moneyInput";
+import {
+  MONEY_CHARACTERS_ERROR,
+  MONEY_DECIMALS_ERROR,
+  MONEY_FIX_FIRST,
+  STRICT_MONEY_FIX_FIRST,
+  moneyProblem,
+  normalizeMoneyInput,
+  parseMoneyInput,
+  parseStrictMoneyInput,
+  strictMoneyProblem,
+  typingMoneyText,
+} from "@/lib/moneyInput";
 
 describe("normalizeMoneyInput", () => {
   it("accepts a comma as the decimal separator and always shows a dot", () => {
@@ -48,5 +59,24 @@ describe("moneyProblem", () => {
     expect(moneyProblem(["100", "", undefined, "7000.5", "12.345"])).toBe(MONEY_FIX_FIRST);
     expect(moneyProblem(["100", "", null, "7000.50", "12345"])).toBeNull();
     expect(moneyProblem([])).toBeNull();
+  });
+});
+
+describe("parseStrictMoneyInput", () => {
+  it("makes a minus, a letter or a second point an error and keeps what was typed", () => {
+    for (const typed of ["-500", "500-", "12abc", "1e3", "1.2.3", "−500"]) {
+      expect(parseStrictMoneyInput(typed)).toEqual({ value: typed, error: MONEY_CHARACTERS_ERROR });
+    }
+  });
+  it("reads an ordinary amount exactly as every other field does, spaces and the baht sign aside", () => {
+    for (const typed of ["", "1500", "1500.50", "7000,5", "12,345", "12,345.50", "12.345"]) {
+      expect(parseStrictMoneyInput(typed)).toEqual(parseMoneyInput(typed));
+    }
+    expect(parseStrictMoneyInput("฿ 30 000.50")).toEqual({ value: "30000.50", error: null });
+  });
+  it("holds the save back while any amount is wrong", () => {
+    expect(strictMoneyProblem(["100", "-500"])).toBe(STRICT_MONEY_FIX_FIRST);
+    expect(strictMoneyProblem(["12.345"])).toBe(STRICT_MONEY_FIX_FIRST);
+    expect(strictMoneyProblem(["100", "", null, "7000.50"])).toBeNull();
   });
 });

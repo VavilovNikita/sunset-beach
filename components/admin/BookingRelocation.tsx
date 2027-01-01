@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { closeOnBackdrop } from "@/lib/backdrop";
 import { ADMIN_API_URL } from "@/lib/backend";
-import { quoteBookingRelocation, applyBookingRelocation, undoBookingRelocation } from "@/lib/bookingRelocationClient";
+import { quoteBookingRelocation, applyBookingRelocation, quoteUndoRelocation, undoBookingRelocation } from "@/lib/bookingRelocationClient";
 import { quoteBookingReprice, applyBookingReprice } from "@/lib/bookingRepriceClient";
 import { mayUndoRelocation, defaultRelocationDate, relocationDateBounds } from "@/lib/bookingRelocationDefaults";
 import { describeDifference, figuresFor, rateChoices, rateModeToSend, relocationNeedsUnit } from "@/lib/bookingRelocation";
@@ -12,7 +12,7 @@ import { sortRoomsByName, sortUnitsByLabel } from "@/lib/sortRooms";
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
 import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
 import PaidPriceNotice from "@/components/admin/PaidPriceNotice";
-import type { Booking, RelocationQuote, RelocationRateMode, RepriceQuote, Room, RoomUnit } from "@/lib/types";
+import type { Booking, RelocationQuote, RelocationRateMode, RelocationUndoQuote, RepriceQuote, Room, RoomUnit } from "@/lib/types";
 import { formatBaht } from "@/lib/money";
 import { fetchAvailability } from "@/lib/availabilityClient";
 import { busyUnits, monthsOfRange, movedRange } from "@/lib/relocationUnits";
@@ -197,11 +197,12 @@ function RelocationPanel({
   const change = figures ? describeDifference(figures.difference) : null;
 
   return (
-    <div className="bg-ink border border-cream/10 rounded-xl p-4 space-y-3">
+    <div aria-busy={status === "applying"} className="bg-ink border border-cream/10 rounded-xl p-4 space-y-3">
       {heading ? <p className="eyebrow text-coral">{heading}</p> : <p className="eyebrow text-cream/50">Relocate from a date</p>}
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Effective date</label>
+        <label htmlFor="booking-relocation-effective-date" className="eyebrow text-cream/60 block mb-1">Effective date</label>
         <input
+          id="booking-relocation-effective-date"
           type="date"
           min={bounds.min}
           max={bounds.max}
@@ -224,8 +225,9 @@ function RelocationPanel({
       ) : (
         <>
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">New room type</label>
+            <label htmlFor="booking-relocation-new-room-type" className="eyebrow text-cream/60 block mb-1">New room type</label>
             <select
+              id="booking-relocation-new-room-type"
               value={roomId}
               onChange={(e) => handleRoomChange(e.target.value)}
               className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
@@ -242,8 +244,9 @@ function RelocationPanel({
             </select>
           </div>
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">New room unit</label>
+            <label htmlFor="booking-relocation-new-room-unit" className="eyebrow text-cream/60 block mb-1">New room unit</label>
             <select
+              id="booking-relocation-new-room-unit"
               value={roomUnitId}
               onChange={(e) => {
                 setRoomUnitId(e.target.value);
@@ -464,8 +467,41 @@ export function UndoRelocationButton({
           onBack={() => setAsking(false)}
         >
           <p className="text-sm text-cream/60">The earlier room will cover the full merged range again.</p>
+          <UndoRelocationTotals bookingId={bookingId} splitDate={splitDate} />
         </ConfirmActionDialog>
       )}
+    </div>
+  );
+}
+
+// What the undo does to the price, from the server. Not loaded: said so - the undo itself is still possible.
+function UndoRelocationTotals({ bookingId, splitDate }: { bookingId: string; splitDate: string }) {
+  const [quote, setQuote] = useState<RelocationUndoQuote | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    quoteUndoRelocation(bookingId, { splitDate }).then((result) => {
+      if (cancelled) return;
+      if (result.ok) setQuote(result.data);
+      else setError(result.error);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [bookingId, splitDate]);
+
+  if (error) return <p className="text-sm text-coral">The new price is not shown: {error}</p>;
+  if (!quote) return <p className="text-sm text-cream/50">Pricing…</p>;
+  return (
+    <div className="space-y-2">
+      <dl className="text-sm grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+        <dt className="text-cream/40">Current total</dt>
+        <dd className="text-cream/60">{formatBaht(quote.currentTotalPrice)}</dd>
+        <dt className="text-cream/40">New booking total</dt>
+        <dd className="text-cream">{formatBaht(quote.newTotalPrice)}</dd>
+      </dl>
+      <PaidPriceNotice reopensPaid={quote.reopensPaid} paidWarning={quote.paidWarning} />
     </div>
   );
 }

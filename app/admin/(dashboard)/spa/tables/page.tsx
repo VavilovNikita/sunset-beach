@@ -4,6 +4,8 @@ import TableManager from "@/components/admin/pos/TableManager";
 import SubpageBackLink from "@/components/admin/SubpageBackLink";
 import type { Table } from "@/lib/posTypes";
 
+export const metadata = { title: "Spa tables" };
+
 // PATCH/POST/DELETE /tables are MANAGER+ on the backend. Unlike /admin/spa/map (CASHIER+ now that
 // it carries live busy/free state), this is a bare label/capacity CRUD list with no read-only
 // value to front desk, so there's no CASHIER view-only mode to build here.

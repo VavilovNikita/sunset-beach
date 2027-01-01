@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isLongOpen, isSpaOrder, longOpenLabel, orderNumberLabel, orderRefLabel, tableBillLabel, ticketHeading, ticketTitle, validateCancelReason, validateVoidReason } from "./posOrders";
+import { isLongOpen, isSpaOrder, longOpenLabel, orderNumberLabel, orderRefLabel, tableBillLabel, tableTitle, ticketHeading, ticketTitle, validateCancelReason, validateVoidReason } from "./posOrders";
 
 const NOW = new Date("2026-10-03T12:00:00Z");
 
@@ -7,6 +7,13 @@ describe("order number labels", () => {
   it("shows the receipt number, with the id as a short reference", () => {
     expect(orderNumberLabel({ number: 1234 })).toBe("#1234");
     expect(orderRefLabel({ id: "4f6c31f1-aaaa-bbbb-cccc-571ed2000000" })).toBe("4F6C31F1");
+  });
+
+  it("heads an order with Table, unless the label already says it", () => {
+    expect(tableTitle("1")).toBe("Table 1");
+    expect(tableTitle("P1")).toBe("Table P1");
+    expect(tableTitle("Table 4")).toBe("Table 4");
+    expect(tableTitle("Spa table 2")).toBe("Spa table 2");
   });
 
   it("names a table-less ticket by guest, else by number", () => {

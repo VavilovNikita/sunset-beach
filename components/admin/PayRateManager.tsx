@@ -59,6 +59,7 @@ export default function PayRateManager({ employees, readOnly = false }: { employ
   return (
     <div className="max-w-2xl">
       <select
+        aria-label="Employee"
         value={employeeUserId}
         onChange={(e) => setEmployeeUserId(e.target.value)}
         className="w-full bg-ink2 border-b border-cream/25 py-2 text-cream text-sm mb-4 focus:outline-none focus:border-coral"

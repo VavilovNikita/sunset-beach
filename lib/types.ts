@@ -479,6 +479,74 @@ export type OccupancyReport = {
   total: OccupancyReportRow;
 };
 
+// GET /reports/revenue-statistic (MANAGER+, legacy Z410). Revenue as charged, VAT inside, by where it comes from; code
+// is null on the total row.
+export type RevenueStatisticRow = { code: "ROOM" | "FNB" | "SPA" | null; gross: string; vat: string; net: string };
+
+export type RevenueStatisticReport = {
+  from: string;
+  to: string;
+  vatRate: string;
+  rows: RevenueStatisticRow[];
+  total: RevenueStatisticRow;
+};
+
+// GET /reports/trial-balance?asOf= (MANAGER+, legacy Z120): every ledger account's totals up to and including asOf,
+// from the day the ledger began. balance is on the account's normal side; below zero is an abnormal balance.
+export type TrialBalanceRow = {
+  accountCode: string;
+  accountName: string;
+  accountType: "ASSET" | "LIABILITY" | "EQUITY" | "REVENUE" | "EXPENSE";
+  normalBalance: "DEBIT" | "CREDIT";
+  totalDebit: string;
+  totalCredit: string;
+  balance: string;
+};
+
+export type TrialBalanceReport = {
+  asOf: string;
+  rows: TrialBalanceRow[];
+  totalDebit: string;
+  totalCredit: string;
+  balanced: boolean;
+};
+
+// GET /reports/forecast (MANAGER+, legacy Z440). One row per room type and a total (roomId/roomName null) for each
+// date. vacant can be below zero (overbooked).
+export type ForecastRow = {
+  roomId: string | null;
+  roomName: string | null;
+  arrivals: number;
+  departures: number;
+  totalRooms: number;
+  outOfOrder: number;
+  occupied: number;
+  vacant: number;
+  occupancyPercent: string | null;
+};
+
+export type ForecastDay = { date: string; rooms: ForecastRow[]; total: ForecastRow };
+
+export type ForecastReport = { from: string; to: string; days: ForecastDay[] };
+
+// GET /ledger/entries (MANAGER+): posted entries, never edited; a correction is a reversing entry.
+export type JournalSourceType = "BOOKING" | "POS_ORDER" | "FOLIO_PAYMENT" | "MANUAL" | "OVERSTAY";
+
+export type JournalEntry = {
+  id: string;
+  entryDate: string;
+  description: string;
+  sourceType: JournalSourceType;
+  sourceId: string | null;
+  reversesEntryId: string | null;
+  reversedByEntryId: string | null;
+  createdByUserId: string | null;
+  createdAt: string;
+  lines: { accountCode: string; accountName: string; debit: string; credit: string }[];
+  totalDebit: string;
+  totalCredit: string;
+};
+
 // GET /reports/pos-sales-mix (MANAGER+). Items of PAID orders whose payment falls in the range,
 // ROOM_CHARGE included. revenue uses each line's frozen price; name/category/department are the
 // menu item's current ones. Every list is sorted by revenue, highest first.
@@ -572,8 +640,8 @@ export type MarketSegmentReport = {
 
 // GET /night-audit (CASHIER+). missedArrivals: EXPECTED, not CANCELLED, checkIn on or before
 // date. missedDepartures: CHECKED_IN, checkOut on or before date. Both are the bookings' state
-// now, not a historical snapshot. snapshot is exactly GET /reports/occupancy?from=date&to=date's
-// total row. closure is null until someone closes the date.
+// now, not a historical snapshot. snapshot counts rooms as the manager report does: a blocked room
+// is not available that night. closure is null until someone closes the date.
 export type NightAudit = {
   date: string;
   missedArrivals: NightAuditBooking[];
@@ -587,6 +655,8 @@ export type NightAudit = {
   // Orders still open although their guest is not in the house: on no folio, to be collected or cancelled.
   unpaidOrders?: OpenBookingOrder[];
   snapshot: OccupancyReportRow;
+  // Rooms out of service that night; they are not in snapshot.roomNightsAvailable.
+  blockedRooms: number;
   closure: NightAuditClosure | null;
 };
 
@@ -980,11 +1050,26 @@ export type RoomConflict = {
 // any date — departingToday is a same-day subset, not a separate population). A booking marked
 // NO_SHOW or already CHECKED_OUT appears in none of the three.
 export type TodayBoard = {
+  // Booking requests from the website nobody has answered yet (still Tentative), oldest first.
+  webRequests?: WebBookingRequest[];
   // The server's list of today's room conflicts, the ones to act on first; informational ones are an ordinary turnover.
   roomConflicts?: RoomConflict[];
   arrivingToday: TodayBoardEntry[];
   departingToday: TodayBoardEntry[];
   inHouse: TodayBoardEntry[];
+};
+
+export type WebBookingRequest = {
+  bookingId: string;
+  guestName: string;
+  roomName: string;
+  checkIn: string;
+  checkOut: string;
+  adults: number;
+  children: number;
+  requestedAt: string;
+  // From this moment the system cancels it by itself if it is still unanswered.
+  cancelsAt: string;
 };
 
 export type PricingDay = { date: string; price: number; isOverride: boolean };
@@ -1121,6 +1206,9 @@ export type BookingScheduleInput = {
   checkIn: string;
   checkOut: string;
   roomUnitId: string | null;
+  // What the screen showed when the change was made. If the booking is no longer like that the server refuses (409, and
+  // `changedMeanwhile` on the quote) instead of writing over somebody else's change.
+  expected?: { checkIn: string; checkOut: string; roomUnitId: string | null };
 };
 
 // Response of POST /bookings/{id}/schedule/quote — a
@@ -1133,6 +1221,8 @@ export type BookingScheduleQuote = {
   nights: number;
   available: boolean;
   reason: string | null;
+  // The booking is no longer as `expected` says: `reason` names its present dates and room.
+  changedMeanwhile?: boolean;
   // A later departure into nights another booking holds in this room: `reason` says who, from when and what to do
   // first. The server picks that for the caller and flags the link: relocate this guest, or change the room unit.
   // Neither flag with "Ask a manager ...".
@@ -1223,6 +1313,14 @@ export type RelocationUndoInput = {
   splitDate: string;
 };
 
+// POST /bookings/{id}/undo-relocation/quote: the whole booking's total now and after the undo.
+export type RelocationUndoQuote = {
+  currentTotalPrice: string;
+  newTotalPrice: string;
+  reopensPaid?: boolean;
+  paidWarning?: string;
+};
+
 // Body of POST /bookings/{id}/reprice and POST /bookings/{id}/reprice/quote — the one explicit,
 // manager-only way to move an already-agreed price forward to today's rates. segmentId is
 // required (not inferred) since a relocated booking has more than one segment and there is no
@@ -1298,6 +1396,8 @@ export type AuditAction =
   | "BOOKING_SCHEDULE_CHANGED"
   | "BOOKING_CHECK_IN_UNDONE"
   | "BOOKING_CHECK_OUT_UNDONE"
+  | "BOOKING_NO_SHOW_UNDONE"
+  | "GUESTS_MERGED"
   | "BOOKING_ROOM_ASSIGNED"
   | "BOOKINGS_EXPORTED"
   | "ROOM_PRICE_CHANGED"
@@ -1322,9 +1422,12 @@ export type AuditAction =
   | "USER_ROLE_CHANGED"
   | "USER_ACTIVE_CHANGED"
   | "USER_PASSWORD_RESET"
+  | "USER_EMAIL_CHANGED"
+  | "USER_SIGNED_OUT_EVERYWHERE"
   | "ROOM_UNIT_CREATED"
   | "ROOM_UNIT_UPDATED"
   | "ROOM_UNIT_DELETED"
+  | "ROOM_FIRST_PHOTO_CHANGED"
   | "ROOM_UNIT_BLOCK_CREATED"
   | "ROOM_UNIT_BLOCK_DELETED"
   | "ATTENDANCE_DEVICE_CREATED"
@@ -1335,6 +1438,8 @@ export type AuditAction =
   | "MENU_ITEM_DELETED"
   | "NIGHT_AUDIT_CLOSED"
   | "SHIFT_CODE_CERTIFICATE_CHANGED"
+  | "SHIFT_CODE_RETIRED"
+  | "SHIFT_CODE_RESTORED"
   | "ROSTER_MEDICAL_LEAVE_RECORDED"
   | "MEDICAL_CERTIFICATE_CREATED"
   | "MEDICAL_CERTIFICATE_FILES_ADDED"
@@ -1383,6 +1488,12 @@ export const AUDIT_ENTITY_TYPES = [
   "RESTAURANT_MAP",
   "MEDICAL_CERTIFICATE",
   "PRINTER",
+  "GYM_DEVICE",
+  "GYM_HALL_SETTINGS",
+  "GYM_RESERVATION",
+  "LIGHTING_DEVICE",
+  "SHIFT_CHANGE_REQUEST",
+  "PAYSLIP",
 ] as const;
 
 type AuditEntityType = (typeof AUDIT_ENTITY_TYPES)[number];
@@ -1394,6 +1505,8 @@ export type AuditLogEntry = {
   // openapi.yaml's AuditLogEntry.actorEmail description. Still the right field to display: it's
   // who did it, even if that account was since renamed or (were deletion ever added) removed.
   actorEmail: string;
+  // The person's current name; absent for the system and for an account without one.
+  actorName?: string;
   // Null only for a system-initiated action with no authenticated staff principal (e.g. the
   // booking-expiry sweep's auto-cancellation) - see AuditLogService#recordSystemAction's javadoc.
   // Never null for anything a real staff member did.
@@ -1664,6 +1777,7 @@ export type StaffAreaCoverageRule = {
   staffArea: StaffArea;
   minimumWorking: number;
   updatedByEmail: string;
+  updatedByName?: string;
   updatedAt: string;
 };
 
@@ -1741,6 +1855,8 @@ export type RosterImportPreview = {
   entriesToRemove: number;
   entriesUnchanged: number;
   kept: RosterImportKeptEntry[];
+  // Days of the month the sheet has no column for - no entry on them is added or removed.
+  missingDays: number[];
 };
 
 // Body of POST /roster/import/name-mappings - exactly one of employeeUserId or newEmployeeName.
@@ -1860,6 +1976,10 @@ export type RosterGridImportPreview = {
   removeCount: number;
   changeCount: number;
   unchangedCount: number;
+  // Part of unchangedCount: not edited in the file, but changed on the roster since the export - left as they are.
+  notEditedCount: number;
+  // People of this month's roster whose row was deleted from the file. Their shifts are left as they are.
+  missingEmployees: string[];
   staleCount: number;
   lockedConflictCount: number;
   // A row with no matching employee in the metadata and no exact-name match either - resolve
@@ -1941,6 +2061,8 @@ export type AttendancePunch = {
   employeeName: string;
   employeeEmail: string | null;
   punchAt: string;
+  // The work day the punch counts on - the day before its own date for a clock-out after midnight.
+  workDate: string;
   direction: PunchDirection;
   source: PunchSource;
   recordedByEmail: string | null;
@@ -1981,6 +2103,9 @@ export type AttendanceDaySummary = {
   punches: AttendancePunch[];
   workedMinutes: number | null;
   incomplete: boolean;
+  // The work day is behind us. False for yesterday while its night shift can still be running: only a day that is
+  // over is missed or lacks a clock-out.
+  over: boolean;
 };
 
 // "Who's on shift right now" - GET /attendance/today. Computed live from today's ShiftCode
@@ -2005,6 +2130,8 @@ export type TodayShiftState =
 // ON_SHIFT: the actual punch time of the trailing unmatched IN. FINISHED: the punch time of the
 // last completed pair's OUT. NOT_YET_ARRIVED: null - there is nothing to report yet.
 export type TodayShiftStatus = {
+  // The roster day of this shift: today, or yesterday for a night shift still running past midnight.
+  date: string;
   employeeUserId: string;
   employeeName: string;
   staffArea: StaffArea | null;
@@ -2781,6 +2908,9 @@ export type PayslipSummary = {
   netIncome: string;
   issuedAt?: string | null;
 };
+
+// POST /payslips/issue-all: every draft of a month issued one by one; `failed` names the ones that stayed drafts.
+export type PayslipIssueAllResult = { issuedCount: number; failed: { id: string; employeeName: string; reason: string }[] };
 
 export type PayslipTemplateLine = { label: string; allowsNote: boolean };
 

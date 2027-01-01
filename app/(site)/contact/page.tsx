@@ -1,7 +1,12 @@
 import BookingBar from "@/components/BookingBar";
 import ContactForm from "@/components/ContactForm";
+import { HOTEL_EMAIL, HOTEL_PHONE } from "@/lib/hotelContact";
 
-export const metadata = { title: "Contact — The Sunset Beach Resort & Spa" };
+export const metadata = {
+  title: "Contact — The Sunset Beach Resort & Spa",
+  description:
+    "Address, phone, email and map of The Sunset Beach Resort & Spa, 126/9 Moo 3, Taling Ngam, Koh Samui, Thailand.",
+};
 
 export default function ContactPage() {
   return (
@@ -20,15 +25,15 @@ export default function ContactPage() {
             126/9 Moo 3, Taling Ngam, Samui 84140, Thailand
           </address>
           <p className="mt-4 text-cream/75">
-            Tel: <strong className="text-cream">+66 77 428 200</strong>
+            Tel: <strong className="text-cream">{HOTEL_PHONE}</strong>
           </p>
           <p className="text-cream/75">
             Fax: <strong className="text-cream">+66 77 428 250</strong>
           </p>
           <p className="mt-4 text-cream/75">
             Email:{" "}
-            <a href="mailto:reservation@thesunsetbeachresort.com" className="text-coral">
-              reservation@thesunsetbeachresort.com
+            <a href={`mailto:${HOTEL_EMAIL}`} className="text-coral">
+              {HOTEL_EMAIL}
             </a>
           </p>
           <p className="mt-6 text-cream/75 leading-relaxed">

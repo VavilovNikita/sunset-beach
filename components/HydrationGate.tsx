@@ -1,3 +1,4 @@
+import DiscardTypedText from "@/components/DiscardTypedText";
 import HydrationMarker from "@/components/HydrationMarker";
 
 // Server-rendered HTML is clickable before its JavaScript has loaded, and a click then goes nowhere:
@@ -23,6 +24,7 @@ export default function HydrationGate() {
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <script dangerouslySetInnerHTML={{ __html: SCRIPT }} />
       <HydrationMarker />
+      <DiscardTypedText />
     </>
   );
 }

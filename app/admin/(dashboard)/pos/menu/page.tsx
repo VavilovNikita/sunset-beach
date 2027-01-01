@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { backendJson } from "@/lib/backendServer";
 import { ADMIN_API_URL } from "@/lib/backend";
-import { getSessionUser, hasRoleAtLeast } from "@/lib/rbac";
+import { requireRoleAtLeast, hasRoleAtLeast } from "@/lib/rbac";
 import { MENU_DEPARTMENT_LABELS } from "@/lib/posOrders";
 import DeleteButton from "@/components/admin/DeleteButton";
 import { filterMenuByName, menuCategoryTabs, resolveSelectedCategory } from "@/lib/menuCategories";
@@ -10,13 +10,13 @@ import { formatBaht } from "@/lib/money";
 import MenuThumb from "@/components/MenuThumb";
 import MenuGuestQr from "@/components/admin/MenuGuestQr";
 
+export const metadata = { title: "Menu" };
+
 export default async function AdminMenuPage(props: { searchParams: Promise<{ category?: string; q?: string }> }) {
   const searchParams = await props.searchParams;
-  const [user, allItems] = await Promise.all([
-    getSessionUser(),
-    backendJson<MenuItem[]>("/menu", { auth: true }),
-  ]);
-  const canManage = !!user && hasRoleAtLeast(user.role, "MANAGER");
+  const user = await requireRoleAtLeast("WAITER");
+  const allItems = await backendJson<MenuItem[]>("/menu", { auth: true });
+  const canManage = hasRoleAtLeast(user.role, "MANAGER");
   // SPA-department items live on their own screen now (/admin/spa/treatments) - a treatment was
   // never really a restaurant menu item, and duplicating it here would just be a second, stale-
   // prone place to find the same row. The item itself, and its ability to be added to a ticket,
@@ -81,7 +81,7 @@ export default async function AdminMenuPage(props: { searchParams: Promise<{ cat
               key={tab.category}
               href={`/admin/pos/menu?category=${encodeURIComponent(tab.category)}`}
               className={`text-sm rounded-full px-4 py-2 font-medium transition-colors ${
-                tab.category === selectedCategory ? "bg-coral text-ink" : "bg-ink2 text-cream/60 hover:text-cream"
+                tab.category === selectedCategory ? "bg-coral text-cream" : "bg-ink2 text-cream/60 hover:text-cream"
               }`}
             >
               {tab.category} <span className="opacity-60">{tab.count}</span>

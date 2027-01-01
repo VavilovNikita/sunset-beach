@@ -159,7 +159,7 @@ export default function PrintQueue({
             type="button"
             onClick={() => handleFilterChange(f)}
             className={`text-sm rounded-full px-4 py-2 transition-colors ${
-              filter === f ? "bg-coral text-ink" : "bg-ink2/40 border border-cream/10 text-cream/70 hover:text-cream"
+              filter === f ? "bg-coral text-cream" : "bg-ink2/40 border border-cream/10 text-cream/70 hover:text-cream"
             }`}
           >
             {PRINT_QUEUE_FILTER_LABELS[f]}
@@ -216,7 +216,7 @@ export default function PrintQueue({
           return (
             <div
               key={job.id}
-              className={`flex items-center gap-4 bg-ink2/40 border rounded-xl p-4 ${isDismissed ? "border-cream/5 opacity-60" : "border-cream/10"}`}
+              className={`flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-3 bg-ink2/40 border rounded-xl p-4 ${isDismissed ? "border-cream/5 opacity-60" : "border-cream/10"}`}
             >
               {job.status === "FAILED" && !isDismissed && (
                 <input
@@ -231,9 +231,10 @@ export default function PrintQueue({
                 {PRINT_JOB_STATUS_LABELS[job.status]}
               </span>
               {isDismissed && <span className="text-xs text-cream/40 shrink-0">Dismissed</span>}
-              <div className="flex-1 min-w-0">
-                <p className="text-cream text-sm truncate">{job.summary}</p>
-                <p className="text-xs text-cream/50">
+              {/* On a phone the text takes its own full line and the buttons go under it. */}
+              <div className="basis-full sm:basis-0 sm:flex-1 min-w-0">
+                <p className="text-cream text-sm break-words">{job.summary}</p>
+                <p className="text-xs text-cream/50 break-words">
                   {PRINT_DOCUMENT_TYPE_LABELS[job.documentType]} · {job.attempts} attempt{job.attempts === 1 ? "" : "s"}
                   <span> · created {formatTimestamp(job.createdAt)}</span>
                   {job.lastAttemptAt && <span> · last attempt {formatTimestamp(job.lastAttemptAt)}</span>}
@@ -242,8 +243,8 @@ export default function PrintQueue({
                 </p>
               </div>
               {job.status !== "SENT" && !isDismissed && (
-                <div className="flex flex-col items-end gap-1 shrink-0">
-                  <div className="flex gap-2">
+                <div className="flex flex-col items-start sm:items-end gap-1 sm:shrink-0">
+                  <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() => handleRetry(job.id)}

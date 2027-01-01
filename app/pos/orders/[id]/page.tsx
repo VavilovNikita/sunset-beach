@@ -2,11 +2,19 @@ import { notFound } from "next/navigation";
 import { backendJson, backendJsonOrDefault } from "@/lib/backendServer";
 import { BackendError } from "@/lib/backend";
 import { getSessionUser, hasRoleAtLeast } from "@/lib/rbac";
-import { ticketTitle } from "@/lib/posOrders";
+import { tableTitle, ticketTitle } from "@/lib/posOrders";
 import { orderBackLink } from "@/lib/posOrderBack";
+import { staffName } from "@/lib/staffName";
 import LoadProblem from "@/components/LoadProblem";
 import OrderTicket from "@/components/OrderTicket";
 import type { Order, MenuItem, Table } from "@/lib/posTypes";
+import { orderNumberLabel } from "@/lib/posOrders";
+import { recordTitle } from "@/lib/pageTitle";
+
+export async function generateMetadata(props: { params: Promise<{ id: string }> }) {
+  const { id } = await props.params;
+  return recordTitle<Order>(`/orders/${id}`, (o) => `Order ${orderNumberLabel(o)}`, "Order");
+}
 
 export default async function PosOrderPage(
   props: { params: Promise<{ id: string }>; searchParams: Promise<{ category?: string }> }
@@ -38,7 +46,7 @@ export default async function PosOrderPage(
       <div className="px-4 pt-4">
         <h1 className="font-display italic text-2xl">
           {/* The number is on the ticket's own "Order #N ref …" line just below - same as the till. */}
-          {table ? table.label : ticketTitle(order)}
+          {table ? tableTitle(table.label) : ticketTitle(order)}
         </h1>
       </div>
       <div className="p-4">
@@ -55,7 +63,7 @@ export default async function PosOrderPage(
           // The phone's "will be recorded as" check before money moves, a void or a cancellation
           // (PosAttributedConfirm.tsx). The /pos layout requires a session, so `user` is non-null
           // in practice - the fallbacks only satisfy the type.
-          actor={{ email: user?.email ?? "", role: user?.role ?? "WAITER" }}
+          actor={{ name: staffName(user?.name, user?.email), role: user?.role ?? "WAITER" }}
         />
       </div>
     </div>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import SignOutEverywhereButton from "@/components/SignOutEverywhereButton";
 import { requestJson } from "@/lib/requestJson";
 
 export default function GuestSignOutButton() {
@@ -21,10 +22,11 @@ export default function GuestSignOutButton() {
   }
 
   return (
-    <span>
-      <button onClick={handleSignOut} className="text-sm text-cream/50 hover:text-cream transition-colors">
+    <span className="text-right">
+      <button onClick={handleSignOut} className="block ml-auto min-h-11 text-sm text-cream/50 hover:text-cream transition-colors">
         Sign out
       </button>
+      <SignOutEverywhereButton audience="guest" className="block ml-auto min-h-11 text-right text-xs text-cream/40 hover:text-cream transition-colors" />
       {error && <span role="alert" className="block text-xs text-coral mt-1">{error}</span>}
     </span>
   );

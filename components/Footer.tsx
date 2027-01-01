@@ -30,7 +30,7 @@ export default function Footer() {
               href="https://web.facebook.com/Sunset-Beach-Resort-Spa-178908469512522"
               target="_blank"
               rel="noreferrer"
-              className="text-coral hover:text-cream"
+              className="text-coral underline underline-offset-4 hover:text-cream"
             >
               Facebook
             </a>

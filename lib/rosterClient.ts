@@ -54,6 +54,11 @@ export async function listShiftCodes(staffArea?: StaffArea): Promise<Result<Shif
   return { ok: true, data: result.data };
 }
 
+// Out of use ("Retire") or back into it ("Bring back"). Days that already have the code keep it.
+export async function updateShiftCodeActive(id: string, active: boolean): Promise<AdminResult<ShiftCode>> {
+  return adminRequest<ShiftCode>(`/shift-codes/${id}/active`, adminJsonInit("PATCH", { active }), active ? "Could not bring this code back." : "Could not retire this code.");
+}
+
 export async function createShiftCode(input: ShiftCodeCreateInput): Promise<AdminResult<ShiftCode>> {
   return adminRequest<ShiftCode>("/shift-codes", adminJsonInit("POST", input), "Could not save this shift code.");
 }

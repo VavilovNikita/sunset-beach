@@ -4,7 +4,9 @@ import {
   formatBaht,
   formatBahtOrDash,
   formatPercent,
+  formatRate,
   isRangeInverted,
+  parseForecastRange,
   parseGuestLtvLimit,
   parseReportRange,
 } from "@/lib/reports";
@@ -29,6 +31,22 @@ describe("parseReportRange", () => {
 
   it("allows a single-night range", () => {
     expect(isRangeInverted({ from: "2026-09-01", to: "2026-09-01" })).toBe(false);
+  });
+});
+
+describe("parseForecastRange", () => {
+  it("looks 30 days ahead from today unless a real range was chosen", () => {
+    const ahead = { from: "2026-12-15", to: "2027-01-13" };
+    expect(parseForecastRange(undefined, undefined, "2026-12-15")).toEqual(ahead);
+    expect(parseForecastRange("2026-13-45", "x", "2026-12-15")).toEqual(ahead);
+    expect(parseForecastRange("2026-12-20", "2026-12-25", "2026-12-15")).toEqual({ from: "2026-12-20", to: "2026-12-25" });
+  });
+});
+
+describe("formatRate", () => {
+  it("drops the zeros nobody says", () => {
+    expect(formatRate("7.00")).toBe("7%");
+    expect(formatRate("7.50")).toBe("7.5%");
   });
 });
 

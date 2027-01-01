@@ -10,24 +10,23 @@ type AttendanceCell = { lines: string[]; tone: AttendanceCellTone };
 
 const EMPTY: AttendanceCell = { lines: [], tone: "empty" };
 
-// today: hotel-local "YYYY-MM-DD". A scheduled day is "missed" only once it is over, and a lone
-// punch today is someone still in the house, not a forgotten clock-out - same rules as the
-// backend's export.
-export function attendanceCell(day: AttendanceDaySummary | undefined, today: string): AttendanceCell {
+// A scheduled day is "missed" only once it is over, and a lone punch before that is someone still in the
+// house, not a forgotten clock-out. `over` is the server's word: at 02:00 yesterday's night shift is not over.
+export function attendanceCell(day: AttendanceDaySummary | undefined): AttendanceCell {
   if (!day) return EMPTY;
   if (day.punches.length === 0) {
     // Only a day that counts as worked can be missed: PH, leave and other absence codes are
     // planned days off, not a no-show.
-    return day.shiftCode?.countsAsWorked && day.date < today ? { lines: ["missed"], tone: "missed" } : EMPTY;
+    return day.shiftCode?.countsAsWorked && day.over ? { lines: ["missed"], tone: "missed" } : EMPTY;
   }
   const lines: string[] = [];
   for (let i = 0; i < day.punches.length; i += 2) {
     const inTime = formatTimestampTime(day.punches[i].punchAt);
     const out = day.punches[i + 1];
-    lines.push(`${inTime}–${out ? formatTimestampTime(out.punchAt) : day.date < today ? "?" : "…"}`);
+    lines.push(`${inTime}–${out ? formatTimestampTime(out.punchAt) : day.over ? "?" : "…"}`);
   }
   const open = day.punches.length % 2 !== 0;
-  return { lines, tone: open && day.date < today ? "incomplete" : "ok" };
+  return { lines, tone: open && day.over ? "incomplete" : "ok" };
 }
 
 export function totalWorkedMinutes(days: AttendanceDaySummary[]): number {

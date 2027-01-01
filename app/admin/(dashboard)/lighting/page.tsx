@@ -4,6 +4,8 @@ import LightingBoard from "@/components/admin/LightingBoard";
 import LightingSetupBanner from "@/components/admin/LightingSetupBanner";
 import type { LightingDeviceList, LightingStatus } from "@/lib/types";
 
+export const metadata = { title: "Lighting" };
+
 // GET /lighting/devices is MANAGER+ on the backend (SecurityConfig.LIGHTING_CONTROL_ROLE). Opening the page reads
 // every active controller once, in parallel (the backend caches it for ~10 s); nothing refreshes it afterwards
 // except the Refresh button and the tab coming back into view - no timer.

@@ -23,3 +23,14 @@ export function taskBlockState(
   }
   return { active: true, expiredOpen: false, text: `The room is blocked until ${formatDate(task.blockToDate)}, that day included.` };
 }
+
+// What a manager may do about the room's block from the task, the server's rule too: a finished task blocks nothing (it
+// would never be lifted), one block at a time, and a block that has run out is replaced, not stretched.
+export function taskBlockAction(
+  task: Pick<MaintenanceTask, "status" | "blockId" | "blockFromDate" | "blockToDate">,
+  today: string
+): "block" | "extend" | null {
+  if (task.status === "DONE") return null;
+  if (!task.blockId || taskBlockState(task, today)?.expiredOpen) return "block";
+  return "extend";
+}

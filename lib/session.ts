@@ -10,12 +10,13 @@ import { fetchBackend, sessionFrom } from "@/lib/backendOutage";
 
 // Mirrors the Java `Role` enum (see the old prisma/schema.prisma, now owned
 // by the sunset (Java) repo). Update this if that enum ever changes shape.
-// Hierarchical: ADMIN > MANAGER > CASHIER > WAITER (see lib/rbac.ts's
-// hasRoleAtLeast) — CASHIER/WAITER were added for the POS module.
-export type Role = "ADMIN" | "MANAGER" | "CASHIER" | "WAITER";
+// Hierarchical: ADMIN > MANAGER > CASHIER > WAITER > STAFF (see lib/rbac.ts's
+// hasRoleAtLeast) — CASHIER/WAITER were added for the POS module. STAFF is below the POS: their own
+// schedule and whatever their job functions open.
+export type Role = "ADMIN" | "MANAGER" | "CASHIER" | "WAITER" | "STAFF";
 
 // A second, independent authorization axis alongside Role (see openapi.yaml's `JobFunction`) —
-// a sideways job, not a step on the ADMIN > MANAGER > CASHIER > WAITER ladder. Not part of
+// a sideways job, not a step on the role ladder. Not part of
 // `hasRoleAtLeast`/the role hierarchy at all; a function grants nothing beyond the specific
 // endpoints gated on it. Nothing gates on this yet (see lib/adminNav.ts if/when a nav link
 // needs to check one — do not overload hasRoleAtLeast for that). THERAPIST marks a staff account

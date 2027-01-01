@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { NO_CONNECTION, jsonInit, requestJson } from "@/lib/requestJson";
+import { NO_CONNECTION, jsonInit, requestJson, SIGN_IN_ENDED, withSignInEnded } from "@/lib/requestJson";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -33,5 +33,16 @@ describe("jsonInit", () => {
   it("sends no content type when there is nothing to send", () => {
     expect(jsonInit("DELETE")).toEqual({ method: "DELETE", headers: undefined, body: undefined });
     expect(jsonInit("POST", { a: 1 })).toEqual({ method: "POST", headers: { "Content-Type": "application/json" }, body: '{"a":1}' });
+  });
+});
+
+describe("withSignInEnded", () => {
+  it("words a 401 as the end of the sign-in and leaves everything else alone", async () => {
+    answer(new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 }));
+    expect(withSignInEnded(await requestJson("/x", undefined, "Could not save."))).toMatchObject({ ok: false, error: SIGN_IN_ENDED, status: 401 });
+    answer(new Response(JSON.stringify({ error: "Forbidden" }), { status: 403 }));
+    expect(withSignInEnded(await requestJson("/x", undefined, "Could not save."))).toMatchObject({ error: "Forbidden", status: 403 });
+    answer(new Response(JSON.stringify({ id: "1" }), { status: 200 }));
+    expect(withSignInEnded(await requestJson("/x", undefined, ""))).toEqual({ ok: true, data: { id: "1" }, status: 200 });
   });
 });

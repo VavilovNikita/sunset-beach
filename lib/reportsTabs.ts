@@ -1,6 +1,6 @@
 // Tabs of /admin/reports and the address that carries every tab's parameters. Each tab has its own
-// (?date= for the manager report, ?from=&to= for the room and sales reports, ?limit= for guest
-// LTV), and switching tabs or submitting one tab's form must not reset the others - same idea as
+// (?date= for the manager report, ?from=&to= for the room, sales, revenue, forecast and ledger
+// reports, ?asOf= for the trial balance, ?limit= for guest LTV), and switching tabs or submitting one tab's form must not reset the others - same idea as
 // the roster page's year/month surviving a tab change.
 
 import { MANAGER_REPORT_SECTIONS, type ManagerReportSection } from "./managerReport";
@@ -14,6 +14,10 @@ export const REPORT_TABS = [
   { key: "guests", label: "Guest LTV" },
   { key: "tracker", label: "Booking tracker" },
   { key: "future", label: "Future bookings" },
+  { key: "forecast", label: "Forecast" },
+  { key: "revenue", label: "Revenue statistic" },
+  { key: "trial", label: "Trial balance" },
+  { key: "ledger", label: "Ledger" },
 ] as const;
 
 export type ManagerSectionKey = ManagerReportSection["key"];
@@ -43,11 +47,13 @@ export type ReportsState = {
   stayMonth?: string;
   // The Future bookings tab's statuses: absent = all three, else a comma list (futureStatusesParam).
   status?: string;
+  // The trial balance's one date: every entry up to and including it.
+  asOf?: string;
 };
 
-export type ReportsParamName = "date" | "section" | "from" | "to" | "limit" | "fromMonth" | "toMonth" | "stayMonth" | "status";
+export type ReportsParamName = "date" | "section" | "from" | "to" | "limit" | "fromMonth" | "toMonth" | "stayMonth" | "status" | "asOf";
 
-const ORDER: ReportsParamName[] = ["date", "section", "from", "to", "limit", "fromMonth", "toMonth", "stayMonth", "status"];
+const ORDER: ReportsParamName[] = ["date", "section", "from", "to", "limit", "fromMonth", "toMonth", "stayMonth", "status", "asOf"];
 
 function entries(state: ReportsState, omit: ReportsParamName[]): [string, string][] {
   const out: [string, string][] = [["tab", state.tab]];

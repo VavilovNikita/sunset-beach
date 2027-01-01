@@ -1,3 +1,4 @@
+import { bookingNumber } from "@/lib/bookingNumber";
 import { bookingStatusLabel } from "@/lib/bookingStatusLabel";
 import { overstayFolioLabel } from "@/lib/overstay";
 import { describeAuditEntry } from "@/lib/auditDisplay";
@@ -24,6 +25,12 @@ import { formatDateRange, formatTimestamp, formatTimestampDate } from "@/lib/for
 import type { AuditLogPage, Booking, RoomUnit } from "@/lib/types";
 import type { BookingPosOrder, Folio, FolioPayment } from "@/lib/posTypes";
 import { formatBaht } from "@/lib/money";
+import { recordTitle } from "@/lib/pageTitle";
+
+export async function generateMetadata(props: { params: Promise<{ id: string }> }) {
+  const { id } = await props.params;
+  return recordTitle<Booking>(`/bookings/${id}`, (b) => `Booking - ${b.guestName}`, "Booking");
+}
 
 export default async function AdminBookingDetailPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
@@ -82,7 +89,7 @@ export default async function AdminBookingDetailPage(props: { params: Promise<{ 
 
   return (
     <div>
-      <p className="eyebrow text-sea mb-2">Reservation</p>
+      <p className="eyebrow text-sea mb-2">Reservation <span className="normal-case tracking-normal text-cream/60">{bookingNumber(booking.id)}</span></p>
       <div className="flex flex-wrap items-center gap-3 mb-8">
         <h1 className="font-display italic text-3xl">{booking.guestName}</h1>
         <span className="rounded-full px-2.5 py-1 text-xs bg-cream/10 text-cream/80">{bookingStatusLabel(booking.status)}</span>
@@ -235,8 +242,14 @@ export default async function AdminBookingDetailPage(props: { params: Promise<{ 
         </div>
       ) : (
         folio && (
-          <div className="mt-10 pt-10 border-t border-cream/10">
-            <p className="eyebrow text-cream/50 mb-3">Folio</p>
+          // The target of "Take payment" in the check-out dialog.
+          <div id="folio" className="scroll-mt-6 mt-10 pt-10 border-t border-cream/10">
+            <div className="flex items-baseline justify-between gap-4 mb-3">
+              <p className="eyebrow text-cream/50">Folio</p>
+              <Link href={`/admin/bookings/${booking.id}/bill`} className="text-sm text-sea hover:text-coral transition-colors">
+                Print bill
+              </Link>
+            </div>
             {/* Every figure is the server's (BookingFolio) - charged, collected, and the one balance
                 that check-out, the Today board and the Stay panel above all show. Nothing is summed
                 here: "Total due" used to be room + charges regardless of what was paid or of PAID,

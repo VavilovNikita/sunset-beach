@@ -1,7 +1,10 @@
 import { requireRoleAtLeast } from "@/lib/rbac";
 import PosShiftPanel from "@/components/pos/PosShiftPanel";
 import LongOpenShiftNotice from "@/components/LongOpenShiftNotice";
+import { staffName } from "@/lib/staffName";
 import { loadStaleShifts } from "@/lib/staleShiftsServer";
+
+export const metadata = { title: "Shift" };
 
 export default async function PosShiftsPage() {
   const user = await requireRoleAtLeast("CASHIER");
@@ -23,9 +26,7 @@ export default async function PosShiftsPage() {
           othersHref="/pos/shifts"
         />
       </div>
-      {/* A no-login account (see lib/types.ts's UserCreateInput) can never reach requireRoleAtLeast -
-          signing in at all requires an email - so this fallback is type-safety only, never real. */}
-      <PosShiftPanel actorEmail={user.email ?? user.name} actorRole={user.role} />
+      <PosShiftPanel actorName={staffName(user.name, user.email)} actorRole={user.role} />
     </div>
   );
 }

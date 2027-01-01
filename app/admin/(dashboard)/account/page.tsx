@@ -1,6 +1,8 @@
 import { requireSessionUser } from "@/lib/rbac";
 import ChangePasswordForm from "@/components/admin/ChangePasswordForm";
 
+export const metadata = { title: "My account" };
+
 export default async function AdminAccountPage() {
   const user = await requireSessionUser();
 

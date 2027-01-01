@@ -24,3 +24,8 @@ export async function updateGuest(id: string, input: GuestUpdateInput): Promise<
 export async function deleteGuest(id: string): Promise<AdminResult<unknown>> {
   return adminRequest<unknown>(`/guests/${id}`, { method: "DELETE" }, "Could not delete this guest.");
 }
+
+// MANAGER+. Everything on the duplicate moves to `keepId` and the duplicate card is gone; answers the card kept.
+export async function mergeGuests(keepId: string, duplicateGuestId: string): Promise<AdminResult<Guest>> {
+  return adminRequest<Guest>(`/guests/${keepId}/merge`, adminJsonInit("POST", { duplicateGuestId }), "Could not merge these cards.");
+}

@@ -1,13 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePolling } from "@/lib/usePolling";
 import { fetchGuestMenu } from "@/lib/guestOrderClient";
-import { submitRoomServiceOrder, addRoomServiceOrderItems } from "@/lib/roomServiceOrderClient";
+import { addRoomServiceOrderItems, fetchRoomServiceOrders, submitRoomServiceOrder } from "@/lib/roomServiceOrderClient";
+import { cartToItems, type CartLine } from "@/lib/guestCart";
+import { orderToAddTo, sentNotice, type SentNotice } from "@/lib/guestOrderNotice";
 import type { MenuItem } from "@/lib/posTypes";
 import type { GuestOrderView } from "@/lib/guestOrderTypes";
 import type { GuestBooking } from "@/lib/guestSession";
 import { formatBaht } from "@/lib/money";
-import MenuThumb from "@/components/MenuThumb";
+import { formatTimestamp } from "@/lib/formatDate";
+import GuestBasket from "@/components/GuestBasket";
+
+const POLL_INTERVAL_MS = 15000;
 
 const STATUS_LABELS: Record<GuestOrderView["status"], string> = {
   OPEN: "Open",
@@ -16,52 +22,83 @@ const STATUS_LABELS: Record<GuestOrderView["status"], string> = {
   CANCELLED: "Cancelled",
 };
 
-// Room-service ordering for a signed-in, CHECKED_IN guest (app/guest/room-service/page.tsx) — the
-// authenticated counterpart of GuestOrderClient's unauthenticated dine-in door. Deliberately
-// simpler than that one: no polling (this is one guest's own account, not several phones sharing
-// a table's order, so there's nothing else that could change it underneath this screen), and the
-// same tap-to-add interaction dine-in already uses rather than a separate cart/"place order" step
-// - the first tap calls POST /guest/orders (creating the order), every tap after calls
-// POST /guest/orders/{id}/items on the order that's already open.
+// Room-service ordering for a signed-in, CHECKED_IN guest (app/guest/room-service/page.tsx) - the authenticated
+// counterpart of GuestOrderClient's dine-in door, with the same basket (GuestBasket): nothing is ordered until Send.
+// The guest's orders of this stay are read from the server (GET /guest/orders), so a reload no longer loses them - a
+// guest who saw an empty page used to order dinner twice. Another round goes onto the newest order still open.
 //
-// The server re-checks ownership and CHECKED_IN on every single write (see RoomServiceOrderingService's
-// own class javadoc) - `bookings` here (already filtered to CHECKED_IN by the server page) is a
-// convenience for which room to offer, never trusted as the actual gate. A 404 from either write
-// means the server's gate just failed - wrong booking, no longer checked in, or the order isn't
-// this guest's own - and this screen shows one generic message for all three, same "a guessing
-// attempt learns nothing" discipline the backend itself uses.
+// The server re-checks ownership and CHECKED_IN on every write (RoomServiceOrderingService); `bookings` here is only
+// which room to offer. A 404 from a write is that gate (not this guest's, no longer checked in) and gets one message.
 export default function GuestRoomServiceClient({ bookings }: { bookings: GuestBooking[] }) {
   const [bookingId, setBookingId] = useState<string | null>(bookings.length === 1 ? bookings[0].id : null);
   const [menu, setMenu] = useState<MenuItem[] | null>(null);
-  const [category, setCategory] = useState<string | null>(null);
-  const [order, setOrder] = useState<GuestOrderView | null>(null);
-  const [addingId, setAddingId] = useState<string | null>(null);
+  const [menuError, setMenuError] = useState<string | null>(null);
+  // null until they have been read: not the same as "nothing ordered yet".
+  const [orders, setOrders] = useState<GuestOrderView[] | null>(null);
+  const [ordersError, setOrdersError] = useState<string | null>(null);
+  const [cart, setCart] = useState<CartLine[]>([]);
+  const [sending, setSending] = useState(false);
+  const [notice, setNotice] = useState<SentNotice | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [gateError, setGateError] = useState<string | null>(null);
+  // Where a Send whose answer was lost went (an order, or `null` for a new one). Pressing Send again must be the same
+  // request, or its key no longer matches: the order it did create would be found open and given everything twice.
+  const unanswered = useRef<{ orderId: string | null } | null>(null);
+
+  async function refetchOrders(): Promise<GuestOrderView[] | null> {
+    const result = await fetchRoomServiceOrders();
+    if (!result.ok) {
+      setOrdersError(result.error);
+      return null;
+    }
+    setOrdersError(null);
+    setOrders(result.data);
+    return result.data;
+  }
 
   useEffect(() => {
+    if (bookings.length === 0) return;
     fetchGuestMenu().then((result) => {
       if (result.ok) setMenu(result.data);
+      else setMenuError("The menu could not be loaded. Reload the page, or call the front desk to order.");
     });
+    refetchOrders();
+    // Once per page: nothing reactive is read.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    if (category !== null || !menu) return;
-    const first = Array.from(new Set(menu.map((m) => m.category))).sort()[0];
-    if (first) setCategory(first);
-  }, [menu, category]);
+  // Not while an order is being sent: an answer read before it would take it off the screen again.
+  usePolling(() => refetchOrders(), POLL_INTERVAL_MS, bookings.length > 0 && gateError === null && !sending);
 
-  async function handleAdd(item: MenuItem) {
-    if (!bookingId) return;
+  async function handleSend() {
+    if (!bookingId || cart.length === 0 || sending) return;
     setActionError(null);
-    setAddingId(item.id);
-    const result = order
-      ? await addRoomServiceOrderItems(order.id, [{ menuItemId: item.id, quantity: 1 }])
-      : await submitRoomServiceOrder(bookingId, [{ menuItemId: item.id, quantity: 1 }]);
-    setAddingId(null);
+    setNotice(null);
+    setSending(true);
+    let target = unanswered.current;
+    if (target === null) {
+      // Read afresh: the order on screen may have been closed by the staff since, and a list that never loaded must
+      // not turn into a second order beside the first.
+      const current = await refetchOrders();
+      if (current === null) {
+        setSending(false);
+        setActionError("Your order was not sent — check your connection and press Send again.");
+        return;
+      }
+      const booking = bookings.find((b) => b.id === bookingId);
+      const open = orderToAddTo(current, { label: booking?.roomLabel ?? null, only: bookings.length === 1 });
+      target = { orderId: open?.id ?? null };
+    }
+    const items = cartToItems(cart);
+    const result = target.orderId ? await addRoomServiceOrderItems(target.orderId, items) : await submitRoomServiceOrder(bookingId, items);
+    unanswered.current = !result.ok && (result.status === 0 || result.status >= 500) ? target : null;
+    setSending(false);
 
     if (result.ok) {
-      setOrder(result.data);
+      const written = result.data;
+      setOrders((prev) => [written, ...(prev ?? []).filter((o) => o.id !== written.id)]);
+      setCart([]);
+      setNotice(sentNotice(written));
       return;
     }
     if (result.status === 404) {
@@ -105,78 +142,76 @@ export default function GuestRoomServiceClient({ bookings }: { bookings: GuestBo
     return <p className="text-sm text-coral bg-coral/10 border border-coral/30 rounded-xl px-4 py-3">{gateError}</p>;
   }
 
-  const categories = menu ? Array.from(new Set(menu.map((m) => m.category))).sort() : [];
-  const visibleMenuItems = (menu ?? []).filter((m) => m.category === category);
-
   return (
     <div>
-      {order && (
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-3">
-            <p className="eyebrow text-cream/50">Your order</p>
-            <p className="text-xs text-cream/50">{STATUS_LABELS[order.status]}</p>
-          </div>
-          <div className="space-y-2">
-            {order.items.map((item, index) => (
-              <div key={index} className="flex items-center justify-between bg-ink2 border border-cream/10 rounded-xl px-4 py-3">
-                <div className="min-w-0">
-                  <p className="text-cream text-sm">
-                    {item.quantity}× {item.name}
-                  </p>
-                  {item.note && <p className="text-xs text-cream/50 mt-0.5">{item.note}</p>}
-                </div>
-                <p className="text-cream/70 text-sm shrink-0">
-                  {formatBaht(Number(item.unitPrice) * item.quantity)}
-                </p>
-              </div>
-            ))}
-          </div>
-          <div className="flex items-center justify-between mt-3 pt-3 border-t border-cream/10">
-            <p className="text-cream/70 text-sm">Total (added to your room folio)</p>
-            <p className="font-display italic text-xl text-coral">{formatBaht(order.total)}</p>
-          </div>
-        </div>
+      {notice && (
+        <p role="status" className={`text-sm rounded-xl px-4 py-3 mb-6 border ${notice.problem ? "text-coral bg-coral/10 border-coral/30" : "text-cream/70 bg-ink2 border-cream/10"}`}>
+          {notice.text}
+        </p>
       )}
 
-      <p className="eyebrow text-cream/50 mb-3">{order ? "Add more" : "Menu"}</p>
-      {categories.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto pb-1 mb-4 -mx-1 px-1">
-          {categories.map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => setCategory(c)}
-              className={`shrink-0 text-sm rounded-full px-4 py-2.5 font-medium transition-colors ${
-                category === c ? "bg-coral text-ink" : "bg-ink2 text-cream/60"
-              }`}
-            >
-              {c}
-            </button>
+      {ordersError && (
+        <p role="alert" className="text-sm text-coral bg-coral/10 border border-coral/30 rounded-xl px-4 py-3 mb-6">
+          {ordersError} {orders === null ? "What you have already ordered is not shown." : "What you see below may be out of date."}
+        </p>
+      )}
+
+      {orders && orders.length > 0 && (
+        <div className="mb-8 space-y-5">
+          <p className="eyebrow text-cream/50">Your orders this stay</p>
+          {orders.map((order) => (
+            <OrderCard key={order.id} order={order} showRoom={bookings.length > 1} />
           ))}
         </div>
       )}
 
-      {actionError && <p className="text-sm text-coral mb-3">{actionError}</p>}
+      <GuestBasket
+        menu={menu}
+        menuError={menuError}
+        cart={cart}
+        onCartChange={(change) => {
+          setNotice(null);
+          unanswered.current = null;
+          setCart(change);
+        }}
+        sending={sending}
+        error={actionError}
+        onSend={handleSend}
+      />
+    </div>
+  );
+}
 
-      <div className="grid grid-cols-2 gap-2.5">
-        {visibleMenuItems.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            disabled={addingId === item.id}
-            onClick={() => handleAdd(item)}
-            className="rounded-xl bg-ink2 border border-cream/10 active:bg-sea/15 active:border-sea/40 transition-colors px-3 py-2.5 text-left disabled:opacity-50 flex items-center gap-2.5"
-          >
-            <MenuThumb imagePath={item.imagePath} alt="" className="w-10 h-10" sizes="40px" />
-            <div className="min-w-0">
-              <p className="text-cream text-sm leading-snug">{item.name}</p>
-              <p className="text-cream/50 text-xs mt-0.5">{addingId === item.id ? "Adding…" : `${formatBaht(item.price)}`}</p>
-            </div>
-          </button>
-        ))}
-        {menu && visibleMenuItems.length === 0 && <p className="col-span-2 text-cream/50 text-sm py-2">No items in this category.</p>}
-        {!menu && <p className="col-span-2 text-cream/50 text-sm py-2">Loading menu…</p>}
+function OrderCard({ order, showRoom }: { order: GuestOrderView; showRoom: boolean }) {
+  return (
+    <div className="bg-ink2 border border-cream/10 rounded-xl p-4">
+      <div className="flex items-baseline justify-between gap-3 mb-3">
+        <p className="text-cream text-sm">
+          Order{order.number ? ` #${order.number}` : ""}
+          {showRoom && <span className="text-cream/50"> · {order.locationLabel}</span>}
+          {order.createdAt && <span className="text-cream/50 text-xs"> · {formatTimestamp(order.createdAt)}</span>}
+        </p>
+        <p className="text-xs text-cream/60 shrink-0">{STATUS_LABELS[order.status]}</p>
       </div>
+      <ul className="space-y-1.5">
+        {order.items.map((item, index) => (
+          <li key={index} className="flex items-start justify-between gap-3 text-sm">
+            <div className="min-w-0">
+              <p className="text-cream/80">
+                {item.quantity}× {item.name}
+              </p>
+              {item.note && <p className="text-xs text-cream/50">{item.note}</p>}
+            </div>
+            <p className="text-cream/60 shrink-0">{formatBaht(Number(item.unitPrice) * item.quantity)}</p>
+          </li>
+        ))}
+      </ul>
+      {order.status !== "CANCELLED" && (
+        <div className="flex items-center justify-between mt-3 pt-3 border-t border-cream/10">
+          <p className="text-cream/70 text-sm">Total (added to your room folio)</p>
+          <p className="font-display italic text-xl text-coral">{formatBaht(order.total)}</p>
+        </div>
+      )}
     </div>
   );
 }

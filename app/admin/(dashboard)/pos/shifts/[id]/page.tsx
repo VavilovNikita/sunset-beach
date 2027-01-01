@@ -9,6 +9,8 @@ import { formatTimestamp } from "@/lib/formatDate";
 import { shiftOpeningFacts } from "@/lib/shiftReconciliation";
 import { formatBaht } from "@/lib/money";
 
+export const metadata = { title: "Shift report" };
+
 export default async function ShiftReportPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   // GET /shifts/{id} is CASHIER+ on the backend.

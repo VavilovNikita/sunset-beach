@@ -4,6 +4,8 @@ import { requireRoleAtLeast } from "@/lib/rbac";
 import NotificationStaffManager from "@/components/admin/NotificationStaffManager";
 import type { NotificationSettings, NotificationStaffMember, NotificationStatus } from "@/lib/types";
 
+export const metadata = { title: "Notification channels" };
+
 // MANAGER+: linking a chat needs no login on the employee's side, so the people who do it are the
 // managers - and GET /users is ADMIN-only, which is why the list comes from /notifications/staff.
 // The default language is read from the settings only by an ADMIN (/settings/** is theirs); a manager's

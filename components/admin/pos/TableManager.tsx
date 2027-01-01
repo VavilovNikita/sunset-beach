@@ -122,6 +122,7 @@ export default function TableManager({
   const [error, setError] = useState<string | null>(null);
 
   function startEdit(table: Table) {
+    setCreating(false);
     setEditingId(table.id);
     setEditValues({ zone: table.zone, label: table.label, capacity: table.capacity, shape: table.shape, isActive: table.isActive });
     setError(null);
@@ -174,6 +175,7 @@ export default function TableManager({
     <form onSubmit={handleCreate} className="bg-ink2/40 border border-cream/10 rounded-xl p-4 space-y-3">
       <p className="eyebrow text-cream/60">New table</p>
       <TableFields values={newValues} onChange={setNewValues} zones={zones} />
+      {error && !editingId && <p role="alert" className="text-sm text-coral">{error}</p>}
       <div className="flex gap-3">
         <button
           type="submit"
@@ -200,7 +202,11 @@ export default function TableManager({
   const newTableButton = (
     <button
       type="button"
-      onClick={() => setCreating(true)}
+      onClick={() => {
+        setError(null);
+        setEditingId(null);
+        setCreating(true);
+      }}
       disabled={creating}
       className="rounded-full bg-coral hover:bg-coraldeep transition-colors px-5 py-2.5 text-sm font-medium disabled:opacity-60"
     >
@@ -241,6 +247,7 @@ export default function TableManager({
               editingId === table.id ? (
                 <div key={table.id} className="bg-ink2/40 border border-cream/10 rounded-xl p-4 space-y-3">
                   <TableFields values={editValues} onChange={setEditValues} zones={zones} />
+                  {error && <p role="alert" className="text-sm text-coral">{error}</p>}
                   <div className="flex gap-3">
                     <button
                       type="button"
@@ -252,7 +259,10 @@ export default function TableManager({
                     </button>
                     <button
                       type="button"
-                      onClick={() => setEditingId(null)}
+                      onClick={() => {
+                        setEditingId(null);
+                        setError(null);
+                      }}
                       className="text-sm text-cream/50 hover:text-cream transition-colors"
                     >
                       Cancel
@@ -292,8 +302,6 @@ export default function TableManager({
           </div>
 
           {canManage && !standalone && (creating ? createForm : newTableButton)}
-
-          {error && <p className="text-sm text-coral">{error}</p>}
         </div>
       )}
     </div>

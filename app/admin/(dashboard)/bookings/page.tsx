@@ -13,7 +13,10 @@ import {
   sortedBy,
 } from "@/lib/bookingList";
 import BookingsTable from "@/components/admin/BookingsTable";
+import NewBookingButton from "@/components/admin/NewBookingButton";
 import type { BookingPage, BookingSortField, BookingStatus } from "@/lib/types";
+
+export const metadata = { title: "Bookings" };
 
 const STATUSES: BookingStatus[] = ["NEW", "CONFIRMED", "PAID", "CANCELLED"];
 const SORT_FIELDS: BookingSortField[] = ["GUEST_NAME", "ROOM", "CHECK_IN", "CHECK_OUT", "TOTAL_PRICE", "STATUS", "CREATED_AT"];
@@ -54,20 +57,24 @@ export default async function AdminBookingsPage(props: { searchParams: Promise<R
           <p className="eyebrow text-sea mb-2">Reservations</p>
           <h1 className="font-display italic text-3xl">Bookings</h1>
         </div>
-        {canExport && (
-          <a
-            href={`${ADMIN_API_URL}/bookings/export?${exportQuery.toString()}`}
-            className="rounded-full border border-cream/25 hover:border-cream/50 transition-colors px-5 py-2.5 text-sm font-medium"
-          >
-            Export CSV
-          </a>
-        )}
+        <div className="flex items-center gap-3 flex-wrap justify-end">
+          {canExport && (
+            <a
+              href={`${ADMIN_API_URL}/bookings/export?${exportQuery.toString()}`}
+              className="rounded-full border border-cream/25 hover:border-cream/50 transition-colors px-5 py-2.5 text-sm font-medium"
+            >
+              Export CSV
+            </a>
+          )}
+          <NewBookingButton canSetPrice={hasRoleAtLeast(user.role, "MANAGER")} />
+        </div>
       </div>
 
       <form method="get" className="flex flex-wrap items-end gap-4 mb-6 bg-ink2/40 border border-cream/10 rounded-xl p-4">
         <div className="flex-1 min-w-[14rem]">
-          <label className="eyebrow text-cream/60 block mb-1">Search</label>
+          <label htmlFor="bookings-search" className="eyebrow text-cream/60 block mb-1">Search</label>
           <input
+            id="bookings-search"
             type="search"
             name="q"
             defaultValue={params.q}
@@ -76,16 +83,16 @@ export default async function AdminBookingsPage(props: { searchParams: Promise<R
           />
         </div>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">From</label>
-          <input type="date" name="from" defaultValue={params.from ?? ""} className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm" />
+          <label htmlFor="bookings-from" className="eyebrow text-cream/60 block mb-1">From</label>
+          <input id="bookings-from" type="date" name="from" defaultValue={params.from ?? ""} className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm" />
         </div>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">To</label>
-          <input type="date" name="to" defaultValue={params.to ?? ""} className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm" />
+          <label htmlFor="bookings-to" className="eyebrow text-cream/60 block mb-1">To</label>
+          <input id="bookings-to" type="date" name="to" defaultValue={params.to ?? ""} className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm" />
         </div>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Status</label>
-          <select name="status" defaultValue={params.status ?? ""} className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm">
+          <label htmlFor="bookings-status" className="eyebrow text-cream/60 block mb-1">Status</label>
+          <select id="bookings-status" name="status" defaultValue={params.status ?? ""} className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm">
             <option value="">All</option>
             {STATUSES.map((s) => (
               <option key={s} value={s}>

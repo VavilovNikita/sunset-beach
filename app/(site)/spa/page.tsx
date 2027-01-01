@@ -2,7 +2,11 @@ import BookingBar from "@/components/BookingBar";
 import Horizon from "@/components/Horizon";
 import ArtBlock from "@/components/ArtBlock";
 
-export const metadata = { title: "Spa — The Sunset Beach Resort & Spa" };
+export const metadata = {
+  title: "Spa — The Sunset Beach Resort & Spa",
+  description:
+    "The Sunset Beach Spa on Koh Samui: Thai massage, body scrubs, facials and aromatherapy in private salas, and a sauna world with four climate zones.",
+};
 
 export default function SpaPage() {
   return (

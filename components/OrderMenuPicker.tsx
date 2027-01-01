@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { addOrderItem, createOrderWithItem } from "@/lib/pos/ordersClient";
-import type { DraftOrderTarget } from "@/lib/posDraftOrder";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { addOrderItem, createOrderWithItem, fetchTableOrders } from "@/lib/pos/ordersClient";
+import { tableTakenQuestion, type DraftOrderTarget } from "@/lib/posDraftOrder";
 import { SPA_MENU_TAB } from "@/lib/posMenu";
 import type { MenuItem, Order } from "@/lib/posTypes";
 import { formatBaht } from "@/lib/money";
@@ -35,6 +36,8 @@ const SPA_TAB = SPA_MENU_TAB;
 export default function OrderMenuPicker({
   orderId,
   draft,
+  tableLabel,
+  basePath,
   menu,
   onAdded,
   quantityOf,
@@ -44,6 +47,9 @@ export default function OrderMenuPicker({
   // null while the ticket is a draft - the first tap creates the order with that item.
   orderId: string | null;
   draft?: DraftOrderTarget;
+  // For the question when the draft's table got an order meanwhile: what the table is called, and where its order opens.
+  tableLabel?: string | null;
+  basePath: "/admin/pos" | "/pos";
   // null when it could not be loaded.
   menu: MenuItem[] | null;
   onAdded: (order: Order) => void;
@@ -72,6 +78,13 @@ export default function OrderMenuPicker({
   const [noteDraftId, setNoteDraftId] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // The table stopped being free while this draft was open: its orders, and the dish that is waiting for the answer.
+  const [taken, setTaken] = useState<{ orders: Order[]; item: MenuItem; note?: string } | null>(null);
+  const takenRef = useRef<HTMLDivElement>(null);
+  // The dish tapped may be far down a phone's list; the question is above it.
+  useEffect(() => {
+    if (taken) takenRef.current?.scrollIntoView({ block: "center" });
+  }, [taken]);
 
   const visible = available.filter((m) => {
     if (query.trim()) return m.name.toLowerCase().includes(query.trim().toLowerCase());
@@ -79,13 +92,22 @@ export default function OrderMenuPicker({
     return m.department !== "SPA" && (category === null || m.category === category);
   });
 
-  async function handleTap(item: MenuItem, note?: string) {
+  async function handleTap(item: MenuItem, note?: string, separateBill = false) {
     setError(null);
+    setTaken(null);
     setAddingId(item.id);
     const line = { menuItemId: item.id, quantity: 1, note: note || undefined };
     const result = orderId
       ? await addOrderItem(orderId, line, quantityOf?.(item.id) ?? 0)
-      : await createOrderWithItem(draft ?? { tableId: null, guestName: null }, line);
+      : await createOrderWithItem(draft ?? { tableId: null, guestName: null }, line, separateBill);
+    if (!result.ok && result.status === 409 && !orderId && draft?.tableId && !separateBill) {
+      const now = await fetchTableOrders(draft.tableId);
+      if (now.ok && now.data.length > 0) {
+        setAddingId(null);
+        setTaken({ orders: now.data, item, note });
+        return;
+      }
+    }
     setAddingId(null);
     if (!result.ok) {
       setError(result.error);
@@ -121,7 +143,33 @@ export default function OrderMenuPicker({
         className="w-full bg-ink2 border border-cream/20 rounded-xl px-4 py-3 text-cream text-base placeholder:text-cream/30 focus:outline-none focus:border-coral mb-3"
       />
 
-      {error && <p className="text-sm text-coral mb-3">{error}</p>}
+      {error && <p role="alert" className="text-sm text-coral mb-3">{error}</p>}
+
+      {taken && (
+        <div ref={takenRef} role="alert" className="mb-3 bg-ink2 border border-amber-400/40 rounded-2xl p-4 space-y-3">
+          <p className="text-cream text-sm">{tableTakenQuestion(tableLabel ?? null, taken.orders)}</p>
+          <p className="text-xs text-cream/60">{taken.item.name} has not been added yet.</p>
+          <div className="flex flex-wrap gap-2">
+            {taken.orders.map((o) => (
+              <Link
+                key={o.id}
+                href={`${basePath}/orders/${o.id}`}
+                className="inline-flex items-center min-h-11 rounded-full bg-coral hover:bg-coraldeep active:bg-coraldeep transition-colors px-4 text-sm font-medium"
+              >
+                Open order #{o.number}
+              </Link>
+            ))}
+            <button
+              type="button"
+              disabled={addingId !== null}
+              onClick={() => handleTap(taken.item, taken.note, true)}
+              className="min-h-11 rounded-full border border-cream/25 hover:border-cream/50 active:border-cream/50 transition-colors px-4 text-sm font-medium disabled:opacity-60"
+            >
+              Start a separate bill
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="xl:flex xl:items-start xl:gap-4">
         {showTabs && (
@@ -132,7 +180,7 @@ export default function OrderMenuPicker({
                 type="button"
                 onClick={() => setCategory(c)}
                 className={`shrink-0 min-h-11 text-sm rounded-full px-4 py-2.5 font-medium transition-colors xl:text-left xl:rounded-xl ${
-                  category === c ? "bg-coral text-ink" : "bg-ink2 text-cream/60 hover:text-cream"
+                  category === c ? "bg-coral text-cream" : "bg-ink2 text-cream/60 hover:text-cream"
                 }`}
               >
                 {c}
@@ -143,7 +191,7 @@ export default function OrderMenuPicker({
                 type="button"
                 onClick={() => setCategory(SPA_TAB)}
                 className={`shrink-0 min-h-11 text-sm rounded-full px-4 py-2.5 font-medium transition-colors xl:text-left xl:rounded-xl ${
-                  category === SPA_TAB ? "bg-coral text-ink" : "bg-sea/15 text-sea"
+                  category === SPA_TAB ? "bg-coral text-cream" : "bg-sea/15 text-sea"
                 }`}
               >
                 Spa

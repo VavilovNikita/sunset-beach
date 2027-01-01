@@ -252,8 +252,9 @@ export default function BookingStatusForm({
       </div>
       <p className="text-xs text-cream/50">These are this booking&rsquo;s details. The linked guest card doesn&rsquo;t change with them.</p>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Status</label>
+        <label htmlFor="booking-status-form-status" className="eyebrow text-cream/60 block mb-1">Status</label>
         <select
+          id="booking-status-form-status"
           value={status}
           onChange={(e) => edit("status", setStatus, e.target.value as BookingStatus)}
           className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
@@ -282,8 +283,9 @@ export default function BookingStatusForm({
       )}
 
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Channel</label>
+        <label htmlFor="booking-status-form-channel" className="eyebrow text-cream/60 block mb-1">Channel</label>
         <select
+          id="booking-status-form-channel"
           value={channel}
           onChange={(e) => edit("channel", setChannel, e.target.value as BookingChannel)}
           className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
@@ -318,8 +320,9 @@ export default function BookingStatusForm({
       {fieldError("breakfastGuests", "breakfastRate")}
 
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Payment note</label>
+        <label htmlFor="booking-status-form-payment-note" className="eyebrow text-cream/60 block mb-1">Payment note</label>
         <textarea
+          id="booking-status-form-payment-note"
           rows={3}
           value={paymentNote}
           onChange={(e) => edit("paymentNote", setPaymentNote, e.target.value)}

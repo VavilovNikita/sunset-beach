@@ -156,8 +156,9 @@ export default function CalendarPeriodControls({ from, to }: { from: string; to:
 
       <form onSubmit={handleApply} className="flex flex-wrap items-end gap-4 bg-ink2/40 border border-cream/10 rounded-xl p-4">
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">From</label>
+          <label htmlFor="calendar-period-controls-from" className="eyebrow text-cream/60 block mb-1">From</label>
           <input
+            id="calendar-period-controls-from"
             type="date"
             value={fromInput}
             onChange={(e) => setFromInput(e.target.value)}
@@ -165,8 +166,9 @@ export default function CalendarPeriodControls({ from, to }: { from: string; to:
           />
         </div>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">To</label>
+          <label htmlFor="calendar-period-controls-to" className="eyebrow text-cream/60 block mb-1">To</label>
           <input
+            id="calendar-period-controls-to"
             type="date"
             value={toInput}
             onChange={(e) => setToInput(e.target.value)}

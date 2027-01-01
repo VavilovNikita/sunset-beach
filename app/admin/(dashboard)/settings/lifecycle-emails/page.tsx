@@ -3,6 +3,8 @@ import { requireAdminUser } from "@/lib/rbac";
 import LifecycleEmailSettingsForm from "@/components/admin/LifecycleEmailSettingsForm";
 import type { LifecycleEmailSettings } from "@/lib/types";
 
+export const metadata = { title: "Guest emails" };
+
 // ADMIN only, reads included - same tier as Users: these settings decide what automated email
 // reaches every eligible guest (see the backend's LifecycleEmailSettings description).
 export default async function LifecycleEmailSettingsPage() {

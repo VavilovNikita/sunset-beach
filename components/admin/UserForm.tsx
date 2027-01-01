@@ -5,8 +5,7 @@ import UnsavedEditsGuard from "@/components/admin/UnsavedEditsGuard";
 import { useRouter } from "next/navigation";
 import type { Role, UserCreateInput } from "@/lib/types";
 import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
-
-const ROLES: Role[] = ["WAITER", "CASHIER", "MANAGER", "ADMIN"];
+import { ROLES, roleOption } from "@/lib/roles";
 
 export default function UserForm() {
   const router = useRouter();
@@ -46,8 +45,9 @@ export default function UserForm() {
     <form onSubmit={handleSubmit} className="space-y-4 max-w-md">
       <UnsavedEditsGuard dirty={[name, fullName, email, password].some((v) => v !== "")} />
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Name</label>
+        <label htmlFor="user-form-name" className="eyebrow text-cream/60 block mb-1">Name</label>
         <input
+          id="user-form-name"
           type="text"
           required
           value={name}
@@ -57,10 +57,11 @@ export default function UserForm() {
       </div>
 
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">
+        <label htmlFor="user-form-full-name" className="eyebrow text-cream/60 block mb-1">
           Full name <span className="normal-case text-cream/40">(optional)</span>
         </label>
         <input
+          id="user-form-full-name"
           type="text"
           maxLength={200}
           value={fullName}
@@ -83,8 +84,9 @@ export default function UserForm() {
       {canLogIn && (
         <>
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">Email</label>
+            <label htmlFor="user-form-email" className="eyebrow text-cream/60 block mb-1">Email</label>
             <input
+              id="user-form-email"
               type="email"
               name="new-user-email"
               autoComplete="off"
@@ -95,9 +97,10 @@ export default function UserForm() {
             />
           </div>
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">Temporary password</label>
+            <label htmlFor="user-form-temporary-password" className="eyebrow text-cream/60 block mb-1">Temporary password</label>
             <div className="flex items-center gap-3">
               <input
+                id="user-form-temporary-password"
                 type={showPassword ? "text" : "password"}
                 name="new-user-password"
                 autoComplete="new-password"
@@ -116,18 +119,24 @@ export default function UserForm() {
       )}
 
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Role</label>
+        <label htmlFor="user-form-role" className="eyebrow text-cream/60 block mb-1">Role</label>
         <select
+          id="user-form-role"
           value={role}
           onChange={(e) => setRole(e.target.value as Role)}
           className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
         >
           {ROLES.map((r) => (
             <option key={r} value={r}>
-              {r}
+              {roleOption(r)}
             </option>
           ))}
         </select>
+        {role === "STAFF" && (
+          <p className="text-xs text-cream/40 mt-1">
+            Sees their own schedule and the pages their functions open (set on the users list). No tables, orders, menu or print queue.
+          </p>
+        )}
       </div>
 
       {error && <p className="text-sm text-coral">{error}</p>}

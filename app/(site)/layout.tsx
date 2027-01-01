@@ -5,9 +5,19 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import { getGuestSessionAccount } from "@/lib/guestRbac";
 import { getSessionUser } from "@/lib/rbac";
+import { SHARE_IMAGE, SITE_ICONS } from "@/lib/siteMeta";
+import { SITE_URL } from "@/lib/siteUrl";
 import { nullDuringOutage } from "@/lib/backendOutage";
 
 export const metadata: Metadata = {
+  // What a relative picture or canonical address below is resolved against, whatever host served the page.
+  metadataBase: new URL(SITE_URL),
+  // "./" is the page's own path, without its query.
+  alternates: { canonical: "./" },
+  icons: SITE_ICONS,
+  // Title and description come from the page; one that sets its own openGraph repeats the picture.
+  openGraph: { type: "website", siteName: "The Sunset Beach Resort & Spa", images: [SHARE_IMAGE] },
+  twitter: { card: "summary_large_image" },
   title: "The Sunset Beach Resort & Spa — Taling Ngam, Koh Samui",
   description:
     "A secluded beachfront boutique resort on the quiet south-west coast of Koh Samui, far from Chaweng and Lamai — spectacular sunsets, private villas, and a family welcome.",

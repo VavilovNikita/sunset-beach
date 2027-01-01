@@ -173,6 +173,7 @@ export default function PrinterManager({ initialPrinters }: { initialPrinters: P
   const [error, setError] = useState<string | null>(null);
 
   function startEdit(printer: Printer) {
+    setCreating(false);
     setEditingId(printer.id);
     setEditValues({
       name: printer.name,
@@ -248,6 +249,7 @@ export default function PrinterManager({ initialPrinters }: { initialPrinters: P
           editingId === printer.id ? (
             <div key={printer.id} className="bg-ink2/40 border border-cream/10 rounded-xl p-4 space-y-3">
               <PrinterFields values={editValues} onChange={setEditValues} />
+              {error && <p role="alert" className="text-sm text-coral">{error}</p>}
               <div className="flex gap-3">
                 <button
                   type="button"
@@ -259,7 +261,10 @@ export default function PrinterManager({ initialPrinters }: { initialPrinters: P
                 </button>
                 <button
                   type="button"
-                  onClick={() => setEditingId(null)}
+                  onClick={() => {
+                    setEditingId(null);
+                    setError(null);
+                  }}
                   className="text-sm text-cream/50 hover:text-cream transition-colors"
                 >
                   Cancel
@@ -303,6 +308,7 @@ export default function PrinterManager({ initialPrinters }: { initialPrinters: P
           <form onSubmit={handleCreate} className="bg-ink2/40 border border-cream/10 rounded-xl p-4 space-y-3">
             <p className="eyebrow text-cream/60">New printer</p>
             <PrinterFields values={newValues} onChange={setNewValues} />
+            {error && !editingId && <p role="alert" className="text-sm text-coral">{error}</p>}
             <div className="flex gap-3">
               <button
                 type="submit"
@@ -327,15 +333,17 @@ export default function PrinterManager({ initialPrinters }: { initialPrinters: P
         ) : (
           <button
             type="button"
-            onClick={() => setCreating(true)}
+            onClick={() => {
+              setError(null);
+              setEditingId(null);
+              setCreating(true);
+            }}
             className="rounded-full bg-coral hover:bg-coraldeep transition-colors px-5 py-2.5 text-sm font-medium"
           >
             New printer
           </button>
         )}
       </div>
-
-      {error && <p className="text-sm text-coral mt-3">{error}</p>}
     </div>
   );
 }

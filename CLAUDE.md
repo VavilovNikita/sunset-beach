@@ -62,7 +62,7 @@ Gate on amounts, not counts. A count of past charges never returns to zero, so a
 
 Authorized calls go through the same-origin proxy (`/api/admin-proxy/...`). The public site uses `/api/public-proxy/...`, which has a strict allowlist — it is unauthenticated, so it must never forward arbitrary paths to the backend.
 
-Use `adminRequest` / `posRequest`. They distinguish a connection failure from a server rejection and surface the backend's own message.
+Use `adminRequest` / `posRequest`. They distinguish a connection failure from a server rejection and surface the backend's own message; a 401 is always worded as the end of the sign-in (`withSignInEnded`), and what was typed stays.
 
 **Never swallow a failure into a plausible-looking empty state.** A failed load once rendered as "no bookings found for today", which a cashier would read as "no guests". Say what happened.
 
@@ -80,6 +80,10 @@ Any action that can fail shows its failure next to the control that triggered it
 
 **What a guest sends goes through `lib/guestRequest.ts#sendOnce`** (the booking form, room service, the table QR order): it carries an `Idempotency-Key`, repeats a request whose answer was lost once by itself, and keeps the key for the guest's own next press, so the server never does it twice. Both guest proxies pass the header on. A new guest write that creates something uses it (and the backend endpoint has to accept the key). Staff screens don't use keys.
 
+**A new guest card is checked against the ones on file** (`lib/guestDuplicates.ts`: email, phone by its digits, or the same name) - a warning with the card's link, "Use this card" and "Create anyway". Two cards are merged from the card that stays (MANAGER+, "Merge with another card"); Delete is offered only without stays.
+
+**A guest's dishes go to a basket first** (`components/GuestBasket.tsx`, one component for the table QR page and room service): a tap adds to it, each line has a quantity and a note, and nothing is ordered until Send. Room service shows the guest's orders of this stay from `GET /guest/orders` and adds another round to the newest open one (`lib/guestOrderNotice.ts#orderToAddTo`). A Send whose answer was lost is repeated at the same target (`unanswered`): re-reading the list first would find the order it did create and, under a new key, fill it twice. `GuestOrderView.staffNotice` is shown in place of "Your order has been sent."
+
 **`COOKIE_SECURE` (`lib/session.ts`, shared by the staff and guest session cookies) must be `true` in production.** This site is HTTPS-only in production (nginx terminates TLS, port 80 only redirects) — `COOKIE_SECURE=false` was found still set in `.env.production` on the live server, dropping both session cookies without the `Secure` attribute. It's environment-specific, not a constant: keep it `false` for local plain-HTTP development, `true` wherever the site is actually served over HTTPS. Don't "fix" it back to `false` because an old comment or `.env.production.example` default says to — check how the site is actually being served first.
 
 ## Calendar address
@@ -92,9 +96,15 @@ Any action that can fail shows its failure next to the control that triggered it
 
 **A spa treatment never starts in the past** (the server refuses it): the grid disables past cells, and the slot that is under way is still bookable (`isSpaStartInPast` with the slot grid). A therapist's read-only grid does not list cancelled appointments; whoever manages the grid still sees them. **The gym pages ask `GET /gym/status` (no Tuya call)** and show `GymSetupBanner` when Tuya has no keys; a reservation's equipment line says "Automation not set up" when Tuya is unconfigured or no device takes part in bookings (`automationNotSetUp`). A rejected gym move shows one message: the on-screen "slot taken" hint when the schedule already shows it, otherwise the server's answer - never both.
 
+**Cancelling or no-showing a spa appointment is asked about in the panel, with what happens to its bill** (`lib/spaAppointmentDisplay.ts#spaEndingBillNote`): unpaid treatments come off the order, a paid one stays charged and the panel stays open saying "Already paid on order #N — refund it there" (`SpaAppointment.paidOrderNumber`, the server's word). Complete and No-show are off until the start time (`spaNotStartedNote`, the server refuses too); "Back to booked" is shown to MANAGER+ only while `mayReturnToBooked`.
+
+**What a maintenance task may do with its room's block is `lib/maintenanceBlock.ts#taskBlockAction`:** nothing once it is done, "Extend the block" while one is running, "Block this room" when there is none or it has run out.
+
 ## Roles
 
-`hasRoleAtLeast` and the `requireRoleAtLeast` guards. Hierarchy: `ADMIN > MANAGER > CASHIER > WAITER`.
+`hasRoleAtLeast` and the `requireRoleAtLeast` guards. Hierarchy: `ADMIN > MANAGER > CASHIER > WAITER > STAFF`.
+
+**STAFF ("Staff (no POS)") signs in to My schedule and to what its job functions open, and to nothing of the POS** (owner's decision, January 2027; the server has a WAITER floor on every POS route). So "signed in" no longer means "may use the POS": a POS page starts with `requireRoleAtLeast("WAITER")` before it fetches, a nav link without `minRole` is open to STAFF too, and Maintenance is WAITER+ or ENGINEER. Role names and lists live in `lib/roles.ts` only.
 
 **Who is in the house is the backend's call (`OverstayRule`).** A guest still checked in past `checkOut` arrives flagged (`overdueDays`, `CalendarBooking.overstayUntil`); `lib/overstay.ts` only words it. Don't re-derive presence from dates on a screen. **The nights a guest stays past check-out are charged to the booking** (the server's overstay charge): `Folio.overstayNights`/`overstayTotal` are a line of their own between Room and POS room charges and are already inside `folioTotal`/`balanceDue` - show them, never add them. The booking page's notice ("Overstaying N nights", button to the stay dates `#stay-dates`) reads the folio; the Today board has no per-night figure and does not derive one.
 
@@ -104,7 +114,7 @@ Hide actions a role cannot perform — do not show a working form that fails on 
 
 **HOUSEKEEPER opens `/admin/housekeeping` whatever the role** (`requireRoleAtLeastOrFunction("CASHIER", "HOUSEKEEPER")`, `NavLink.orFunction`; the server's gate is the same on `GET /housekeeping/rooms` and the clean/dirty PATCH). The page reads only that narrow board - no guest names, no money - so it must not link to bookings or any CASHIER+ page, and must not go back to `GET /property-map` or `GET /rooms`.
 
-Landing after sign-in (`lib/staffLanding.ts`): for WAITER and CASHIER a job function wins - ENGINEER opens the maintenance tasks, THERAPIST the spa schedule, HOUSEKEEPER room status, in that order if several (HR after them); without one WAITER lands on `/pos` and CASHIER on `/admin/today`. MANAGER and ADMIN always open the dashboard. A deep-link `callbackUrl` outranks all of it.
+Landing after sign-in (`lib/staffLanding.ts`): for STAFF, WAITER and CASHIER a job function wins - ENGINEER opens the maintenance tasks, THERAPIST the spa schedule, HOUSEKEEPER room status, in that order if several (HR after them); without one STAFF lands on `/admin/schedule`, WAITER on `/pos` and CASHIER on `/admin/today`. MANAGER and ADMIN always open the dashboard. A deep-link `callbackUrl` outranks all of it.
 
 **Every role gate sends to `/admin/access-denied`.** `requireRoleAtLeast` takes no redirect parameter any more: the same mistake used to land on `/admin/pos`, `/admin/rooms` or the access-denied page depending on the page, and some of those looked like a working page that did nothing. Don't add one back.
 
@@ -127,6 +137,10 @@ Established across all screens; do not repurpose. Named by their Tailwind class,
 - neutral (`ink2`/`cream/10`) — occupied without a problem
 
 The palette is full. Distinguish new states by shape, hatching or an icon rather than a new colour. Known remaining ambiguity: `sea` also colours the `NEW` booking status, which is not "free" — left as is deliberately.
+
+**Text reaches 4.5:1, and that is arranged in one place.** In `tailwind.config.ts` coral, sea and green have a lighter step as text (`textColor`) and a darker one as a fill (`backgroundColor`) - one shade can't be readable on the dark panels and carry cream text at once; `app/globals.css` gives the faint creams (`text-cream/20` ... `/70`) the least opacity that passes. Same hues, same meanings, same class names - change the token, not the class on one screen. Text on a coral fill is `text-cream`, never `text-ink`.
+
+**A field has a name:** a `<label>` carries `htmlFor` of its field's `id` (or wraps it); a control without visible text has an `aria-label`. Not all older forms do yet.
 
 **Scoped exception: shift-code chips.** `ShiftCode.displayColor` (`RosterGrid.tsx`, `ShiftCodeManager.tsx`) is an admin-chosen, per-code colour — the one deliberate departure from "no new colour" in this app. The roster grid's chips are a closed, small legend (a couple dozen codes at most) that accountants and staff already read off a paper schedule by real colour, not by a narrow lightness ramp — the fixed palette above has no room to give each code its own distinguishable hue, and forcing one through it would defeat the reason this exception exists. This does not reopen the rule anywhere else: every other screen in this app still picks from the fixed palette above, unchanged.
 
@@ -152,6 +166,8 @@ Components are not covered by tests. Restructuring them is verified in the brows
 
 The admin, POS, login and guest-account layouts render `HydrationGate`: until React has taken over, buttons are dimmed and inert and a submit or button click is swallowed by a tiny inline script. Without it a click on server-rendered HTML went nowhere, and a form submitted natively (a GET with the typed fields - a password included - in the address). Links are untouched. The public site doesn't use it. Every modal, dialog and side panel uses `lib/useCloseOnBrowserBack.ts` (Back closes it and keeps the page; `ConfirmDialog` and `PosAttributedConfirm` carry it, so everything built on them does too) - a new overlay calls it, and its comment says what to check before one that contains a link. A modal's backdrop closes it through `lib/backdrop.ts#closeOnBackdrop`, never a bare `onClick={onClose}`: a text selection begun in a field and let go outside is a click on the backdrop too, and it used to close the New booking form with everything typed in it. The box itself is `role="dialog"` with a name.
 
+**Escape, the focus and Tab belong to the same hook** (`useCloseOnBrowserBack` -> `lib/useDialogKeys.ts` -> `lib/dialogKeys.ts`), so an overlay that uses it has nothing to add: the focus goes to the `role="dialog"` box (or stays in its `autoFocus` field), Tab stays inside, Escape is its own Cancel for the topmost overlay only, and the focus returns to what opened it. A box (or a form in it) marks itself `aria-busy` while its request runs and Escape then does nothing. When something has been typed, Escape asks first (`DiscardTypedText`, rendered by `HydrationGate`); a panel that stays open after a save calls `forgetTyped()`. Escape during a drag on a grid is the grid's own and is not an overlay's. Don't add a keydown listener to a dialog.
+
 ## Two POS surfaces
 
 `/admin/pos` (desktop, supervised machine) and `/pos` (phone, passed between staff) are separate route trees with their own boards, layouts and shift screens. Identity confirmation before money actions and idle logout exist only on the phone, because that device changes hands.
@@ -162,7 +178,11 @@ The admin, POS, login and guest-account layouts render `HydrationGate`: until Re
 
 The boards and shift screens are still separate - when changing behaviour in one, check whether the other needs it too.
 
-**Opening a table creates nothing.** Both boards navigate to `.../orders/new?tableId=` (`lib/posDraftOrder.ts`), a draft that exists only in the URL; the first item creates the order with that line in one request. Which menu items a ticket offers is `lib/posMenu.ts#menuForOrder` (a restaurant/bar table never sees spa treatments; the item picker has no pre-selected default). Buttons that change state stay in place, disabled, after their action (Send → "Sent ✓", Start → "Started ✓") - a button that vanished let the next one slide under a double-click.
+**Opening a table creates nothing.** Both boards navigate to `.../orders/new?tableId=` (`lib/posDraftOrder.ts`), a draft that exists only in the URL; the first item creates the order with that line in one request. Which menu items a ticket offers is `lib/posMenu.ts#menuForOrder` (a restaurant/bar table never sees spa treatments; the item picker has no pre-selected default). Buttons that change state stay in place, disabled, after their action (Send → "Sent ✓", Start → "Started ✓") - a button that vanished let the next one slide under a double-click. The first item is sent with `onlyIfTableFree`; a 409 means somebody took the table meanwhile, and the picker asks "Table P1 already has order #30 (name) — open it, or start a separate bill?" (`tableTakenQuestion`) with nothing added yet. Only the answer "separate bill" drops the flag.
+
+**Sent is a fact of a line (`OrderItem.sentAt`), not only of the order.** What a guest orders from the table's QR code prints at once while the order stays `OPEN` with the waiter's unsent lines: a sent line has no +/- or Remove but a manager's Void, Send covers the rest, and cancelling such an order is a manager's void with a reason (`OrderTicket#hasSent`). Don't ask `order.status` whether a line can be edited.
+
+**"Charge to room" lists everybody in the house by room number** and narrows by room number or name on screen (`lib/pos/roomCharge.ts#searchStayingGuests`): `GET /bookings` can search the name only. **Staff are shown by name, the email only for an account without one** (`lib/staffName.ts`), the email in the title where two people may share a name. An order on a table is headed `tableTitle` ("Table 1"); board tiles keep the bare label.
 
 **Confirmations are dialogs, not `window.confirm()`.** Inside an order ticket use `PosAttributedConfirm` (inline, with the phone's "will be recorded as" block; `cancelLabel` when the action is itself a cancel). Elsewhere in the admin use `components/admin/ConfirmDialog.tsx` (the modal `CancelBookingDialog` and `DeleteButton` are built on), or `ConfirmActionDialog.tsx` when the answer is one request (it owns the busy/error state and keeps the dialog open on a failure). **No `window.confirm()`/`window.prompt()` remains anywhere** - grep for them before adding a screen; the browser's own dialog can't show a failure and is blocked by some browsers.
 
@@ -196,6 +216,10 @@ Show an order by `orderNumberLabel` ("#1234", `lib/posOrders.ts`) with `orderRef
 
 **"Room conflicts today" is `TodayBoard.roomConflicts`** (`RoomConflictsBlock` at the top of Today, the server's lines, informational ones grey, nothing when empty; the cards keep their own warnings). No screen works out a conflict itself.
 
+**"Web requests to answer" is `TodayBoard.webRequests`** (`WebRequestsBlock`), with the server's own time of the automatic cancellation; no screen counts business days.
+
+**"New booking" on Today, Bookings and the calendar is the calendar's form** (`NewBookingButton` over `BookingCreateFromGridModal` without `room`). A click beside a form somebody has typed in does not close it: the form, and the calendar's booking panel, stay open and say that nothing is saved.
+
 **"Undo this relocation" is not offered to a role below MANAGER for a move from a past date** (`mayUndoRelocation`; the server answers 403).
 
 **A stay that is over offers no change of dates or room, and a past arrival is a manager's** (`lib/stayChange.ts`, both the server's rules): the booking page and the calendar panel show `stayOverNote` in place of the controls; a drag of a departed bar (`CalendarBooking.checkedOut`), or onto one for a swap, ends in a sentence, not a dialog; below MANAGER the check-in date picker starts at today, or at the stay's own arrival once it has begun.
@@ -215,6 +239,8 @@ Show an order by `orderNumberLabel` ("#1234", `lib/posOrders.ts`) with `orderRef
 **Nothing above a grid changes height while a pointer is down on it.** The sentence from the last drop (here and on the spa schedule) used to be removed on `pointerdown`, which moved the grid up under the pointer: a release aimed at one room or table landed on the one below, and the second click of a double-click missed the bar. It is removed when the press ends as a drag. **No row changes height during a drag** (`layoutRow`): lanes come from the saved bookings, and a bar visiting another row is drawn over it. A bar passing over an occupied room used to give that row a second lane, which pushed every row below down under the pointer - a release aimed at the free room beneath then offered a swap with the occupied one. Anything added to a row must not depend on the drag state for its height.
 
 **On the booking calendar a drop on a booking in the SAME room is a date shift, never a swap** (`lib/calendarDrop.ts#isSwapPartner`; the backend refuses a same-room swap too). A clash with that booking is said by name in the confirm dialog, which shows the old and new dates and room side by side. Only a bar in a different room is a swap partner. **A drop never ends in nothing** (`lib/calendarDrop.ts#dropOutcomeMessage`, `BookingCalendarGrid#onDragPointerUp`): it ends in a dialog or in a sentence next to the grid - a release on no night of any room (off the grid or off the window) changes nothing and says so, for a move, a resize and a selection alike. Two causes of silence were found and are closed. (1) A drag from one room to another passes over the bars between them and latched "swap attempt"; releasing on a free night then cancelled the whole drop. Now the latch only decides what a release *on a booking* means - released on a free night it is an ordinary move there (a dialog), released on no cell at all it says nothing was changed, like every drag. A swap across room types says so by name. (2) Dropping a booking on another with the **same dates** was never recognised as a swap: the dragged bar enters the target row and is laid out beside the booking underneath (they overlap, so each takes a lane), so the pointer landed on a lane, not on that bar. The partner is therefore also found from the data (`findOccupant`: who holds that room on that night), not only from the element under the pointer - keep it independent of how the bars happen to be laid out. The booking panel opens by **double-click** with a mouse (`useTapOrDoubleClick`, deliberate - a single click may start a drag) and a tap on touch; the hint above the calendar says so.
+
+**A change of dates says what it was made from** (`BookingScheduleInput.expected`, the calendar and the dates form): if a colleague changed the booking since, the server answers with its present dates (`changedMeanwhile`) instead of writing over them. The same makes a repeat safe, so after an unanswered confirmation the dialog keeps Confirm. The calendar reads itself again when its tab comes back (`usePolling(…, 0)`), not under a drag or an open dialog or panel.
 
 ## Gym reservations (`/admin/gym/schedule`, `/guest/gym`)
 
@@ -286,6 +312,12 @@ Spa tables are ordinary POS `Table` rows (`zone: "SPA"`), and a spa appointment 
 
 **Attendance lists the people the Grid and the exports list** - `employees` of `GET /roster?year&month` (someone deactivated during a month stays, greyed out), never `/roster/employees` (active only). Its month is the page's `?year=&month=` and Prev/Next, like Grid and Medical certificates; the panel holds no month of its own and is keyed by it. Both tables split people with `lib/rosterGrid.ts#groupByStaffArea` under `StaffAreaHeaderRow`; Attendance has no Coverage row and hides nobody. "Export actuals (Excel)" is one component (`ExportActualsButton`) on both tabs, ADMIN and HR (the HR director below MANAGER has no toolbar, so the Grid renders it alone). Only ADMIN corrects a day.
 
+**A night shift lives on the day it began, and the server says so.** A punch after midnight comes in the summary of the day before (`AttendancePunch.workDate`), and whether a day is over is `AttendanceDaySummary.over` - never `date < today` (at 02:00 yesterday's night is still running). The day editor reads `22:00, 06:00` as a clock-out the next day and says "next day" beside it (`lib/attendanceDay.ts#nextDayFlags/validateTimes`, the server's own rule). A shift's hours are worded by one function, `lib/rosterGrid.ts#describeShiftHours` ("22:00–06:00 (next day)", "Absence", "Open schedule"); don't print `startTime1`/`endTime1` by hand.
+
+**Grid and Attendance open at today's column** (`lib/useScrollToToday.ts`), once per month shown and never on a refresh.
+
+**Shift codes: "New shift code" creates, "Edit" changes, "Retire" / "Bring back" take a code out of the pickers and return it** (days keep it; certificate codes only for ADMIN). Only the Shift codes tab asks for the retired ones (`?includeRetired=true`); pickers never do. A pattern's default offers the shared codes as well (`resolveShiftCodesForArea`).
+
 **Prev / Next does not remount anything.** A change of `?year=&month=` keeps client state, so a component whose state belongs to one month (a form's default dates, a result message, an error, loaded figures) is keyed by month where it is rendered - `RosterToolbar` once kept the first month's "Copy previous month" source and would have copied it into a later one. `RosterGrid` itself is not keyed (it keeps "show employees with no shifts"), so it resets its errors itself on a month change.
 
 **The shift's panel and the assign dialog wait for their request** (`RosterGrid#askFromDialog`): their action buttons are disabled until the answer (Close and Cancel are not), and what the answer may do is `lib/rosterDialogAnswer.ts` - after its dialog is gone it opens and closes nothing, a success only refreshes the grid. A new button that asks the server from either dialog goes through it; a new way to open one uses `openShift`/`openAssign`.
@@ -306,11 +338,23 @@ Spa tables are ordinary POS `Table` rows (`zone: "SPA"`), and a spa appointment 
 
 **An upload is up to 5 x 10 MB in one request**: the host nginx needs `client_max_body_size 60m` (`nginx/conf.d/app.conf`; the production server's own site file is edited by hand).
 
+## Reports and the guest's bill
+
+**A date in the reports address is checked as a real day, not by its shape** (`lib/reports.ts#validDateKey`): `2026-13-45` matches the pattern, the date helpers throw on it, and because every tab parses every parameter it took all of them down with a 500. A bad date falls back to the tab's default.
+
+**A booking marked no-show is no occupied night** in any room report (the server's rule) nor in the dashboard's 30-day occupancy (`lib/adminStats.ts`); a past stay that was never checked in does count, because the desk may not have recorded it.
+
+**Forecast, Revenue statistic, Trial balance and Ledger are tabs of `/admin/reports`** (MANAGER+, the server's floor; `components/admin/reports/accountingSections.tsx`), all figures and totals the server's. They share `?from=&to=`; the trial balance has its own `?asOf=`, and the forecast without a chosen range looks 30 days ahead. The Ledger tab is read only on purpose - no reversal or manual entry from the screen - and draws the first 500 entries, saying so.
+
+**The guest's bill (`/admin/bookings/{id}/bill`, CASHIER+) is the payslip print pattern** (`StayBillSheet` a pure layout, `StayBillPrintView` the page, the lines from `lib/stayBill.ts`): printed by a button, never on load. All of its reads or no bill at all - a missing list would print lines that don't make the total. A cancelled payment and its cancellation are both left out; a room the server doesn't charge (`Folio.roomCharged` is zero) says "not charged" with no amount. It says it is not a tax invoice; don't give it a number of its own.
+
 ## Payslips (`/admin/payslips`, ADMIN or the HR function; template `/admin/settings/payslip`, ADMIN)
 
 **Salaries are not shown to managers.** The route, the page guard and the nav link are "ADMIN or `FUNCTION_HR`" (`requireRoleAtLeastOrFunction("ADMIN", "HR")`, `{ minRole: "ADMIN", orFunction: "HR" }`) - deliberately not the "MANAGER+ or HR" of the roster and shift requests; `adminNav.test.ts` pins a manager without HR seeing neither the link nor the template. The template page is ADMIN only; HR edits amounts, never labels.
 
-**Every figure is the server's, and unsaved edits show no totals** (`lib/payslips.ts#hasUnsavedEdits/totalsView`): the three totals under the lines are from the last save, and while anything typed has not been saved the box says "Save to update the totals" - never a sum made on the client. The Issue button waits for a save. Amounts are plain text fields through `normalizeMoneyInput` (`updateBody` reuses it); a refused save keeps what was typed and shows the server's sentence beside the field it names (`payslipFieldErrors`).
+**Every figure is the server's, and unsaved edits show no totals** (`lib/payslips.ts#hasUnsavedEdits/totalsView`): the three totals under the lines are from the last save, and while anything typed has not been saved the box says "Save to update the totals" - never a sum made on the client. The Issue button waits for a save. Amounts are `MoneyField strict` (`parseStrictMoneyInput`): a minus, a letter or a second point stays in the box with an error and holds the save back - dropped silently, "-500" used to be paid as 500; a refused save keeps what was typed and shows the server's sentence beside the field it names (`payslipFieldErrors`).
+
+**"Issue all drafts" is the server's loop** (`POST /payslips/issue-all`): the dialog names the number and the month and the drafts with a zero net, the number goes along (`expectedDrafts`) and a 409 reloads the list; what could not be issued is listed by name with the reason.
 
 **Print is the browser's** (`PayslipSheet` is a pure layout, `PayslipPrintView` the page): `/admin/payslips/{id}/print` and `/admin/payslips/print?period=`, a button calls `window.print()` - never on load - and "Save as PDF" is Chrome's destination, so there is no PDF library on either side. A4 portrait, one slip per page in its top half (`break-after: page`), black on white whatever the dark theme says, everything else `print:hidden`. Thai needs a font with Thai glyphs: the stack lists Leelawadee UI / Tahoma / Noto Sans Thai before the fallbacks. DRAFT and VOID slips carry a diagonal mark. "Print all" is `printableOfMonth` (drafts and issued, never void). The month line is `periodRangeText` ("01-31 December 2026"), tested for February and a leap year.
 
@@ -328,11 +372,15 @@ Spa tables are ordinary POS `Table` rows (`zone: "SPA"`), and a spa appointment 
 
 **"Undo check-in" / "Undo check-out" are the server's offer** (`Booking.occupancyUndo`, same hotel day, MANAGER+ buttons on the booking page). No screen works out from dates whether a press can be taken back.
 
+**"Undo no-show"** (booking page, whoever may mark one) goes back to Expected while the stay is not over (`checkInClosedReason` empty). The three places that ask before a no-show share `NoShowExplanation`.
+
 **A refused save keeps what was typed** (`lib/bookingFormError.ts`, both booking forms): the server's sentence goes beside the field it names and a line by Save says nothing was saved. Never reset a form's fields in an error branch.
 
 **Money typed into a field is `components/MoneyField` (a text input, `inputMode="decimal"`)** and its text is never rewritten while typed (a jumping cursor): the form takes `lib/moneyInput.ts#parseMoneyInput(text).value` and the field says under itself how it was read ("= ฿12,345.50") or why not. The comma: with a point in the text every comma is a thousands separator; with none, a comma followed by exactly three digits is one too, and a single comma followed by one or two digits is the decimal point (`7000,5`); more than two decimals is an error at the field, never cut off. A new money field uses `MoneyField`, not an `<input>` with its own normalising. `<input type="number">` prints "7000,00" in a Russian browser; whole-baht prices that are integers keep `type="number"`.
 
 **A file field is `FilePickerButton`** (hidden input, our button, English text). The browser's own control speaks the browser's language and cannot be styled.
+
+**"Sign out on all devices" is a second, explicit action beside Sign out** (`SignOutEverywhereButton`, staff and guests; the POS bar shows it on the board). Its own routes clear the cookie only after the server killed the person's tokens. The ordinary Sign out stays local: the shared floor phone uses it all day.
 
 **One login page, `/login`.** `/admin/login` only redirects there (keeping `callbackUrl`, `lib/loginRedirect.ts#safeCallbackUrl` - same-site paths only, no open redirect); the middleware, the sidebar's sign-out and the phone's idle logout all point at it. `/guest/login` stays the guest-only form ("Guest sign-in"). **`/login` redirects a member of staff who is already signed in, on the server before the form is drawn** (`lib/loginGate.ts#loginGateDestination`: a safe `callbackUrl`, else `staffLanding` - the rule "Sign in" uses); only the staff cookie counts, an expired token or a backend that cannot be asked shows the form (never a redirect that could loop). Next refuses a root `not-found.tsx` when the app has no root layout, so an unmatched address is routed into a section by a catch-all (`app/(site)/[...slug]`, and `app/admin/(dashboard)/[...slug]` for `/admin/...`) that calls `notFound()`: the site's or the admin's own `not-found.tsx` renders inside that section's frame. A missing record inside a section does the same. The admin's not-found and access-denied buttons lead to the role's own start page (`staffHomeLink`), never to a dashboard the role cannot open.
 
@@ -345,6 +393,12 @@ Spa tables are ordinary POS `Table` rows (`zone: "SPA"`), and a spa appointment 
 ## Public site
 
 Guest-facing pages and the booking flow are not to be touched unless the task is about them. They are the only part real guests see, and they are the least covered by tests.
+
+**What search engines and chats read is in `lib/siteMeta.ts`** (icon, share picture, the sitemap's pages, what robots may not open), with `SITE_URL` as the base; the site's layout gives every page its own address as canonical. A new guest page gets a title, a description and a line in `SITEMAP_PATHS`. Every admin and POS page exports its own `title` (the layout's template adds "- Admin" / "- POS"); a page about one record uses `lib/pageTitle.ts#recordTitle`.
+
+**The fonts are our own files** (`lib/fonts.ts`, `lib/fonts/`, SIL OFL): `next/font/google` downloaded them on every production build and the build failed when Google answered oddly. Don't go back to it.
+
+**The booking number is `lib/bookingNumber.ts` everywhere** - the last eight characters of the id, what the guest was told and the bookings search finds. On the booking form say only what the system itself guarantees (nothing is charged, the team confirms by email) - no taxes, breakfast or payment methods.
 
 ## Working style
 

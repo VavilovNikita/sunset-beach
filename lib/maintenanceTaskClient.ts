@@ -41,6 +41,15 @@ export async function addMaintenanceTaskBlock(taskId: string, input: RoomUnitBlo
   );
 }
 
+// A later last day for the block a task already has - the repair takes longer than guessed.
+export async function extendMaintenanceTaskBlock(taskId: string, toDate: string): Promise<AdminResult<MaintenanceTaskBlockResult>> {
+  return adminRequest<MaintenanceTaskBlockResult>(
+    `/maintenance-tasks/${taskId}/block`,
+    adminJsonInit("PATCH", { toDate }),
+    "Could not extend the block."
+  );
+}
+
 export async function updateMaintenanceTaskStatus(taskId: string, status: MaintenanceTaskStatus): Promise<AdminResult<MaintenanceTask>> {
   return adminRequest<MaintenanceTask>(`/maintenance-tasks/${taskId}/status`, adminJsonInit("PATCH", { status }), "Could not update this task.");
 }

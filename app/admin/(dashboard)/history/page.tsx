@@ -8,15 +8,20 @@ import { AUDIT_ENTITY_TYPES, type AuditAction, type AuditLogPage } from "@/lib/t
 import { formatTimestamp } from "@/lib/formatDate";
 import { auditActionsFor, auditEntityTypesFor, describeAuditActor, describeAuditEntity, describeEnumValue, humanizeAuditSummary } from "@/lib/auditDisplay";
 
+export const metadata = { title: "History" };
+
 const ACTIONS: AuditAction[] = [
   "BOOKING_CREATED",
   "BOOKING_STATUS_CHANGED",
   "BOOKING_PAYMENT_NOTE_CHANGED",
   "BOOKING_SCHEDULE_CHANGED",
   "BOOKING_ROOM_ASSIGNED",
+  "BOOKING_NO_SHOW_UNDONE",
   "BOOKINGS_EXPORTED",
+  "GUESTS_MERGED",
   "ROOM_PRICE_CHANGED",
   "ROOM_DELETED",
+  "ROOM_FIRST_PHOTO_CHANGED",
   "POS_TABLE_CREATED",
   "POS_TABLE_UPDATED",
   "POS_TABLE_DELETED",
@@ -37,6 +42,8 @@ const ACTIONS: AuditAction[] = [
   "USER_ROLE_CHANGED",
   "USER_ACTIVE_CHANGED",
   "USER_PASSWORD_RESET",
+  "USER_EMAIL_CHANGED",
+  "USER_SIGNED_OUT_EVERYWHERE",
   "ROOM_UNIT_CREATED",
   "ROOM_UNIT_UPDATED",
   "ROOM_UNIT_DELETED",
@@ -50,6 +57,8 @@ const ACTIONS: AuditAction[] = [
   "MENU_ITEM_DELETED",
   "NIGHT_AUDIT_CLOSED",
   "SHIFT_CODE_CERTIFICATE_CHANGED",
+  "SHIFT_CODE_RETIRED",
+  "SHIFT_CODE_RESTORED",
   "ROSTER_MEDICAL_LEAVE_RECORDED",
   "MEDICAL_CERTIFICATE_CREATED",
   "MEDICAL_CERTIFICATE_FILES_ADDED",
@@ -134,8 +143,9 @@ export default async function AdminHistoryPage(
         className="flex flex-wrap items-end gap-4 mb-8 bg-ink2/40 border border-cream/10 rounded-xl p-4"
       >
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Staff email</label>
+          <label htmlFor="history-staff-email" className="eyebrow text-cream/60 block mb-1">Staff name or email</label>
           <input
+            id="history-staff-email"
             type="text"
             name="actorEmail"
             defaultValue={actorEmail}
@@ -144,8 +154,9 @@ export default async function AdminHistoryPage(
           />
         </div>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Action</label>
+          <label htmlFor="history-action" className="eyebrow text-cream/60 block mb-1">Action</label>
           <select
+            id="history-action"
             name="action"
             defaultValue={action ?? ""}
             className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
@@ -164,8 +175,9 @@ export default async function AdminHistoryPage(
           initialId={entityId ?? ""}
         />
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">From</label>
+          <label htmlFor="history-from" className="eyebrow text-cream/60 block mb-1">From</label>
           <input
+            id="history-from"
             type="date"
             name="from"
             defaultValue={from}
@@ -173,8 +185,9 @@ export default async function AdminHistoryPage(
           />
         </div>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">To</label>
+          <label htmlFor="history-to" className="eyebrow text-cream/60 block mb-1">To</label>
           <input
+            id="history-to"
             type="date"
             name="to"
             defaultValue={to}
@@ -203,7 +216,7 @@ export default async function AdminHistoryPage(
             </div>
             <p className="text-cream/70 mt-1">{humanizeAuditSummary(entry.summary)}</p>
             <p className="text-xs text-cream/40 mt-2">
-              {describeAuditActor(entry.actorEmail, entry.actorRole)}
+              <span title={entry.actorRole === null ? undefined : entry.actorEmail}>{describeAuditActor(entry)}</span>
               {entry.entityId && (
                 <>
                   {" · "}

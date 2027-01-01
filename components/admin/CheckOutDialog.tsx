@@ -109,9 +109,24 @@ export default function CheckOutDialog({
                 </p>
               )}
               <p className="text-cream/70">
-                Checking out doesn&rsquo;t collect it. The amount stays on the booking as a debt (the night audit lists it) - record the
-                payment in the folio first, or check out anyway.
+                Checking out doesn&rsquo;t collect it. The amount stays on the booking as a debt (the night audit lists it) - take the
+                payment first, or check out anyway.
               </p>
+              <Link
+                href={`/admin/bookings/${bookingId}#folio`}
+                onClick={(e) => {
+                  // Already on the booking page: close the dialog and show the payment form below it.
+                  const folio = document.getElementById("folio");
+                  if (!folio) return;
+                  e.preventDefault();
+                  onBack();
+                  // After the closing dialog has given its history entry back, which restores the old scroll position.
+                  setTimeout(() => folio.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
+                }}
+                className="inline-block underline underline-offset-2 text-sea hover:text-coral"
+              >
+                Take payment
+              </Link>
             </div>
           ) : (
             !amounts && <p className="text-cream/60">{openOrders.length > 0 ? "Nothing else is owed right now." : "Nothing is owed right now."}</p>

@@ -4,8 +4,9 @@ import BookingNotes from "@/components/admin/BookingNotes";
 import { overstayFolioLabel } from "@/lib/overstay";
 import { bookingStatusLabel } from "@/lib/bookingStatusLabel";
 
+import { forgetTyped } from "@/lib/dialogKeys";
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ADMIN_API_URL } from "@/lib/backend";
 import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
@@ -66,6 +67,14 @@ export default function BookingCardPanel({
   const [roomUnits, setRoomUnits] = useState<RoomUnit[] | null>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  // Something was typed or chosen since the last save: a click beside the panel then keeps it, and says so.
+  const typed = useRef(false);
+  const [keptOpen, setKeptOpen] = useState(false);
+
+  function closeFromOutside() {
+    if (typed.current) setKeptOpen(true);
+    else onClose();
+  }
 
   async function refetch() {
     setLoadError(false);
@@ -109,6 +118,8 @@ export default function BookingCardPanel({
   // Every save in the panel goes through this: reload the panel's own data, then tell the grid, so a
   // moved booking or a new status shows on the calendar while the panel is still open.
   async function refetchAndNotify() {
+    typed.current = false;
+    setKeptOpen(false);
     await refetch();
     onChanged?.();
   }
@@ -124,18 +135,28 @@ export default function BookingCardPanel({
       {/* No dimming backdrop over the grid on purpose - the whole point of a side panel over a
           modal is that reception keeps the surrounding dates/rooms in view while working this
           booking. Clicking outside the panel still closes it. */}
-      <div className="absolute inset-0 pointer-events-auto" onClick={onClose} />
+      <div className="absolute inset-0 pointer-events-auto" onClick={closeFromOutside} />
       <div
+        onInput={() => {
+          typed.current = true;
+        }}
         role="dialog"
         aria-label="Booking"
         className="absolute top-0 right-0 bottom-0 w-full sm:w-[440px] bg-ink2 border-l border-cream/15 shadow-2xl pointer-events-auto overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="p-5 border-b border-cream/10 flex items-center justify-between sticky top-0 bg-ink2 z-10">
-          <p className="eyebrow text-sea">Booking</p>
-          <button type="button" onClick={onClose} aria-label="Close" className="text-cream/50 hover:text-cream transition-colors text-xl leading-none">
-            ×
-          </button>
+        <div className="p-5 border-b border-cream/10 sticky top-0 bg-ink2 z-10">
+          <div className="flex items-center justify-between">
+            <p className="eyebrow text-sea">Booking</p>
+            <button type="button" onClick={onClose} aria-label="Close" className="text-cream/50 hover:text-cream transition-colors text-xl leading-none">
+              ×
+            </button>
+          </div>
+          {keptOpen && (
+            <p role="status" className="mt-2 text-sm text-amber-400">
+              Something here is not saved yet. Save it, or press × to close without saving.
+            </p>
+          )}
         </div>
 
         {loading && <p className="p-5 text-sm text-cream/50">Loading…</p>}
@@ -370,18 +391,20 @@ function StatusAndNoteEditor({ booking, folio, onSaved }: { booking: Booking; fo
     }
     setConfirmingCancel(false);
     setConfirmingPaid(false);
+    forgetTyped();
     showNotice(cancellationReason ? "Booking cancelled." : payment ? "Payment recorded, booking marked paid." : "Saved.");
     onSaved();
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-3 bg-ink border border-cream/10 rounded-xl p-4">
+    <form onSubmit={handleSubmit} noValidate aria-busy={saving} className="space-y-3 bg-ink border border-cream/10 rounded-xl p-4">
       <div>
         <div className="flex items-center justify-between mb-1">
-          <label className="eyebrow text-cream/60">Status</label>
+          <label htmlFor="booking-card-panel-status" className="eyebrow text-cream/60">Status</label>
           <OwesBadge balanceDue={booking.balanceDue} owes={booking.owes} settlement={booking.settlement} status={booking.status} creditBalance={booking.creditBalance} />
         </div>
         <select
+          id="booking-card-panel-status"
           value={status}
           onChange={(e) => edit("status", setStatus, e.target.value as Booking["status"])}
           className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
@@ -404,8 +427,9 @@ function StatusAndNoteEditor({ booking, folio, onSaved }: { booking: Booking; fo
         </p>
       )}
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Channel</label>
+        <label htmlFor="booking-card-panel-channel" className="eyebrow text-cream/60 block mb-1">Channel</label>
         <select
+          id="booking-card-panel-channel"
           value={channel}
           onChange={(e) => edit("channel", setChannel, e.target.value as BookingChannel)}
           className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
@@ -437,8 +461,9 @@ function StatusAndNoteEditor({ booking, folio, onSaved }: { booking: Booking; fo
       />
       {fieldError("breakfastGuests", "breakfastRate")}
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Payment note</label>
+        <label htmlFor="booking-card-panel-payment-note" className="eyebrow text-cream/60 block mb-1">Payment note</label>
         <textarea
+          id="booking-card-panel-payment-note"
           rows={2}
           value={paymentNote}
           onChange={(e) => edit("paymentNote", setPaymentNote, e.target.value)}

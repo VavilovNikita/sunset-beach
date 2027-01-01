@@ -6,6 +6,8 @@ import { requireRoleAtLeast } from "@/lib/rbac";
 import TreatmentForm from "@/components/admin/spa/TreatmentForm";
 import type { MenuItem } from "@/lib/posTypes";
 
+export const metadata = { title: "Edit treatment" };
+
 export default async function EditTreatmentPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   await requireRoleAtLeast("MANAGER");

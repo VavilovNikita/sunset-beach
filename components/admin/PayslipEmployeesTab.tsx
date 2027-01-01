@@ -5,7 +5,7 @@ import { closeOnBackdrop } from "@/lib/backdrop";
 import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
 import { formatDate } from "@/lib/formatDate";
 import MoneyField from "@/components/MoneyField";
-import { normalizeMoneyInput, moneyProblem } from "@/lib/moneyInput";
+import { strictMoneyProblem } from "@/lib/moneyInput";
 import { fixedAmountsSummary, formFromProfile, profileDirty, profileInput, profileRows, type ProfileForm, type ProfileRow } from "@/lib/payslipProfiles";
 import { payslipFieldErrors } from "@/lib/payslips";
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
@@ -32,42 +32,44 @@ export default function PayslipEmployeesTab({ initial }: { initial: PayslipProfi
         Details and fixed amounts kept for each employee. A new payslip &mdash; and &ldquo;Prepare month&rdquo; &mdash; starts from them; amounts
         left empty (a service charge, a tip) are typed every month. Payslips already made are never changed by what is saved here.
       </p>
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="eyebrow text-cream/50 text-left">
-            <th className="py-2 pr-4 font-normal">Employee</th>
-            <th className="py-2 pr-4 font-normal">Department</th>
-            <th className="py-2 pr-4 font-normal">Position</th>
-            <th className="py-2 pr-4 font-normal">Join date</th>
-            <th className="py-2 pr-4 font-normal">Code name</th>
-            <th className="py-2 pr-4 font-normal">Fixed amounts</th>
-            <th className="py-2 font-normal" />
-          </tr>
-        </thead>
-        <tbody>
-          {overview.employees.map((e) => (
-            <tr key={e.employeeUserId} className={`border-t border-cream/10 ${e.active ? "" : "opacity-50"}`}>
-              <td className="py-2.5 pr-4">
-                <button type="button" onClick={() => setOpenId(e.employeeUserId)} className="hover:underline text-left">
-                  {e.employeeName}
-                </button>
-                {!e.active && <span className="ml-2 text-xs text-cream/50">inactive</span>}
-                {e.displayName && e.displayName !== e.employeeName && <span className="block text-xs text-cream/50">printed as {e.displayName}</span>}
-              </td>
-              <td className="py-2.5 pr-4 text-cream/70">{e.department ?? "—"}</td>
-              <td className="py-2.5 pr-4 text-cream/70">{e.position ?? "—"}</td>
-              <td className="py-2.5 pr-4 text-cream/70">{e.joinDate ? formatDate(e.joinDate) : "—"}</td>
-              <td className="py-2.5 pr-4 text-cream/70">{e.codeName ?? "—"}</td>
-              <td className="py-2.5 pr-4 text-cream/70">{fixedAmountsSummary(e)}</td>
-              <td className="py-2.5 text-right whitespace-nowrap">
-                <button type="button" onClick={() => setOpenId(e.employeeUserId)} className="text-cream/70 hover:text-cream transition-colors">
-                  Edit
-                </button>
-              </td>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-max text-sm">
+          <thead>
+            <tr className="eyebrow text-cream/50 text-left">
+              <th className="py-2 pr-4 font-normal">Employee</th>
+              <th className="py-2 pr-4 font-normal">Department</th>
+              <th className="py-2 pr-4 font-normal">Position</th>
+              <th className="py-2 pr-4 font-normal">Join date</th>
+              <th className="py-2 pr-4 font-normal">Code name</th>
+              <th className="py-2 pr-4 font-normal">Fixed amounts</th>
+              <th className="py-2 font-normal" />
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {overview.employees.map((e) => (
+              <tr key={e.employeeUserId} className={`border-t border-cream/10 ${e.active ? "" : "opacity-50"}`}>
+                <td className="py-2.5 pr-4">
+                  <button type="button" onClick={() => setOpenId(e.employeeUserId)} className="hover:underline text-left">
+                    {e.employeeName}
+                  </button>
+                  {!e.active && <span className="ml-2 text-xs text-cream/50">inactive</span>}
+                  {e.displayName && e.displayName !== e.employeeName && <span className="block text-xs text-cream/50">printed as {e.displayName}</span>}
+                </td>
+                <td className="py-2.5 pr-4 text-cream/70">{e.department ?? "—"}</td>
+                <td className="py-2.5 pr-4 text-cream/70">{e.position ?? "—"}</td>
+                <td className="py-2.5 pr-4 text-cream/70">{e.joinDate ? formatDate(e.joinDate) : "—"}</td>
+                <td className="py-2.5 pr-4 text-cream/70">{e.codeName ?? "—"}</td>
+                <td className="py-2.5 pr-4 text-cream/70">{fixedAmountsSummary(e)}</td>
+                <td className="py-2.5 text-right whitespace-nowrap">
+                  <button type="button" onClick={() => setOpenId(e.employeeUserId)} className="text-cream/70 hover:text-cream transition-colors">
+                    Edit
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {overview.employees.length === 0 && <p className="text-sm text-cream/60">No employees yet.</p>}
       {open && <ProfilePanel key={open.employeeUserId} overview={overview} profile={open} onSaved={saved} onClose={() => setOpenId(null)} />}
     </div>
@@ -110,7 +112,7 @@ function ProfilePanel({
   }
 
   function setAmount(key: string, value: string) {
-    setForm((f) => ({ ...f, amounts: { ...f.amounts, [key]: normalizeMoneyInput(value) } }));
+    setForm((f) => ({ ...f, amounts: { ...f.amounts, [key]: value } }));
     setNotice(null);
     setFieldErrors((e) => {
       if (!("standardLines" in e)) return e;
@@ -119,7 +121,7 @@ function ProfilePanel({
     });
   }
 
-  const moneyBlocked = moneyProblem(Object.values(form.amounts));
+  const moneyBlocked = strictMoneyProblem(Object.values(form.amounts));
 
   async function save() {
     if (moneyBlocked) return;
@@ -154,7 +156,7 @@ function ProfilePanel({
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/60 p-4" {...closeOnBackdrop(saving ? undefined : onClose)}>
       <div
-        role="dialog"
+        role="dialog" aria-busy={saving}
         aria-modal="true"
         className="bg-ink2 border border-cream/10 rounded-xl p-6 max-w-3xl w-full max-h-[90vh] overflow-y-auto text-left"
         onClick={(e) => e.stopPropagation()}
@@ -249,6 +251,7 @@ function AmountsColumn({
             </label>
             <div>
               <MoneyField
+                strict
                 id={`std-${row.key}`}
                 value={form.amounts[row.key] ?? ""}
                 placeholder="-"

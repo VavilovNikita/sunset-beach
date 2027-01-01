@@ -8,7 +8,11 @@ import { getGuestSessionAccount } from "@/lib/guestRbac";
 import type { Room } from "@/lib/types";
 import { formatBaht } from "@/lib/money";
 
-export const metadata = { title: "Confirm your stay — The Sunset Beach Resort & Spa" };
+export const metadata = {
+  title: "Confirm your stay — The Sunset Beach Resort & Spa",
+  description: "Check the dates and the price of your stay and send your booking request.",
+  robots: { index: false, follow: false },
+};
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 

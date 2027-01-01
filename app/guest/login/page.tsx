@@ -57,8 +57,9 @@ export default function GuestLoginPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4 bg-ink2/60 border border-cream/10 rounded-xl p-6">
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">Email</label>
+            <label htmlFor="login-email" className="eyebrow text-cream/60 block mb-1">Email</label>
             <input
+              id="login-email"
               type="email"
               autoComplete="email"
               required
@@ -69,8 +70,9 @@ export default function GuestLoginPage() {
             />
           </div>
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">Password</label>
+            <label htmlFor="login-password" className="eyebrow text-cream/60 block mb-1">Password</label>
             <input
+              id="login-password"
               type="password"
               autoComplete="current-password"
               required
@@ -103,6 +105,11 @@ export default function GuestLoginPage() {
             New here?{" "}
             <Link href="/guest/register" className="text-coral hover:underline">
               Create an account
+            </Link>
+          </p>
+          <p className="text-sm text-cream/50 text-center">
+            <Link href="/guest/reset-password" className="text-coral hover:underline">
+              Forgot password?
             </Link>
           </p>
         </form>

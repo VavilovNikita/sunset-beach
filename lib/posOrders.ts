@@ -94,6 +94,12 @@ export function orderRefLabel(order: { id: string }): string {
   return order.id.slice(0, 8).toUpperCase();
 }
 
+// The heading of an order on a table: "Table 1", not a bare "1". A label that already says what it is ("Table 1",
+// "Spa table 2") is left as it is. Board tiles keep the label alone.
+export function tableTitle(label: string): string {
+  return /\btable\b/i.test(label) ? label : `Table ${label}`;
+}
+
 // What an order without a table is called on its own (a header, a history cell): the takeaway's name, else the room it
 // is for, else its number.
 export function ticketTitle(order: { number: number; guestName: string | null; roomLabel?: string | null }): string {

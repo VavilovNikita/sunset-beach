@@ -6,7 +6,8 @@ import CheckInDialog from "@/components/admin/CheckInDialog";
 import AssignSegmentRoom from "@/components/admin/AssignSegmentRoom";
 import CheckOutDialog from "@/components/admin/CheckOutDialog";
 import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
-import { checkInBooking, markBookingNoShow, undoOccupancy } from "@/lib/bookingOccupancyClient";
+import NoShowExplanation from "@/components/admin/NoShowExplanation";
+import { checkInBooking, markBookingNoShow, undoBookingNoShow, undoOccupancy } from "@/lib/bookingOccupancyClient";
 import ExtendStayButton from "@/components/admin/ExtendStayButton";
 import { overstayText, roomPaidButOwesLine } from "@/lib/bookingStatusLabel";
 import { hotelDateKey } from "@/lib/hotelDate";
@@ -61,6 +62,7 @@ export default function BookingOccupancyPanel({
   const [checkingIn, setCheckingIn] = useState(false);
   const [markingNoShow, setMarkingNoShow] = useState(false);
   const [undoing, setUndoing] = useState<"CHECK_IN" | "CHECK_OUT" | null>(null);
+  const [undoingNoShow, setUndoingNoShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; tone: "warning" | "error" } | null>(null);
 
@@ -99,6 +101,8 @@ export default function BookingOccupancyPanel({
   const checkInClosed = booking.checkInClosedReason ?? null;
   const canCheckIn = !cancelled && arrivalDue && !checkInClosed && (occupancy === "EXPECTED" || occupancy === "NO_SHOW");
   const canMarkNoShow = !cancelled && arrivalDue && occupancy === "EXPECTED";
+  // Whoever may mark it may take it back, while the guest can still come (the server's rule).
+  const canUndoNoShow = !cancelled && occupancy === "NO_SHOW" && !checkInClosed;
   const canCheckOut = occupancy === "CHECKED_IN";
   const undo = canUndo ? (booking.occupancyUndo ?? null) : null;
   // The server's: tonight's part of the stay has no room (not the booking's `roomUnit`, which is the last part's).
@@ -180,7 +184,7 @@ export default function BookingOccupancyPanel({
         </p>
       )}
 
-      {(canCheckIn || canMarkNoShow || canCheckOut || undo) && (
+      {(canCheckIn || canMarkNoShow || canUndoNoShow || canCheckOut || undo) && (
         <div className="flex flex-wrap gap-2">
           {canCheckIn && (
             <button
@@ -201,6 +205,16 @@ export default function BookingOccupancyPanel({
               className="rounded-full border border-cream/25 hover:border-cream/50 transition-colors px-4 py-2 text-sm font-medium disabled:opacity-50"
             >
               Mark no-show
+            </button>
+          )}
+          {canUndoNoShow && (
+            <button
+              type="button"
+              onClick={() => setUndoingNoShow(true)}
+              disabled={busy}
+              className="rounded-full border border-cream/25 hover:border-cream/50 transition-colors px-4 py-2 text-sm font-medium disabled:opacity-50"
+            >
+              Undo no-show
             </button>
           )}
           {canCheckOut && (
@@ -263,7 +277,26 @@ export default function BookingOccupancyPanel({
           }}
           onBack={() => setMarkingNoShow(false)}
         >
-          <p className="text-sm text-cream/60">The booking&rsquo;s dates and price don&rsquo;t change.</p>
+          <NoShowExplanation />
+        </ConfirmActionDialog>
+      )}
+      {undoingNoShow && (
+        <ConfirmActionDialog
+          eyebrow="Undo no-show"
+          title={`Expect ${booking.guestName} again?`}
+          confirmLabel="Undo no-show"
+          busyLabel="Undoing…"
+          action={async () => {
+            const result = await undoBookingNoShow(booking.id);
+            return result.ok ? null : result.error;
+          }}
+          onDone={() => {
+            setUndoingNoShow(false);
+            router.refresh();
+          }}
+          onBack={() => setUndoingNoShow(false)}
+        >
+          <p className="text-sm text-cream/60">The booking goes back to Expected and the room is owed again.</p>
         </ConfirmActionDialog>
       )}
       {undoing && (

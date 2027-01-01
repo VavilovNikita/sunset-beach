@@ -3,11 +3,11 @@ import type { JobFunction, Role } from "@/lib/session";
 // Where a member of staff lands after signing in (an explicit deep link, `callbackUrl`, always wins
 // and is handled by the caller).
 //
-// For the floor and the desk (WAITER, CASHIER) the job function decides, because it says what the
+// For everybody below MANAGER (STAFF, WAITER, CASHIER) the job function decides, because it says what the
 // person actually does: an ENGINEER opens on the maintenance tasks, a THERAPIST on the spa schedule, a
-// HOUSEKEEPER on room status; holding several, in that order; an HR director on the requests. Without a function, the role's own page: WAITER `/pos`, CASHIER
-// `/admin/today`. MANAGER and ADMIN always open the dashboard, whatever functions they hold.
-const ROLE_LANDING: Partial<Record<Role, string>> = { WAITER: "/pos", CASHIER: "/admin/today" };
+// HOUSEKEEPER on room status; holding several, in that order; an HR director on the requests. Without a function, the role's own page: STAFF their
+// schedule (the one page every account has), WAITER `/pos`, CASHIER `/admin/today`. MANAGER and ADMIN always open the dashboard, whatever functions they hold.
+const ROLE_LANDING: Partial<Record<Role, string>> = { STAFF: "/admin/schedule", WAITER: "/pos", CASHIER: "/admin/today" };
 
 const FUNCTION_LANDING: { fn: JobFunction; href: string }[] = [
   { fn: "ENGINEER", href: "/admin/maintenance" },
@@ -30,6 +30,7 @@ export function staffLanding(role: string | null | undefined, functions: readonl
 const LANDING_LABELS: Record<string, string> = {
   "/admin": "Go to Dashboard",
   "/admin/today": "Go to Today",
+  "/admin/schedule": "Go to My schedule",
   "/pos": "Go to POS",
   "/admin/maintenance": "Go to Maintenance",
   "/admin/spa": "Go to Spa",

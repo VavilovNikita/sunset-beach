@@ -2,14 +2,20 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { backendJson, backendJsonOrDefault } from "@/lib/backendServer";
 import { BackendError } from "@/lib/backend";
-import { requireSessionUser, hasRoleAtLeast } from "@/lib/rbac";
-import { orderNumberLabel, orderRefLabel, ticketTitle } from "@/lib/posOrders";
+import { requireRoleAtLeast, hasRoleAtLeast } from "@/lib/rbac";
+import { orderNumberLabel, orderRefLabel, tableTitle, ticketTitle } from "@/lib/posOrders";
 import { isSpaOrder, orderBackLink } from "@/lib/posOrderBack";
 import { SPA_MENU_TAB } from "@/lib/posMenu";
 import { SPA_SECTION } from "@/lib/adminNav";
 import LoadProblem from "@/components/LoadProblem";
 import OrderTicket from "@/components/OrderTicket";
 import type { Order, MenuItem, Table } from "@/lib/posTypes";
+import { recordTitle } from "@/lib/pageTitle";
+
+export async function generateMetadata(props: { params: Promise<{ id: string }> }) {
+  const { id } = await props.params;
+  return recordTitle<Order>(`/orders/${id}`, (o) => `Order ${orderNumberLabel(o)}`, "Order");
+}
 
 export default async function OrderTicketPage(
   props: { params: Promise<{ id: string }>; searchParams: Promise<{ category?: string; section?: string }> }
@@ -22,7 +28,7 @@ export default async function OrderTicketPage(
   // hiding its own payment buttons isn't enough on its own: a WAITER who reaches this page
   // (nothing above blocks them - see AdminDashboardLayout) must never see a Cash/Card/Room button
   // that only fails once clicked.
-  const user = await requireSessionUser();
+  const user = await requireRoleAtLeast("WAITER");
   const canManagePayments = hasRoleAtLeast(user.role, "CASHIER");
   // POST .../items/{itemId}/void is MANAGER+ - same reasoning as canManagePayments above.
   const canVoidSentItems = hasRoleAtLeast(user.role, "MANAGER");
@@ -76,7 +82,7 @@ export default async function OrderTicketPage(
           </Link>
         )}
       </div>
-      <h1 className="font-display italic text-3xl">{table ? table.label : ticketTitle(order)}</h1>
+      <h1 className="font-display italic text-3xl">{table ? tableTitle(table.label) : ticketTitle(order)}</h1>
       <p className="text-sm text-cream/50 mb-8">
         Order {orderNumberLabel(order)} <span className="font-mono text-xs text-cream/40">ref {orderRefLabel(order)}</span>
       </p>

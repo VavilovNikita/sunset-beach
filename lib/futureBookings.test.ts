@@ -32,6 +32,10 @@ describe("future bookings range", () => {
     expect(parseFutureRange("nope", undefined, "2026-11-21")).toEqual(defaultFutureRange("2026-11-21"));
     expect(parseFutureRange("2026-12-01", undefined, "2026-11-21").to).toBe("2027-03-01");
   });
+  it("refuses a day that only looks like a date, instead of failing the page", () => {
+    expect(parseFutureRange("2026-13-45", "x", "2026-11-21")).toEqual(defaultFutureRange("2026-11-21"));
+    expect(parseFutureRange("2026-12-01", "2026-02-30", "2026-11-21")).toEqual({ from: "2026-12-01", to: "2027-03-01" });
+  });
   it("sees an inverted range", () => {
     expect(isFutureRangeInverted({ from: "2026-12-02", to: "2026-12-01" })).toBe(true);
   });

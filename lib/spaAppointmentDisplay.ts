@@ -1,6 +1,7 @@
 // Display decisions for one spa appointment on the schedule grid and its panel - kept out of the
 // components so they're tested (a wrong label or a cancellation that looks like an ordinary past
 // appointment is invisible to a type checker).
+import { formatDate } from "@/lib/formatDate";
 import type { SpaAppointment, SpaAppointmentStatus } from "@/lib/posTypes";
 
 // The billing door bills every treatment row on the appointment at once (one order line each -
@@ -105,4 +106,27 @@ export function canAddMissingToOrder(
 
 export function addMissingLabel(missingCount: number): string {
   return missingCount === 1 ? "Add it to the order" : `Add ${missingCount} treatments to the order`;
+}
+
+// How an appointment ended can be said only once it has begun (the server refuses it earlier). null = it has; otherwise
+// why the two buttons are off.
+export function spaNotStartedNote(a: Pick<SpaAppointment, "date" | "startTime">, now: Date): string | null {
+  const [h, m] = a.startTime.split(":").map(Number);
+  const current = hotelNow(now);
+  const started = current.date === a.date ? current.minutes >= h * 60 + m : current.date > a.date;
+  return started ? null : `Complete and No-show open when it starts: ${formatDate(a.date)}, ${a.startTime}.`;
+}
+
+// What cancelling an appointment (or marking it a no-show) does to its bill, said before the button is pressed. null
+// when it has none. `order` is the linked order as the panel read it - null while that hasn't answered.
+export function spaEndingBillNote(
+  paidOrderNumber: number | null | undefined,
+  orderId: string | null,
+  order: { status: string; number: number } | null
+): { paid: boolean; text: string } | null {
+  const paidNumber = paidOrderNumber ?? (order?.status === "PAID" ? order.number : null);
+  if (paidNumber !== null) return { paid: true, text: `Already paid on order #${paidNumber} — refund it there. It stays charged until then.` };
+  if (!orderId || order?.status === "CANCELLED") return null;
+  if (order) return { paid: false, text: `Its unpaid treatments will be taken off order #${order.number}.` };
+  return { paid: false, text: "Its unpaid treatments will be taken off the order. Anything already paid stays charged and is refunded on the order." };
 }

@@ -8,6 +8,8 @@ import { PROFILE_TABS, parsePayslipTab } from "@/lib/payslipProfiles";
 import { isValidPeriod } from "@/lib/payslips";
 import type { PayslipProfileOverview, PayslipSummary, RosterEmployee } from "@/lib/types";
 
+export const metadata = { title: "Payslips" };
+
 // ADMIN or the HR job function - not "MANAGER+ or HR": a salary is more sensitive than a medical certificate, and the
 // server answers 403 to a manager without HR on every payslip route. Sent away here too (a hidden link is not access control).
 export default async function PayslipsPage(props: { searchParams: Promise<{ period?: string; tab?: string }> }) {

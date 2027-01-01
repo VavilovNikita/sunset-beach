@@ -4,17 +4,13 @@ import Link from "next/link";
 import { requireGuestSessionAccount } from "@/lib/guestRbac";
 import { guestBackendJson } from "@/lib/guestBackendServer";
 import type { GuestBooking } from "@/lib/guestSession";
+import { bookingNumber } from "@/lib/bookingNumber";
+import { GUEST_STATUS_LABEL, guestPartyText, guestStatusMeaning } from "@/lib/guestBookingText";
+import { HOTEL_EMAIL, HOTEL_PHONE, HOTEL_PHONE_HREF } from "@/lib/hotelContact";
 import GuestChangePasswordForm from "@/components/GuestChangePasswordForm";
 import GuestSignOutButton from "@/components/GuestSignOutButton";
 
 export const metadata = { title: "My bookings and account — The Sunset Beach Resort & Spa" };
-
-const STATUS_LABEL: Record<GuestBooking["status"], string> = {
-  NEW: "Requested",
-  CONFIRMED: "Confirmed",
-  PAID: "Paid",
-  CANCELLED: "Cancelled",
-};
 
 export default async function GuestAccountPage() {
   const account = await requireGuestSessionAccount();
@@ -66,21 +62,37 @@ export default async function GuestAccountPage() {
           ) : (
             <ul className="space-y-3">
               {bookings.map((booking) => (
-                <li key={booking.id} className="bg-ink2/60 border border-cream/10 rounded-xl p-4 flex items-center justify-between">
+                <li key={booking.id} className="bg-ink2/60 border border-cream/10 rounded-xl p-4 flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
                   <div>
                     <p className="font-medium">{booking.roomName}</p>
                     <p className="text-sm text-cream/50">
                       {formatDateRange(booking.checkIn, booking.checkOut)}
                     </p>
+                    <p className="text-sm text-cream/50">{guestPartyText(booking.adults, booking.children)}</p>
+                    <p className="text-sm text-cream/50">Booking {bookingNumber(booking.id)}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm">{STATUS_LABEL[booking.status]}</p>
+                    <p className="text-sm">{GUEST_STATUS_LABEL[booking.status]}</p>
                     <p className="text-sm text-cream/50">{formatBaht(booking.totalPrice)}</p>
                   </div>
+                  {guestStatusMeaning(booking.status, booking.occupancyStatus) && (
+                    <p className="basis-full text-sm text-cream/60">{guestStatusMeaning(booking.status, booking.occupancyStatus)}</p>
+                  )}
                 </li>
               ))}
             </ul>
           )}
+          <p className="mt-4 text-sm text-cream/60">
+            To change or cancel a booking, call{" "}
+            <a href={HOTEL_PHONE_HREF} className="text-coral underline underline-offset-4">
+              {HOTEL_PHONE}
+            </a>{" "}
+            or write to{" "}
+            <a href={`mailto:${HOTEL_EMAIL}`} className="text-coral underline underline-offset-4">
+              {HOTEL_EMAIL}
+            </a>{" "}
+            with the booking number.
+          </p>
         </section>
 
         <section>

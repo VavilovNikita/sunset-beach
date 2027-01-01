@@ -25,7 +25,7 @@ import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
 export default function PosAttributedConfirm({
   title,
   detail,
-  actorEmail,
+  actorName,
   actorRole,
   confirmLabel,
   cancelLabel = "Cancel",
@@ -40,7 +40,7 @@ export default function PosAttributedConfirm({
   title: string;
   detail?: string;
   // Omitted on the desktop till - see above.
-  actorEmail?: string;
+  actorName?: string;
   actorRole?: string;
   confirmLabel: string;
   // The back-out button. "Cancel" reads wrong next to an action that is itself a cancellation
@@ -60,15 +60,15 @@ export default function PosAttributedConfirm({
     if (!busy) onCancel();
   });
   return (
-    <div className="bg-ink2 border border-coral/50 rounded-2xl p-4 space-y-3">
+    <div role="dialog" aria-busy={busy} aria-label={title} className="bg-ink2 border border-coral/50 rounded-2xl p-4 space-y-3">
       <p className="eyebrow text-cream/60">{title}</p>
       {detail && <p className="font-display italic text-2xl text-coral">{detail}</p>}
       {children}
 
-      {actorEmail !== undefined && (
+      {actorName !== undefined && (
         <div className="bg-ink border border-coral/30 rounded-xl px-4 py-3">
           <p className="eyebrow text-coral/80 mb-1">Will be recorded as</p>
-          <p className="text-cream text-base font-medium break-words">{actorEmail}</p>
+          <p className="text-cream text-base font-medium break-words">{actorName}</p>
           <p className="text-xs text-cream/50">{actorRole}</p>
         </div>
       )}
