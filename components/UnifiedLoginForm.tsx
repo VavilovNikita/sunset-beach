@@ -126,8 +126,9 @@ function LoginForm() {
 
         <form onSubmit={handleSubmit} className="space-y-4 bg-ink2/60 border border-cream/10 rounded-xl p-6">
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">Email</label>
+            <label htmlFor="unified-login-form-email" className="eyebrow text-cream/60 block mb-1">Email</label>
             <input
+              id="unified-login-form-email"
               type="email"
               autoComplete="username"
               required
@@ -138,8 +139,9 @@ function LoginForm() {
             />
           </div>
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">Password</label>
+            <label htmlFor="unified-login-form-password" className="eyebrow text-cream/60 block mb-1">Password</label>
             <input
+              id="unified-login-form-password"
               type="password"
               autoComplete="current-password"
               required

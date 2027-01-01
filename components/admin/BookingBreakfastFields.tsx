@@ -20,8 +20,9 @@ export default function BookingBreakfastFields({
   return (
     <div className="flex gap-3">
       <div className="flex-1">
-        <label className="eyebrow text-cream/60 block mb-1">Breakfast guests</label>
+        <label htmlFor="booking-breakfast-fields-breakfast-guests" className="eyebrow text-cream/60 block mb-1">Breakfast guests</label>
         <input
+          id="booking-breakfast-fields-breakfast-guests"
           type="number"
           min={0}
           value={guests}
@@ -31,8 +32,8 @@ export default function BookingBreakfastFields({
         />
       </div>
       <div className="flex-1">
-        <label className="eyebrow text-cream/60 block mb-1">Rate per night</label>
-        <select value={rate} onChange={(e) => onRateChange(e.target.value)} className={inputClassName}>
+        <label htmlFor="booking-breakfast-fields-rate-per-night" className="eyebrow text-cream/60 block mb-1">Rate per night</label>
+        <select id="booking-breakfast-fields-rate-per-night" value={rate} onChange={(e) => onRateChange(e.target.value)} className={inputClassName}>
           <option value="">—</option>
           {BREAKFAST_RATES.map((r) => (
             <option key={r} value={r}>

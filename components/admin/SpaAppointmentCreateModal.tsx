@@ -110,7 +110,7 @@ export default function SpaAppointmentCreateModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(onClose)}>
-      <div role="dialog" aria-modal="true" aria-label="Book a treatment" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-md w-full" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-busy={saving} aria-modal="true" aria-label="Book a treatment" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-md w-full" onClick={(e) => e.stopPropagation()}>
         <p className="eyebrow text-sea mb-1">Book a treatment</p>
         <p className="text-cream/60 text-sm mb-4">
           {tableLabel} · {formatDate(date)} · {startTime}
@@ -130,11 +130,12 @@ export default function SpaAppointmentCreateModal({
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">Guest / booking</label>
+              <label htmlFor="spa-create-bookingid" className="eyebrow text-cream/60 block mb-1">Guest / booking</label>
               {bookings.length === 0 ? (
                 <p className="text-sm text-cream/50">No bookings cover this date.</p>
               ) : (
                 <select
+                  id="spa-create-bookingid"
                   value={bookingId}
                   onChange={(e) => setBookingId(e.target.value)}
                   className="w-full bg-ink border border-cream/20 rounded-lg px-3 py-2 text-sm"
@@ -153,13 +154,14 @@ export default function SpaAppointmentCreateModal({
             </div>
 
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">Treatment</label>
+              <label htmlFor="spa-create-treatmentmenuitemid" className="eyebrow text-cream/60 block mb-1">Treatment</label>
               {treatments.length === 0 ? (
                 <p className="text-sm text-cream/50">
                   No SPA-department menu items with a duration set yet - add one under Restaurant → Menu.
                 </p>
               ) : (
                 <select
+                  id="spa-create-treatmentmenuitemid"
                   value={treatmentMenuItemId}
                   onChange={(e) => setTreatmentMenuItemId(e.target.value)}
                   className="w-full bg-ink border border-cream/20 rounded-lg px-3 py-2 text-sm"
@@ -180,13 +182,14 @@ export default function SpaAppointmentCreateModal({
             </div>
 
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">Therapist</label>
+              <label htmlFor="spa-create-therapistuserid" className="eyebrow text-cream/60 block mb-1">Therapist</label>
               {therapists.length === 0 ? (
                 <p className="text-sm text-cream/50">
                   No active staff hold the THERAPIST function yet - add one under Staff → Users.
                 </p>
               ) : (
                 <select
+                  id="spa-create-therapistuserid"
                   value={therapistUserId}
                   onChange={(e) => setTherapistUserId(e.target.value)}
                   className="w-full bg-ink border border-cream/20 rounded-lg px-3 py-2 text-sm"

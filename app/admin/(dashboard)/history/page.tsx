@@ -8,6 +8,8 @@ import { AUDIT_ENTITY_TYPES, type AuditAction, type AuditLogPage } from "@/lib/t
 import { formatTimestamp } from "@/lib/formatDate";
 import { auditActionsFor, auditEntityTypesFor, describeAuditActor, describeAuditEntity, describeEnumValue, humanizeAuditSummary } from "@/lib/auditDisplay";
 
+export const metadata = { title: "History" };
+
 const ACTIONS: AuditAction[] = [
   "BOOKING_CREATED",
   "BOOKING_STATUS_CHANGED",
@@ -17,6 +19,7 @@ const ACTIONS: AuditAction[] = [
   "BOOKINGS_EXPORTED",
   "ROOM_PRICE_CHANGED",
   "ROOM_DELETED",
+  "ROOM_FIRST_PHOTO_CHANGED",
   "POS_TABLE_CREATED",
   "POS_TABLE_UPDATED",
   "POS_TABLE_DELETED",
@@ -134,8 +137,9 @@ export default async function AdminHistoryPage(
         className="flex flex-wrap items-end gap-4 mb-8 bg-ink2/40 border border-cream/10 rounded-xl p-4"
       >
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Staff email</label>
+          <label htmlFor="history-staff-email" className="eyebrow text-cream/60 block mb-1">Staff email</label>
           <input
+            id="history-staff-email"
             type="text"
             name="actorEmail"
             defaultValue={actorEmail}
@@ -144,8 +148,9 @@ export default async function AdminHistoryPage(
           />
         </div>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Action</label>
+          <label htmlFor="history-action" className="eyebrow text-cream/60 block mb-1">Action</label>
           <select
+            id="history-action"
             name="action"
             defaultValue={action ?? ""}
             className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
@@ -164,8 +169,9 @@ export default async function AdminHistoryPage(
           initialId={entityId ?? ""}
         />
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">From</label>
+          <label htmlFor="history-from" className="eyebrow text-cream/60 block mb-1">From</label>
           <input
+            id="history-from"
             type="date"
             name="from"
             defaultValue={from}
@@ -173,8 +179,9 @@ export default async function AdminHistoryPage(
           />
         </div>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">To</label>
+          <label htmlFor="history-to" className="eyebrow text-cream/60 block mb-1">To</label>
           <input
+            id="history-to"
             type="date"
             name="to"
             defaultValue={to}

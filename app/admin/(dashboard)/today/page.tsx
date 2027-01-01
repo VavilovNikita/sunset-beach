@@ -3,6 +3,8 @@ import { requireRoleAtLeast } from "@/lib/rbac";
 import TodayBoardView from "@/components/admin/TodayBoardView";
 import type { TodayBoard } from "@/lib/types";
 
+export const metadata = { title: "Today" };
+
 // CASHIER's post-login landing (see lib/staffLanding.ts's ROLE_LANDING) - the front desk's
 // most-opened screen: who's arriving, who's leaving, who's already here, and what on each row
 // still needs doing (no room assigned, room not clean, balance still owed). GET /bookings/today

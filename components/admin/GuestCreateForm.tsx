@@ -77,8 +77,9 @@ export default function GuestCreateForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-3 bg-ink border border-cream/10 rounded-xl p-4">
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Name</label>
+        <label htmlFor="guest-create-form-name" className="eyebrow text-cream/60 block mb-1">Name</label>
         <input
+          id="guest-create-form-name"
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -88,8 +89,9 @@ export default function GuestCreateForm({
         />
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Email</label>
+        <label htmlFor="guest-create-form-email" className="eyebrow text-cream/60 block mb-1">Email</label>
         <input
+          id="guest-create-form-email"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -97,8 +99,9 @@ export default function GuestCreateForm({
         />
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Phone</label>
+        <label htmlFor="guest-create-form-phone" className="eyebrow text-cream/60 block mb-1">Phone</label>
         <input
+          id="guest-create-form-phone"
           type="text"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
@@ -106,8 +109,9 @@ export default function GuestCreateForm({
         />
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Notes</label>
+        <label htmlFor="guest-create-form-notes" className="eyebrow text-cream/60 block mb-1">Notes</label>
         <textarea
+          id="guest-create-form-notes"
           rows={2}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}

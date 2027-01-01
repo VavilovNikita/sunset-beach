@@ -3,6 +3,8 @@ import { requireRoleAtLeast } from "@/lib/rbac";
 import GuestsListView from "@/components/admin/GuestsListView";
 import type { Guest } from "@/lib/types";
 
+export const metadata = { title: "Guests" };
+
 export default async function AdminGuestsPage() {
   // GET /guests is CASHIER+ on the backend, same front-desk floor as GET /bookings.
   await requireRoleAtLeast("CASHIER");

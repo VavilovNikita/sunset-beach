@@ -7,6 +7,8 @@ import MenuItemForm from "@/components/admin/pos/MenuItemForm";
 import MenuItemPhoto from "@/components/admin/MenuItemPhoto";
 import type { MenuItem } from "@/lib/posTypes";
 
+export const metadata = { title: "Edit menu item" };
+
 export default async function EditMenuItemPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   await requireRoleAtLeast("MANAGER");

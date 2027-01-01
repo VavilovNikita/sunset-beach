@@ -6,6 +6,8 @@ import LoadProblem from "@/components/LoadProblem";
 import OrderTicket from "@/components/OrderTicket";
 import type { MenuItem, Table } from "@/lib/posTypes";
 
+export const metadata = { title: "New order" };
+
 // A ticket that doesn't exist yet (lib/posDraftOrder.ts): opened from a free table or "New
 // ticket", it writes nothing until the first item is added - then OrderTicket creates the order
 // with that line and replaces this URL with /admin/pos/orders/{id}. Same role handling as the

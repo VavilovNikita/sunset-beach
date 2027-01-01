@@ -3,6 +3,8 @@ import { requireAdminUser } from "@/lib/rbac";
 import RosterImportTabs from "@/components/admin/RosterImportTabs";
 import type { User } from "@/lib/types";
 
+export const metadata = { title: "Import schedule" };
+
 // ADMIN only, stricter than the rest of Roster's MANAGER floor - it can create User accounts on
 // the spot, the one thing /users/** itself is also hard-restricted to ADMIN for.
 export default async function AdminRosterImportPage() {

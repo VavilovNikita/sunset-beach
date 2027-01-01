@@ -5,6 +5,8 @@ import ShiftRequestsBoard from "@/components/admin/ShiftRequestsBoard";
 import { canReadShiftRequests, defaultRequestFilters, requestsQueryString } from "@/lib/shiftRequests";
 import type { RosterEmployee, ShiftChangeRequest, ShiftRequestDeciders } from "@/lib/types";
 
+export const metadata = { title: "Shift requests" };
+
 // GET /shift-change-requests and /deciders are MANAGER+ or the HR function on the backend (a read); deciding is
 // the HR director's (or an administrator's while nobody holds HR / they are away) - the server says per request
 // whether this caller may (`callerMayDecide`), and the board shows the buttons only for those. A role below

@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { SITE_ICONS } from "@/lib/siteMeta";
 import { fraunces, worksans } from "@/lib/fonts";
 import HydrationGate from "@/components/HydrationGate";
 import "../globals.css";
 
 export const metadata: Metadata = {
-  title: "Admin — The Sunset Beach Resort & Spa",
+  // Each page gives its own first half ("Calendar - Admin"), so open tabs can be told apart.
+  title: { template: "%s - Admin", default: "Admin — The Sunset Beach Resort & Spa" },
+  icons: SITE_ICONS,
   robots: { index: false, follow: false },
 };
 

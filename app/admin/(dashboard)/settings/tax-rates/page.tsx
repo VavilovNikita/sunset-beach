@@ -3,6 +3,8 @@ import { requireAdminUser } from "@/lib/rbac";
 import TaxRatesForm from "@/components/admin/TaxRatesForm";
 import type { ServiceChargeSettings, VatSettings } from "@/lib/types";
 
+export const metadata = { title: "Tax rates" };
+
 // ADMIN only, reads included - same tier as every /settings route. The rates change what the booking tracker (and the
 // revenue statistic, for VAT) reports; they change nothing a guest is charged.
 export default async function TaxRatesPage() {

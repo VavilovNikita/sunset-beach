@@ -8,6 +8,8 @@ import {
   isSpaStartInPast,
   spaBlockMark,
   spaBlockTitle,
+  spaEndingBillNote,
+  spaNotStartedNote,
 } from "./spaAppointmentDisplay";
 import type { SpaAppointmentStatus } from "@/lib/posTypes";
 
@@ -144,5 +146,30 @@ describe("canAddMissingToOrder", () => {
   it("words the button by how many are missing", () => {
     expect(addMissingLabel(1)).toBe("Add it to the order");
     expect(addMissingLabel(3)).toBe("Add 3 treatments to the order");
+  });
+});
+
+describe("spaNotStartedNote", () => {
+  const a = { date: "2026-10-03", startTime: "14:00" };
+  it("is off until the start time in the hotel, not in the browser's zone", () => {
+    expect(spaNotStartedNote(a, new Date("2026-10-03T06:59:00Z"))).toContain("3 Oct 2026, 14:00");
+    expect(spaNotStartedNote(a, new Date("2026-10-03T07:00:00Z"))).toBeNull();
+    expect(spaNotStartedNote(a, new Date("2026-10-04T01:00:00Z"))).toBeNull();
+    expect(spaNotStartedNote(a, new Date("2026-10-02T20:00:00Z"))).not.toBeNull();
+  });
+});
+
+describe("spaEndingBillNote", () => {
+  it("says loudly that a paid treatment stays charged", () => {
+    expect(spaEndingBillNote(12, "o", null)).toEqual({ paid: true, text: expect.stringContaining("Already paid on order #12 — refund it there") });
+    expect(spaEndingBillNote(undefined, "o", { status: "PAID", number: 7 })?.paid).toBe(true);
+  });
+  it("names the order the unpaid treatments leave", () => {
+    expect(spaEndingBillNote(null, "o", { status: "OPEN", number: 29 })?.text).toBe("Its unpaid treatments will be taken off order #29.");
+    expect(spaEndingBillNote(null, "o", null)?.paid).toBe(false);
+  });
+  it("says nothing without a bill, or with a cancelled one", () => {
+    expect(spaEndingBillNote(null, null, null)).toBeNull();
+    expect(spaEndingBillNote(null, "o", { status: "CANCELLED", number: 3 })).toBeNull();
   });
 });

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { requireSessionUser } from "@/lib/rbac";
 import { staffHomeLink } from "@/lib/staffLanding";
 
+export const metadata = { title: "Not available" };
+
 // Where requireRoleAtLeast/requireAdminUser send a signed-in user who hit a gate above their
 // role, instead of the old default (a bare redirect to /admin) - for a WAITER that landed on
 // AdminDashboardPage's own "forbidden" gap (every figure there needs CASHIER+), which reads

@@ -15,8 +15,9 @@ function UnitFields({ values, onChange }: { values: RoomUnitInput; onChange: (va
   return (
     <div className="grid sm:grid-cols-3 gap-3 items-end">
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Label</label>
+        <label htmlFor="room-unit-manager-label" className="eyebrow text-cream/60 block mb-1">Label</label>
         <input
+          id="room-unit-manager-label"
           type="text"
           required
           minLength={1}

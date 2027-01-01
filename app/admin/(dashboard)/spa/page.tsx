@@ -8,6 +8,8 @@ import SpaScheduleGrid from "@/components/admin/SpaScheduleGrid";
 import type { MenuItem, SpaSchedule, SpaTherapist } from "@/lib/posTypes";
 import type { Booking } from "@/lib/types";
 
+export const metadata = { title: "Spa appointments" };
+
 // A lone bad ?date= (hand-edited URL, a stale link) falls back to today rather than 500ing -
 // same "malformed param treated as absent" convention as the booking calendar's period params.
 function parseDateParam(value: string | undefined): string {
@@ -103,6 +105,7 @@ export default async function AdminSpaPage(props: { searchParams: Promise<{ date
         therapists={therapists ?? []}
         date={date}
         readOnly={readOnly}
+        canManage={canManageTables}
         currentUserId={user.id}
       />
     </div>

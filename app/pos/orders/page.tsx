@@ -8,6 +8,8 @@ import type { Order, Shift, Table } from "@/lib/posTypes";
 import { formatTimestamp } from "@/lib/formatDate";
 import { formatBaht } from "@/lib/money";
 
+export const metadata = { title: "Orders" };
+
 // Mobile deliberately doesn't offer the admin's full period/status/table/staff filter form (see
 // /admin/pos/orders) - a cashier in the zал reaches for this to look something up from *their own*
 // shift, not to run a manager-style review across staff and weeks. shiftId in the URL (from

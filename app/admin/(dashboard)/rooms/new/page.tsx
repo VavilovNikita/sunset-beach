@@ -1,6 +1,8 @@
 import { requireRoleAtLeast } from "@/lib/rbac";
 import RoomForm from "@/components/admin/RoomForm";
 
+export const metadata = { title: "New room type" };
+
 export default async function NewRoomPage() {
   // POST /rooms is MANAGER+ on the backend; the list page no longer links
   // here for anyone else, but a direct URL still shouldn't reach a form

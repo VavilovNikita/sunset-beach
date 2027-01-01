@@ -42,8 +42,9 @@ export default function ConfirmDialog({
   return (
     <div className="fixed inset-0 z-[60] bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(busy ? undefined : onBack)}>
       <div
-        role="dialog"
+        role="dialog" aria-busy={busy}
         aria-modal="true"
+        aria-label={title}
         className="bg-ink2 border border-coral/40 rounded-xl p-6 max-w-md w-full space-y-4 text-left"
         onClick={(e) => e.stopPropagation()}
       >

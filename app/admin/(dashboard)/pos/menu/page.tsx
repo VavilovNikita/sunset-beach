@@ -10,6 +10,8 @@ import { formatBaht } from "@/lib/money";
 import MenuThumb from "@/components/MenuThumb";
 import MenuGuestQr from "@/components/admin/MenuGuestQr";
 
+export const metadata = { title: "Menu" };
+
 export default async function AdminMenuPage(props: { searchParams: Promise<{ category?: string; q?: string }> }) {
   const searchParams = await props.searchParams;
   const [user, allItems] = await Promise.all([
@@ -81,7 +83,7 @@ export default async function AdminMenuPage(props: { searchParams: Promise<{ cat
               key={tab.category}
               href={`/admin/pos/menu?category=${encodeURIComponent(tab.category)}`}
               className={`text-sm rounded-full px-4 py-2 font-medium transition-colors ${
-                tab.category === selectedCategory ? "bg-coral text-ink" : "bg-ink2 text-cream/60 hover:text-cream"
+                tab.category === selectedCategory ? "bg-coral text-cream" : "bg-ink2 text-cream/60 hover:text-cream"
               }`}
             >
               {tab.category} <span className="opacity-60">{tab.count}</span>

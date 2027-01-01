@@ -85,7 +85,7 @@ export default function GymReservationCreateModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(onClose)}>
-      <div role="dialog" aria-modal="true" aria-label="Reserve the gym" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-md w-full" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-busy={saving} aria-modal="true" aria-label="Reserve the gym" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-md w-full" onClick={(e) => e.stopPropagation()}>
         <p className="eyebrow text-sea mb-1">Reserve the gym</p>
         <p className="text-cream/60 text-sm mb-4">
           {formatDate(date)} · from {startTime}

@@ -110,7 +110,7 @@ export default function PosPrintQueue({ initialJobs, initialFilter }: { initialJ
             type="button"
             onClick={() => handleFilterChange(f)}
             className={`shrink-0 min-h-11 text-sm rounded-full px-4 py-2.5 font-medium transition-colors ${
-              filter === f ? "bg-coral text-ink" : "bg-ink2 text-cream/70"
+              filter === f ? "bg-coral text-cream" : "bg-ink2 text-cream/70"
             }`}
           >
             {PRINT_QUEUE_FILTER_LABELS[f]}

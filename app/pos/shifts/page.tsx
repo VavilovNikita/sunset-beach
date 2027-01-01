@@ -3,6 +3,8 @@ import PosShiftPanel from "@/components/pos/PosShiftPanel";
 import LongOpenShiftNotice from "@/components/LongOpenShiftNotice";
 import { loadStaleShifts } from "@/lib/staleShiftsServer";
 
+export const metadata = { title: "Shift" };
+
 export default async function PosShiftsPage() {
   const user = await requireRoleAtLeast("CASHIER");
   const stale = await loadStaleShifts(user);

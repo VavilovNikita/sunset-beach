@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import UploadedImage from "@/components/UploadedImage";
+import { useDialogKeys } from "@/lib/useDialogKeys";
 
 export type LightboxImage = { src: string; unoptimized?: boolean };
 
@@ -16,6 +17,7 @@ type LightboxProps = {
 const SWIPE_THRESHOLD_PX = 50;
 
 export default function Lightbox({ images, alt, index, onIndexChange, onClose }: LightboxProps) {
+  useDialogKeys(true, onClose); // Escape, and the focus inside the photo's box
   const touchStartX = useRef<number | null>(null);
 
   function goPrev() {
@@ -28,8 +30,7 @@ export default function Lightbox({ images, alt, index, onIndexChange, onClose }:
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-      else if (e.key === "ArrowLeft") goPrev();
+      if (e.key === "ArrowLeft") goPrev();
       else if (e.key === "ArrowRight") goNext();
     }
     window.addEventListener("keydown", handleKeyDown);

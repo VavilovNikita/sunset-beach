@@ -30,6 +30,8 @@ export type GuestBooking = {
   totalPrice: string;
   status: "NEW" | "CONFIRMED" | "PAID" | "CANCELLED";
   occupancyStatus: "EXPECTED" | "CHECKED_IN" | "CHECKED_OUT" | "NO_SHOW";
+  adults: number;
+  children: number;
   createdAt: string;
 };
 

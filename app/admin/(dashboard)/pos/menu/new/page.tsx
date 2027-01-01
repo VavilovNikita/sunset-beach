@@ -4,6 +4,8 @@ import { backendJsonOrDefault } from "@/lib/backendServer";
 import { menuCategoryTabs } from "@/lib/menuCategories";
 import type { MenuItem } from "@/lib/posTypes";
 
+export const metadata = { title: "New menu item" };
+
 export default async function NewMenuItemPage() {
   await requireRoleAtLeast("MANAGER");
   // Only for the category suggestions - a failed load just means no suggestions (the server still

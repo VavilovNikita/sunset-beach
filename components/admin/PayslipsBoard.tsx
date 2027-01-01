@@ -172,45 +172,47 @@ export default function PayslipsBoard({
       {slips.length === 0 ? (
         <p className="text-sm text-cream/60">No payslips for {periodLabel(period)} yet.</p>
       ) : (
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="eyebrow text-cream/50 text-left">
-              <th className="py-2 pr-4 font-normal">Employee</th>
-              <th className="py-2 pr-4 font-normal">Department</th>
-              <th className="py-2 pr-4 font-normal">Status</th>
-              <th className="py-2 pr-4 font-normal text-right">Net Income</th>
-              <th className="py-2 font-normal" />
-            </tr>
-          </thead>
-          <tbody>
-            {slips.map((s) => (
-              <tr key={s.id} className="border-t border-cream/10">
-                <td className="py-2.5 pr-4">
-                  <Link href={`/admin/payslips/${s.id}`} className="hover:underline">
-                    {s.employeeName}
-                  </Link>
-                </td>
-                <td className="py-2.5 pr-4 text-cream/70">{s.department ?? "—"}</td>
-                <td className="py-2.5 pr-4">
-                  <span className={`inline-flex items-center gap-1.5 rounded-full border border-cream/20 px-2.5 py-0.5 text-xs ${s.status === "VOID" ? "line-through text-cream/50" : ""}`}>
-                    <span aria-hidden>{STATUS_MARK[s.status]}</span>
-                    {STATUS_LABEL[s.status]}
-                  </span>
-                  {s.issuedAt && s.status !== "DRAFT" && <span className="ml-2 text-xs text-cream/40">{formatTimestampDate(s.issuedAt)}</span>}
-                </td>
-                <td className={`py-2.5 pr-4 text-right tabular-nums ${s.status === "VOID" ? "text-cream/40 line-through" : ""}`}>{formatBaht(s.netIncome)}</td>
-                <td className="py-2.5 text-right whitespace-nowrap">
-                  <Link href={`/admin/payslips/${s.id}`} className="text-cream/70 hover:text-cream transition-colors mr-4">
-                    {s.status === "DRAFT" ? "Edit" : "Open"}
-                  </Link>
-                  <Link href={`/admin/payslips/${s.id}/print`} className="text-cream/70 hover:text-cream transition-colors">
-                    Print
-                  </Link>
-                </td>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-max text-sm">
+            <thead>
+              <tr className="eyebrow text-cream/50 text-left">
+                <th className="py-2 pr-4 font-normal">Employee</th>
+                <th className="py-2 pr-4 font-normal">Department</th>
+                <th className="py-2 pr-4 font-normal">Status</th>
+                <th className="py-2 pr-4 font-normal text-right">Net Income</th>
+                <th className="py-2 font-normal" />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {slips.map((s) => (
+                <tr key={s.id} className="border-t border-cream/10">
+                  <td className="py-2.5 pr-4">
+                    <Link href={`/admin/payslips/${s.id}`} className="hover:underline">
+                      {s.employeeName}
+                    </Link>
+                  </td>
+                  <td className="py-2.5 pr-4 text-cream/70">{s.department ?? "—"}</td>
+                  <td className="py-2.5 pr-4">
+                    <span className={`inline-flex items-center gap-1.5 rounded-full border border-cream/20 px-2.5 py-0.5 text-xs ${s.status === "VOID" ? "line-through text-cream/50" : ""}`}>
+                      <span aria-hidden>{STATUS_MARK[s.status]}</span>
+                      {STATUS_LABEL[s.status]}
+                    </span>
+                    {s.issuedAt && s.status !== "DRAFT" && <span className="ml-2 text-xs text-cream/40">{formatTimestampDate(s.issuedAt)}</span>}
+                  </td>
+                  <td className={`py-2.5 pr-4 text-right tabular-nums ${s.status === "VOID" ? "text-cream/40 line-through" : ""}`}>{formatBaht(s.netIncome)}</td>
+                  <td className="py-2.5 text-right whitespace-nowrap">
+                    <Link href={`/admin/payslips/${s.id}`} className="text-cream/70 hover:text-cream transition-colors mr-4">
+                      {s.status === "DRAFT" ? "Edit" : "Open"}
+                    </Link>
+                    <Link href={`/admin/payslips/${s.id}/print`} className="text-cream/70 hover:text-cream transition-colors">
+                      Print
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

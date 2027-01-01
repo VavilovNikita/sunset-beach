@@ -10,6 +10,8 @@ import CalendarPeriodPersistence from "@/components/admin/CalendarPeriodPersiste
 import CalendarPeriodControls from "@/components/admin/CalendarPeriodControls";
 import type { BookingCalendarResponse } from "@/lib/types";
 
+export const metadata = { title: "Calendar" };
+
 // Opens on today (the hotel's date), a month wide. CalendarPeriodPersistence then keeps the
 // width the user last chose, still starting today.
 function defaultPeriod() {

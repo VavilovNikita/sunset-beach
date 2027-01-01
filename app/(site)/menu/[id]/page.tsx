@@ -7,6 +7,7 @@ import { findDish, metaDescription } from "@/lib/menuDish";
 import { groupGuestMenu, guestPhotoCredit } from "@/lib/menuPhoto";
 import { formatBaht } from "@/lib/money";
 import { loadPublicMenu } from "@/lib/publicMenu";
+import { SHARE_IMAGE } from "@/lib/siteMeta";
 import { SITE_URL } from "@/lib/siteUrl";
 
 type Props = { params: Promise<{ id: string }> };
@@ -33,7 +34,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       description,
       type: "website",
       // Absolute: a shared link is read from outside the site.
-      images: item.imagePath ? [`${SITE_URL}${resolveImageUrl(item.imagePath)}`] : undefined,
+      images: item.imagePath ? [`${SITE_URL}${resolveImageUrl(item.imagePath)}`] : [SHARE_IMAGE],
     },
   };
 }

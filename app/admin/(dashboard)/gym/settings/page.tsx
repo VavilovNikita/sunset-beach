@@ -6,6 +6,8 @@ import GymHallSettingsForm from "@/components/admin/GymHallSettingsForm";
 import GymSetupBanner from "@/components/admin/GymSetupBanner";
 import type { GymDeviceConfig, GymHallSettings, GymStatus, GymTuyaUsage } from "@/lib/types";
 
+export const metadata = { title: "Gym devices" };
+
 // Everything under /gym/settings is ADMIN-only on the backend, reads included. The call counter is
 // secondary data: if it cannot be read the page still opens and says so.
 export default async function AdminGymSettingsPage() {

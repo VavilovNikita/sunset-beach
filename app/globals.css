@@ -2,6 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Small print must be readable: cream at 20-50 % was 2.4-4.3:1 on the panels, the norm is 4.5:1. The steps stay in
+   their order, the faintest of them now passes. tailwind.config.ts has the same for coral, sea and green. */
+@layer utilities {
+  .text-cream\/20, .text-cream\/25, .text-cream\/30, .text-cream\/35 { color: rgb(251 246 236 / 0.57); }
+  .text-cream\/40, .text-cream\/45 { color: rgb(251 246 236 / 0.6); }
+  .text-cream\/50 { color: rgb(251 246 236 / 0.64); }
+  .text-cream\/60 { color: rgb(251 246 236 / 0.68); }
+  .text-cream\/65, .text-cream\/70 { color: rgb(251 246 236 / 0.73); }
+  .text-coral\/70, .text-coral\/80, .text-coral\/90 { color: #F39468; }
+  .text-sea\/80 { color: #93BBB0; }
+  .text-ink\/50 { color: rgb(15 38 43 / 0.66); }
+}
+
+/* The box of a dialog takes the focus when it opens (lib/dialogKeys.ts); it isn't a control, so no ring. */
+[role="dialog"]:focus {
+  outline: none;
+}
+
 html {
   scroll-behavior: smooth;
 }

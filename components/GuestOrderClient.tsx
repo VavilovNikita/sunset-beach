@@ -235,7 +235,7 @@ export default function GuestOrderClient({ orderId, token }: { orderId: string; 
                   type="button"
                   onClick={() => setCategory(c)}
                   className={`shrink-0 min-h-[44px] text-sm rounded-full px-4 py-2.5 font-medium transition-colors ${
-                    category === c ? "bg-coral text-ink" : "bg-ink2 text-cream/60"
+                    category === c ? "bg-coral text-cream" : "bg-ink2 text-cream/60"
                   }`}
                 >
                   {c}

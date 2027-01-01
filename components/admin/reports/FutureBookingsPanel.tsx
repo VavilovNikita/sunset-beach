@@ -39,12 +39,12 @@ export default function FutureBookingsPanel({
           <input key={name} type="hidden" name={name} value={value} />
         ))}
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Arriving from</label>
-          <input type="date" name="from" defaultValue={range.from} className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm" />
+          <label htmlFor="future-bookings-panel-arriving-from" className="eyebrow text-cream/60 block mb-1">Arriving from</label>
+          <input id="future-bookings-panel-arriving-from" type="date" name="from" defaultValue={range.from} className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm" />
         </div>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">To</label>
-          <input type="date" name="to" defaultValue={range.to} className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm" />
+          <label htmlFor="future-bookings-panel-to" className="eyebrow text-cream/60 block mb-1">To</label>
+          <input id="future-bookings-panel-to" type="date" name="to" defaultValue={range.to} className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm" />
         </div>
         <fieldset>
           <legend className="eyebrow text-cream/60 mb-1">Status</legend>

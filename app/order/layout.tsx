@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_ICONS } from "@/lib/siteMeta";
 import { fraunces, worksans } from "@/lib/fonts";
 import "../globals.css";
 
@@ -11,6 +12,7 @@ import "../globals.css";
 export const metadata: Metadata = {
   title: "Your order — The Sunset Beach Resort & Spa",
   robots: { index: false, follow: false },
+  icons: SITE_ICONS,
 };
 
 export default function GuestOrderLayout({ children }: Readonly<{ children: React.ReactNode }>) {

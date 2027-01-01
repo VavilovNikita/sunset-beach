@@ -7,6 +7,8 @@ import RoomImageUploader from "@/components/admin/RoomImageUploader";
 import RoomUnitManager from "@/components/admin/RoomUnitManager";
 import type { Room, RoomUnit } from "@/lib/types";
 
+export const metadata = { title: "Edit room type" };
+
 export default async function EditRoomPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   // Every write on this page (room fields, photos, physical rooms) is

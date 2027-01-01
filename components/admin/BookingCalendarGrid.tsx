@@ -1265,6 +1265,10 @@ export default function BookingCalendarGrid({
       */}
       <div
         ref={gridRef}
+        // Reachable with Tab, so the arrow keys can scroll it without a mouse.
+        tabIndex={0}
+        role="region"
+        aria-label="Booking calendar"
         className="overflow-auto max-h-[75vh] border border-cream/10 rounded-xl relative select-none"
       >
         <div style={{ width: LABEL_WIDTH + dayCount * dayWidth }}>
@@ -1302,7 +1306,7 @@ export default function BookingCalendarGrid({
 
       {scheduleConfirm && (
         <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(() => setScheduleConfirm(null))}>
-          <div role="dialog" aria-modal="true" aria-label="Confirm change" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-busy={scheduleConfirm.status === "loading" && Boolean(scheduleConfirm.quote)} aria-modal="true" aria-label="Confirm change" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
             <p className="eyebrow text-sea mb-1">Confirm change</p>
             <p className="text-cream mb-2">{scheduleConfirm.guestName}</p>
             <dl className="text-sm mb-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
@@ -1396,7 +1400,7 @@ export default function BookingCalendarGrid({
 
       {swapConfirm && (
         <div className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4" {...closeOnBackdrop(() => setSwapConfirm(null))}>
-          <div role="dialog" aria-modal="true" aria-label="Confirm room swap" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-busy={swapConfirm.status === "loading"} aria-modal="true" aria-label="Confirm room swap" className="bg-ink2 border border-cream/15 rounded-xl p-6 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
             <p className="eyebrow text-sea mb-1">Confirm room swap</p>
             <p className="text-sm text-cream/60 mb-4">This moves two guests at once - check both before confirming.</p>
             <div className="space-y-2 mb-4 text-sm">

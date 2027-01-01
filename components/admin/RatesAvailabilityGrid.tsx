@@ -234,8 +234,9 @@ export default function RatesAvailabilityGrid({
         </div>
 
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Room type</label>
+          <label htmlFor="rates-availability-grid-room-type" className="eyebrow text-cream/60 block mb-1">Room type</label>
           <select
+            id="rates-availability-grid-room-type"
             value={roomFilter}
             onChange={(e) => setRoomFilter(e.target.value)}
             className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
@@ -599,8 +600,9 @@ function PriceRangeForm({
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4 bg-ink2/40 border border-cream/10 rounded-xl p-5">
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">Room type</label>
+            <label htmlFor="rates-availability-grid-room-type-2" className="eyebrow text-cream/60 block mb-1">Room type</label>
             <select
+              id="rates-availability-grid-room-type-2"
               value={roomId}
               onChange={(e) => setRoomId(e.target.value)}
               className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
@@ -614,8 +616,9 @@ function PriceRangeForm({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">From</label>
+              <label htmlFor="rates-availability-grid-from" className="eyebrow text-cream/60 block mb-1">From</label>
               <input
+                id="rates-availability-grid-from"
                 type="date"
                 required
                 value={from}
@@ -624,8 +627,9 @@ function PriceRangeForm({
               />
             </div>
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">To</label>
+              <label htmlFor="rates-availability-grid-to" className="eyebrow text-cream/60 block mb-1">To</label>
               <input
+                id="rates-availability-grid-to"
                 type="date"
                 required
                 value={to}
@@ -635,8 +639,9 @@ function PriceRangeForm({
             </div>
           </div>
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">Price / night (฿)</label>
+            <label htmlFor="rates-availability-grid-price-night" className="eyebrow text-cream/60 block mb-1">Price / night (฿)</label>
             <input
+              id="rates-availability-grid-price-night"
               type="number"
               min={1}
               step="1"

@@ -12,7 +12,7 @@ import "../globals.css";
 // responsive view of the admin dashboard: no sidebar, no dense tables, built for a thumb on a
 // phone screen rather than a mouse on a monitor.
 export const metadata: Metadata = {
-  title: "POS — The Sunset Beach Resort & Spa",
+  title: { template: "%s - POS", default: "POS — The Sunset Beach Resort & Spa" },
   description: "Floor ordering and payment for staff.",
   robots: { index: false, follow: false },
   manifest: "/pos-manifest.json",

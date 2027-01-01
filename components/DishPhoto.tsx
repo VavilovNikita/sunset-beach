@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import MenuThumb from "@/components/MenuThumb";
 import { resolveImageUrl } from "@/lib/backend";
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
@@ -11,13 +11,6 @@ export default function DishPhoto({ imagePath, alt }: { imagePath: string | null
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
   useCloseOnBrowserBack(open, () => setOpen(false));
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
 
   const thumb = (
     <MenuThumb

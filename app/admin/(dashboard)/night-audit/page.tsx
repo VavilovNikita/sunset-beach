@@ -12,6 +12,8 @@ import { formatDateRange, formatDate } from "@/lib/formatDate";
 import { formatBaht } from "@/lib/money";
 import { orderNumberLabel } from "@/lib/posOrders";
 
+export const metadata = { title: "Night audit" };
+
 // The front desk's once-a-day review: who should have arrived or left and didn't, the day's room
 // figures, and a "Close day" receipt. GET /night-audit and POST /night-audit/close are CASHIER+ -
 // routine daily work, not a MANAGER+ report. Nothing here acts on a booking; each row links to the
@@ -40,8 +42,9 @@ export default async function NightAuditPage(props: { searchParams: Promise<{ da
 
       <form method="get" className="flex items-end gap-3 mb-8">
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Date</label>
+          <label htmlFor="night-audit-date" className="eyebrow text-cream/60 block mb-1">Date</label>
           <input
+            id="night-audit-date"
             type="date"
             name="date"
             defaultValue={audit.date}

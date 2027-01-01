@@ -3,6 +3,8 @@ import { requireAdminUser } from "@/lib/rbac";
 import PrintLayoutEditor from "@/components/admin/PrintLayoutEditor";
 import type { PrintLayouts } from "@/lib/types";
 
+export const metadata = { title: "Print layouts" };
+
 // ADMIN only, like every /settings page. One tab per printed document: guest receipt, pre-bill,
 // kitchen ticket, bar ticket, Z-report.
 export default async function PrintLayoutsPage() {

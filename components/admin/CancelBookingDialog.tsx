@@ -84,10 +84,11 @@ export default function CancelBookingDialog({
         and you are told). Gym sessions that have not ended are cancelled too.
       </p>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">
+        <label htmlFor="cancel-booking-dialog-reason" className="eyebrow text-cream/60 block mb-1">
           Reason <span className="text-coral">*</span>
         </label>
         <textarea
+          id="cancel-booking-dialog-reason"
           rows={3}
           value={reason}
           maxLength={CANCELLATION_REASON_MAX}

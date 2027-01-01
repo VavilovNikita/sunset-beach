@@ -3,7 +3,11 @@ import Horizon from "@/components/Horizon";
 import Link from "next/link";
 import ArtBlock from "@/components/ArtBlock";
 
-export const metadata = { title: "Restaurant — The Sunset Beach Resort & Spa" };
+export const metadata = {
+  title: "Restaurant — The Sunset Beach Resort & Spa",
+  description:
+    "L'Ananas Restaurant & Bar at The Sunset Beach Resort & Spa: modern Thai cuisine and international dishes by the beach on Koh Samui's south-west coast.",
+};
 
 export default function RestaurantPage() {
   return (

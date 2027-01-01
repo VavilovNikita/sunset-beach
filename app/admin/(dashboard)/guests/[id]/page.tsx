@@ -4,6 +4,13 @@ import { BackendError } from "@/lib/backend";
 import { requireRoleAtLeast } from "@/lib/rbac";
 import GuestCard from "@/components/admin/GuestCard";
 import type { GuestDetail } from "@/lib/types";
+import { recordTitle } from "@/lib/pageTitle";
+import type { Guest } from "@/lib/types";
+
+export async function generateMetadata(props: { params: Promise<{ id: string }> }) {
+  const { id } = await props.params;
+  return recordTitle<Guest>(`/guests/${id}`, (g) => `Guest - ${g.name}`, "Guest");
+}
 
 export default async function AdminGuestDetailPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;

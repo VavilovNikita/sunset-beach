@@ -4,6 +4,8 @@ import GymBoard from "@/components/admin/GymBoard";
 import GymSetupBanner from "@/components/admin/GymSetupBanner";
 import type { GymDeviceList, GymStatus } from "@/lib/types";
 
+export const metadata = { title: "Gym" };
+
 // GET /gym/devices is CASHIER+ on the backend (switching a fan is front-desk work). Opening the page
 // reads the relays' state once (the backend caches it for ~30 s); nothing refreshes it afterwards -
 // the Tuya trial has a monthly call quota, so the board has a button instead of a timer.

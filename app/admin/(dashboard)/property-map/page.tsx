@@ -3,6 +3,8 @@ import { requireRoleAtLeast, hasRoleAtLeast } from "@/lib/rbac";
 import PropertyMapView from "@/components/admin/PropertyMapView";
 import type { PropertyMap } from "@/lib/types";
 
+export const metadata = { title: "Property map" };
+
 export default async function AdminPropertyMapPage() {
   // GET /property-map is CASHIER+ on the backend, same floor as GET /bookings/today - this is
   // the front desk's own screen. Placing rooms and replacing the background image are MANAGER+.

@@ -1,6 +1,10 @@
 import BookingBar from "@/components/BookingBar";
 
-export const metadata = { title: "About Us — The Sunset Beach Resort & Spa" };
+export const metadata = {
+  title: "About Us — The Sunset Beach Resort & Spa",
+  description:
+    "A boutique resort right on the beach in Taling Ngam, Koh Samui: 21 rooms and villas in quiet gardens, around the pool and right by the sea.",
+};
 
 export default function AboutPage() {
   return (

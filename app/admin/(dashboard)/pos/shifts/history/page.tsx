@@ -6,6 +6,8 @@ import { loadStaleShifts } from "@/lib/staleShiftsServer";
 import ShiftHistoryTable from "@/components/admin/pos/ShiftHistoryTable";
 import type { ShiftListItem } from "@/lib/posTypes";
 
+export const metadata = { title: "Shift history" };
+
 export default async function ShiftHistoryPage(props: { searchParams: Promise<{ from?: string; to?: string }> }) {
   const searchParams = await props.searchParams;
   // GET /shifts is MANAGER+ on the backend - a CASHIER's own current shift (ShiftPanel, one

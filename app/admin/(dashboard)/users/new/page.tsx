@@ -1,6 +1,8 @@
 import { requireAdminUser } from "@/lib/rbac";
 import UserForm from "@/components/admin/UserForm";
 
+export const metadata = { title: "New user" };
+
 export default async function NewUserPage() {
   await requireAdminUser();
 

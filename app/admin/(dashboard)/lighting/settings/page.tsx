@@ -5,6 +5,8 @@ import LightingSettingsManager from "@/components/admin/LightingSettingsManager"
 import LightingSetupBanner from "@/components/admin/LightingSetupBanner";
 import type { LightingDeviceConfig, LightingStatus } from "@/lib/types";
 
+export const metadata = { title: "Lighting devices" };
+
 // Everything under /lighting/settings is ADMIN-only on the backend, reads included. The saved controllers can
 // always be listed, renamed, hidden, reordered and deleted; adding one, checking an address and changing it need
 // the server's allowed subnet (GET /lighting/status says whether it is set).

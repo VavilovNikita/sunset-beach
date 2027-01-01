@@ -19,6 +19,7 @@ function appt(overrides: Partial<SpaAppointment>): SpaAppointment {
     status: "BOOKED",
     orderId: null,
     missingTreatmentNames: [],
+    mayReturnToBooked: false,
     createdByUserId: "u1",
     cancelledByUserId: null,
     cancelReason: null,

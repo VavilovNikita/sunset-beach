@@ -6,6 +6,8 @@ import TelegramSetupBanner from "@/components/admin/TelegramSetupBanner";
 import { defaultLogFilters, logQueryString } from "@/lib/notifications";
 import type { NotificationLogEntry, NotificationStatus } from "@/lib/types";
 
+export const metadata = { title: "Notifications" };
+
 // The log is ADMIN only (GET /notifications/log): its messages say who was late or absent. Linking chats is the
 // separate channels page, which stays MANAGER+.
 export default async function NotificationsPage() {

@@ -3,6 +3,8 @@ import { requireSessionUser, hasRoleAtLeast } from "@/lib/rbac";
 import MaintenanceTaskBoard from "@/components/admin/MaintenanceTaskBoard";
 import type { MaintenanceTask, RoomUnit } from "@/lib/types";
 
+export const metadata = { title: "Maintenance" };
+
 // GET/POST /maintenance-tasks are open to any authenticated staff role on the backend (whoever
 // notices a problem should be able to report and see it), and so is this page and its nav link
 // (lib/adminNav.ts) - not role-gated the way most of /admin is. Only the specific actions below

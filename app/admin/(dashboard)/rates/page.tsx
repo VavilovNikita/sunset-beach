@@ -5,6 +5,8 @@ import { parseMonthParam, parseViewParam } from "@/lib/ratesGrid";
 import RatesAvailabilityGrid from "@/components/admin/RatesAvailabilityGrid";
 import type { Room } from "@/lib/types";
 
+export const metadata = { title: "Rates & availability" };
+
 export default async function AdminRatesPage(props: { searchParams: Promise<{ month?: string; view?: string }> }) {
   const searchParams = await props.searchParams;
   // GET /rooms, GET /pricing/{roomId} and GET /availability/{roomId} are all CASHIER+ - a CASHIER

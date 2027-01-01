@@ -54,8 +54,9 @@ export default function ChangePasswordForm({ email }: { email?: string | null })
     <form onSubmit={handleSubmit} className="space-y-4 max-w-md">
       <input type="text" name="username" autoComplete="username" defaultValue={email ?? ""} readOnly hidden tabIndex={-1} aria-hidden="true" />
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Current password</label>
+        <label htmlFor="change-password-form-current-password" className="eyebrow text-cream/60 block mb-1">Current password</label>
         <input
+          id="change-password-form-current-password"
           type={type}
           required
           autoComplete="current-password"
@@ -65,8 +66,9 @@ export default function ChangePasswordForm({ email }: { email?: string | null })
         />
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">New password</label>
+        <label htmlFor="change-password-form-new-password" className="eyebrow text-cream/60 block mb-1">New password</label>
         <input
+          id="change-password-form-new-password"
           type={type}
           required
           minLength={PASSWORD_MIN_LENGTH}
@@ -82,8 +84,9 @@ export default function ChangePasswordForm({ email }: { email?: string | null })
         </p>
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Repeat new password</label>
+        <label htmlFor="change-password-form-repeat-new-password" className="eyebrow text-cream/60 block mb-1">Repeat new password</label>
         <input
+          id="change-password-form-repeat-new-password"
           type={type}
           required
           autoComplete="new-password"

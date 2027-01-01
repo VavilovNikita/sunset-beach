@@ -37,6 +37,8 @@ import type {
 import { hotelYearMonth } from "@/lib/hotelDate";
 import type { RosterTabKey } from "@/lib/rosterAccess";
 
+export const metadata = { title: "Roster" };
+
 // Same "slice the ISO string, don't reformat through Date" convention TodayShiftBoard's own
 // timeLabel already uses - `serverTime.now` is already the backend clock's own zone, so parsing
 // it through a Date here would re-interpret it through this server's own ambient zone, exactly

@@ -197,11 +197,12 @@ function RelocationPanel({
   const change = figures ? describeDifference(figures.difference) : null;
 
   return (
-    <div className="bg-ink border border-cream/10 rounded-xl p-4 space-y-3">
+    <div aria-busy={status === "applying"} className="bg-ink border border-cream/10 rounded-xl p-4 space-y-3">
       {heading ? <p className="eyebrow text-coral">{heading}</p> : <p className="eyebrow text-cream/50">Relocate from a date</p>}
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Effective date</label>
+        <label htmlFor="booking-relocation-effective-date" className="eyebrow text-cream/60 block mb-1">Effective date</label>
         <input
+          id="booking-relocation-effective-date"
           type="date"
           min={bounds.min}
           max={bounds.max}
@@ -224,8 +225,9 @@ function RelocationPanel({
       ) : (
         <>
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">New room type</label>
+            <label htmlFor="booking-relocation-new-room-type" className="eyebrow text-cream/60 block mb-1">New room type</label>
             <select
+              id="booking-relocation-new-room-type"
               value={roomId}
               onChange={(e) => handleRoomChange(e.target.value)}
               className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
@@ -242,8 +244,9 @@ function RelocationPanel({
             </select>
           </div>
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">New room unit</label>
+            <label htmlFor="booking-relocation-new-room-unit" className="eyebrow text-cream/60 block mb-1">New room unit</label>
             <select
+              id="booking-relocation-new-room-unit"
               value={roomUnitId}
               onChange={(e) => {
                 setRoomUnitId(e.target.value);

@@ -63,8 +63,9 @@ export default function RoomForm({
     <form onSubmit={handleSubmit} className="space-y-4 max-w-xl">
       <UnsavedEditsGuard dirty={JSON.stringify(values) !== JSON.stringify(opened)} />
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Name</label>
+        <label htmlFor="room-form-name" className="eyebrow text-cream/60 block mb-1">Name</label>
         <input
+          id="room-form-name"
           type="text"
           required
           value={values.name}
@@ -74,8 +75,9 @@ export default function RoomForm({
       </div>
 
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Description</label>
+        <label htmlFor="room-form-description" className="eyebrow text-cream/60 block mb-1">Description</label>
         <textarea
+          id="room-form-description"
           required
           rows={4}
           value={values.description}
@@ -86,8 +88,9 @@ export default function RoomForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Capacity (guests per room)</label>
+          <label htmlFor="room-form-capacity" className="eyebrow text-cream/60 block mb-1">Capacity (guests per room)</label>
           <input
+            id="room-form-capacity"
             type="number"
             min={1}
             max={20}
@@ -98,8 +101,9 @@ export default function RoomForm({
           />
         </div>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Base price / night (฿)</label>
+          <label htmlFor="room-form-base-price-night" className="eyebrow text-cream/60 block mb-1">Base price / night (฿)</label>
           <input
+            id="room-form-base-price-night"
             type="number"
             min={0}
             step="1"

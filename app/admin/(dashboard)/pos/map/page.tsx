@@ -4,6 +4,8 @@ import { getSessionUser, hasRoleAtLeast } from "@/lib/rbac";
 import RestaurantTableMapView from "@/components/admin/pos/RestaurantTableMapView";
 import type { RestaurantMap } from "@/lib/posTypes";
 
+export const metadata = { title: "Floor map" };
+
 // GET /restaurant-map is open to any staff role, same floor as GET /tables and the POS board
 // itself - a waiter finding a table is exactly who reads this. Placing tables and replacing the
 // background image are MANAGER+ (PATCH /tables/positions, POST /restaurant-map/image).

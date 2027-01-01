@@ -8,6 +8,8 @@ import GymScheduleGrid from "@/components/admin/GymScheduleGrid";
 import GymSetupBanner from "@/components/admin/GymSetupBanner";
 import type { GymSchedule, GymStatus } from "@/lib/types";
 
+export const metadata = { title: "Gym schedule" };
+
 // A lone bad ?date= (hand-edited URL, a stale link) falls back to today rather than 500ing - the
 // same "malformed param treated as absent" convention as the spa schedule's.
 function parseDateParam(value: string | undefined): string {
