@@ -1,4 +1,5 @@
 import { addDaysUTC, dateOnlyUTC, toDateKey } from "@/lib/bookings";
+import { validDateKey } from "@/lib/reports";
 import type { BookingStatus } from "@/lib/types";
 
 // Pure logic of the Future bookings tab (/admin/reports?tab=future): which statuses and which arrival dates are asked
@@ -29,13 +30,13 @@ export function defaultFutureRange(today: string): { from: string; to: string } 
   return { from: today, to: toDateKey(addDaysUTC(dateOnlyUTC(today), FUTURE_DEFAULT_DAYS)) };
 }
 
-const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
-
+// A date that only looks like one ("2026-13-45") falls back like a missing one: this runs on every report tab, and the
+// date helpers throw on it.
 export function parseFutureRange(from: string | undefined, to: string | undefined, today: string): { from: string; to: string } {
   const fallback = defaultFutureRange(today);
-  const f = from && DATE_KEY.test(from) ? from : fallback.from;
+  const f = validDateKey(from) ?? fallback.from;
   // A missing "to" follows a chosen "from" by the default span, rather than ending before it started.
-  const t = to && DATE_KEY.test(to) ? to : toDateKey(addDaysUTC(dateOnlyUTC(f), FUTURE_DEFAULT_DAYS));
+  const t = validDateKey(to) ?? toDateKey(addDaysUTC(dateOnlyUTC(f), FUTURE_DEFAULT_DAYS));
   return { from: f, to: t };
 }
 

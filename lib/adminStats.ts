@@ -85,7 +85,8 @@ export function computeRoomStats(
     const checkOut = dateOnlyUTC(b.checkOut);
     if (b.status !== "CANCELLED" && checkIn.getTime() === todayStart.getTime()) arrivalsToday += 1;
 
-    if (b.status !== "CANCELLED" && checkIn < occupancyWindowEnd && checkOut > todayStart) {
+    // A marked no-show is not an occupied night, as in the room reports.
+    if (b.status !== "CANCELLED" && b.occupancyStatus !== "NO_SHOW" && checkIn < occupancyWindowEnd && checkOut > todayStart) {
       const start = checkIn > todayStart ? checkIn : todayStart;
       const end = checkOut < occupancyWindowEnd ? checkOut : occupancyWindowEnd;
       bookedNights += Math.max(0, Math.round((end.getTime() - start.getTime()) / 86_400_000));

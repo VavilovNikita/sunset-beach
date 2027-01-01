@@ -244,7 +244,12 @@ export default async function AdminBookingDetailPage(props: { params: Promise<{ 
         folio && (
           // The target of "Take payment" in the check-out dialog.
           <div id="folio" className="scroll-mt-6 mt-10 pt-10 border-t border-cream/10">
-            <p className="eyebrow text-cream/50 mb-3">Folio</p>
+            <div className="flex items-baseline justify-between gap-4 mb-3">
+              <p className="eyebrow text-cream/50">Folio</p>
+              <Link href={`/admin/bookings/${booking.id}/bill`} className="text-sm text-sea hover:text-coral transition-colors">
+                Print bill
+              </Link>
+            </div>
             {/* Every figure is the server's (BookingFolio) - charged, collected, and the one balance
                 that check-out, the Today board and the Stay panel above all show. Nothing is summed
                 here: "Total due" used to be room + charges regardless of what was paid or of PAID,

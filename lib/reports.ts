@@ -1,13 +1,14 @@
-import { parseDateKey } from "@/lib/bookings";
+import { addDaysUTC, parseDateKey, toDateKey } from "@/lib/bookings";
 import type { MenuDepartment } from "@/lib/posTypes";
-import type { MarketSegment } from "@/lib/types";
+import type { JournalEntry, MarketSegment, RevenueStatisticRow } from "@/lib/types";
 import { formatBaht } from "@/lib/money";
 
 // Display helpers for the reports page. Pure, so they're tested in reports.test.ts.
 
 export type ReportRange = { from: string; to: string };
 
-function validDateKey(param: string | undefined): string | null {
+// A YYYY-MM-DD that is a real calendar day, or null. "2026-13-45" has the right shape and is not a date.
+export function validDateKey(param: string | undefined): string | null {
   if (!param) return null;
   try {
     parseDateKey(param);
@@ -26,6 +27,16 @@ export function parseReportRange(from: string | undefined, to: string | undefine
   const validTo = validDateKey(to);
   if (validFrom && validTo) return { from: validFrom, to: validTo };
   return { from: `${today.slice(0, 8)}01`, to: today };
+}
+
+// The forecast looks ahead, so without a chosen range it starts today and covers 30 days.
+const FORECAST_DEFAULT_DAYS = 30;
+
+export function parseForecastRange(from: string | undefined, to: string | undefined, today: string): ReportRange {
+  const validFrom = validDateKey(from);
+  const validTo = validDateKey(to);
+  if (validFrom && validTo) return { from: validFrom, to: validTo };
+  return { from: today, to: toDateKey(addDaysUTC(parseDateKey(today), FORECAST_DEFAULT_DAYS - 1)) };
 }
 
 // Both are YYYY-MM-DD, so string order is date order.
@@ -74,3 +85,25 @@ export const MARKET_SEGMENT_LABELS: Record<MarketSegment, string> = {
   OTH: "Other / not recorded",
   WLK: "Walk-in",
 };
+
+export const REVENUE_CODE_LABELS: Record<NonNullable<RevenueStatisticRow["code"]>, string> = {
+  ROOM: "Rooms",
+  FNB: "Food and drinks",
+  SPA: "Spa",
+};
+
+// "7.00" -> "7%", "7.50" -> "7.5%": the server's VAT rate as people say it.
+export function formatRate(rate: string): string {
+  return `${Number(rate)}%`;
+}
+
+export const LEDGER_SOURCE_LABELS: Record<JournalEntry["sourceType"], string> = {
+  BOOKING: "Room",
+  POS_ORDER: "Order",
+  FOLIO_PAYMENT: "Folio payment",
+  MANUAL: "Manual entry",
+  OVERSTAY: "Overstay night",
+};
+
+// A year of entries is thousands of rows; the page draws this many and says so.
+export const LEDGER_MAX_ENTRIES = 500;
