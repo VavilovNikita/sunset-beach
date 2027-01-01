@@ -409,6 +409,8 @@ export type Payment = {
 
 export type BookingPosOrder = {
   orderId: string;
+  // Order.number - the number printed on the receipt ("#1234").
+  orderNumber: number;
   amount: string;
   paidAt: string;
   items: { name: string; quantity: number }[];
@@ -443,6 +445,11 @@ export type Folio = {
   overstayIncludesTonight: boolean;
   overstayTotal: string;
   roomChargeCount: number;
+  // For the printed bill: the room as it counts in folioTotal (roomTotal + earlyDepartureFee, "0.00" when the room is
+  // not owed - cancelled, no-show, nobody arrived), and the VAT already inside folioTotal with the rate it was taken at.
+  roomCharged: string;
+  vatRate: string;
+  vatIncluded: string;
 };
 
 // Excludes ROOM_CHARGE — a room charge can't be settled by charging it to the room.

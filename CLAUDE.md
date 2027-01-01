@@ -306,6 +306,14 @@ Spa tables are ordinary POS `Table` rows (`zone: "SPA"`), and a spa appointment 
 
 **An upload is up to 5 x 10 MB in one request**: the host nginx needs `client_max_body_size 60m` (`nginx/conf.d/app.conf`; the production server's own site file is edited by hand).
 
+## Reports and the guest's bill
+
+**A date in the reports address is checked as a real day, not by its shape** (`lib/reports.ts#validDateKey`): `2026-13-45` matches the pattern, the date helpers throw on it, and because every tab parses every parameter it took all of them down with a 500. A bad date falls back to the tab's default.
+
+**Forecast, Revenue statistic, Trial balance and Ledger are tabs of `/admin/reports`** (MANAGER+, the server's floor; `components/admin/reports/accountingSections.tsx`), all figures and totals the server's. They share `?from=&to=`; the trial balance has its own `?asOf=`, and the forecast without a chosen range looks 30 days ahead. The Ledger tab is read only on purpose - no reversal or manual entry from the screen - and draws the first 500 entries, saying so.
+
+**The guest's bill (`/admin/bookings/{id}/bill`, CASHIER+) is the payslip print pattern** (`StayBillSheet` a pure layout, `StayBillPrintView` the page, the lines from `lib/stayBill.ts`): printed by a button, never on load. All of its reads or no bill at all - a missing list would print lines that don't make the total. A cancelled payment and its cancellation are both left out; a room the server doesn't charge (`Folio.roomCharged` is zero) says "not charged" with no amount. It says it is not a tax invoice; don't give it a number of its own.
+
 ## Payslips (`/admin/payslips`, ADMIN or the HR function; template `/admin/settings/payslip`, ADMIN)
 
 **Salaries are not shown to managers.** The route, the page guard and the nav link are "ADMIN or `FUNCTION_HR`" (`requireRoleAtLeastOrFunction("ADMIN", "HR")`, `{ minRole: "ADMIN", orFunction: "HR" }`) - deliberately not the "MANAGER+ or HR" of the roster and shift requests; `adminNav.test.ts` pins a manager without HR seeing neither the link nor the template. The template page is ADMIN only; HR edits amounts, never labels.

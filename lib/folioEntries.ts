@@ -19,3 +19,8 @@ export function reasonProblem(reason: string): string | null {
   if (!text) return "Write a reason.";
   return text.length > FOLIO_REASON_MAX ? `At most ${FOLIO_REASON_MAX} characters.` : null;
 }
+
+// The method in words, for the guest's printed bill (the staff list keeps the codes).
+export function folioMethodLabel(method: FolioPayment["method"]): string {
+  return { CASH: "cash", CARD: "card", OTHER: "transfer or other" }[method];
+}

@@ -479,6 +479,74 @@ export type OccupancyReport = {
   total: OccupancyReportRow;
 };
 
+// GET /reports/revenue-statistic (MANAGER+, legacy Z410). Revenue as charged, VAT inside, by where it comes from; code
+// is null on the total row.
+export type RevenueStatisticRow = { code: "ROOM" | "FNB" | "SPA" | null; gross: string; vat: string; net: string };
+
+export type RevenueStatisticReport = {
+  from: string;
+  to: string;
+  vatRate: string;
+  rows: RevenueStatisticRow[];
+  total: RevenueStatisticRow;
+};
+
+// GET /reports/trial-balance?asOf= (MANAGER+, legacy Z120): every ledger account's totals up to and including asOf,
+// from the day the ledger began. balance is on the account's normal side; below zero is an abnormal balance.
+export type TrialBalanceRow = {
+  accountCode: string;
+  accountName: string;
+  accountType: "ASSET" | "LIABILITY" | "EQUITY" | "REVENUE" | "EXPENSE";
+  normalBalance: "DEBIT" | "CREDIT";
+  totalDebit: string;
+  totalCredit: string;
+  balance: string;
+};
+
+export type TrialBalanceReport = {
+  asOf: string;
+  rows: TrialBalanceRow[];
+  totalDebit: string;
+  totalCredit: string;
+  balanced: boolean;
+};
+
+// GET /reports/forecast (MANAGER+, legacy Z440). One row per room type and a total (roomId/roomName null) for each
+// date. vacant can be below zero (overbooked).
+export type ForecastRow = {
+  roomId: string | null;
+  roomName: string | null;
+  arrivals: number;
+  departures: number;
+  totalRooms: number;
+  outOfOrder: number;
+  occupied: number;
+  vacant: number;
+  occupancyPercent: string | null;
+};
+
+export type ForecastDay = { date: string; rooms: ForecastRow[]; total: ForecastRow };
+
+export type ForecastReport = { from: string; to: string; days: ForecastDay[] };
+
+// GET /ledger/entries (MANAGER+): posted entries, never edited; a correction is a reversing entry.
+export type JournalSourceType = "BOOKING" | "POS_ORDER" | "FOLIO_PAYMENT" | "MANUAL" | "OVERSTAY";
+
+export type JournalEntry = {
+  id: string;
+  entryDate: string;
+  description: string;
+  sourceType: JournalSourceType;
+  sourceId: string | null;
+  reversesEntryId: string | null;
+  reversedByEntryId: string | null;
+  createdByUserId: string | null;
+  createdAt: string;
+  lines: { accountCode: string; accountName: string; debit: string; credit: string }[];
+  totalDebit: string;
+  totalCredit: string;
+};
+
 // GET /reports/pos-sales-mix (MANAGER+). Items of PAID orders whose payment falls in the range,
 // ROOM_CHARGE included. revenue uses each line's frozen price; name/category/department are the
 // menu item's current ones. Every list is sorted by revenue, highest first.
