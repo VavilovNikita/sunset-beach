@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import UnsavedEditsGuard from "@/components/admin/UnsavedEditsGuard";
 import { useRouter } from "next/navigation";
 import { createMenuItem, updateMenuItem } from "@/lib/menuItemClient";
 import { MENU_DEPARTMENT_LABELS } from "@/lib/posOrders";
@@ -40,6 +41,7 @@ export default function MenuItemForm({
   const [values, setValues] = useState<MenuItemFormValues>(
     initialValues ?? { name: "", description: "", category: "", department: "KITCHEN", price: 100, isAvailable: true }
   );
+  const [opened] = useState(values);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const categoryMatch = nearDuplicateCategory(values.category, existingCategories);
@@ -76,6 +78,7 @@ export default function MenuItemForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 max-w-xl">
+      <UnsavedEditsGuard dirty={JSON.stringify(values) !== JSON.stringify(opened)} />
       <div>
         <label className="eyebrow text-cream/60 block mb-1">Name</label>
         <input

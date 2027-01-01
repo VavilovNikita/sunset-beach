@@ -182,10 +182,7 @@ export type RosterDragSource = { entryId: string; employeeUserId: string; date: 
 type RosterDropTargetEntry = { id: string; locked: boolean };
 export type RosterDropTarget = { employeeUserId: string; date: string; entry: RosterDropTargetEntry | null };
 
-// A locked entry is not a valid swap partner at all - not "a swap attempt that will be refused",
-// the same way a cross-room-type bar is still a real (refused) swap target on the calendar. Here
-// there's no partial-validity case to surface to the user mid-drag, so a locked cell simply never
-// counts as hoverable, and never arms the sticky "cancel on a later miss" rule below.
+// A locked entry is not a valid swap partner at all: the drop changes nothing and says why (rosterDropProblem).
 export function isValidSwapTarget(source: RosterDragSource, target: RosterDropTarget): boolean {
   return target.entry !== null && target.entry.id !== source.entryId && !target.entry.locked;
 }
@@ -196,19 +193,13 @@ type RosterDropClassification =
   | { kind: "reassign"; entryId: string; employeeUserId: string }
   | { kind: "swap"; entryId: string; otherEntryId: string };
 
-// `hasHoveredSwapTarget` is sticky state the caller accumulates across the whole drag gesture
-// (true the moment isValidSwapTarget was ever true during this drag, never reset back to false
-// until the drag ends) - not recomputed here, since this function only sees the final drop.
-export function classifyRosterDrop(source: RosterDragSource, target: RosterDropTarget, hasHoveredSwapTarget: boolean): RosterDropClassification {
+// Only what is under the release decides, as on the booking calendar and the spa grid: the shifts the drag passed over
+// used to turn a move onto a free day into a silent "missed swap".
+export function classifyRosterDrop(source: RosterDragSource, target: RosterDropTarget): RosterDropClassification {
   if (isValidSwapTarget(source, target)) {
     return { kind: "swap", entryId: source.entryId, otherEntryId: target.entry!.id };
   }
   if (target.entry) return { kind: "cancel" }; // dropped on itself, or on a locked entry
-
-  // Once a valid swap target was hovered at any point in this drag, it has committed to being a
-  // swap attempt for the rest of the gesture - releasing on an empty cell now is a miss, and
-  // cancels the whole thing rather than silently downgrading to a move or reassign.
-  if (hasHoveredSwapTarget) return { kind: "cancel" };
 
   const sameEmployee = target.employeeUserId === source.employeeUserId;
   const sameDate = target.date === source.date;
@@ -216,6 +207,18 @@ export function classifyRosterDrop(source: RosterDragSource, target: RosterDropT
   if (sameEmployee) return { kind: "move", entryId: source.entryId, date: target.date };
   if (sameDate) return { kind: "reassign", entryId: source.entryId, employeeUserId: target.employeeUserId };
   return { kind: "cancel" }; // diagonal drop - no single operation expresses "both change at once"
+}
+
+// Why a drop changed nothing, in a sentence; null when there is nothing to say (the shift was put back where it was, or
+// the drop is one that asks for confirmation). `target` is null for a release on no day of anyone.
+export function rosterDropProblem(source: RosterDragSource, target: RosterDropTarget | null): string | null {
+  if (!target) return "Nothing was changed: the shift was let go outside the days of the grid.";
+  if (classifyRosterDrop(source, target).kind !== "cancel") return null;
+  if (target.entry) {
+    return target.entry.id === source.entryId ? null : "Nothing was changed: the shift on that day is locked or is sick leave, so it can't be swapped.";
+  }
+  if (target.employeeUserId === source.employeeUserId && target.date === source.date) return null;
+  return "Nothing was changed: a shift can go to another day of the same person, or to another person on the same day. To change both, make two moves.";
 }
 
 // Which department groups the roster grid renders, and which of their people. By default an

@@ -58,7 +58,7 @@ export default function Nav({ guestAccount = null, staffUser = null }: NavProps)
             />
           </Link>
 
-          <nav className="hidden md:flex items-center gap-7">
+          <nav className="hidden lg:flex items-center gap-7">
             {links.map((l) => {
               const active = pathname === l.href;
               return (
@@ -102,7 +102,7 @@ export default function Nav({ guestAccount = null, staffUser = null }: NavProps)
           {/* 44x44 tap area around a 26px icon; -mr-2.5 keeps the icon itself where it was. */}
           <button
             type="button"
-            className="md:hidden -mr-2.5 w-11 h-11 flex items-center justify-center text-cream"
+            className="lg:hidden -mr-2.5 w-11 h-11 flex items-center justify-center text-cream"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls="mobile-nav"
@@ -123,7 +123,7 @@ export default function Nav({ guestAccount = null, staffUser = null }: NavProps)
         {open && (
           <nav
             id="mobile-nav"
-            className="md:hidden absolute left-0 right-0 top-full border-t border-b border-cream/10 bg-ink px-6 py-2 flex flex-col max-h-[calc(100dvh-5rem)] overflow-y-auto shadow-2xl shadow-black/40"
+            className="lg:hidden absolute left-0 right-0 top-full border-t border-b border-cream/10 bg-ink px-6 py-2 flex flex-col max-h-[calc(100dvh-5rem)] overflow-y-auto shadow-2xl shadow-black/40"
           >
             {links.map((l) => (
               <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className={mobileLinkClass(l.href)}>
@@ -164,7 +164,7 @@ export default function Nav({ guestAccount = null, staffUser = null }: NavProps)
       {/* Outside-tap-to-close. Rendered outside <header> on purpose: the header's backdrop-blur
           makes it the containing block for any position:fixed descendant, which would shrink this
           to the header's own box. z-30 sits under the header (z-40) and over the page. */}
-      {open && <div className="md:hidden fixed inset-0 z-30 bg-ink/60" onClick={() => setOpen(false)} aria-hidden="true" />}
+      {open && <div className="lg:hidden fixed inset-0 z-30 bg-ink/60" onClick={() => setOpen(false)} aria-hidden="true" />}
     </>
   );
 }

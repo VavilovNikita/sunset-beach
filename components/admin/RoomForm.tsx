@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import UnsavedEditsGuard from "@/components/admin/UnsavedEditsGuard";
 import { useRouter } from "next/navigation";
 import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
 import type { Room } from "@/lib/types";
@@ -30,6 +31,7 @@ export default function RoomForm({
   const [values, setValues] = useState<RoomFormValues>(
     initialValues ?? { name: "", description: "", capacity: 2, basePrice: 3000 }
   );
+  const [opened] = useState(values);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -59,6 +61,7 @@ export default function RoomForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 max-w-xl">
+      <UnsavedEditsGuard dirty={JSON.stringify(values) !== JSON.stringify(opened)} />
       <div>
         <label className="eyebrow text-cream/60 block mb-1">Name</label>
         <input

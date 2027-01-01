@@ -6,6 +6,7 @@ import { useState } from "react";
 import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import PayslipDefaultsDialog from "@/components/admin/PayslipDefaultsDialog";
+import UnsavedEditsGuard from "@/components/admin/UnsavedEditsGuard";
 import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
 import { formatTimestamp, formatTimestampDate } from "@/lib/formatDate";
 import MoneyField from "@/components/MoneyField";
@@ -126,6 +127,7 @@ export default function PayslipEditor({
 
   return (
     <div className="space-y-6">
+      <UnsavedEditsGuard dirty={unsaved} />
       <div>
         <Link href={`/admin/payslips?period=${slip.period}`} className="text-xs text-cream/50 hover:text-cream transition-colors">
           ← Payslips, {periodLabel(slip.period)}

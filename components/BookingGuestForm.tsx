@@ -37,8 +37,16 @@ export default function BookingGuestForm({
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const [bookingId, setBookingId] = useState<string | null>(null);
-  const [adults, setAdults] = useState(DEFAULT_ADULTS);
-  const [children, setChildren] = useState(0);
+  // The text as typed: a figure corrected on every key could not be cleared and retyped on a phone. It is brought within
+  // the room's limits when the field is left.
+  const [adultsText, setAdultsText] = useState(String(DEFAULT_ADULTS));
+  const [childrenText, setChildrenText] = useState("0");
+  const adults = clampAdults(Number(adultsText), capacity);
+
+  function settleParty() {
+    setAdultsText(String(adults));
+    setChildrenText(String(clampChildren(Number(childrenText), capacity, adults)));
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -112,12 +120,9 @@ export default function BookingGuestForm({
             max={Math.max(1, capacity)}
             step={1}
             required
-            value={adults}
-            onChange={(e) => {
-              const next = clampAdults(Number(e.target.value), capacity);
-              setAdults(next);
-              setChildren((c) => clampChildren(c, capacity, next));
-            }}
+            value={adultsText}
+            onChange={(e) => setAdultsText(e.target.value)}
+            onBlur={settleParty}
             className={FIELD}
           />
         </div>
@@ -130,8 +135,9 @@ export default function BookingGuestForm({
             min={0}
             max={maxChildren(capacity, adults)}
             step={1}
-            value={children}
-            onChange={(e) => setChildren(clampChildren(Number(e.target.value), capacity, adults))}
+            value={childrenText}
+            onChange={(e) => setChildrenText(e.target.value)}
+            onBlur={settleParty}
             className={FIELD}
           />
         </div>

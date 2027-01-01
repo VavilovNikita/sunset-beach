@@ -12,7 +12,7 @@ import { posRequest } from "@/lib/pos/posFetch";
 import UnsettledOrdersNotice, { useUnsettledOrders } from "@/components/pos/UnsettledOrdersNotice";
 import { splitUnsettledOrders } from "@/lib/shiftOrders";
 import { openShift, closeShift } from "@/lib/pos/shiftsClient";
-import { CLOSE_NOTE_MISSING, closeNoteMissing, closeNoteRequired, isLongOpenShift, reconcileCash, shiftOpeningFacts } from "@/lib/shiftReconciliation";
+import { closeNoteMissing, closeNoteProblem, closeNoteReason, closeNoteRequired, isLongOpenShift, reconcileCash, shiftOpeningFacts } from "@/lib/shiftReconciliation";
 import { longOpenLabel } from "@/lib/posOrders";
 import PosAttributedConfirm from "@/components/pos/PosAttributedConfirm";
 import type { Role } from "@/lib/session";
@@ -128,8 +128,9 @@ export default function PosShiftPanel({ actorEmail, actorRole }: { actorEmail: s
     if (closeMoneyBlocked) return;
     setError(null);
     setBlockedMessage(null);
-    if (shift && closeNoteMissing(reconcileCash(shift, closingCounted).discrepancy, notes)) {
-      setNoteProblem(CLOSE_NOTE_MISSING);
+    const discrepancy = shift ? reconcileCash(shift, closingCounted).discrepancy : 0;
+    if (closeNoteMissing(discrepancy, notes)) {
+      setNoteProblem(closeNoteProblem(discrepancy));
       return;
     }
     setNoteProblem(null);
@@ -228,7 +229,7 @@ export default function PosShiftPanel({ actorEmail, actorRole }: { actorEmail: s
             <DiscrepancyBlock {...reconciled} />
             <PosAttributedConfirm
               title="Close shift"
-              detail={closingCounted ? `${formatBaht(closingCounted)} counted` : undefined}
+              detail={closingCounted ? `${formatBaht(closingCounted)} counted` : "Cash not counted"}
               actorEmail={actorEmail}
               actorRole={ROLE_LABELS[actorRole]}
               confirmLabel="Confirm close"
@@ -258,11 +259,10 @@ export default function PosShiftPanel({ actorEmail, actorRole }: { actorEmail: s
             <DiscrepancyBlock {...reconciled} />
             <div>
               <label className="eyebrow text-cream/60 block mb-1">
-                Notes{closeNoteRequired(reconciled.discrepancy) && <span className="text-coral"> * required - the drawer does not match</span>}
+                Notes{closeNoteRequired(reconciled.discrepancy) && <span className="text-coral"> * {closeNoteReason(reconciled.discrepancy)}</span>}
               </label>
               <textarea
                 rows={2}
-                required={closeNoteRequired(reconciled.discrepancy)}
                 aria-required={closeNoteRequired(reconciled.discrepancy)}
                 value={notes}
                 onChange={(e) => {

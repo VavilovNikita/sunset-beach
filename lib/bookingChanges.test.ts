@@ -27,6 +27,10 @@ describe("changedBookingFields", () => {
     const withBreakfast = { ...opened, breakfastGuests: 2, breakfastRate: 250 };
     expect(changedBookingFields(withBreakfast, { ...withBreakfast, breakfastGuests: 1 })).toEqual({ breakfastGuests: 1, breakfastRate: 250 });
   });
+  it("sends a corrected guest detail alone, a cleared one as null", () => {
+    const guest = { ...opened, guestName: "Ann", guestEmail: "a@example.com", guestPhone: null };
+    expect(changedBookingFields(guest, { ...guest, guestName: "Anne", guestEmail: null })).toEqual({ guestName: "Anne", guestEmail: null });
+  });
   it("sends nothing when nothing was changed", () => {
     expect(changedBookingFields(opened, { ...opened })).toEqual({});
   });

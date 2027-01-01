@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import UnsavedEditsGuard from "@/components/admin/UnsavedEditsGuard";
 import { useRouter } from "next/navigation";
 import type { Role, UserCreateInput } from "@/lib/types";
 import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
@@ -43,6 +44,7 @@ export default function UserForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 max-w-md">
+      <UnsavedEditsGuard dirty={[name, fullName, email, password].some((v) => v !== "")} />
       <div>
         <label className="eyebrow text-cream/60 block mb-1">Name</label>
         <input

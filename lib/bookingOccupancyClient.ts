@@ -25,3 +25,10 @@ export async function markBookingNoShow(bookingId: string): Promise<AdminResult<
   return adminRequest<Booking>(`/bookings/${bookingId}/no-show`, { method: "POST" }, "Could not mark as no-show.");
 }
 
+
+// A check-in or check-out pressed on the wrong guest, taken back the same hotel day (MANAGER+ on the server).
+export async function undoOccupancy(bookingId: string, which: "CHECK_IN" | "CHECK_OUT"): Promise<AdminResult<Booking>> {
+  return which === "CHECK_IN"
+    ? adminRequest<Booking>(`/bookings/${bookingId}/check-in/undo`, { method: "POST" }, "Could not undo the check-in.")
+    : adminRequest<Booking>(`/bookings/${bookingId}/check-out/undo`, { method: "POST" }, "Could not undo the check-out.");
+}
