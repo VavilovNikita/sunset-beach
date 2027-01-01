@@ -72,6 +72,7 @@ export default function ShiftHistoryTable({ shifts }: { shifts: ShiftListItem[] 
                 <th className="py-2 pr-4 font-normal text-right">Cash</th>
                 <th className="py-2 pr-4 font-normal text-right">Card</th>
                 <th className="py-2 pr-4 font-normal text-right">Room charge</th>
+                <th className="py-2 pr-4 font-normal text-right">Cash for bookings</th>
                 <th className="py-2 pr-4 font-normal text-right">Expected</th>
                 <th className="py-2 pr-4 font-normal text-right">Counted</th>
                 <th className="py-2 pr-4 font-normal text-right">Discrepancy</th>
@@ -116,6 +117,7 @@ export default function ShiftHistoryTable({ shifts }: { shifts: ShiftListItem[] 
                     <td className="py-3 pr-4 text-right text-cream/70">
                       {formatBaht(s.totals.roomCharge)}
                     </td>
+                    <td className="py-3 pr-4 text-right text-cream/70">{formatBaht(s.totals.folioCash ?? 0)}</td>
                     <td className="py-3 pr-4 text-right text-cream/70">{formatBaht(s.expectedCash)}</td>
                     <td className="py-3 pr-4 text-right text-cream/70">
                       {countedCashLabel(s)}

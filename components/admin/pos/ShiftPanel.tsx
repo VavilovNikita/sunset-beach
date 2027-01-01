@@ -10,19 +10,17 @@ import { ADMIN_API_URL } from "@/lib/backend";
 import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
 import { useCurrentShift } from "@/lib/useCurrentShift";
 import ShiftNotLoaded from "@/components/ShiftNotLoaded";
-import { DiscrepancyBlock, ShiftCloseFields, useShiftClose } from "@/components/admin/pos/shiftClose";
-import StatCard from "@/components/admin/StatCard";
-import { isLongOpenShift, reconcileCash, shiftOpeningFacts } from "@/lib/shiftReconciliation";
+import { ShiftCloseFields, useShiftClose } from "@/components/admin/pos/shiftClose";
+import ShiftMoney from "@/components/ShiftMoney";
+import { isLongOpenShift, shiftOpeningFacts } from "@/lib/shiftReconciliation";
 import { longOpenLabel } from "@/lib/posOrders";
 import type { ShiftSummary } from "@/lib/posTypes";
-import { formatBaht } from "@/lib/money";
 
-// Who opened this drawer, when, and with how much - the float is what the close is reconciled
-// against, so it has to be visible for the whole shift, not only in the form that set it.
+// Who opened this drawer and when; the float is with the rest of the drawer's figures (ShiftMoney).
 function OpeningFacts({ shift }: { shift: ShiftSummary }) {
   const facts = shiftOpeningFacts(shift);
   return (
-    <dl className="grid sm:grid-cols-3 gap-x-6 gap-y-2 text-sm bg-ink2/40 border border-cream/10 rounded-xl px-5 py-3 mb-6">
+    <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm bg-ink2/40 border border-cream/10 rounded-xl px-5 py-3 mb-6">
       <div>
         <dt className="eyebrow text-cream/50">Opened by</dt>
         <dd className="text-cream truncate">{facts.openedBy}</dd>
@@ -31,12 +29,8 @@ function OpeningFacts({ shift }: { shift: ShiftSummary }) {
         <dt className="eyebrow text-cream/50">Opened at</dt>
         <dd className="text-cream">{facts.openedAt}</dd>
       </div>
-      <div>
-        <dt className="eyebrow text-cream/50">Opening cash float</dt>
-        <dd className="text-cream">{facts.openingFloat}</dd>
-      </div>
       {isLongOpenShift(shift, new Date()) && (
-        <p className="sm:col-span-3 text-amber-400">
+        <p className="sm:col-span-2 text-amber-400">
           {longOpenLabel(shift.openedAt, new Date()).replace("Open", "Shift open")} — longer than a day. Count the drawer and close it.
         </p>
       )}
@@ -117,21 +111,10 @@ export default function ShiftPanel({ canExport }: { canExport: boolean }) {
     );
   }
 
-  const reconciled = reconcileCash(shift, close.counted);
-
   return (
-    <div className="max-w-2xl">
+    <div className="max-w-5xl">
       <OpeningFacts shift={shift} />
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-        <StatCard label="Cash" value={`${formatBaht(shift.totals.cash)}`} />
-        <StatCard label="Card" value={`${formatBaht(shift.totals.card)}`} />
-        <StatCard label="Room charge" value={`${formatBaht(shift.totals.roomCharge)}`} />
-        <StatCard label="Payments" value={String(shift.totals.paymentCount)} />
-        {/* Cash taken at reception against a booking's folio - in the drawer, so in expected cash. */}
-        {Number(shift.totals.folioCash ?? 0) !== 0 && (
-          <StatCard label="Folio cash (reception)" value={`${formatBaht(shift.totals.folioCash)}`} />
-        )}
-      </div>
+      <ShiftMoney shift={shift} className="mb-8" />
 
       {/* /admin/pos/orders (like GET /shifts itself) is MANAGER+ - canExport already carries
           exactly that check, reused here rather than showing a CASHIER a link that 403s. */}
@@ -153,7 +136,7 @@ export default function ShiftPanel({ canExport }: { canExport: boolean }) {
             e.preventDefault();
             close.submit();
           }}
-          className="space-y-4 bg-ink2/40 border border-cream/10 rounded-xl p-5"
+          className="max-w-2xl space-y-4 bg-ink2/40 border border-cream/10 rounded-xl p-5"
         >
           <p className="eyebrow text-cream/60">Close shift</p>
           <ShiftCloseFields shift={shift} close={close} />
@@ -183,7 +166,6 @@ export default function ShiftPanel({ canExport }: { canExport: boolean }) {
               </>
             )}
           </p>
-          <DiscrepancyBlock {...reconciled} />
         </div>
       )}
     </div>

@@ -365,14 +365,21 @@ type ShiftTotals = {
 
 // openedByEmail/closedByEmail: who opened/closed the drawer, resolved server-side (a CASHIER
 // can't look the ids up through GET /users). closedByEmail is absent while the shift is open.
-export type ShiftSummary = Shift & { totals: ShiftTotals; openedByEmail?: string | null; closedByEmail?: string | null; openedByName?: string; closedByName?: string };
+// expectedCash: float + the shift's cash, orders' and bookings' alike; discrepancy is absent while nothing was counted.
+export type ShiftSummary = Shift & {
+  totals: ShiftTotals;
+  expectedCash: string;
+  discrepancy?: string;
+  openedByEmail?: string | null;
+  closedByEmail?: string | null;
+  openedByName?: string;
+  closedByName?: string;
+};
 
 export type ShiftOpenInput = { openingCashFloat?: number };
 export type ShiftCloseInput = { closingCashCounted?: number; notes?: string };
 
-// One row of GET /shifts (MANAGER+) - reconciliation numbers already computed server-side (see
-// ShiftService#list), not re-derived here the way PosShiftPanel/admin ShiftPanel have to for a
-// single in-progress shift that hasn't been through that endpoint yet.
+// One row of GET /shifts (MANAGER+), the same reconciliation figures as ShiftSummary's.
 export type ShiftListItem = {
   id: string;
   openedByUserId: string;

@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useCurrentShift } from "@/lib/useCurrentShift";
 import ShiftNotLoaded from "@/components/ShiftNotLoaded";
+import ShiftMoney from "@/components/ShiftMoney";
 import { posRequest } from "@/lib/pos/posFetch";
 import UnsettledOrdersNotice, { useUnsettledOrders } from "@/components/pos/UnsettledOrdersNotice";
 import { splitUnsettledOrders } from "@/lib/shiftOrders";
@@ -21,16 +22,7 @@ import type { ShiftSummary } from "@/lib/posTypes";
 import { formatBaht } from "@/lib/money";
 
 
-function StatTile({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="bg-ink2 border border-cream/10 rounded-2xl p-4">
-      <p className="eyebrow text-cream/50 mb-1">{label}</p>
-      <p className="font-display italic text-xl text-coral">{value}</p>
-    </div>
-  );
-}
-
-// Same facts as the admin ShiftPanel's header: who opened this drawer, when, with how much.
+// Same facts as the admin ShiftPanel's header: who opened this drawer and when.
 function OpeningFacts({ shift }: { shift: ShiftSummary }) {
   const facts = shiftOpeningFacts(shift);
   return (
@@ -42,10 +34,6 @@ function OpeningFacts({ shift }: { shift: ShiftSummary }) {
       <div className="flex justify-between gap-3">
         <dt className="text-cream/50 shrink-0">Opened at</dt>
         <dd className="text-cream">{facts.openedAt}</dd>
-      </div>
-      <div className="flex justify-between gap-3">
-        <dt className="text-cream/50 shrink-0">Opening cash float</dt>
-        <dd className="text-cream">{facts.openingFloat}</dd>
       </div>
       {isLongOpenShift(shift, new Date()) && (
         <p className="text-amber-400 pt-1">
@@ -204,15 +192,7 @@ export default function PosShiftPanel({ actorName, actorRole }: { actorName: str
   return (
     <div className="p-4">
       <OpeningFacts shift={shift} />
-      <div className="grid grid-cols-2 gap-3 mb-6">
-        <StatTile label="Cash" value={`${formatBaht(shift.totals.cash)}`} />
-        <StatTile label="Card" value={`${formatBaht(shift.totals.card)}`} />
-        <StatTile label="Room charge" value={`${formatBaht(shift.totals.roomCharge)}`} />
-        <StatTile label="Payments" value={String(shift.totals.paymentCount)} />
-        {Number(shift.totals.folioCash ?? 0) !== 0 && (
-          <StatTile label="Folio cash (reception)" value={`${formatBaht(shift.totals.folioCash)}`} />
-        )}
-      </div>
+      <ShiftMoney shift={shift} className="mb-6" />
 
       {/* Paid orders vanish from the live floor board (/pos only shows OPEN/SENT) - this is the
           way back to one for a dispute or a "what did we actually charge" lookup. */}
@@ -289,7 +269,6 @@ export default function PosShiftPanel({ actorName, actorRole }: { actorName: str
         <div className="space-y-3">
           <p className="text-sm text-cream/50">Shift closed.</p>
           {closeWarning && <p className="text-sm text-amber-400 bg-amber-400/10 border border-amber-400/30 rounded-lg px-3 py-2">{closeWarning}</p>}
-          <DiscrepancyBlock {...reconciled} />
         </div>
       )}
 

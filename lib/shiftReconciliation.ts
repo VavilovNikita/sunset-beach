@@ -5,26 +5,13 @@ import { formatBaht } from "@/lib/money";
 import { moneyProblem } from "@/lib/moneyInput";
 import { staffName } from "@/lib/staffName";
 
-// expectedCash/discrepancy are never returned by the API - the backend computes the same
-// arithmetic (openingFloat + POS cash + folio cash taken at reception, counted - expected) several times
-// (SHIFT_CLOSED audit summary, the printed Z-report, the CSV export - see ShiftService) but
-// never puts it on the Shift/ShiftSummary response itself, so the one thing shift close is
-// actually FOR (does the drawer match) was only ever visible after the fact, in the audit log.
-// Every input this needs (openingCashFloat, totals.cash) is already on ShiftSummary, so this is
-// computed here rather than waiting on a backend field - kept in lockstep with
-// ShiftService#describeShiftClose/buildZReportPayload if either changes.
-//
-// Shared logic, not shared rendering: components/admin/pos/ShiftPanel.tsx and
-// components/pos/PosShiftPanel.tsx each keep their own DiscrepancyBlock/StatCard-vs-StatTile
-// layout (that split is deliberate - see the admin/pos split note in both files), but the
-// arithmetic itself computes money and was, until now, duplicated and untested in both places -
-// exactly the combination this project's own testing rule exists to catch ("anything in lib/
-// that computes a number... should be tested, because a wrong result there is invisible on
-// screen"). Extracted here once, tested once, imported by both.
+// What the drawer should hold is the server's figure (ShiftSummary.expectedCash). The one thing worked out here is the
+// difference while the cashier is still typing the count - like cash change, it is about the notes in their hand; the
+// server works out its own on closing. Shared by the till's panel and the phone's.
 type ReconciledCash = { expectedCash: number; counted: number | null; discrepancy: number | null };
 
 export function reconcileCash(shift: ShiftSummary, countedInput: string): ReconciledCash {
-  const expectedCash = Number(shift.openingCashFloat ?? 0) + Number(shift.totals.cash) + Number(shift.totals.folioCash ?? 0);
+  const expectedCash = Number(shift.expectedCash);
   // An amount with an error (three decimals, not a number) is not counted: no "Counted" figure, no discrepancy.
   const typed = countedInput && moneyProblem([countedInput]) === null ? Number(countedInput) : null;
   const counted = shift.closingCashCounted != null ? Number(shift.closingCashCounted) : typed;
@@ -66,6 +53,45 @@ export function shiftOpeningFacts(shift: Pick<ShiftSummary, "openedByName" | "op
     openedAt: formatTimestamp(shift.openedAt),
     openingFloat: shift.openingCashFloat != null ? `${formatBaht(shift.openingCashFloat)}` : "Not entered",
   };
+}
+
+type ShiftMoneyRow = { label: string; value: string; strong?: boolean; off?: boolean };
+
+// The three blocks of components/ShiftMoney. Money for bookings used to be left out of two of the three screens, so a
+// shift read "Cash 5,640, expected 111,040" with nothing to explain the difference.
+export function shiftMoney(shift: ShiftSummary): { title: string; rows: ShiftMoneyRow[] }[] {
+  const t = shift.totals;
+  const other = (amount: string | undefined): ShiftMoneyRow[] => (Number(amount ?? 0) !== 0 ? [{ label: "Other", value: formatBaht(amount) }] : []);
+  const drawer: ShiftMoneyRow[] = [
+    { label: "Opening cash float", value: shift.openingCashFloat != null ? formatBaht(shift.openingCashFloat) : "Not entered" },
+    { label: "Cash from orders", value: formatBaht(t.cash) },
+    { label: "Cash for bookings", value: formatBaht(t.folioCash ?? 0) },
+    { label: "Expected cash", value: formatBaht(shift.expectedCash), strong: true },
+  ];
+  if (shift.status === "CLOSED") {
+    const discrepancy = shift.discrepancy ?? null;
+    drawer.push({ label: "Counted cash", value: countedCashLabel(shift) });
+    if (discrepancy !== null) {
+      drawer.push({ label: "Discrepancy", value: discrepancyLabel({ status: shift.status, discrepancy }), off: Number(discrepancy) !== 0 });
+    }
+  }
+  return [
+    {
+      title: "Orders",
+      rows: [
+        { label: "Cash", value: formatBaht(t.cash) },
+        { label: "Card", value: formatBaht(t.card) },
+        ...other(t.other),
+        { label: "Charged to rooms", value: formatBaht(t.roomCharge) },
+        { label: "Payments", value: String(t.paymentCount) },
+      ],
+    },
+    {
+      title: "Bookings",
+      rows: [{ label: "Cash", value: formatBaht(t.folioCash ?? 0) }, { label: "Card", value: formatBaht(t.folioCard ?? 0) }, ...other(t.folioOther)],
+    },
+    { title: "Cash drawer", rows: drawer },
+  ];
 }
 
 // A cash shift is one session at the till - opened with a float, closed by counting the drawer at

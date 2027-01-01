@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 import { backendJson } from "@/lib/backendServer";
 import { ADMIN_API_URL, BackendError } from "@/lib/backend";
 import { requireRoleAtLeast, hasRoleAtLeast } from "@/lib/rbac";
-import StatCard from "@/components/admin/StatCard";
+import ShiftMoney from "@/components/ShiftMoney";
 import type { ShiftSummary } from "@/lib/posTypes";
 import { formatTimestamp } from "@/lib/formatDate";
 import { shiftOpeningFacts } from "@/lib/shiftReconciliation";
-import { formatBaht } from "@/lib/money";
+import { staffName } from "@/lib/staffName";
 
 export const metadata = { title: "Shift report" };
 
@@ -38,15 +38,11 @@ export default async function ShiftReportPage(props: { params: Promise<{ id: str
         {shift.closedAt ? formatTimestamp(shift.closedAt) : "open"}
       </p>
       <p className="text-sm text-cream/60 mb-8">
-        Opened by {shiftOpeningFacts(shift).openedBy} · Opening cash float {shiftOpeningFacts(shift).openingFloat}
+        Opened by {shiftOpeningFacts(shift).openedBy}
+        {shift.closedAt && <> · Closed by {staffName(shift.closedByName, shift.closedByEmail)}</>}
       </p>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-        <StatCard label="Cash" value={`${formatBaht(shift.totals.cash)}`} />
-        <StatCard label="Card" value={`${formatBaht(shift.totals.card)}`} />
-        <StatCard label="Room charge" value={`${formatBaht(shift.totals.roomCharge)}`} />
-        <StatCard label="Payments" value={String(shift.totals.paymentCount)} />
-      </div>
+      <ShiftMoney shift={shift} className="mb-8 max-w-5xl" />
 
       {shift.notes && (
         <p className="text-sm text-cream/60 mb-6">
