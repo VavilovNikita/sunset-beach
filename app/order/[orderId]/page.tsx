@@ -4,12 +4,13 @@ import GuestOrderClient from "@/components/GuestOrderClient";
 // is anonymous and unauthenticated by design (see the backend's PublicOrderingApi). `token` is
 // the entire access control; there is nothing here to check server-side before rendering, so
 // this page hands straight off to the client component, which does its own fetching/polling.
-export default function GuestOrderPage({
-  params,
-  searchParams,
-}: {
-  params: { orderId: string };
-  searchParams: { t?: string };
-}) {
+export default async function GuestOrderPage(
+  props: {
+    params: Promise<{ orderId: string }>;
+    searchParams: Promise<{ t?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   return <GuestOrderClient orderId={params.orderId} token={searchParams.t ?? ""} />;
 }

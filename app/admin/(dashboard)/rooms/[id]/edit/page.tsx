@@ -7,7 +7,8 @@ import RoomImageUploader from "@/components/admin/RoomImageUploader";
 import RoomUnitManager from "@/components/admin/RoomUnitManager";
 import type { Room, RoomUnit } from "@/lib/types";
 
-export default async function EditRoomPage({ params }: { params: { id: string } }) {
+export default async function EditRoomPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   // Every write on this page (room fields, photos, physical rooms) is
   // MANAGER+ on the backend — the list page no longer links here for
   // anyone else, this is the direct-URL backstop.

@@ -18,7 +18,8 @@ import type { BookingPage, BookingSortField, BookingStatus } from "@/lib/types";
 const STATUSES: BookingStatus[] = ["NEW", "CONFIRMED", "PAID", "CANCELLED"];
 const SORT_FIELDS: BookingSortField[] = ["GUEST_NAME", "ROOM", "CHECK_IN", "CHECK_OUT", "TOTAL_PRICE", "STATUS", "CREATED_AT"];
 
-export default async function AdminBookingsPage({ searchParams }: { searchParams: Record<string, string | undefined> }) {
+export default async function AdminBookingsPage(props: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const searchParams = await props.searchParams;
   // GET /bookings/search is CASHIER+ on the backend (front-desk work); a WAITER
   // navigating here directly (the sidebar itself no longer links to it —
   // see AdminSidebar's CASHIER_PLUS_LINKS) would otherwise crash the page

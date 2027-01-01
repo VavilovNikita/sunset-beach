@@ -7,7 +7,8 @@ import { hotelDateKey, hotelYearMonth } from "@/lib/hotelDate";
 
 const WEEKDAY_ABBR = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-export default async function AdminSchedulePage({ searchParams }: { searchParams: { year?: string; month?: string } }) {
+export default async function AdminSchedulePage(props: { searchParams: Promise<{ year?: string; month?: string }> }) {
+  const searchParams = await props.searchParams;
   // GET /roster/me has no role floor at all - any authenticated staff member reads their own
   // schedule, no pay, no coverage warnings, no other employee's schedule (see this endpoint's own
   // description).
