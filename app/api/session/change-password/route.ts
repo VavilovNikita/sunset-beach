@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { BACKEND_URL } from "@/lib/backend";
+import { SIGN_IN_ENDED } from "@/lib/requestJson";
 import { SESSION_COOKIE_NAME, sessionCookieOptions } from "@/lib/session";
 
 // PATCH /auth/password bumps the caller's tokenVersion and returns a fresh token in the same
@@ -12,7 +13,7 @@ export async function POST(req: Request) {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE_NAME)?.value;
   if (!token) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: SIGN_IN_ENDED }, { status: 401 });
   }
 
   const body = await req.text();

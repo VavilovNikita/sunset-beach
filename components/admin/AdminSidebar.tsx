@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { JobFunction, Role } from "@/lib/session";
+import { ROLE_LABELS } from "@/lib/roles";
 import {
   activeNavGroupTitle,
   activeNavHref,
@@ -15,6 +16,7 @@ import {
   visibleNavGroups,
   type NavGroup,
 } from "@/lib/adminNav";
+import SignOutEverywhereButton from "@/components/SignOutEverywhereButton";
 import { requestJson } from "@/lib/requestJson";
 import { FLYOUT_CLOSED, FLYOUT_CLOSE_DELAY_MS, flyoutReducer } from "@/lib/navFlyout";
 import { STAFF_MANUAL_HREF } from "@/lib/staticPages";
@@ -79,7 +81,6 @@ function NavSections({
   );
 }
 
-const ROLE_LABELS: Record<Role, string> = { WAITER: "Waiter", CASHIER: "Cashier", MANAGER: "Manager", ADMIN: "Admin" };
 
 export default function AdminSidebar({ email, role, functions }: { email: string; role: Role; functions: JobFunction[] }) {
   // A spa ticket lives under /admin/pos/orders but belongs to Spa - see lib/adminNav.ts#navPathname.
@@ -380,6 +381,10 @@ export default function AdminSidebar({ email, role, functions }: { email: string
             >
               Sign out
             </button>
+            <SignOutEverywhereButton
+              audience="staff"
+              className="mt-2 flex w-fit items-center min-h-11 md:min-h-0 text-xs text-cream/50 hover:text-coral transition-colors"
+            />
             {signOutError && <p role="alert" className="mt-2 text-xs text-coral">{signOutError}</p>}
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  draftsToIssue,
   formFromPayslip,
   formatSlipAmount,
   hasUnsavedEdits,
@@ -86,6 +87,26 @@ describe("formatSlipAmount", () => {
     expect(formatSlipAmount("1234567.89")).toBe("1,234,567.89");
     expect(formatSlipAmount("750")).toBe("750.00");
     expect(formatSlipAmount("0.5")).toBe("0.50");
+  });
+});
+
+describe("draftsToIssue", () => {
+  it("counts the drafts only and names the ones that pay nothing", () => {
+    const row = (employeeName: string, status: "DRAFT" | "ISSUED" | "VOID", netIncome: string) => ({ employeeName, status, netIncome });
+    expect(draftsToIssue([row("A", "DRAFT", "100.00"), row("B", "DRAFT", "0.00"), row("C", "ISSUED", "0.00"), row("D", "VOID", "5.00")])).toEqual({
+      count: 2,
+      zeroNet: ["B"],
+    });
+    expect(draftsToIssue([])).toEqual({ count: 0, zeroNet: [] });
+  });
+});
+
+describe("an amount that is not one", () => {
+  it("is an unsaved edit and is never sent without its minus", () => {
+    const saved = formFromPayslip(slip());
+    const typed = { ...saved, lines: { ...saved.lines, l1: { amount: "-30000.00", note: "" } } };
+    expect(hasUnsavedEdits(saved, typed)).toBe(true);
+    expect(updateBody(slip(), typed).lines[0].amount).toBe("-30000.00");
   });
 });
 

@@ -16,10 +16,10 @@ import { closeNoteMissing, closeNoteProblem, closeNoteReason, closeNoteRequired,
 import { longOpenLabel } from "@/lib/posOrders";
 import PosAttributedConfirm from "@/components/pos/PosAttributedConfirm";
 import type { Role } from "@/lib/session";
+import { ROLE_LABELS } from "@/lib/roles";
 import type { ShiftSummary } from "@/lib/posTypes";
 import { formatBaht } from "@/lib/money";
 
-const ROLE_LABELS: Record<Role, string> = { WAITER: "Waiter", CASHIER: "Cashier", MANAGER: "Manager", ADMIN: "Admin" };
 
 function StatTile({ label, value }: { label: string; value: string }) {
   return (

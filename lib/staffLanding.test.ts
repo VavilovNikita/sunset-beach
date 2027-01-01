@@ -10,7 +10,7 @@ describe("staffHomeLink", () => {
   });
 
   it("has a label for every landing page", () => {
-    for (const role of ["WAITER", "CASHIER", "MANAGER", "ADMIN"]) {
+    for (const role of ["STAFF", "WAITER", "CASHIER", "MANAGER", "ADMIN"]) {
       for (const functions of [[], ["ENGINEER"], ["THERAPIST"], ["HR"], ["HOUSEKEEPER"]]) {
         expect(staffHomeLink(role, functions).label).not.toBe("Go to the start page");
       }
@@ -19,6 +19,15 @@ describe("staffHomeLink", () => {
 });
 
 describe("staffLanding", () => {
+  it("lands a STAFF account on My schedule, or on the page its function opens - never on the POS", () => {
+    expect(staffLanding("STAFF", [])).toBe("/admin/schedule");
+    expect(staffHomeLink("STAFF", [])).toEqual({ href: "/admin/schedule", label: "Go to My schedule" });
+    expect(staffLanding("STAFF", ["ENGINEER"])).toBe("/admin/maintenance");
+    expect(staffLanding("STAFF", ["THERAPIST"])).toBe("/admin/spa");
+    expect(staffLanding("STAFF", ["HOUSEKEEPER"])).toBe("/admin/housekeeping");
+    expect(staffLanding("STAFF", ["HR"])).toBe("/admin/shift-requests");
+  });
+
   it("lets a job function win over the role for a waiter or a cashier", () => {
     expect(staffLanding("WAITER", ["ENGINEER"])).toBe("/admin/maintenance");
     expect(staffLanding("CASHIER", ["ENGINEER"])).toBe("/admin/maintenance");

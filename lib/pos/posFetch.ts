@@ -7,7 +7,7 @@
 // non-2xx response from the server, and the caller always gets a settled result — never a promise
 // that resolves after the UI has already given up.
 import { ADMIN_API_URL } from "@/lib/backend";
-import { jsonInit, requestJson } from "@/lib/requestJson";
+import { jsonInit, requestJson, withSignInEnded } from "@/lib/requestJson";
 
 // `status` rides along on both branches (not just the failure one) so a caller that needs to
 // treat one particular status as a legitimate outcome - e.g. GET /shifts/current's 404 meaning
@@ -16,7 +16,7 @@ import { jsonInit, requestJson } from "@/lib/requestJson";
 export type PosResult<T> = { ok: true; data: T; status: number } | { ok: false; error: string; status: number };
 
 export async function posRequest<T>(path: string, init: RequestInit | undefined, fallbackError: string): Promise<PosResult<T>> {
-  return requestJson<T>(`${ADMIN_API_URL}${path}`, { credentials: "include", ...init }, fallbackError);
+  return withSignInEnded(await requestJson<T>(`${ADMIN_API_URL}${path}`, { credentials: "include", ...init }, fallbackError));
 }
 
 export const posJsonInit = jsonInit;

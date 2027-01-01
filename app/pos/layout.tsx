@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { fraunces, worksans } from "@/lib/fonts";
-import { requireSessionUser } from "@/lib/rbac";
+import { requireRoleAtLeast } from "@/lib/rbac";
 import PosTopBar from "@/components/pos/PosTopBar";
 import PosIdleLogout from "@/components/pos/PosIdleLogout";
 import HydrationGate from "@/components/HydrationGate";
@@ -35,18 +35,17 @@ export const viewport: Viewport = {
 };
 
 export default async function PosRootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  // Floor access starts at WAITER, the floor of the role hierarchy - there's no role below it to
-  // exclude, so "logged in" already is "WAITER or above". CASHIER-only sections (payment, shifts)
+  // Floor access starts at WAITER: a STAFF account (below it) has no POS. CASHIER-only sections (payment, shifts)
   // add their own requireRoleAtLeast("CASHIER") on top of this, same pattern already used
   // by /admin/pos/shifts.
-  const user = await requireSessionUser();
+  const user = await requireRoleAtLeast("WAITER");
 
   return (
     <html lang="en" className={`${fraunces.variable} ${worksans.variable}`}>
       <body className="font-body bg-ink text-cream antialiased min-h-screen">
         <HydrationGate />
         <PosIdleLogout />
-        {/* A no-login account (see lib/types.ts's UserCreateInput) can never reach requireSessionUser -
+        {/* A no-login account (see lib/types.ts's UserCreateInput) can never get here -
             signing in at all requires an email - so this fallback is type-safety only, never real. */}
         <PosTopBar email={user.email ?? user.name} role={user.role} />
         <main className="pb-[max(1rem,env(safe-area-inset-bottom))]">{children}</main>

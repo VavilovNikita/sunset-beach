@@ -2,7 +2,7 @@
 // form's fields, whether the form differs from what was saved, what goes in the PUT body, how the template's lines and
 // the lines the template no longer has are listed, and which lines the save dialog pre-ticks. Standard amounts are
 // typed inputs; nothing here adds money up.
-import { normalizeMoneyInput } from "@/lib/moneyInput";
+import { parseStrictMoneyInput } from "@/lib/moneyInput";
 import type { Payslip, PayslipPrefillSource, PayslipProfile, PayslipProfileOverview, PayslipSide } from "@/lib/types";
 
 export const profileKey = (side: PayslipSide, label: string) => `${side}|${label}`;
@@ -32,8 +32,8 @@ const norm = (value: string) => value.trim();
 
 // Empty is "none" and differs from zero here (unlike on a slip, where an empty line is zero); "1000" and "1000.00" are one figure.
 function sameStandardAmount(a: string | undefined, b: string | undefined): boolean {
-  const x = normalizeMoneyInput(a ?? "");
-  const y = normalizeMoneyInput(b ?? "");
+  const x = parseStrictMoneyInput(a ?? "").value;
+  const y = parseStrictMoneyInput(b ?? "").value;
   if (x === "" || y === "") return x === y;
   return Number(x) === Number(y);
 }
@@ -79,7 +79,7 @@ export function profileRows(overview: Pick<PayslipProfileOverview, "incomeLines"
 export function profileInput(form: ProfileForm) {
   const text = (v: string) => (v.trim() === "" ? undefined : v.trim());
   const standardLines = Object.entries(form.amounts)
-    .map(([key, typed]) => ({ key, amount: normalizeMoneyInput(typed) }))
+    .map(([key, typed]) => ({ key, amount: parseStrictMoneyInput(typed).value }))
     .filter((l) => l.amount !== "")
     .map((l) => {
       const cut = l.key.indexOf("|");

@@ -1,4 +1,5 @@
 import type { Role } from "@/lib/session";
+import { ROLE_LABELS } from "@/lib/roles";
 
 // How the History page shows an audit entry to a person. The server writes each entry's summary
 // once, as plain text, and it embeds raw values - full record ids ("from order 41f8b768-4105-…")
@@ -30,6 +31,7 @@ const SINGLE_WORD_ENUMS = new Set([
   "MANAGER",
   "CASHIER",
   "WAITER",
+  "STAFF",
   "DIRECT",
   "CLEAN",
   "DIRTY",
@@ -43,13 +45,6 @@ const SINGLE_WORD_ENUMS = new Set([
   "ABSENCE",
 ]);
 const SINGLE_WORD = /\b[A-Z]{2,}\b/g;
-
-const ROLE_LABELS: Record<Role, string> = {
-  ADMIN: "Admin",
-  MANAGER: "Manager",
-  CASHIER: "Cashier",
-  WAITER: "Waiter",
-};
 
 // Entries about attendance, pay, sick leave, payslips and shift requests are sent to an ADMIN only (the server leaves
 // them out for a manager, AuditLogService#ADMIN_ONLY_ACTIONS). A filter that could only come back empty is not offered.

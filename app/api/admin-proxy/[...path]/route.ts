@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { BACKEND_URL } from "@/lib/backend";
 import { proxyPath } from "@/lib/proxyPath";
+import { SIGN_IN_ENDED } from "@/lib/requestJson";
 import { SESSION_COOKIE_NAME } from "@/lib/session";
 
 // Same-origin stand-in for sunset, used by Client Components that need an
@@ -14,7 +15,7 @@ async function proxy(req: Request, path: string[]) {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE_NAME)?.value;
   if (!token) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json({ error: SIGN_IN_ENDED }, { status: 401 });
   }
 
   const incomingUrl = new URL(req.url);

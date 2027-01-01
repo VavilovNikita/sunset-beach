@@ -11,7 +11,7 @@ import {
 } from "./adminNav";
 import type { JobFunction, Role } from "./session";
 
-const ROLES = ["WAITER", "CASHIER", "MANAGER", "ADMIN"] as const;
+const ROLES = ["STAFF", "WAITER", "CASHIER", "MANAGER", "ADMIN"] as const;
 const FUNCTION_SETS: JobFunction[][] = [[], ["ENGINEER"], ["HOUSEKEEPER"], ["THERAPIST"], ["HR"], ["ENGINEER", "HOUSEKEEPER", "THERAPIST", "HR"]];
 
 // No group and no section may ever render with zero links under it - a WAITER with an empty "Spa"
@@ -55,6 +55,18 @@ describe("navSections", () => {
     const rooms = (role: Role) => visibleNavGroups(role).find((g) => g.title === "Rooms")!;
     expect(navSections(rooms("CASHIER")).divider).toBe(true); // Housekeeping... + Rooms
     expect(navSections(rooms("WAITER")).divider).toBe(false); // Maintenance only
+  });
+});
+
+describe("STAFF: no POS, only the own schedule and what a function opens", () => {
+  it.each([
+    [[], ["My schedule"]],
+    [["ENGINEER"], ["Maintenance", "My schedule"]],
+    [["HOUSEKEEPER"], ["Housekeeping", "My schedule"]],
+    [["THERAPIST"], ["Appointments", "My schedule"]],
+    [["HR"], ["My schedule", "Roster", "Shift requests", "Payslips"]],
+  ] as [JobFunction[], string[]][])("%j sees %j", (functions, expected) => {
+    expect(allLabels("STAFF", functions)).toEqual(expected);
   });
 });
 
@@ -197,8 +209,8 @@ describe("visibleNavGroups", () => {
     }
   });
 
-  it("Maintenance has no role floor - every role sees it", () => {
-    for (const role of ROLES) expect(allLabels(role)).toContain("Maintenance");
+  it("Maintenance is WAITER+ (and ENGINEER): whoever works the floor can report a fault", () => {
+    for (const role of ROLES.filter((r) => r !== "STAFF")) expect(allLabels(role)).toContain("Maintenance");
   });
 
   it("Gym is CASHIER+ and its device list ADMIN-only - a WAITER sees neither", () => {

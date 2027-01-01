@@ -40,12 +40,12 @@ import OrderMenuPicker from "@/components/OrderMenuPicker";
 import RoomChargeSearch from "@/components/RoomChargeSearch";
 import PosAttributedConfirm from "@/components/pos/PosAttributedConfirm";
 import type { Role } from "@/lib/session";
+import { ROLE_LABELS } from "@/lib/roles";
 import { formatTimestamp } from "@/lib/formatDate";
 import { MAX_LINE_QUANTITY, canAddOne } from "@/lib/orderQuantity";
 import type { Order, MenuItem, PaymentMethod, PrintAttemptResult, Zone } from "@/lib/posTypes";
 import { formatBaht } from "@/lib/money";
 
-const ROLE_LABELS: Record<Role, string> = { WAITER: "Waiter", CASHIER: "Cashier", MANAGER: "Manager", ADMIN: "Admin" };
 
 // The one order ticket both POS surfaces render - the desktop till (/admin/pos/orders/...) and the
 // phone (/pos/orders/...). They used to be two separate components that had drifted apart (the

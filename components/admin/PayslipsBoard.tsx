@@ -4,12 +4,14 @@ import { formatBaht } from "@/lib/money";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
 import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
 import { formatTimestampDate } from "@/lib/formatDate";
-import { STATUS_LABEL, STATUS_MARK, latestPeriod, periodLabel, shiftPeriod, printableOfMonth } from "@/lib/payslips";
-import type { Payslip, PayslipSummary } from "@/lib/types";
+import { STATUS_LABEL, STATUS_MARK, draftsToIssue, latestPeriod, periodLabel, shiftPeriod, printableOfMonth } from "@/lib/payslips";
+import type { Payslip, PayslipIssueAllResult, PayslipSummary } from "@/lib/types";
 
-// The month's payslips: one row each with the server's net income, "New payslip", "Prepare month" and "Print all".
+// The month's payslips: one row each with the server's net income, "New payslip", "Prepare month", "Issue all drafts" and
+// "Print all".
 // The month is the page's ?period= (a server fetch per month), the list below it is refetched after an action that
 // creates slips. Net Income is always the server's figure.
 export default function PayslipsBoard({
@@ -32,6 +34,10 @@ export default function PayslipsBoard({
   const [preparing, setPreparing] = useState(false);
   const [prepareMessage, setPrepareMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
 
+  const [issuing, setIssuing] = useState(false);
+  const [issued, setIssued] = useState<(PayslipIssueAllResult & { reloadError: string | null }) | null>(null);
+
+  const drafts = draftsToIssue(slips);
   const newest = latestPeriod(currentPeriod);
   const goTo = (target: string) => router.push(`/admin/payslips?period=${target}`);
   const printable = printableOfMonth(slips).length;
@@ -54,9 +60,33 @@ export default function PayslipsBoard({
     router.push(`/admin/payslips/${result.data.id}${from}`);
   }
 
+  // The list is read again rather than patched: what is shown is what the server holds. Returns the failure, if any.
+  async function reload(): Promise<string | null> {
+    const fresh = await adminRequest<PayslipSummary[]>(`/payslips?period=${encodeURIComponent(period)}`, undefined, "Could not reload the list.");
+    if (!fresh.ok) return fresh.error;
+    setSlips(fresh.data);
+    return null;
+  }
+
+  // Every draft of the month, by the same rule as Issue on a slip. The number confirmed travels along: if the drafts
+  // changed meanwhile nothing is issued, the list is read again and the dialog then names the new number.
+  async function issueAll(): Promise<string | null> {
+    const result = await adminRequest<PayslipIssueAllResult>(
+      "/payslips/issue-all",
+      adminJsonInit("POST", { period, expectedDrafts: drafts.count }),
+      "Could not issue the payslips."
+    );
+    const reloadError = await reload();
+    // A dropped answer may have issued them: the reloaded list, not a guess, says which are still drafts.
+    if (!result.ok) return result.status === 0 ? `${result.error} Some payslips may already be issued: the list shows which.` : result.error;
+    setIssued({ ...result.data, reloadError });
+    return null;
+  }
+
   async function prepareMonth() {
     setPreparing(true);
     setPrepareMessage(null);
+    setIssued(null);
     const result = await adminRequest<{ created: PayslipSummary[] }>("/payslips/prepare", adminJsonInit("POST", { period }), "Could not prepare the month.");
     if (!result.ok) {
       setPreparing(false);
@@ -64,13 +94,11 @@ export default function PayslipsBoard({
       return;
     }
     const created = result.data.created.length;
-    // The list is read again rather than patched: what is shown is what the server holds.
-    const fresh = await adminRequest<PayslipSummary[]>(`/payslips?period=${encodeURIComponent(period)}`, undefined, "Could not reload the list.");
+    const reloadError = await reload();
     setPreparing(false);
-    if (fresh.ok) setSlips(fresh.data);
     setPrepareMessage(
-      !fresh.ok
-        ? { tone: "error", text: `${created} draft${created === 1 ? "" : "s"} created, but the list could not be reloaded - ${fresh.error}` }
+      reloadError
+        ? { tone: "error", text: `${created} draft${created === 1 ? "" : "s"} created, but the list could not be reloaded - ${reloadError}` }
         : {
             tone: "ok",
             text:
@@ -116,6 +144,18 @@ export default function PayslipsBoard({
           >
             {preparing ? "Preparing…" : "Prepare month"}
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              setIssued(null);
+              setPrepareMessage(null);
+              setIssuing(true);
+            }}
+            disabled={drafts.count === 0 || preparing}
+            className="rounded-full border border-cream/20 hover:border-cream/50 transition-colors px-4 py-2 text-sm disabled:opacity-50"
+          >
+            Issue all drafts{drafts.count > 0 ? ` (${drafts.count})` : ""}
+          </button>
           {printable > 0 ? (
             <Link href={`/admin/payslips/print?period=${period}`} className="rounded-full border border-cream/20 hover:border-cream/50 transition-colors px-4 py-2 text-sm">
               Print all ({printable})
@@ -131,6 +171,47 @@ export default function PayslipsBoard({
         <p role={prepareMessage.tone === "error" ? "alert" : "status"} className={`text-sm ${prepareMessage.tone === "error" ? "text-coral" : "text-cream/70"}`}>
           {prepareMessage.text}
         </p>
+      )}
+      {issued && (
+        <div className="text-sm space-y-1">
+          <p role="status" className="text-cream/70">
+            {issued.issuedCount} payslip{issued.issuedCount === 1 ? "" : "s"} issued for {periodLabel(period)}.
+          </p>
+          {issued.failed.length > 0 && (
+            <div role="alert" className="text-coral">
+              <p>{issued.failed.length} could not be issued and stay drafts:</p>
+              <ul className="list-disc pl-5">
+                {issued.failed.map((f) => (
+                  <li key={f.id}>
+                    <Link href={`/admin/payslips/${f.id}`} className="underline underline-offset-4">
+                      {f.employeeName}
+                    </Link>
+                    : {f.reason}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {issued.reloadError && <p role="alert" className="text-coral">The list below is from before: {issued.reloadError}</p>}
+        </div>
+      )}
+      {issuing && (
+        <ConfirmActionDialog
+          eyebrow="Issue all drafts"
+          title={`Issue ${drafts.count} payslip${drafts.count === 1 ? "" : "s"} for ${periodLabel(period)}?`}
+          confirmLabel={`Issue ${drafts.count}`}
+          busyLabel="Issuing…"
+          action={issueAll}
+          onDone={() => setIssuing(false)}
+          onBack={() => setIssuing(false)}
+        >
+          <p className="text-sm text-cream/60">Once issued they are frozen: they cannot be edited or deleted, only voided with a reason.</p>
+          {drafts.zeroNet.length > 0 && (
+            <p className="text-sm text-amber-400">
+              Net income is zero for {drafts.zeroNet.join(", ")}. Check that {drafts.zeroNet.length === 1 ? "this draft was" : "these drafts were"} filled in.
+            </p>
+          )}
+        </ConfirmActionDialog>
       )}
 
       <section className="rounded-xl border border-cream/10 bg-ink2/40 p-4">

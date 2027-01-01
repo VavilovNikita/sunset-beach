@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { backendJson, backendJsonOrDefault } from "@/lib/backendServer";
 import { BackendError } from "@/lib/backend";
-import { requireSessionUser, hasRoleAtLeast } from "@/lib/rbac";
+import { requireRoleAtLeast, hasRoleAtLeast } from "@/lib/rbac";
 import { orderNumberLabel, orderRefLabel, ticketTitle } from "@/lib/posOrders";
 import { isSpaOrder, orderBackLink } from "@/lib/posOrderBack";
 import { SPA_MENU_TAB } from "@/lib/posMenu";
@@ -22,7 +22,7 @@ export default async function OrderTicketPage(
   // hiding its own payment buttons isn't enough on its own: a WAITER who reaches this page
   // (nothing above blocks them - see AdminDashboardLayout) must never see a Cash/Card/Room button
   // that only fails once clicked.
-  const user = await requireSessionUser();
+  const user = await requireRoleAtLeast("WAITER");
   const canManagePayments = hasRoleAtLeast(user.role, "CASHIER");
   // POST .../items/{itemId}/void is MANAGER+ - same reasoning as canManagePayments above.
   const canVoidSentItems = hasRoleAtLeast(user.role, "MANAGER");

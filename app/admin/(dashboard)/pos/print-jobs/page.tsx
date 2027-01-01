@@ -1,19 +1,19 @@
 import Link from "next/link";
 import { loadNotPrintedJobs } from "@/lib/printQueueServer";
-import { requireSessionUser } from "@/lib/rbac";
+import { requireRoleAtLeast } from "@/lib/rbac";
 import PrintQueue from "@/components/admin/pos/PrintQueue";
 
 // Reads the print queue with the visitor's session on every request - never prerendered at build
 // (where there is no backend, and the load failure below printed an error into the build log).
 export const dynamic = "force-dynamic";
 
-// Any authenticated staff session — GET /print-jobs is WAITER+ on the
-// backend, filtered server-side to the document types that role may see
+// WAITER+, like GET /print-jobs on the
+// backend, which is filtered server-side to the document types that role may see
 // (WAITER/CASHIER: kitchen tickets and pre-bills only; MANAGER+: everything,
-// including Z-reports and guest receipts). No extra role check here beyond
-// requireSessionUser: the backend is already the enforcement point.
+// including Z-reports and guest receipts). No further role check here:
+// the backend is already the enforcement point.
 export default async function AdminPrintJobsPage() {
-  await requireSessionUser();
+  await requireRoleAtLeast("WAITER");
 
   // Opens on "Not printed" (FAILED + still-retrying PENDING) - the same set the floor banner
   // counts, so the number there is the number of rows here. A failed first load is an error page

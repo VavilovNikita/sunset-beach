@@ -13,12 +13,12 @@
 // room), where a silent failure reads as a completed payment. Routing those calls through here
 // gives every admin write the same explicit, visible failure the /pos section already had.
 import { ADMIN_API_URL } from "@/lib/backend";
-import { jsonInit, requestJson, type JsonResult } from "@/lib/requestJson";
+import { jsonInit, requestJson, withSignInEnded, type JsonResult } from "@/lib/requestJson";
 
 export type AdminResult<T> = JsonResult<T>;
 
 export async function adminRequest<T>(path: string, init: RequestInit | undefined, fallbackError: string): Promise<AdminResult<T>> {
-  return requestJson<T>(`${ADMIN_API_URL}${path}`, { credentials: "include", ...init }, fallbackError);
+  return withSignInEnded(await requestJson<T>(`${ADMIN_API_URL}${path}`, { credentials: "include", ...init }, fallbackError));
 }
 
 export const adminJsonInit = jsonInit;
