@@ -65,7 +65,7 @@ export function coverageSentences(coverage: ShiftRequestCoverage | undefined, ar
     warn: working < coverage.minimumWorking,
   });
   const lines = [line(coverage.sourceDate, coverage.sourceWorkingAfter)];
-  if (coverage.targetDate !== undefined && coverage.targetWorkingAfter !== undefined) lines.push(line(coverage.targetDate, coverage.targetWorkingAfter));
+  if (coverage.targetDate != null && coverage.targetWorkingAfter != null) lines.push(line(coverage.targetDate, coverage.targetWorkingAfter));
   return lines;
 }
 

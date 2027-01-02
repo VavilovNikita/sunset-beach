@@ -87,7 +87,7 @@ export default async function NightAuditPage(props: { searchParams: Promise<{ da
       <BookingList
         title="Not arrived — mark no-show or cancel"
         empty="No past booking is waiting to be settled."
-        hint="The dates have passed and the guest never checked in, and can't be checked in as the booking stands. The room is not counted as owed. Mark each one no-show here, or open the booking to cancel it (if the guest is still coming, change its dates first, then check in). Any other charges on it are still listed under Unpaid balances."
+        hint="The dates have passed and the guest never checked in, and can't be checked in as the booking stands. The room is not counted as owed. Mark each one no-show here, or open the booking to cancel it (if the guest is still coming, change its dates first, then check in). If the guest was here and nobody pressed Check in, a manager opens the booking and presses Guest did stay. Any other charges on it are still listed under Unpaid balances."
         bookings={audit.notArrived}
         dueDate={(b) => b.checkOut}
         reviewedDate={audit.date}

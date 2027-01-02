@@ -78,7 +78,7 @@ export default async function GuestAccountPage() {
                     <p className="text-sm">{GUEST_STATUS_LABEL[booking.status]}</p>
                     <p className="text-sm text-cream/50">{formatBaht(booking.totalPrice)}</p>
                   </div>
-                  {booking.balanceDue !== undefined && (
+                  {booking.balanceDue != null && (
                     <p className="basis-full text-sm text-cream/80">
                       {Number(booking.balanceDue) > 0
                         ? `To pay: ${formatBaht(booking.balanceDue)}, with everything charged to your room. The front desk has the details.`

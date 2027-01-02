@@ -32,8 +32,8 @@ export type GuestBooking = {
   occupancyStatus: "EXPECTED" | "CHECKED_IN" | "CHECKED_OUT" | "NO_SHOW";
   adults: number;
   children: number;
-  // Still to be paid, with everything charged to the room. Only while the guest is in the house.
-  balanceDue?: string;
+  // Still to be paid, with everything charged to the room. Only while the guest is in the house (null otherwise).
+  balanceDue?: string | null;
   createdAt: string;
 };
 

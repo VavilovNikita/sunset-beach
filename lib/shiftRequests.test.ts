@@ -94,6 +94,9 @@ describe("what a request says", () => {
     ]);
     // Exactly the minimum is fine.
     expect(coverageSentences({ staffArea: "KITCHEN", minimumWorking: 2, sourceDate: "2026-11-03", sourceWorkingAfter: 2, belowMinimum: false }, area)[0].warn).toBe(false);
+    // A day off has no target day: the API sends null for it, not nothing.
+    const dayOff = { staffArea: "KITCHEN", minimumWorking: 2, sourceDate: "2026-11-03", sourceWorkingAfter: 2, targetDate: null, targetWorkingAfter: null, belowMinimum: false };
+    expect(coverageSentences(dayOff as never, area)).toHaveLength(1);
   });
 
   it("describes how a request ended", () => {
