@@ -394,7 +394,9 @@ Spa tables are ordinary POS `Table` rows (`zone: "SPA"`), and a spa appointment 
 
 **An admin form with typed, unsaved edits carries `UnsavedEditsGuard`** (`dirty` = differs from what was saved): closing the tab is the browser's prompt, a link to another page asks in our dialog (`lib/unsavedEdits.ts`). The browser's Back button is not covered. A new long form adds it.
 
-**"Undo check-in" / "Undo check-out" are the server's offer** (`Booking.occupancyUndo`, same hotel day, MANAGER+ buttons on the booking page). No screen works out from dates whether a press can be taken back.
+**"Undo check-in" / "Undo check-out" are the server's offer** (`Booking.occupancyUndo`, same hotel day, MANAGER+ buttons on the booking page). No screen works out from dates whether a press can be taken back. Beside them, MANAGER+ too: "Guest did stay" while `checkInClosedReason` is there, and "Release the nights" while `Booking.heldNights` is (`ReleaseNightsDialog`; the amount is the server's).
+
+**An absent field may arrive as `null`, so test `!= null`, never `!== undefined`**, on anything the API may leave out: the guest account said "Everything so far is paid." under an unpaid booking, and a day off got a coverage line for 1 January 1970.
 
 **"Undo no-show"** (booking page, whoever may mark one) goes back to Expected while the stay is not over (`checkInClosedReason` empty). The three places that ask before a no-show share `NoShowExplanation`.
 

@@ -7,7 +7,8 @@ import AssignSegmentRoom from "@/components/admin/AssignSegmentRoom";
 import CheckOutDialog from "@/components/admin/CheckOutDialog";
 import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
 import NoShowExplanation from "@/components/admin/NoShowExplanation";
-import { checkInBooking, markBookingNoShow, undoBookingNoShow, undoOccupancy } from "@/lib/bookingOccupancyClient";
+import ReleaseNightsDialog from "@/components/admin/ReleaseNightsDialog";
+import { checkInBooking, markBookingNoShow, recordStay, undoBookingNoShow, undoOccupancy } from "@/lib/bookingOccupancyClient";
 import ExtendStayButton from "@/components/admin/ExtendStayButton";
 import { overstayText, roomPaidButOwesLine } from "@/lib/bookingStatusLabel";
 import { hotelDateKey } from "@/lib/hotelDate";
@@ -54,7 +55,8 @@ export default function BookingOccupancyPanel({
   overstayNights?: number | null;
   overstayIncludesTonight?: boolean;
   overstayTotal?: string | null;
-  // MANAGER+: a check-in or check-out made by mistake can be undone the same day.
+  // MANAGER+: a check-in or check-out made by mistake can be undone the same day, a stay nobody checked in recorded
+  // afterwards, and the nights a departed guest still holds released.
   canUndo?: boolean;
 }) {
   const router = useRouter();
@@ -63,6 +65,8 @@ export default function BookingOccupancyPanel({
   const [markingNoShow, setMarkingNoShow] = useState(false);
   const [undoing, setUndoing] = useState<"CHECK_IN" | "CHECK_OUT" | null>(null);
   const [undoingNoShow, setUndoingNoShow] = useState(false);
+  const [recordingStay, setRecordingStay] = useState(false);
+  const [releasing, setReleasing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; tone: "warning" | "error" } | null>(null);
 
@@ -104,6 +108,8 @@ export default function BookingOccupancyPanel({
   // Whoever may mark it may take it back, while the guest can still come (the server's rule).
   const canUndoNoShow = !cancelled && occupancy === "NO_SHOW" && !checkInClosed;
   const canCheckOut = occupancy === "CHECKED_IN";
+  const canRecordStay = canUndo && !cancelled && checkInClosed !== null;
+  const held = booking.heldNights ?? null;
   const undo = canUndo ? (booking.occupancyUndo ?? null) : null;
   // The server's: tonight's part of the stay has no room (not the booking's `roomUnit`, which is the last part's).
   const roomNeeded = booking.checkInRoomNeeded ?? null;
@@ -162,6 +168,15 @@ export default function BookingOccupancyPanel({
           <a href="#stay-dates" className="underline underline-offset-2">
             Change the dates
           </a>
+          {canRecordStay
+            ? " If the guest was here and nobody pressed Check in, press Guest did stay."
+            : " If the guest was here and nobody pressed Check in, a manager can record the stay."}
+        </p>
+      )}
+      {held && (
+        <p className="text-sm text-amber-400">
+          The guest has left, but the room is still booked for {held.nights} more {held.nights === 1 ? "night" : "nights"}, until{" "}
+          {formatDate(held.to)}.{!canUndo && " A manager can release it."}
         </p>
       )}
 
@@ -184,7 +199,7 @@ export default function BookingOccupancyPanel({
         </p>
       )}
 
-      {(canCheckIn || canMarkNoShow || canUndoNoShow || canCheckOut || undo) && (
+      {(canCheckIn || canMarkNoShow || canUndoNoShow || canCheckOut || canRecordStay || (held && canUndo) || undo) && (
         <div className="flex flex-wrap gap-2">
           {canCheckIn && (
             <button
@@ -225,6 +240,26 @@ export default function BookingOccupancyPanel({
               className="rounded-full bg-coral hover:bg-coraldeep transition-colors px-4 py-2 text-sm font-medium disabled:opacity-50"
             >
               Check out
+            </button>
+          )}
+          {canRecordStay && (
+            <button
+              type="button"
+              onClick={() => setRecordingStay(true)}
+              disabled={busy}
+              className="rounded-full border border-cream/25 hover:border-cream/50 transition-colors px-4 py-2 text-sm font-medium disabled:opacity-50"
+            >
+              Guest did stay
+            </button>
+          )}
+          {held && canUndo && (
+            <button
+              type="button"
+              onClick={() => setReleasing(true)}
+              disabled={busy}
+              className="rounded-full bg-coral hover:bg-coraldeep transition-colors px-4 py-2 text-sm font-medium disabled:opacity-50"
+            >
+              Release the nights
             </button>
           )}
           {undo && (
@@ -298,6 +333,40 @@ export default function BookingOccupancyPanel({
         >
           <p className="text-sm text-cream/60">The booking goes back to Expected and the room is owed again.</p>
         </ConfirmActionDialog>
+      )}
+      {recordingStay && (
+        <ConfirmActionDialog
+          eyebrow="Record the stay"
+          title={`${booking.guestName} did stay?`}
+          confirmLabel="Record the stay"
+          busyLabel="Saving…"
+          action={async () => {
+            const result = await recordStay(booking.id);
+            return result.ok ? null : result.error;
+          }}
+          onDone={() => {
+            setRecordingStay(false);
+            router.refresh();
+          }}
+          onBack={() => setRecordingStay(false)}
+        >
+          <p className="text-sm text-cream/60">
+            The booking becomes Checked out for {formatDate(booking.checkIn)} to {formatDate(booking.checkOut)}, and the room is owed, so the
+            payment can be recorded. If the guest stayed on other dates, change the dates first. This can&rsquo;t be undone.
+          </p>
+        </ConfirmActionDialog>
+      )}
+      {releasing && held && (
+        <ReleaseNightsDialog
+          bookingId={booking.id}
+          guestName={booking.guestName}
+          held={held}
+          onBack={() => setReleasing(false)}
+          onDone={() => {
+            setReleasing(false);
+            router.refresh();
+          }}
+        />
       )}
       {undoing && (
         <ConfirmActionDialog

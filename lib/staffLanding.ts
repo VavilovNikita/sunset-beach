@@ -53,7 +53,9 @@ export function safeCallbackUrl(callbackUrl: string | null | undefined): string 
   if (!callbackUrl || !callbackUrl.startsWith("/") || /[\u0000-\u001f\u007f\\]/.test(callbackUrl)) return null;
   const here = "http://this-site.invalid";
   try {
-    return new URL(callbackUrl, here).origin === here ? callbackUrl : null;
+    const url = new URL(callbackUrl, here);
+    // The router resolves the dots before it navigates, and a path that then begins with two slashes is another site.
+    return url.origin === here && !url.pathname.startsWith("//") ? callbackUrl : null;
   } catch {
     return null;
   }

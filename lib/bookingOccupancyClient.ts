@@ -36,3 +36,17 @@ export async function undoOccupancy(bookingId: string, which: "CHECK_IN" | "CHEC
     ? adminRequest<Booking>(`/bookings/${bookingId}/check-in/undo`, { method: "POST" }, "Could not undo the check-in.")
     : adminRequest<Booking>(`/bookings/${bookingId}/check-out/undo`, { method: "POST" }, "Could not undo the check-out.");
 }
+
+// The nights a guest who checked out still holds, given back for sale (MANAGER+ on the server).
+export async function releaseHeldNights(bookingId: string, chargeUnusedNights: boolean): Promise<AdminResult<Booking>> {
+  return adminRequest<Booking>(
+    `/bookings/${bookingId}/release-nights`,
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chargeUnusedNights }) },
+    "Could not release the nights."
+  );
+}
+
+// A guest who stayed but was never checked in, recorded after the stay is over (MANAGER+ on the server).
+export async function recordStay(bookingId: string): Promise<AdminResult<Booking>> {
+  return adminRequest<Booking>(`/bookings/${bookingId}/record-stay`, { method: "POST" }, "Could not record the stay.");
+}

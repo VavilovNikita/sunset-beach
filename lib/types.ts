@@ -842,6 +842,9 @@ export type SettlementStatus = "SETTLED" | "OWES" | "CREDIT";
 
 export type StayStatus = "UPCOMING" | "IN_HOUSE" | "CHECKED_OUT" | "CANCELLED" | "NO_SHOW";
 
+// The nights a checked-out booking still holds from today on, and their agreed price (the server's).
+export type HeldNights = { from: string; to: string; nights: number; amount: string };
+
 export type Booking = {
   id: string;
   roomId: string;
@@ -887,6 +890,8 @@ export type Booking = {
   // Only on GET /bookings/{id}: another guest still checked into the room this one would be checked into today.
   // The press that can still be taken back today (the server's word; the two routes are MANAGER+).
   occupancyUndo?: "CHECK_IN" | "CHECK_OUT" | null;
+  // Only on GET /bookings/{id}: a guest who has left and whose remaining nights still hold the room.
+  heldNights?: HeldNights | null;
   roomOccupant?: RoomOccupant | null;
   // True when balanceDue is a debt that has already fallen due (guest in the house or gone,
   // cancelled with charges, stay over) - false for a future unpaid booking. The "Owes" badge shows

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { addOrderItem, createOrderWithItem, fetchTableOrders } from "@/lib/pos/ordersClient";
 import { tableTakenQuestion, type DraftOrderTarget } from "@/lib/posDraftOrder";
 import { SPA_MENU_TAB } from "@/lib/posMenu";
@@ -62,6 +63,7 @@ export default function OrderMenuPicker({
   initialCategory?: string | null;
   onCategoryChange?: (category: string | null) => void;
 }) {
+  const router = useRouter();
   const available = useMemo(() => (menu ?? []).filter((m) => m.isAvailable), [menu]);
   const spaItems = useMemo(() => available.filter((m) => m.department === "SPA"), [available]);
   const nonSpaItems = useMemo(() => available.filter((m) => m.department !== "SPA"), [available]);
@@ -112,6 +114,8 @@ export default function OrderMenuPicker({
     setAddingId(null);
     if (!result.ok) {
       setError(result.error);
+      // Sold out meanwhile, most likely: the menu on this page is from when it was opened.
+      if (result.status === 409) router.refresh();
       return;
     }
     setNoteDraftId(null);

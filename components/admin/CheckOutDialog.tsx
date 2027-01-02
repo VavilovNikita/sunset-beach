@@ -191,7 +191,12 @@ export default function CheckOutDialog({
                   </label>
                 </fieldset>
               )}
-              {!shorten && <p className="text-cream/50 pl-6">The room stays booked and charged until {formatDate(checkOut)}.</p>}
+              {!shorten && (
+                <p className="text-amber-400 pl-6">
+                  The room stays booked and charged until {formatDate(checkOut)}, so nobody else can have it. After check-out only a
+                  manager can release it.
+                </p>
+              )}
             </div>
           )}
         </div>
