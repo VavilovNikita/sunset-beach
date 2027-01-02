@@ -25,7 +25,7 @@ function UnitFields({ values, onChange }: { values: RoomUnitInput; onChange: (va
           value={values.label}
           onChange={(e) => onChange({ ...values, label: e.target.value })}
           placeholder="e.g. 203"
-          className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm placeholder:text-cream/30 focus:outline-none focus:border-coral"
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm placeholder:text-cream/30 focus:outline-none focus:border-coral"
         />
       </div>
       <label className="flex items-center gap-2 text-sm text-cream/70 pb-2">

@@ -3,11 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { setEmployeePattern } from "@/lib/rosterClient";
-import { resolveShiftCodesForArea, STAFF_AREA_LABELS, WEEKDAY_LABELS } from "@/lib/rosterGrid";
+import { resolveShiftCodesForArea, STAFF_AREAS, STAFF_AREA_LABELS, WEEKDAYS, WEEKDAY_LABELS } from "@/lib/rosterGrid";
 import type { EmployeePattern, EmployeePatternInput, RosterEmployee, ShiftCode, StaffArea, Weekday } from "@/lib/types";
-
-const STAFF_AREAS: StaffArea[] = ["ADMIN", "FRONT_OFFICE", "MAINTENANCE", "HOUSEKEEPING", "RESTAURANT", "KITCHEN"];
-const WEEKDAYS: Weekday[] = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
 
 function EditRow({
   employee,
@@ -29,10 +26,9 @@ function EditRow({
       ? {
           staffArea: pattern.staffArea,
           defaultShiftCodeId: pattern.defaultShiftCodeId,
-          workDaysPerWeek: pattern.workDaysPerWeek,
           weeklyDayOff: pattern.weeklyDayOff,
         }
-      : { staffArea: "RESTAURANT", defaultShiftCodeId: null, workDaysPerWeek: 6, weeklyDayOff: "SUNDAY" }
+      : { staffArea: employee.staffArea ?? "RESTAURANT", defaultShiftCodeId: null, weeklyDayOff: "SUNDAY" }
   );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,7 +61,7 @@ function EditRow({
           <p className="font-display text-lg truncate">{employee.name}</p>
           {pattern ? (
             <p className="text-sm text-cream/60">
-              {STAFF_AREA_LABELS[pattern.staffArea]} · {pattern.workDaysPerWeek} days/week · off {WEEKDAY_LABELS[pattern.weeklyDayOff]}
+              {STAFF_AREA_LABELS[pattern.staffArea]} · off {WEEKDAY_LABELS[pattern.weeklyDayOff]}
               {pattern.defaultShiftCodeId
                 ? ` · default ${shiftCodes.find((c) => c.id === pattern.defaultShiftCodeId)?.code ?? "—"}`
                 : " · no default code"}
@@ -86,13 +82,14 @@ function EditRow({
   return (
     <div className="bg-ink2/40 border border-cream/10 rounded-xl p-4 space-y-3">
       <p className="font-display text-lg truncate">{employee.name}</p>
-      <div className="grid sm:grid-cols-4 gap-3 items-end">
+      <div className="grid sm:grid-cols-3 gap-3 items-end">
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Area</label>
+          <label htmlFor={`pattern-1-${employee.id}`} className="eyebrow text-cream/60 block mb-1">Area</label>
           <select
+            id={`pattern-1-${employee.id}`}
             value={form.staffArea}
             onChange={(e) => setForm({ ...form, staffArea: e.target.value as StaffArea, defaultShiftCodeId: null })}
-            className="w-full bg-ink2 border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+            className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
           >
             {STAFF_AREAS.map((a) => (
               <option key={a} value={a}>
@@ -102,11 +99,12 @@ function EditRow({
           </select>
         </div>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Default code</label>
+          <label htmlFor={`pattern-2-${employee.id}`} className="eyebrow text-cream/60 block mb-1">Default code</label>
           <select
+            id={`pattern-2-${employee.id}`}
             value={form.defaultShiftCodeId ?? ""}
             onChange={(e) => setForm({ ...form, defaultShiftCodeId: e.target.value || null })}
-            className="w-full bg-ink2 border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+            className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
           >
             <option value="">None</option>
             {sickDefault && (
@@ -122,22 +120,12 @@ function EditRow({
           </select>
         </div>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Days/week</label>
-          <input
-            type="number"
-            min={0}
-            max={7}
-            value={form.workDaysPerWeek}
-            onChange={(e) => setForm({ ...form, workDaysPerWeek: Number(e.target.value) })}
-            className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
-          />
-        </div>
-        <div>
-          <label className="eyebrow text-cream/60 block mb-1">Weekly day off</label>
+          <label htmlFor={`pattern-3-${employee.id}`} className="eyebrow text-cream/60 block mb-1">Weekly day off</label>
           <select
+            id={`pattern-3-${employee.id}`}
             value={form.weeklyDayOff}
             onChange={(e) => setForm({ ...form, weeklyDayOff: e.target.value as Weekday })}
-            className="w-full bg-ink2 border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+            className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
           >
             {WEEKDAYS.map((d) => (
               <option key={d} value={d}>

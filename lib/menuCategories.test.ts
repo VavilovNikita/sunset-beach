@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { menuCategoryTabs, nearDuplicateCategory, normalizeCategory, resolveSelectedCategory } from "./menuCategories";
+import { menuCategoryTabs, moved, nearDuplicateCategory, normalizeCategory, resolveSelectedCategory } from "./menuCategories";
 
 describe("menuCategoryTabs", () => {
-  it("groups by category with counts, sorted by name", () => {
+  it("groups by category with counts, in the order the menu comes in", () => {
     const tabs = menuCategoryTabs([
       { category: "Mains" },
       { category: "Cocktails" },
@@ -10,14 +10,23 @@ describe("menuCategoryTabs", () => {
       { category: "Beer" },
     ]);
     expect(tabs).toEqual([
-      { category: "Beer", count: 1 },
-      { category: "Cocktails", count: 1 },
       { category: "Mains", count: 2 },
+      { category: "Cocktails", count: 1 },
+      { category: "Beer", count: 1 },
     ]);
   });
 
   it("is empty for no items", () => {
     expect(menuCategoryTabs([])).toEqual([]);
+  });
+});
+
+describe("moved", () => {
+  it("swaps with the neighbour and stops at the ends", () => {
+    expect(moved(["a", "b", "c"], 2, -1)).toEqual(["a", "c", "b"]);
+    expect(moved(["a", "b", "c"], 0, 1)).toEqual(["b", "a", "c"]);
+    expect(moved(["a", "b"], 0, -1)).toEqual(["a", "b"]);
+    expect(moved(["a", "b"], 1, 1)).toEqual(["a", "b"]);
   });
 });
 

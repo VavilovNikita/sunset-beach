@@ -1,3 +1,5 @@
+import TabRow from "@/components/admin/TabRow";
+import { tabClass } from "@/lib/ui";
 import { backendJson, backendJsonOrDefault } from "@/lib/backendServer";
 import { requireRoleAtLeastOrFunction } from "@/lib/rbac";
 import Link from "next/link";
@@ -45,17 +47,18 @@ export default async function PayslipsPage(props: { searchParams: Promise<{ peri
           again exactly as it was. Nothing is worked out from the roster or attendance.
         </p>
       </div>
-      <div className="flex gap-1 border-b border-cream/10 mb-6">
+      <TabRow current={tab}>
         {PROFILE_TABS.map((t) => (
           <Link
             key={t.key}
             href={t.key === "slips" ? `/admin/payslips?period=${period}` : "/admin/payslips?tab=employees"}
-            className={`px-4 py-2 text-sm rounded-t-lg transition-colors ${tab === t.key ? "bg-ink2 text-coral" : "text-cream/60 hover:text-cream"}`}
+            aria-current={tab === t.key ? "page" : undefined}
+            className={tabClass(tab === t.key)}
           >
             {t.label}
           </Link>
         ))}
-      </div>
+      </TabRow>
       {tab === "employees" && profiles ? (
         <PayslipEmployeesTab initial={profiles} />
       ) : (

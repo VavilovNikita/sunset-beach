@@ -8,10 +8,10 @@ function item(id: string, name: string, category: string, department: MenuItem["
 }
 
 const sections = groupGuestMenu([
-  item("mojito", "Mojito", "Cocktails", "BAR"),
-  item("b", "Banana pancake", "Breakfast"),
   item("a", "Avocado toast", "Breakfast"),
+  item("b", "Banana pancake", "Breakfast"),
   item("c", "Congee", "Breakfast"),
+  item("mojito", "Mojito", "Cocktails", "BAR"),
   item("spa", "Massage", "Spa", "SPA"),
 ]);
 

@@ -38,6 +38,13 @@ describe("resolveUnitDisplay — base fill", () => {
     expect(resolveUnitDisplay(u, TODAY).fill).toBe("blocked");
   });
 
+  it("a room a booking has tonight without its guest reads as held, not vacant; a block still wins", () => {
+    const heldTonight = { bookingId: "b1", guestName: "Nora", message: "Held until 5 Sep 2026 for Nora." };
+    expect(resolveUnitDisplay(unit({ heldTonight }), TODAY).fill).toBe("held");
+    const blocked = unit({ heldTonight, activeBlock: { reason: "AC is leaking", fromDate: "2026-09-01", toDate: "2026-09-04" } });
+    expect(resolveUnitDisplay(blocked, TODAY).fill).toBe("blocked");
+  });
+
   it("a permanently deactivated room reads as inactive, regardless of anything else", () => {
     const u = unit({ isActive: false });
     expect(resolveUnitDisplay(u, TODAY).fill).toBe("inactive");

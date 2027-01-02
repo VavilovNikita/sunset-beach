@@ -16,8 +16,8 @@ export const metadata = { title: "Night audit" };
 
 // The front desk's once-a-day review: who should have arrived or left and didn't, the day's room
 // figures, and a "Close day" receipt. GET /night-audit and POST /night-audit/close are CASHIER+ -
-// routine daily work, not a MANAGER+ report. Nothing here acts on a booking; each row links to the
-// booking, where check-in, check-out and no-show live (BookingOccupancyPanel).
+// routine daily work, not a MANAGER+ report. A row has its quick answer (NightAuditRowActions) and
+// links to the booking for everything else.
 //
 // With no ?date= the server picks today (hotel-local), so this page never has to work out "today"
 // itself; the date picker below just navigates to ?date=.
@@ -48,7 +48,7 @@ export default async function NightAuditPage(props: { searchParams: Promise<{ da
             type="date"
             name="date"
             defaultValue={audit.date}
-            className="bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+            className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
           />
         </div>
         <button type="submit" className="rounded-full border border-cream/20 hover:border-coral px-4 py-2 text-sm">
@@ -96,10 +96,11 @@ export default async function NightAuditPage(props: { searchParams: Promise<{ da
       <BookingList
         title="Missed departures"
         empty="No checked-in guest is past their check-out."
-        hint="Still checked in, with a check-out on or before this date - the room stays held for them until they're checked out. Check the guest out from the booking, or extend the stay there if they're still here. “Overstaying” counts the nights past check-out; they are charged to the booking at the room type's price for each date and are in its balance (Unpaid balances once the guest has left). Extending the stay over them turns them into ordinary nights of the booking."
+        hint="Still checked in, with a check-out on or before this date - the room stays held for them until they're checked out. Check the guest out here, or open the booking and extend the stay if they're staying on. “Overstaying” counts the nights past check-out; they are charged to the booking at the room type's price for each date and are in its balance (Unpaid balances once the guest has left). Extending the stay over them turns them into ordinary nights of the booking."
         bookings={audit.missedDepartures}
         dueDate={(b) => b.checkOut}
         reviewedDate={audit.date}
+        actions={{ checkIn: false, noShow: false, checkOut: true }}
       />
       <UnpaidBalances bookings={audit.unpaidBalances} />
       <UnpaidOrders orders={audit.unpaidOrders ?? []} />
@@ -197,7 +198,7 @@ function BookingList({
   dueDate: (b: NightAuditBooking) => string;
   reviewedDate: string;
   // Quick answers on the row itself (a missed arrival is checked in or marked no-show without opening the booking).
-  actions?: { checkIn: boolean; noShow: boolean };
+  actions?: { checkIn: boolean; noShow: boolean; checkOut?: boolean };
 }) {
   return (
     <section className="mb-8">
@@ -259,6 +260,7 @@ function BookingList({
                     roomNeededReason={b.checkInRoomNeeded?.reason ?? null}
                     canCheckIn={actions.checkIn && b.occupancyStatus === "EXPECTED" && !b.checkInClosedReason}
                     canMarkNoShow={actions.noShow && b.occupancyStatus === "EXPECTED"}
+                    checkOut={actions.checkOut && b.occupancyStatus === "CHECKED_IN" ? b.checkOut : null}
                   />
                 )}
               </div>

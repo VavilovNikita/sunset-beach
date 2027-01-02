@@ -64,7 +64,10 @@ export default async function GuestAccountPage() {
               {bookings.map((booking) => (
                 <li key={booking.id} className="bg-ink2/60 border border-cream/10 rounded-xl p-4 flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
                   <div>
-                    <p className="font-medium">{booking.roomName}</p>
+                    <p className="font-medium">
+                      {booking.roomName}
+                      {booking.occupancyStatus === "CHECKED_IN" && booking.roomLabel && ` · Room ${booking.roomLabel}`}
+                    </p>
                     <p className="text-sm text-cream/50">
                       {formatDateRange(booking.checkIn, booking.checkOut)}
                     </p>
@@ -75,6 +78,13 @@ export default async function GuestAccountPage() {
                     <p className="text-sm">{GUEST_STATUS_LABEL[booking.status]}</p>
                     <p className="text-sm text-cream/50">{formatBaht(booking.totalPrice)}</p>
                   </div>
+                  {booking.balanceDue !== undefined && (
+                    <p className="basis-full text-sm text-cream/80">
+                      {Number(booking.balanceDue) > 0
+                        ? `To pay: ${formatBaht(booking.balanceDue)}, with everything charged to your room. The front desk has the details.`
+                        : "Everything so far is paid."}
+                    </p>
+                  )}
                   {guestStatusMeaning(booking.status, booking.occupancyStatus) && (
                     <p className="basis-full text-sm text-cream/60">{guestStatusMeaning(booking.status, booking.occupancyStatus)}</p>
                   )}

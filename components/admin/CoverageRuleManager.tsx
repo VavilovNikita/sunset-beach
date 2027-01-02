@@ -42,15 +42,15 @@ function Row({
   return (
     <div className="flex items-center gap-4 bg-ink2/40 border border-cream/10 rounded-xl p-3">
       <p className="flex-1 font-display text-lg">{STAFF_AREA_LABELS[area]}</p>
-      <label className="text-sm text-cream/60">Minimum working</label>
+      <label className="block"><span className="text-sm text-cream/60">Minimum working</span>
       <input
         type="number"
         min={0}
         value={value}
         disabled={readOnly}
         onChange={(e) => setValue(Number(e.target.value))}
-        className="w-20 bg-transparent border-b border-cream/25 py-1 text-cream text-sm text-center focus:outline-none focus:border-coral"
-      />
+        className="w-20 bg-ink2 border border-cream/20 rounded-lg px-2 py-1 text-cream text-sm text-center focus:outline-none focus:border-coral"
+      /></label>
       {dirty && (
         <button
           type="button"

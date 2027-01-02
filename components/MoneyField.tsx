@@ -23,8 +23,9 @@ export default function MoneyField({ value, onValueChange, showHint = true, stri
   // The parent changed the figure on its own (a reset, a balance that moved): the box follows it.
   if (parse(text).value !== value) setText(value);
   const parsed = parse(text);
-  // Any amount that can be read is echoed ("= ฿7,000.50" for 7000.5 too), so the person sees the figure that will be used.
-  const understood = text !== "" && parsed.error === null && /\d/.test(parsed.value);
+  // Any amount that can be read is echoed ("= ฿7,000.50" for 7000.5 too), so the person sees the figure that will be
+  // used - but not a zero: under every empty line of a payslip "= ฿0" was only noise.
+  const understood = text !== "" && parsed.error === null && Number(parsed.value) > 0;
   return (
     <>
       <input

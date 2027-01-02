@@ -184,7 +184,7 @@ describe("visibleNavGroups", () => {
     const setup = Object.fromEntries(NAV_GROUPS.map((g) => [g.title, g.setup.map((l) => l.label)]));
     expect(setup).toEqual({
       "Front desk": ["Guest emails"],
-      Rooms: ["Rooms"],
+      Rooms: ["Rooms", "SiteMinder names"],
       Restaurant: ["Printers", "Print layouts"],
       Spa: ["Tables"],
       "Gym & lighting": ["Gym devices", "Lighting devices"],

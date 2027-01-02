@@ -20,7 +20,8 @@ import {
   type RateCell,
   type RatesView,
 } from "@/lib/ratesGrid";
-import type { AvailabilityDay, PricingResponse } from "@/lib/types";
+import type { AvailabilityDay, PricingResponse, Weekday } from "@/lib/types";
+import { WEEKDAYS, WEEKDAY_LABELS } from "@/lib/rosterGrid";
 import { formatDate, formatMonth } from "@/lib/formatDate";
 import { formatBaht } from "@/lib/money";
 import MoneyField from "@/components/MoneyField";
@@ -41,7 +42,8 @@ type Editing = { roomId: string; date: string; value: string; saving: boolean; e
 
 const WEEKDAY_LETTER = ["S", "M", "T", "W", "T", "F", "S"];
 const DAY_COL_PX = 64;
-const LABEL_COL_PX = 168;
+// Narrower on a phone, so more than one day fits beside it.
+const LABEL_COL = "w-[112px] min-w-[112px] max-w-[112px] sm:w-[200px] sm:min-w-[200px] sm:max-w-[200px]";
 
 
 function toneClass(tone: AvailabilityTone) {
@@ -256,12 +258,11 @@ export default function RatesAvailabilityGrid({
       </div>
 
       <div ref={scrollRef} className="overflow-x-auto border border-cream/10 rounded-xl">
-        <table className="border-collapse text-xs" style={{ minWidth: LABEL_COL_PX + dates.length * DAY_COL_PX }}>
+        <table className="border-collapse text-xs" style={{ minWidth: 112 + dates.length * DAY_COL_PX }}>
           <thead>
             <tr className="border-b border-cream/10">
               <th
-                className="sticky left-0 z-20 bg-ink2 text-left px-3 py-2 font-normal eyebrow text-cream/40"
-                style={{ width: LABEL_COL_PX, minWidth: LABEL_COL_PX }}
+                className={`${LABEL_COL} sticky left-0 z-20 bg-ink2 text-left px-3 py-2 font-normal eyebrow text-cream/40`}
               >
                 Room type
               </th>
@@ -290,10 +291,9 @@ export default function RatesAvailabilityGrid({
                 <tr key={room.id} className="border-b border-cream/10 last:border-b-0">
                   <th
                     scope="row"
-                    className="sticky left-0 z-10 bg-ink2 text-left px-3 py-2 font-normal align-top"
-                    style={{ width: LABEL_COL_PX, minWidth: LABEL_COL_PX }}
+                    className={`${LABEL_COL} sticky left-0 z-10 bg-ink2 text-left px-3 py-2 font-normal align-top`}
                   >
-                    <p className="text-sm text-cream truncate" title={room.name}>
+                    <p className="text-xs sm:text-sm text-cream line-clamp-2" title={room.name}>
                       {room.name}
                     </p>
                     {row?.pricing && (
@@ -329,7 +329,8 @@ export default function RatesAvailabilityGrid({
       <p className="mt-3 text-xs text-cream/40">
         {view === "rates" ? (
           <>
-            Coral = manually set price. Otherwise showing the room&rsquo;s base price. The small number is rooms of that
+            A price in <span className="text-coral">this colour</span> was set for that night; the others are the
+            room&rsquo;s base price. The small number is rooms of that
             type still free that night.{canManage && " Click a price to change that night; Enter saves, Esc cancels."}
           </>
         ) : (
@@ -338,7 +339,7 @@ export default function RatesAvailabilityGrid({
             {" "}(a booking without a room assigned still takes one). Click a day to see which specific rooms are free,
             booked, or blocked, and to manage a room&rsquo;s blocks. A <span className="text-amber-400">review</span>{" "}
             mark means at least one block that day was auto-migrated from the old system and hasn&rsquo;t been checked
-            yet. A <span className="text-coral">coral</span> number means more stays and blocks than rooms (oversold).
+            yet. A number in <span className="text-coral">this colour</span> means more stays and blocks than rooms (oversold).
           </>
         )}
       </p>
@@ -562,6 +563,7 @@ function PriceRangeForm({
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [price, setPrice] = useState("");
+  const [weekdays, setWeekdays] = useState<Weekday[]>(WEEKDAYS);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedNote, setSavedNote] = useState<string | null>(null);
@@ -578,10 +580,11 @@ function PriceRangeForm({
     const rangeError = validatePriceRange(from, to);
     const parsed = parsePriceInput(price);
     if (rangeError) return setError(rangeError);
+    if (weekdays.length === 0) return setError("Tick at least one night of the week.");
     if (parsed === null) return setError("Enter a price above 0.");
     setSaving(true);
     setError(null);
-    const result = await setPriceRange(roomId, from, to, parsed);
+    const result = await setPriceRange(roomId, from, to, parsed, weekdays.length === WEEKDAYS.length ? [] : weekdays);
     setSaving(false);
     if (!result.ok) {
       setError(result.error);
@@ -623,7 +626,7 @@ function PriceRangeForm({
                 required
                 value={from}
                 onChange={(e) => setFrom(e.target.value)}
-                className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+                className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
               />
             </div>
             <div>
@@ -634,10 +637,26 @@ function PriceRangeForm({
                 required
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
-                className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+                className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
               />
             </div>
           </div>
+          <fieldset>
+            <legend className="eyebrow text-cream/60 mb-1">Nights of the week</legend>
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
+              {WEEKDAYS.map((day) => (
+                <label key={day} title={WEEKDAY_LABELS[day]} className="inline-flex items-center gap-1.5 py-1 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={weekdays.includes(day)}
+                    onChange={(e) => setWeekdays(WEEKDAYS.filter((d) => (d === day ? e.target.checked : weekdays.includes(d))))}
+                  />
+                  {WEEKDAY_LABELS[day].slice(0, 3)}
+                </label>
+              ))}
+            </div>
+            <p className="mt-1 text-xs text-cream/50">For example Fri and Sat for a weekend price. Other nights keep theirs.</p>
+          </fieldset>
           <div>
             <label htmlFor="rates-availability-grid-price-night" className="eyebrow text-cream/60 block mb-1">Price / night (฿)</label>
             <input
@@ -648,7 +667,7 @@ function PriceRangeForm({
               required
               value={price}
               onChange={(e) => setPrice(e.target.value)}
-              className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+              className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
             />
           </div>
 

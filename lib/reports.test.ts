@@ -9,6 +9,7 @@ import {
   parseForecastRange,
   parseGuestLtvLimit,
   parseReportRange,
+  quickRanges,
 } from "@/lib/reports";
 
 describe("parseReportRange", () => {
@@ -89,5 +90,23 @@ describe("parseGuestLtvLimit", () => {
     expect(parseGuestLtvLimit("37")).toBe(50);
     expect(parseGuestLtvLimit("500")).toBe(50);
     expect(parseGuestLtvLimit("abc")).toBe(50);
+  });
+});
+
+describe("quickRanges", () => {
+  const ranges = (today: string) => Object.fromEntries(quickRanges(today).map((q) => [q.label, `${q.range.from}..${q.range.to}`]));
+
+  it("crosses a year and takes whole months", () => {
+    expect(ranges("2027-01-02")).toEqual({
+      Today: "2027-01-02..2027-01-02",
+      "Last 7 days": "2026-12-27..2027-01-02",
+      "This month": "2027-01-01..2027-01-31",
+      "Last month": "2026-12-01..2026-12-31",
+    });
+  });
+
+  it("knows February, in a leap year too", () => {
+    expect(ranges("2027-02-28")["This month"]).toBe("2027-02-01..2027-02-28");
+    expect(ranges("2028-03-31")["Last month"]).toBe("2028-02-01..2028-02-29");
   });
 });

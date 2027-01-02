@@ -1,6 +1,6 @@
 import type { JobFunction, Role } from "@/lib/session";
 
-// Attendance (who is on shift, lateness), everything derived from it, pay rates and sick leave are for the
+// Attendance (who is on shift, lateness), everything derived from it and sick leave are for the
 // administrators and the HR director only (the HR job function, whatever the role). A MANAGER without HR works
 // with shifts: the grid and the shift codes. The backend enforces the same (SecurityConfig), so showing a tab
 // or a button whose request is a 403 would be a working-looking page that fails; the page itself checks too,
@@ -29,12 +29,11 @@ export const ROSTER_TABS = [
   { key: "today", label: "Today", visible: seesStaffData },
   { key: "attendance", label: "Attendance", visible: seesStaffData },
   { key: "certificates", label: "Medical certificates", visible: seesStaffData },
-  { key: "payrates", label: "Pay rates", visible: seesStaffData },
 ] as const;
 
 export type RosterTabKey = (typeof ROSTER_TABS)[number]["key"];
 
-// Patterns, coverage rules, pay rates and a day's punches are written by an administrator only; the HR
+// Patterns, coverage rules and a day's punches are written by an administrator only; the HR
 // director reads them.
 export function canChangeStaffSetup(role: Role): boolean {
   return role === "ADMIN";

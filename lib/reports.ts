@@ -39,6 +39,21 @@ export function parseForecastRange(from: string | undefined, to: string | undefi
   return { from: today, to: toDateKey(addDaysUTC(parseDateKey(today), FORECAST_DEFAULT_DAYS - 1)) };
 }
 
+// The periods asked for every day, one press instead of two date fields. Whole months, so "This month" of a report
+// that also looks ahead (arrivals, forecast) does not stop at today.
+export function quickRanges(today: string): { label: string; range: ReportRange }[] {
+  const monthStart = (key: string) => `${key.slice(0, 8)}01`;
+  const thisFrom = monthStart(today);
+  const nextFrom = monthStart(toDateKey(addDaysUTC(parseDateKey(thisFrom), 31)));
+  const lastTo = toDateKey(addDaysUTC(parseDateKey(thisFrom), -1));
+  return [
+    { label: "Today", range: { from: today, to: today } },
+    { label: "Last 7 days", range: { from: toDateKey(addDaysUTC(parseDateKey(today), -6)), to: today } },
+    { label: "This month", range: { from: thisFrom, to: toDateKey(addDaysUTC(parseDateKey(nextFrom), -1)) } },
+    { label: "Last month", range: { from: monthStart(lastTo), to: lastTo } },
+  ];
+}
+
 // Both are YYYY-MM-DD, so string order is date order.
 export function isRangeInverted(range: ReportRange): boolean {
   return range.from > range.to;

@@ -99,91 +99,59 @@ export default function CalendarPeriodControls({ from, to }: { from: string; to:
     navigateTo(monthStart, addMonthsUTC(monthStart, months));
   }
 
+  const pill = "rounded-full border border-cream/25 hover:border-cream/50 transition-colors";
+
   return (
-    <div className="mb-6">
-      <div className="flex items-center justify-between flex-wrap gap-3 mb-4">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => shiftBySpan(-1)}
-            title="Shift back by the currently visible width"
-            className="rounded-full border border-cream/25 hover:border-cream/50 transition-colors px-4 py-2 text-sm"
-          >
-            ← Prev
-          </button>
-          <button
-            type="button"
-            onClick={handleToday}
-            className="rounded-full border border-cream/25 hover:border-cream/50 transition-colors px-4 py-2 text-sm"
-          >
-            Today
-          </button>
-          <button
-            type="button"
-            onClick={() => shiftBySpan(1)}
-            title="Shift forward by the currently visible width"
-            className="rounded-full border border-cream/25 hover:border-cream/50 transition-colors px-4 py-2 text-sm"
-          >
-            Next →
-          </button>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <span className="eyebrow text-cream/40 mr-1">Quick pick</span>
-          <button
-            type="button"
-            onClick={() => handleQuickPick(1)}
-            className="rounded-full border border-cream/25 hover:border-cream/50 transition-colors px-3 py-1.5 text-xs font-medium"
-          >
-            This month
-          </button>
-          <button
-            type="button"
-            onClick={() => handleQuickPick(3)}
-            className="rounded-full border border-cream/25 hover:border-cream/50 transition-colors px-3 py-1.5 text-xs font-medium"
-          >
-            Next 3 months
-          </button>
-          <button
-            type="button"
-            onClick={() => handleQuickPick(12)}
-            className="rounded-full border border-cream/25 hover:border-cream/50 transition-colors px-3 py-1.5 text-xs font-medium"
-          >
-            Year
-          </button>
-        </div>
-      </div>
-
-      <form onSubmit={handleApply} className="flex flex-wrap items-end gap-4 bg-ink2/40 border border-cream/10 rounded-xl p-4">
-        <div>
-          <label htmlFor="calendar-period-controls-from" className="eyebrow text-cream/60 block mb-1">From</label>
-          <input
-            id="calendar-period-controls-from"
-            type="date"
-            value={fromInput}
-            onChange={(e) => setFromInput(e.target.value)}
-            className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
-          />
-        </div>
-        <div>
-          <label htmlFor="calendar-period-controls-to" className="eyebrow text-cream/60 block mb-1">To</label>
-          <input
-            id="calendar-period-controls-to"
-            type="date"
-            value={toInput}
-            onChange={(e) => setToInput(e.target.value)}
-            className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
-          />
-        </div>
-        <button
-          type="submit"
-          className="rounded-full bg-coral hover:bg-coraldeep transition-colors px-5 py-2.5 text-sm font-medium"
-        >
-          Apply
+    <form onSubmit={handleApply} className="mb-4 flex flex-wrap items-end gap-x-4 gap-y-3 bg-ink2/40 border border-cream/10 rounded-xl p-4">
+      <div className="flex items-center gap-2">
+        <button type="button" onClick={() => shiftBySpan(-1)} title="Shift back by the currently visible width" className={`${pill} px-4 py-2 text-sm`}>
+          ← Prev
         </button>
-        <p className="text-sm text-cream/50 self-center">{formatRangeLabel(parseDateKey(from), parseDateKey(to))}</p>
-        {error && <p className="w-full text-sm text-coral">{error}</p>}
-      </form>
-    </div>
+        <button type="button" onClick={handleToday} className={`${pill} px-4 py-2 text-sm`}>
+          Today
+        </button>
+        <button type="button" onClick={() => shiftBySpan(1)} title="Shift forward by the currently visible width" className={`${pill} px-4 py-2 text-sm`}>
+          Next →
+        </button>
+      </div>
+      <div>
+        <label htmlFor="calendar-period-controls-from" className="eyebrow text-cream/60 block mb-1">From</label>
+        <input
+          id="calendar-period-controls-from"
+          type="date"
+          value={fromInput}
+          onChange={(e) => setFromInput(e.target.value)}
+          className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
+        />
+      </div>
+      <div>
+        <label htmlFor="calendar-period-controls-to" className="eyebrow text-cream/60 block mb-1">To</label>
+        <input
+          id="calendar-period-controls-to"
+          type="date"
+          value={toInput}
+          onChange={(e) => setToInput(e.target.value)}
+          className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
+        />
+      </div>
+      <button type="submit" className="rounded-full bg-coral hover:bg-coraldeep transition-colors px-5 py-2 text-sm font-medium">
+        Apply
+      </button>
+      <p className="text-sm text-cream/50 py-2">{formatRangeLabel(parseDateKey(from), parseDateKey(to))}</p>
+      <div className="flex items-center gap-2 ml-auto py-1" role="group" aria-label="Quick pick">
+        {(
+          [
+            [1, "This month"],
+            [3, "Next 3 months"],
+            [12, "Year"],
+          ] as const
+        ).map(([months, label]) => (
+          <button key={months} type="button" onClick={() => handleQuickPick(months)} className={`${pill} px-3 py-1.5 text-xs font-medium`}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {error && <p className="w-full text-sm text-coral">{error}</p>}
+    </form>
   );
 }

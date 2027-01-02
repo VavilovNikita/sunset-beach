@@ -1,7 +1,7 @@
 import { housekeepingCode, type HousekeepingCode } from "@/lib/housekeepingCode";
 import type { HousekeepingRoom } from "@/lib/types";
 
-// What the Room status board shows for the chosen filters, and in which order. Pure, so the order
+// What the Housekeeping board shows for the chosen filters, and in which order. Pure, so the order
 // ("arriving today first") and the rule for a room that is out of service are tested rather than eyeballed.
 
 export type StatusFilter = "ALL" | HousekeepingCode | "NEEDS_CLEANING";

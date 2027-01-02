@@ -11,7 +11,7 @@ const MONTH_RE = /^(\d{4})-(\d{2})$/;
 
 // Migrated blocks were assigned an arbitrary room and reason by the backend migration - staff need
 // to spot and re-verify these rather than trust them. Marked purely by this reason-text prefix.
-export const AUTO_MIGRATED_PREFIX = "Auto-migrated from legacy block count";
+const AUTO_MIGRATED_PREFIX = "Auto-migrated from legacy block count";
 export function isAutoMigrated(reason: string | null | undefined): boolean {
   return !!reason && reason.startsWith(AUTO_MIGRATED_PREFIX);
 }

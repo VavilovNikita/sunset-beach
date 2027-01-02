@@ -41,8 +41,7 @@ endpoint that returns it directly.
    `server.servlet.context-path=/api`, and with its own Postgres running
    (this repo's `docker-compose.yml` can still be used standalone for that,
    or use whatever sunset's own docs recommend).
-3. Point this repo's `BACKEND_API_URL` / `NEXT_PUBLIC_BACKEND_API_URL` at
-   that sunset instance (see `.env.example`).
+3. Point this repo's `BACKEND_API_URL` at that sunset instance (see `.env.example`).
 
 ### API contract
 
@@ -63,18 +62,13 @@ catch a drift automatically.
 
 ### Where the frontend gets `BACKEND_API_URL`
 
-Two env vars, both pointing at the Java API (see `.env.example`):
+One env var, pointing at the Java API (see `.env.example`):
 - `BACKEND_API_URL` — used by Server Components for server-to-server calls;
   can be an internal/Docker-only hostname.
-- `NEXT_PUBLIC_BACKEND_API_URL` — used by Client Components and anywhere a
-  URL is rendered into HTML (e.g. room image `<img src>`); must always be
-  reachable by the browser. Because Next.js inlines `NEXT_PUBLIC_*` values at
-  `next build` time, in the Docker build this one has to be passed as a
-  build-arg, not just set at container start — see the comments in
-  `Dockerfile` and `docker-compose.prod.yml`.
-  **Changing this value later requires rebuilding the image with
-  `--build-arg NEXT_PUBLIC_BACKEND_API_URL=...`; restarting the container
-  with an updated `.env.production` alone will NOT pick up the change.**
+
+The browser never calls the backend directly (the Content-Security-Policy
+forbids it): it goes through this site's own `/api/...` routes, so there is no
+browser-side backend address. `NEXT_PUBLIC_BACKEND_API_URL` is no longer read.
 
 The `session-token` cookie set by `app/api/session/login` is only ever read
 by this Next.js app itself (to validate `/admin/*` requests and to attach it

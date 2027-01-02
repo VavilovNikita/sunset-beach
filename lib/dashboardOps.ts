@@ -4,8 +4,9 @@ import { BackendError } from "@/lib/backend";
 import { isStale } from "@/lib/attendanceDeviceHealth";
 import { hotelDateKey } from "@/lib/hotelDate";
 import { seesStaffData } from "@/lib/rosterAccess";
+import { terminalProblem } from "@/lib/terminalHealth";
 import type { JobFunction, Role } from "@/lib/session";
-import type { AttendanceDevice, MaintenanceTask, RosterCoverageWarning, RosterMonth, TodayShiftStatus } from "@/lib/types";
+import type { AttendanceDevice, MaintenanceTask, RosterCoverageWarning, RosterMonth, TerminalHealth, TodayShiftStatus } from "@/lib/types";
 
 // Dashboard blocks beyond the money figures in adminStats.ts - each one reuses an endpoint an
 // existing screen already reads, no new aggregation on the backend. Same three-outcome shape as
@@ -24,17 +25,27 @@ async function load<T, R>(path: string, compute: (raw: T) => R): Promise<Dashboa
   }
 }
 
-type ShiftBoardSummary = { onShift: number; late: number; missed: number; scheduledToday: number };
+// arrivalsSeen false = no working terminal: how many are on shift, late or missed is not known, only who is rostered.
+type ShiftBoardSummary = { onShift: number; late: number; missed: number; scheduledToday: number; arrivalsSeen: boolean };
 
 // Counts from GET /attendance/today (the same feed as the roster page's Today tab). Only employees
 // with a working roster entry today appear there at all, so scheduledToday is "rostered today".
-function summarizeShiftBoard(statuses: TodayShiftStatus[]): ShiftBoardSummary {
+function summarizeShiftBoard(statuses: TodayShiftStatus[], arrivalsSeen: boolean): ShiftBoardSummary {
   return {
+    arrivalsSeen,
     onShift: statuses.filter((s) => s.state === "ON_SHIFT").length,
     late: statuses.filter((s) => s.state === "LATE").length,
     missed: statuses.filter((s) => s.state === "MISSED").length,
     scheduledToday: statuses.length,
   };
+}
+
+async function loadShiftBoard(): Promise<DashboardBlock<ShiftBoardSummary>> {
+  // A check that failed is not a silent terminal: the figures are then shown as they came.
+  const health = await backendJson<TerminalHealth>("/attendance/terminal-health", { auth: true }).catch(() => null);
+  return load<TodayShiftStatus[], ShiftBoardSummary>("/attendance/today", (statuses) =>
+    summarizeShiftBoard(statuses, terminalProblem(health) === null),
+  );
 }
 
 // The roster month's coverage warnings, narrowed to one date - the same data RosterGrid marks per
@@ -80,7 +91,7 @@ export async function getDashboardOps(user: { role: Role; functions: readonly Jo
   const hidden: { status: "forbidden" } = { status: "forbidden" };
 
   const [shiftBoard, coverage, devices, maintenance] = await Promise.all([
-    staffData ? load<TodayShiftStatus[], ShiftBoardSummary>("/attendance/today", summarizeShiftBoard) : hidden,
+    staffData ? loadShiftBoard() : hidden,
     staffData
       ? load<RosterMonth, RosterCoverageWarning[]>(`/roster?year=${year}&month=${month}`, (m) => coverageWarningsOn(m.coverageWarnings ?? [], todayKey))
       : hidden,

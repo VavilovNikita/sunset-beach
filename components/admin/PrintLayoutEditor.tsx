@@ -1,5 +1,7 @@
 "use client";
 
+import TabRow from "@/components/admin/TabRow";
+import { tabClass } from "@/lib/ui";
 import { useEffect, useRef, useState } from "react";
 import UnsavedEditsGuard from "@/components/admin/UnsavedEditsGuard";
 import {
@@ -198,7 +200,7 @@ export default function PrintLayoutEditor({ initial }: { initial: PrintLayouts }
   return (
     <div className="space-y-6">
       <UnsavedEditsGuard dirty={dirtyDocs.size > 0} />
-      <div className="flex flex-wrap gap-2 border-b border-cream/10 pb-3" role="tablist">
+      <TabRow current={active} role="tablist">
         {PRINT_DOCUMENTS.map((d) => (
           <button
             key={d.type}
@@ -206,13 +208,13 @@ export default function PrintLayoutEditor({ initial }: { initial: PrintLayouts }
             role="tab"
             aria-selected={active === d.type}
             onClick={() => openTab(d.type)}
-            className={`${chipBase} ${active === d.type ? "border-coral bg-coral/20 text-cream" : "border-cream/20 text-cream/70 hover:bg-cream/10"}`}
+            className={tabClass(active === d.type)}
           >
             {d.label}
             {dirtyDocs.has(d.type) && <span className="ml-1 text-amber-400" title="Unsaved changes">●</span>}
           </button>
         ))}
-      </div>
+      </TabRow>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] items-start">
         <form onSubmit={handleSave} className="space-y-4 max-w-xl w-full">
@@ -501,8 +503,8 @@ function Check({ label, checked, onChange }: { label: string; checked: boolean; 
 function Field({ label, value, onChange, max }: { label: string; value: string; onChange: (v: string) => void; max: number }) {
   return (
     <div>
-      <label className="eyebrow text-cream/60 block mb-1">{label}</label>
-      <input value={value} onChange={(e) => onChange(e.target.value)} maxLength={max} className={fieldClass} />
+      <label className="block"><span className="eyebrow text-cream/60 block mb-1">{label}</span>
+      <input value={value} onChange={(e) => onChange(e.target.value)} maxLength={max} className={fieldClass} /></label>
     </div>
   );
 }
@@ -510,14 +512,14 @@ function Field({ label, value, onChange, max }: { label: string; value: string; 
 function Area({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (v: string) => void; placeholder: string }) {
   return (
     <div>
-      <label className="eyebrow text-cream/60 block mb-1">{label}</label>
+      <label className="block"><span className="eyebrow text-cream/60 block mb-1">{label}</span>
       <textarea
         value={value}
         onChange={(e) => onChange(e.target.value)}
         rows={4}
         placeholder={placeholder}
         className={`${fieldClass} font-mono`}
-      />
+      /></label>
       <p className="text-xs text-cream/40 mt-1">
         Up to {MAX_PRINT_TEXT_LINES} lines of {MAX_PRINT_TEXT_LINE_LENGTH} characters, printed centred. Symbols the printer's code page doesn't have print
         as “?”.

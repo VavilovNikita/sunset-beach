@@ -70,7 +70,7 @@ export default function RoomForm({
           required
           value={values.name}
           onChange={(e) => setValues((v) => ({ ...v, name: e.target.value }))}
-          className="w-full bg-transparent border-b border-cream/25 py-2 text-cream focus:outline-none focus:border-coral"
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream focus:outline-none focus:border-coral"
         />
       </div>
 
@@ -82,7 +82,7 @@ export default function RoomForm({
           rows={4}
           value={values.description}
           onChange={(e) => setValues((v) => ({ ...v, description: e.target.value }))}
-          className="w-full bg-transparent border-b border-cream/25 py-2 text-cream focus:outline-none focus:border-coral resize-none"
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream focus:outline-none focus:border-coral resize-none"
         />
       </div>
 
@@ -97,7 +97,7 @@ export default function RoomForm({
             required
             value={values.capacity}
             onChange={(e) => setValues((v) => ({ ...v, capacity: Number(e.target.value) }))}
-            className="w-full bg-transparent border-b border-cream/25 py-2 text-cream focus:outline-none focus:border-coral"
+            className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream focus:outline-none focus:border-coral"
           />
         </div>
         <div>
@@ -110,7 +110,7 @@ export default function RoomForm({
             required
             value={values.basePrice}
             onChange={(e) => setValues((v) => ({ ...v, basePrice: Number(e.target.value) }))}
-            className="w-full bg-transparent border-b border-cream/25 py-2 text-cream focus:outline-none focus:border-coral"
+            className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream focus:outline-none focus:border-coral"
           />
         </div>
       </div>

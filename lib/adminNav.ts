@@ -81,6 +81,8 @@ export const NAV_GROUPS: NavGroup[] = [
     setup: [
       // The room types themselves, on the same CASHIER+ floor as the rest.
       { href: "/admin/rooms", label: "Rooms", minRole: "CASHIER" },
+      // Extra names the SiteMinder import knows a room type by (after a rename). MANAGER+, like its routes.
+      { href: "/admin/rooms/siteminder", label: "SiteMinder names", minRole: "MANAGER" },
     ],
   },
   {

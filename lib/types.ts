@@ -8,7 +8,7 @@
 // could type-check while a WAITER/CASHIER `User.role` silently rendered as
 // MANAGER in the picker — the type lied about what values could show up.
 export type { Role, JobFunction } from "@/lib/session";
-import type { Role } from "@/lib/session";
+import type { JobFunction, Role } from "@/lib/session";
 // Same deal: this used to be its own `{id, email, role, createdAt}` object
 // here, a second copy of lib/session.ts's SessionUser — which is the exact
 // same backend `User` schema (GET /auth/me and GET /users both return it).
@@ -68,10 +68,20 @@ export type UserCreateInput = {
   email?: string;
   password?: string;
   role?: Role;
-  // See User.staffArea's own comment. Omitted by the ordinary "New user" form; the roster
-  // importer sends it when creating a no-login account on the spot, from that name's own
+  // See User.staffArea's own comment. The roster importer sends the name's own
   // RosterImportNameEntry.suggestedStaffArea.
   staffArea?: StaffArea;
+  functions?: JobFunction[];
+};
+
+// An extra name the SiteMinder import knows a room type by (GET /integrations/siteminder/room-type-mappings, MANAGER+).
+export type SiteMinderRoomTypeMapping = {
+  id: string;
+  siteMinderRoomType: string;
+  roomId: string;
+  roomName: string;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type Room = {
@@ -240,7 +250,7 @@ export type RoomUnitPositionInput = {
 // The booking a room unit is showing on the property map right now - either a guest checked in
 // this moment, or (only when the unit isn't currently occupied) a guest expected to check in
 // today. See PropertyMapUnit — never both at once.
-export type PropertyMapCurrentBooking = {
+type PropertyMapCurrentBooking = {
   bookingId: string;
   guestName: string;
   checkOut: string; // YYYY-MM-DD
@@ -292,6 +302,9 @@ export type PropertyMapUnit = {
   openMaintenanceTask: PropertyMapMaintenanceTask | null;
   // Arriving into this room today, and check-in would be refused: currentBooking is still checked into it.
   waitingArrival?: { bookingId: string; guestName: string } | null;
+  // No guest today, yet a booking has the room tonight (missed arrival, no-show, left early without shortening the
+  // stay), so it can't be sold. `message` is the server's sentence.
+  heldTonight?: { bookingId: string; guestName: string; message: string } | null;
 };
 
 // GET /property-map (CASHIER+) — every physical room (placed on the map or not) plus the current
@@ -493,7 +506,7 @@ export type RevenueStatisticReport = {
 
 // GET /reports/trial-balance?asOf= (MANAGER+, legacy Z120): every ledger account's totals up to and including asOf,
 // from the day the ledger began. balance is on the account's normal side; below zero is an abnormal balance.
-export type TrialBalanceRow = {
+type TrialBalanceRow = {
   accountCode: string;
   accountName: string;
   accountType: "ASSET" | "LIABILITY" | "EQUITY" | "REVENUE" | "EXPENSE";
@@ -525,12 +538,12 @@ export type ForecastRow = {
   occupancyPercent: string | null;
 };
 
-export type ForecastDay = { date: string; rooms: ForecastRow[]; total: ForecastRow };
+type ForecastDay = { date: string; rooms: ForecastRow[]; total: ForecastRow };
 
 export type ForecastReport = { from: string; to: string; days: ForecastDay[] };
 
 // GET /ledger/entries (MANAGER+): posted entries, never edited; a correction is a reversing entry.
-export type JournalSourceType = "BOOKING" | "POS_ORDER" | "FOLIO_PAYMENT" | "MANUAL" | "OVERSTAY";
+type JournalSourceType = "BOOKING" | "POS_ORDER" | "FOLIO_PAYMENT" | "MANUAL" | "OVERSTAY";
 
 export type JournalEntry = {
   id: string;
@@ -713,7 +726,7 @@ export type InHouseReport = {
   total: InHouseTotal;
 };
 
-export type InHouseRow = {
+type InHouseRow = {
   bookingId: string;
   roomName: string;
   roomUnitLabel: string | null;
@@ -1389,69 +1402,177 @@ export type StaffBookingQuoteInput = {
 // service action that triggered the entry (see AuditLogService's javadoc for why that, and not a
 // generic before/after field diff) — render it as-is, it's meant to be read directly.
 
-export type AuditAction =
-  | "BOOKING_CREATED"
-  | "BOOKING_STATUS_CHANGED"
-  | "BOOKING_PAYMENT_NOTE_CHANGED"
-  | "BOOKING_SCHEDULE_CHANGED"
-  | "BOOKING_CHECK_IN_UNDONE"
-  | "BOOKING_CHECK_OUT_UNDONE"
-  | "BOOKING_NO_SHOW_UNDONE"
-  | "GUESTS_MERGED"
-  | "BOOKING_ROOM_ASSIGNED"
-  | "BOOKINGS_EXPORTED"
-  | "ROOM_PRICE_CHANGED"
-  | "ROOM_DELETED"
-  | "POS_TABLE_CREATED"
-  | "POS_TABLE_UPDATED"
-  | "POS_TABLE_DELETED"
-  | "PRINTER_CREATED"
-  | "PRINTER_UPDATED"
-  | "PRINTER_DELETED"
-  | "RATE_OVERRIDE_CHANGED"
-  | "ORDER_CLOSED"
-  | "ORDER_CANCELLED"
-  | "ROOM_CHARGE_POSTED"
-  | "BOOKING_FOLIO_PAYMENT_RECORDED"
-  | "BOOKING_FOLIO_PAYMENT_CANCELLED"
-  | "BOOKING_FOLIO_REFUNDED"
-  | "SHIFT_OPENED"
-  | "SHIFT_CLOSED"
-  | "SHIFT_EXPORTED"
-  | "USER_CREATED"
-  | "USER_ROLE_CHANGED"
-  | "USER_ACTIVE_CHANGED"
-  | "USER_PASSWORD_RESET"
-  | "USER_EMAIL_CHANGED"
-  | "USER_SIGNED_OUT_EVERYWHERE"
-  | "ROOM_UNIT_CREATED"
-  | "ROOM_UNIT_UPDATED"
-  | "ROOM_UNIT_DELETED"
-  | "ROOM_FIRST_PHOTO_CHANGED"
-  | "ROOM_UNIT_BLOCK_CREATED"
-  | "ROOM_UNIT_BLOCK_DELETED"
-  | "ATTENDANCE_DEVICE_CREATED"
-  | "ATTENDANCE_DEVICE_UPDATED"
-  | "ATTENDANCE_DEVICE_DELETED"
-  | "MENU_ITEM_CREATED"
-  | "MENU_ITEM_UPDATED"
-  | "MENU_ITEM_DELETED"
-  | "NIGHT_AUDIT_CLOSED"
-  | "SHIFT_CODE_CERTIFICATE_CHANGED"
-  | "SHIFT_CODE_RETIRED"
-  | "SHIFT_CODE_RESTORED"
-  | "ROSTER_MEDICAL_LEAVE_RECORDED"
-  | "MEDICAL_CERTIFICATE_CREATED"
-  | "MEDICAL_CERTIFICATE_FILES_ADDED"
-  | "MEDICAL_CERTIFICATE_UPDATED"
-  | "MEDICAL_CERTIFICATE_DELETED"
-  | "MEDICAL_CERTIFICATE_FILE_DELETED"
-  | "MEDICAL_CERTIFICATE_FILE_DOWNLOADED";
-// NOTE: this union (and ACTIONS in app/admin/(dashboard)/history/page.tsx) is a hand-copied,
-// already-incomplete subset of the backend's real AuditAction enum - see that enum's own
-// openapi.yaml description. A value missing here only breaks the "Action" filter dropdown, not
-// rendering an entry that already has it (describeAction works on any string). Not fixed
-// wholesale here - out of scope for the change that added the values above.
+// openapi.yaml's AuditAction in full, in its order: the History page's "Action" filter is built from it, and a value
+// missing here is a kind of entry nobody can look for.
+export const AUDIT_ACTIONS = [
+  "BOOKING_CREATED",
+  "BOOKING_STATUS_CHANGED",
+  "BOOKING_PAYMENT_NOTE_CHANGED",
+  "BOOKING_SCHEDULE_CHANGED",
+  "BOOKING_ROOM_ASSIGNED",
+  "BOOKING_RELOCATED",
+  "BOOKING_RELOCATION_UNDONE",
+  "BOOKING_REPRICED",
+  "BOOKING_CHECKED_IN",
+  "BOOKING_CHECKED_OUT",
+  "BOOKING_CHECK_IN_UNDONE",
+  "BOOKING_CHECK_OUT_UNDONE",
+  "BOOKING_NO_SHOW_MARKED",
+  "BOOKING_NO_SHOW_UNDONE",
+  "BOOKING_FOLIO_PAYMENT_RECORDED",
+  "BOOKING_FOLIO_PAYMENT_CANCELLED",
+  "BOOKING_FOLIO_REFUNDED",
+  "BOOKINGS_EXPORTED",
+  "ROOM_PRICE_CHANGED",
+  "ROOM_FIRST_PHOTO_CHANGED",
+  "RATE_OVERRIDE_CHANGED",
+  "ORDER_CLOSED",
+  "ORDER_CANCELLED",
+  "ROOM_CHARGE_POSTED",
+  "SHIFT_OPENED",
+  "SHIFT_CLOSED",
+  "SHIFT_EXPORTED",
+  "USER_CREATED",
+  "USER_ROLE_CHANGED",
+  "USER_ACTIVE_CHANGED",
+  "USER_PASSWORD_RESET",
+  "USER_FUNCTIONS_CHANGED",
+  "USER_CREDENTIALS_GRANTED",
+  "USER_OVERTIME_ELIGIBILITY_CHANGED",
+  "USER_ENROLLMENT_NUMBER_CHANGED",
+  "USER_STAFF_AREA_CHANGED",
+  "USER_FULL_NAME_CHANGED",
+  "USER_NAME_CHANGED",
+  "USER_EMAIL_CHANGED",
+  "USER_SIGNED_OUT_EVERYWHERE",
+  "ROOM_UNIT_CREATED",
+  "ROOM_UNIT_UPDATED",
+  "ROOM_UNIT_DELETED",
+  "ROOM_UNIT_BLOCK_CREATED",
+  "ROOM_UNIT_BLOCK_DELETED",
+  "ROOM_UNIT_HOUSEKEEPING_CHANGED",
+  "ROOM_UNIT_POSITION_UPDATED",
+  "PROPERTY_MAP_IMAGE_UPDATED",
+  "PRINT_JOB_DISMISSED",
+  "SPA_APPOINTMENT_CREATED",
+  "SPA_APPOINTMENT_STATUS_CHANGED",
+  "POS_TABLE_POSITION_UPDATED",
+  "MAINTENANCE_TASK_CREATED",
+  "MAINTENANCE_TASK_STATUS_CHANGED",
+  "MAINTENANCE_TASK_BLOCKED",
+  "MAINTENANCE_TASK_BLOCK_LIFTED",
+  "GUEST_CREATED",
+  "GUEST_UPDATED",
+  "GUEST_DELETED",
+  "GUESTS_MERGED",
+  "BOOKING_GUEST_LINKED",
+  "SPA_MAP_IMAGE_UPDATED",
+  "BOOKING_SEGMENT_ROOM_CHANGED",
+  "BOOKING_ROOMS_SWAPPED",
+  "SPA_APPOINTMENT_RESCHEDULED",
+  "SPA_APPOINTMENT_TREATMENT_ADDED",
+  "SPA_APPOINTMENT_TREATMENT_REMOVED",
+  "SPA_APPOINTMENT_TABLES_SWAPPED",
+  "SHIFT_CODE_CREATED",
+  "SHIFT_CODE_KIND_CHANGED",
+  "SHIFT_CODE_DISPLAY_COLOR_CHANGED",
+  "SHIFT_CODE_VERSIONED",
+  "EMPLOYEE_PATTERN_CHANGED",
+  "ROSTER_ENTRY_CREATED",
+  "ROSTER_ENTRY_MOVED",
+  "ROSTER_ENTRY_REASSIGNED",
+  "ROSTER_ENTRIES_SWAPPED",
+  "ROSTER_ENTRY_DELETED",
+  "ROSTER_ENTRY_LOCKED_CHANGED",
+  "ROSTER_MONTH_GENERATED",
+  "ROSTER_MONTH_COPIED",
+  "STAFF_AREA_COVERAGE_RULE_CHANGED",
+  "ATTENDANCE_PUNCH_RECORDED",
+  "ATTENDANCE_PUNCH_CORRECTED",
+  "ATTENDANCE_DAY_CORRECTED",
+  "RECEIPT_SETTINGS_UPDATED",
+  "RECEIPT_LOGO_CHANGED",
+  "EMPLOYEE_PAY_RATE_CHANGED",
+  "ROSTER_ACTUALS_EXPORTED",
+  "ROSTER_MONTH_IMPORTED",
+  "ROSTER_GRID_EXPORTED",
+  "ROSTER_GRID_IMPORTED",
+  "ATTENDANCE_DEVICE_CREATED",
+  "ATTENDANCE_DEVICE_UPDATED",
+  "ATTENDANCE_DEVICE_DELETED",
+  "MENU_ITEM_CREATED",
+  "MENU_ITEM_UPDATED",
+  "MENU_ITEM_DELETED",
+  "MENU_CATEGORY_ORDER_CHANGED",
+  "REVENUE_EXPORTED",
+  "LIFECYCLE_EMAIL_SETTINGS_UPDATED",
+  "NIGHT_AUDIT_CLOSED",
+  "VAT_SETTINGS_UPDATED",
+  "SERVICE_CHARGE_SETTINGS_UPDATED",
+  "BOOKING_TRACKER_TARGET_UPDATED",
+  "BOOKING_TRACKER_SNAPSHOT_UPDATED",
+  "LEDGER_ENTRY_POSTED",
+  "LEDGER_ENTRY_REVERSED",
+  "LEDGER_ACCOUNT_CREATED",
+  "SITEMINDER_ROOM_TYPE_MAPPING_CREATED",
+  "SITEMINDER_ROOM_TYPE_MAPPING_UPDATED",
+  "SITEMINDER_ROOM_TYPE_MAPPING_DELETED",
+  "RESTAURANT_MAP_IMAGE_UPDATED",
+  "ORDER_ITEM_VOIDED",
+  "GYM_DEVICE_COMMAND",
+  "GYM_DEVICE_CREATED",
+  "GYM_DEVICE_UPDATED",
+  "GYM_DEVICE_DELETED",
+  "GYM_RESERVATION_CREATED",
+  "GYM_RESERVATION_UPDATED",
+  "GYM_RESERVATION_CANCELLED",
+  "GYM_AUTOMATION_RESULT",
+  "GYM_HALL_SETTINGS_UPDATED",
+  "LIGHTING_DEVICE_CREATED",
+  "LIGHTING_DEVICE_UPDATED",
+  "LIGHTING_DEVICE_DELETED",
+  "LIGHTING_DEVICE_COMMAND",
+  "NOTIFICATION_SETTINGS_UPDATED",
+  "NOTIFICATION_LINK_CODE_CREATED",
+  "NOTIFICATION_CHANNEL_LINKED",
+  "NOTIFICATION_CHANNEL_UNLINKED",
+  "NOTIFICATION_LANGUAGE_UPDATED",
+  "SHIFT_CHANGE_REQUESTED",
+  "SHIFT_CHANGE_CANCELLED",
+  "SHIFT_CHANGE_APPROVED",
+  "SHIFT_CHANGE_REJECTED",
+  "SHIFT_CHANGE_EXPIRED",
+  "STAFF_BOT_SETTINGS_UPDATED",
+  "HR_VACATION_CHANGED",
+  "STAFF_EVE_REMINDER_CHANGED",
+  "STAFF_THERAPIST_MORNING_CHANGED",
+  "SHIFT_CODE_CERTIFICATE_CHANGED",
+  "SHIFT_CODE_RETIRED",
+  "SHIFT_CODE_RESTORED",
+  "ROSTER_MEDICAL_LEAVE_RECORDED",
+  "MEDICAL_CERTIFICATE_CREATED",
+  "MEDICAL_CERTIFICATE_FILES_ADDED",
+  "MEDICAL_CERTIFICATE_UPDATED",
+  "MEDICAL_CERTIFICATE_DELETED",
+  "MEDICAL_CERTIFICATE_FILE_DELETED",
+  "MEDICAL_CERTIFICATE_FILE_DOWNLOADED",
+  "PAYSLIP_CREATED",
+  "PAYSLIP_UPDATED",
+  "PAYSLIP_ISSUED",
+  "PAYSLIP_VOIDED",
+  "PAYSLIP_DELETED",
+  "PAYSLIP_SETTINGS_UPDATED",
+  "PAYSLIP_PROFILE_UPDATED",
+  "ROOM_DELETED",
+  "POS_TABLE_CREATED",
+  "POS_TABLE_UPDATED",
+  "POS_TABLE_DELETED",
+  "PRINTER_CREATED",
+  "PRINTER_UPDATED",
+  "PRINTER_DELETED",
+] as const;
+
+export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
 // SCREAMING_SNAKE_CASE, not PascalCase entity names - see openapi.yaml's AuditEntityType schema
 // description: Spring's default query-param enum binding uses the Java constant name, so this
@@ -1648,7 +1769,6 @@ export type EmployeePattern = {
   employeeEmail: string | null;
   staffArea: StaffArea;
   defaultShiftCodeId: string | null;
-  workDaysPerWeek: number;
   weeklyDayOff: Weekday;
   updatedByEmail: string;
   updatedAt: string;
@@ -1657,7 +1777,6 @@ export type EmployeePattern = {
 export type EmployeePatternInput = {
   staffArea: StaffArea;
   defaultShiftCodeId?: string | null;
-  workDaysPerWeek: number;
   weeklyDayOff: Weekday;
 };
 
@@ -2108,6 +2227,9 @@ export type AttendanceDaySummary = {
   over: boolean;
 };
 
+// GET /attendance/terminal-health: with no active terminal or a silent one, nobody's "late" or "missed" can be trusted.
+export type TerminalHealth = { healthy: boolean; noActiveTerminal: boolean; silentTerminals: string[] };
+
 // "Who's on shift right now" - GET /attendance/today. Computed live from today's ShiftCode
 // interval(s) plus today's AttendancePunch rows, same pairing GET /attendance/summary uses - never
 // cached, so this is meant to be polled, not fetched once. Only employees with a countsAsWorked
@@ -2180,28 +2302,6 @@ export type AttendanceDeviceInput = {
   port?: number;
   timezone: string;
   active?: boolean;
-};
-
-// One version of an employee's daily rate - never edited, only superseded, same "agreed terms are
-// frozen" shape as ShiftCode and BookingSegmentNightlyRate, so a rate change partway through a
-// month prices each day against whichever rate was actually in effect that day. employeeEmail is
-// null for a no-login account (see UserCreateInput) - employeeName is the field to display,
-// never absent.
-export type EmployeePayRate = {
-  id: string;
-  employeeUserId: string;
-  employeeName: string;
-  employeeEmail: string | null;
-  dailyRate: string;
-  effectiveFrom: string;
-  createdByEmail: string;
-  createdAt: string;
-};
-
-export type EmployeePayRateCreateInput = {
-  employeeUserId: string;
-  dailyRate: string;
-  effectiveFrom: string;
 };
 
 // Gym equipment over the Tuya cloud (GET /gym/devices and friends). A relay (a fan) reports its real

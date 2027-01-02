@@ -156,19 +156,19 @@ export function RecipientsPanel({ form, set, errors, staff, manualFeedNotice }: 
       >
         <div className="flex flex-wrap items-start gap-4">
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">From</label>
+            <label className="block"><span className="eyebrow text-cream/60 block mb-1">From</span>
             <input
               type="time"
               value={form.quietStart}
               onChange={(e) => set("quietStart", e.target.value)}
               aria-invalid={errors.quietStart ? true : undefined}
               className={INPUT}
-            />
+            /></label>
             <FieldError message={errors.quietStart} />
           </div>
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">Until</label>
-            <input type="time" value={form.quietEnd} onChange={(e) => set("quietEnd", e.target.value)} aria-invalid={errors.quietEnd ? true : undefined} className={INPUT} />
+            <label className="block"><span className="eyebrow text-cream/60 block mb-1">Until</span>
+            <input type="time" value={form.quietEnd} onChange={(e) => set("quietEnd", e.target.value)} aria-invalid={errors.quietEnd ? true : undefined} className={INPUT} /></label>
             <FieldError message={errors.quietEnd} />
           </div>
         </div>

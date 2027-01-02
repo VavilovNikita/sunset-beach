@@ -3,18 +3,10 @@
 // stay the real guard - this only reads the day schedule the page already loaded, so reception
 // sees a busy therapist greyed out instead of learning about it from a 409. Same occupancy rule as
 // the backend constraints: BOOKED and COMPLETED hold their slot, CANCELLED and NO_SHOW don't.
+import { toHHMM, toMinutes } from "@/lib/clockTime";
 import type { SpaAppointment } from "@/lib/posTypes";
 
 const OCCUPYING: ReadonlySet<SpaAppointment["status"]> = new Set(["BOOKED", "COMPLETED"]);
-
-function toMinutes(hhmm: string): number {
-  const [h, m] = hhmm.split(":").map(Number);
-  return h * 60 + m;
-}
-
-function toHHMM(minutes: number): string {
-  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-}
 
 type SpaClash = { appointmentId: string; guestName: string; from: string; to: string };
 

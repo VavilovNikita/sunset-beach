@@ -48,22 +48,22 @@ export default function GrantCredentialsButton({ userId, name }: { userId: strin
     <div className="bg-ink border border-cream/10 rounded-lg p-3 space-y-2 max-w-xs">
       <p className="text-xs text-cream/50">Give {name} an email and password so they can sign in.</p>
       <form onSubmit={handleSubmit} className="space-y-2">
-        <input
+        <input aria-label="Email"
           type="email"
           required
           placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full bg-transparent border-b border-cream/25 py-1.5 text-sm text-cream focus:outline-none focus:border-coral"
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-2 py-1.5 text-sm text-cream focus:outline-none focus:border-coral"
         />
-        <input
+        <input aria-label="Temporary password"
           type="text"
           required
           minLength={8}
           placeholder="Temporary password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full bg-transparent border-b border-cream/25 py-1.5 text-sm text-cream focus:outline-none focus:border-coral"
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-2 py-1.5 text-sm text-cream focus:outline-none focus:border-coral"
         />
         {error && <p className="text-xs text-coral">{error}</p>}
         <div className="flex gap-3">

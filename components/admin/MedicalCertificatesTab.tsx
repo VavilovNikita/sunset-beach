@@ -46,7 +46,7 @@ export default function MedicalCertificatesTab({
           aria-label="Employee"
           value={employeeUserId}
           onChange={(e) => setEmployeeUserId(e.target.value)}
-          className="bg-ink2 border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+          className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
         >
           <option value="">All employees</option>
           {filterable.map(([id, name]) => (

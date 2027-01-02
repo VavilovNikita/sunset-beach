@@ -66,7 +66,7 @@ export default function UserEnrollmentNumberField({ userId, enrollmentNumber }: 
 
   return (
     <span className="flex items-center gap-1.5">
-      <input
+      <input aria-label="Fingerprint number"
         type="number"
         min={0}
         step={1}
@@ -79,7 +79,7 @@ export default function UserEnrollmentNumberField({ userId, enrollmentNumber }: 
           if (e.key === "Escape") setEditing(false);
         }}
         placeholder="none"
-        className="w-20 bg-transparent border-b border-cream/25 py-1 text-cream text-xs placeholder:text-cream/40 focus:outline-none focus:border-coral"
+        className="w-20 bg-ink2 border border-cream/20 rounded-lg px-2 py-1 text-cream text-xs placeholder:text-cream/40 focus:outline-none focus:border-coral"
       />
       <button type="button" onClick={handleSave} disabled={saving} className="text-xs text-sea hover:text-coral transition-colors disabled:opacity-60">
         {saving ? "…" : "Save"}

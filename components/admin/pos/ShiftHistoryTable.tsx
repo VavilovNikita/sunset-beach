@@ -43,9 +43,13 @@ export default function ShiftHistoryTable({ shifts }: { shifts: ShiftListItem[] 
           {closeNotice}
         </p>
       )}
-      <div className="mb-5">
-        <label className="eyebrow text-cream/60 block mb-1">Staff</label>
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        <p className="text-sm text-cream/60 mr-auto">
+          {filtered.length} {filtered.length === 1 ? "shift" : "shifts"}
+        </p>
+        <label htmlFor="shift-history-staff" className="text-sm text-cream/60">Show</label>
         <select
+          id="shift-history-staff"
           value={staffFilter}
           onChange={(e) => setStaffFilter(e.target.value)}
           className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
@@ -65,16 +69,17 @@ export default function ShiftHistoryTable({ shifts }: { shifts: ShiftListItem[] 
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-cream/40 border-b border-cream/10">
+              <tr className="text-left eyebrow text-cream/40 border-b border-cream/10">
                 <th className="py-2 pr-4 font-normal">Opened</th>
-                <th className="py-2 pr-4 font-normal">Staff</th>
+                <th className="hidden lg:table-cell py-2 pr-4 font-normal">Staff</th>
                 <th className="py-2 pr-4 font-normal">Status</th>
-                <th className="py-2 pr-4 font-normal text-right">Cash</th>
-                <th className="py-2 pr-4 font-normal text-right">Card</th>
-                <th className="py-2 pr-4 font-normal text-right">Room charge</th>
+                <th className="hidden lg:table-cell py-2 pr-4 font-normal text-right">Cash</th>
+                <th className="hidden lg:table-cell py-2 pr-4 font-normal text-right">Card</th>
+                <th className="hidden lg:table-cell py-2 pr-4 font-normal text-right">Room charge</th>
+                <th className="hidden lg:table-cell py-2 pr-4 font-normal text-right">Cash for bookings</th>
                 <th className="py-2 pr-4 font-normal text-right">Expected</th>
-                <th className="py-2 pr-4 font-normal text-right">Counted</th>
-                <th className="py-2 pr-4 font-normal text-right">Discrepancy</th>
+                <th className="hidden lg:table-cell py-2 pr-4 font-normal text-right">Counted</th>
+                <th className="hidden lg:table-cell py-2 pr-4 font-normal text-right">Discrepancy</th>
               </tr>
             </thead>
             <tbody>
@@ -89,8 +94,9 @@ export default function ShiftHistoryTable({ shifts }: { shifts: ShiftListItem[] 
                       >
                         {formatTimestamp(s.openedAt)}
                       </Link>
+                      <span className="lg:hidden block text-xs text-cream/50">{s.openedByName || s.openedByEmail}</span>
                     </td>
-                    <td className="py-3 pr-4 text-cream/70" title={s.openedByEmail}>
+                    <td className="hidden lg:table-cell py-3 pr-4 text-cream/70" title={s.openedByEmail}>
                       {s.openedByName || s.openedByEmail}
                     </td>
                     <td className="py-3 pr-4 text-cream/70 whitespace-nowrap">
@@ -111,17 +117,23 @@ export default function ShiftHistoryTable({ shifts }: { shifts: ShiftListItem[] 
                         </button>
                       )}
                     </td>
-                    <td className="py-3 pr-4 text-right text-cream/70">{formatBaht(s.totals.cash)}</td>
-                    <td className="py-3 pr-4 text-right text-cream/70">{formatBaht(s.totals.card)}</td>
-                    <td className="py-3 pr-4 text-right text-cream/70">
+                    <td className="hidden lg:table-cell py-3 pr-4 text-right text-cream/70">{formatBaht(s.totals.cash)}</td>
+                    <td className="hidden lg:table-cell py-3 pr-4 text-right text-cream/70">{formatBaht(s.totals.card)}</td>
+                    <td className="hidden lg:table-cell py-3 pr-4 text-right text-cream/70">
                       {formatBaht(s.totals.roomCharge)}
                     </td>
-                    <td className="py-3 pr-4 text-right text-cream/70">{formatBaht(s.expectedCash)}</td>
+                    <td className="hidden lg:table-cell py-3 pr-4 text-right text-cream/70">{formatBaht(s.totals.folioCash ?? 0)}</td>
                     <td className="py-3 pr-4 text-right text-cream/70">
+                      {formatBaht(s.expectedCash)}
+                      {discrepancy !== null && (
+                        <span className={`lg:hidden block text-xs ${discrepancy === 0 ? "text-cream/50" : "text-coral"}`}>{discrepancyLabel(s)}</span>
+                      )}
+                    </td>
+                    <td className="hidden lg:table-cell py-3 pr-4 text-right text-cream/70">
                       {countedCashLabel(s)}
                     </td>
                     <td
-                      className={`py-3 pr-4 text-right font-medium ${
+                      className={`hidden lg:table-cell py-3 pr-4 text-right font-medium ${
                         discrepancy === null ? "text-cream/40" : discrepancy === 0 ? "text-cream/50" : "text-coral"
                       }`}
                     >

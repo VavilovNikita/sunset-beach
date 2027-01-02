@@ -1,5 +1,6 @@
+import SubpageBackLink from "@/components/admin/SubpageBackLink";
 import { bookingNumber } from "@/lib/bookingNumber";
-import { bookingStatusLabel } from "@/lib/bookingStatusLabel";
+import { bookingStatusChip, bookingStatusLabel } from "@/lib/bookingStatusLabel";
 import { overstayFolioLabel } from "@/lib/overstay";
 import { describeAuditEntry } from "@/lib/auditDisplay";
 import Link from "next/link";
@@ -16,10 +17,9 @@ import { sortUnitsByLabel } from "@/lib/sortRooms";
 import FolioPaymentPanel from "@/components/admin/FolioPaymentPanel";
 import OwesBadge from "@/components/admin/OwesBadge";
 import BookingGuestLinkSection from "@/components/admin/BookingGuestLinkSection";
-import { BOOKING_PURPOSE_LABELS, formatPartySize } from "@/lib/bookingPurpose";
-import { formatBreakfast } from "@/lib/bookingBreakfast";
-import { BOOKING_CHANNEL_LABELS, bookingOriginNote } from "@/lib/bookingChannel";
-import { currentSegment, roomStops } from "@/lib/bookingRooms";
+import { formatPartySize } from "@/lib/bookingPurpose";
+import { bookingOriginNote } from "@/lib/bookingChannel";
+import { currentSegment, roomTypeSummary, roomUnitSummary } from "@/lib/bookingRooms";
 import { STAY_TOTAL_HINT, STAY_TOTAL_LABEL } from "@/lib/bookingList";
 import { formatDateRange, formatTimestamp, formatTimestampDate } from "@/lib/formatDate";
 import type { AuditLogPage, Booking, RoomUnit } from "@/lib/types";
@@ -89,12 +89,18 @@ export default async function AdminBookingDetailPage(props: { params: Promise<{ 
 
   return (
     <div>
+      <SubpageBackLink href="/admin/bookings" label="Bookings" />
       <p className="eyebrow text-sea mb-2">Reservation <span className="normal-case tracking-normal text-cream/60">{bookingNumber(booking.id)}</span></p>
-      <div className="flex flex-wrap items-center gap-3 mb-8">
+      <div className="flex flex-wrap items-center gap-3 mb-2">
         <h1 className="font-display italic text-3xl">{booking.guestName}</h1>
-        <span className="rounded-full px-2.5 py-1 text-xs bg-cream/10 text-cream/80">{bookingStatusLabel(booking.status)}</span>
+        <span className={`rounded-full px-2.5 py-1 text-xs ${bookingStatusChip(booking.status)}`}>{bookingStatusLabel(booking.status)}</span>
         <OwesBadge balanceDue={booking.balanceDue} owes={booking.owes} settlement={booking.settlement} status={booking.status} creditBalance={folio?.creditBalance ?? booking.creditBalance} />
       </div>
+      <p className="text-sm text-cream/70 mb-8">
+        {roomTypeSummary(booking)}
+        {roomUnitSummary(booking) ? ` — ${roomUnitSummary(booking)}` : " (no room assigned)"} · {formatDateRange(booking.checkIn, booking.checkOut)} ·{" "}
+        {formatPartySize(booking.adults, booking.children)}
+      </p>
 
       {/* Cancelling cleaned up the guest's spa, but anything already paid is left for a person
           (refund, then cancel the appointment) - the server keeps saying so until it's dealt with. */}
@@ -104,68 +110,12 @@ export default async function AdminBookingDetailPage(props: { params: Promise<{ 
         </p>
       )}
 
-      {/* Two columns of cards: the details and the status form on the left, the stay/dates/rooms on the right -
-          the status form used to be the tail of the right column, which left the left one empty under a short list. */}
-      <div className="grid md:grid-cols-2 gap-6 items-start">
-        <div className="space-y-6">
+      {/* Two columns of cards: what is known about the booking and its form on the left; the stay, its dates and rooms
+          and the money on the right. On a phone the right one comes first - check-in, check-out and the balance are what
+          the page is opened for there. What the form below shows is not repeated as text. */}
+      <div className="grid lg:grid-cols-2 gap-6 items-start">
+        <div className="space-y-6 min-w-0">
         <div className="space-y-2 text-sm bg-ink2/40 border border-cream/10 rounded-xl p-5">
-          {/* From the segments, not booking.room: that's only the *last* segment's type (where the
-              guest ends up), which made a relocated stay read as if it had all been in that room -
-              see lib/bookingRooms.ts. */}
-          {booking.segments.length > 1 ? (
-            <div>
-              <span className="text-cream/40">Rooms:</span>
-              <ul className="mt-1 space-y-0.5">
-                {booking.segments.map((segment) => (
-                  <li key={segment.id}>
-                    {segment.room.name}
-                    {segment.roomUnit ? ` — ${segment.roomUnit.label}` : " (no room assigned)"}
-                    <span className="text-cream/40"> · {formatDateRange(segment.checkIn, segment.checkOut)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : (
-            <p>
-              <span className="text-cream/40">Room:</span> {roomStops(booking.segments)[0]?.roomTypeName ?? booking.room.name}
-              {booking.roomUnit ? ` — ${booking.roomUnit.label}` : ""}
-            </p>
-          )}
-          <p>
-            <span className="text-cream/40">Dates:</span> {formatDateRange(booking.checkIn, booking.checkOut)}
-          </p>
-          <p>
-            <span className="text-cream/40">Email:</span>{" "}
-            {booking.guestEmail ? (
-              booking.guestEmail
-            ) : booking.guest?.email ? (
-              // The booking's own snapshot is empty (a walk-in typed in without one) but its linked
-              // guest card has an address - that's where guest emails now go (the backend's
-              // EmailService#guestEmailFor), so show it, marked as coming from the card.
-              <>
-                {booking.guest.email} <span className="text-cream/40">(from guest card)</span>
-              </>
-            ) : (
-              <span className="text-cream/40">none</span>
-            )}
-          </p>
-          <p>
-            <span className="text-cream/40">Phone:</span>{" "}
-            {booking.guestPhone || booking.guest?.phone || <span className="text-cream/40">none</span>}
-          </p>
-          <p>
-            <span className="text-cream/40">Channel:</span> {BOOKING_CHANNEL_LABELS[booking.channel]}
-            {bookingOriginNote(booking) && <span className="text-cream/40"> · {bookingOriginNote(booking)}</span>}
-          </p>
-          <p>
-            <span className="text-cream/40">Guests:</span> {formatPartySize(booking.adults, booking.children)}
-          </p>
-          <p>
-            <span className="text-cream/40">Breakfast:</span> {formatBreakfast(booking) ?? <span className="text-cream/40">none recorded</span>}
-          </p>
-          <p>
-            <span className="text-cream/40">Purpose:</span> {BOOKING_PURPOSE_LABELS[booking.purpose]}
-          </p>
           <p title={STAY_TOTAL_HINT}>
             <span className="text-cream/40">{STAY_TOTAL_LABEL}:</span> {formatBaht(booking.totalPrice)}
             {Number(booking.earlyDepartureFee ?? 0) > 0 && (
@@ -177,7 +127,20 @@ export default async function AdminBookingDetailPage(props: { params: Promise<{ 
           </p>
           <p>
             <span className="text-cream/40">Booked on:</span> {formatTimestampDate(booking.bookedAt ?? booking.createdAt)}
+            {bookingOriginNote(booking) && <span className="text-cream/40"> · {bookingOriginNote(booking)}</span>}
           </p>
+          {/* A walk-in typed in without contacts whose linked card has them: guest emails go there (the backend's
+              EmailService#guestEmailFor). */}
+          {!booking.guestEmail && booking.guest?.email && (
+            <p>
+              <span className="text-cream/40">Email from the guest card:</span> {booking.guest.email}
+            </p>
+          )}
+          {!booking.guestPhone && booking.guest?.phone && (
+            <p>
+              <span className="text-cream/40">Phone from the guest card:</span> {booking.guest.phone}
+            </p>
+          )}
           {booking.status === "CANCELLED" && (
             <p>
               <span className="text-cream/40">Cancellation reason:</span>{" "}
@@ -212,7 +175,7 @@ export default async function AdminBookingDetailPage(props: { params: Promise<{ 
           />
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-6 min-w-0 order-first lg:order-none">
           <BookingOccupancyPanel
             booking={booking}
             balanceDue={folio ? folio.balanceDue : null}
@@ -227,86 +190,85 @@ export default async function AdminBookingDetailPage(props: { params: Promise<{ 
           {/* The calendar panel's relocation and per-segment actions - the page had only the dates
               form, so a stay could be moved to another room from the calendar but not from here. */}
           <BookingRoomsCard booking={booking} canEdit={canEditSchedule} canManage={canManage} />
+          {folioFailed ? (
+            <div>
+              <p className="eyebrow text-cream/50 mb-3">Folio</p>
+              <div className="bg-coral/10 border border-coral/30 rounded-xl p-5">
+                <p className="text-coral text-sm font-medium">
+                  Couldn&rsquo;t load the amount due — verify the total manually (room + any POS room charges) before
+                  checkout.
+                </p>
+              </div>
+            </div>
+          ) : (
+            folio && (
+              // The target of "Take payment" in the check-out dialog.
+              <div id="folio" className="scroll-mt-6">
+                <div className="flex items-baseline justify-between gap-4 mb-3">
+                  <p className="eyebrow text-cream/50">Folio</p>
+                  <Link href={`/admin/bookings/${booking.id}/bill`} className="text-sm text-sea hover:text-coral transition-colors">
+                    Print bill
+                  </Link>
+                </div>
+                {/* Every figure is the server's (BookingFolio) - charged, collected, and the one balance
+                    that check-out, the Today board and the Stay panel all show. Nothing is summed
+                    here: "Total due" used to be room + charges regardless of what was paid or of PAID,
+                    so it disagreed with the "still owed" warning and the desk couldn't tell what to collect. */}
+                <div className="bg-ink2/40 border border-cream/10 rounded-xl p-5">
+                  <div className="space-y-1 text-sm text-cream/60">
+                    <FolioLine label={booking.status === "CANCELLED" ? "Room (cancelled — not charged)" : "Room"} amount={folio.roomTotal} />
+                    {Number(folio.earlyDepartureFee) > 0 && <FolioLine label="Early departure (unused nights)" amount={folio.earlyDepartureFee} />}
+                    {folio.overstayNights > 0 && (
+                      <FolioLine
+                        label={overstayFolioLabel(folio.overstayNights)}
+                        amount={folio.overstayTotal}
+                      />
+                    )}
+                    <FolioLine label={`POS room charges (${folio.roomChargeCount})`} amount={folio.roomChargesGross} />
+                    <div className="flex items-center justify-between pt-1 text-cream/80">
+                      <span>Total charged</span>
+                      <span>{formatBaht(folio.folioTotal)}</span>
+                    </div>
+                    {Number(folio.paidTotal) > 0 && <FolioLine label="Paid at the desk" amount={folio.paidTotal} negative />}
+                    {Number(folio.settledOutside) > 0 && (
+                      <FolioLine label="Room settled outside (marked Paid)" amount={folio.settledOutside} negative />
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between mt-4 pt-4 border-t border-cream/10">
+                    <span className="font-display italic text-lg text-cream">Balance due</span>
+                    <span
+                      className={`font-display italic text-4xl ${
+                        Number(folio.balanceDue) <= 0 ? "text-sea" : booking.owes === true ? "text-coral" : "text-cream"
+                      }`}
+                    >
+                      {formatBaht(folio.balanceDue)}
+                    </span>
+                  </div>
+                  {Number(folio.creditBalance) > 0 && (
+                    <p className="mt-2 text-sm text-amber-400">
+                      {formatBaht(folio.creditBalance)} was collected beyond what&rsquo;s charged &mdash;{" "}
+                      {booking.status === "CANCELLED"
+                        ? "the booking was cancelled after it was paid."
+                        : booking.occupancyStatus === "NO_SHOW"
+                          ? "the guest did not come."
+                          : "the price fell after it was paid."}{" "}
+                      {user?.role === "ADMIN" ? "Give it back to the guest and record it with Refund." : "An administrator records the refund here."}
+                    </p>
+                  )}
+                  <FolioPaymentPanel
+                    bookingId={booking.id}
+                    outstanding={folio.balanceDue}
+                    payments={folioPayments}
+                    credit={folio.creditBalance}
+                    guestName={booking.guestName}
+                    isAdmin={user?.role === "ADMIN"}
+                  />
+                </div>
+              </div>
+            )
+          )}
         </div>
       </div>
-
-      {folioFailed ? (
-        <div className="mt-10 pt-10 border-t border-cream/10">
-          <p className="eyebrow text-cream/50 mb-3">Folio</p>
-          <div className="bg-coral/10 border border-coral/30 rounded-xl p-6">
-            <p className="text-coral text-sm font-medium">
-              Couldn&rsquo;t load the amount due — verify the total manually (room + any POS room charges) before
-              checkout.
-            </p>
-          </div>
-        </div>
-      ) : (
-        folio && (
-          // The target of "Take payment" in the check-out dialog.
-          <div id="folio" className="scroll-mt-6 mt-10 pt-10 border-t border-cream/10">
-            <div className="flex items-baseline justify-between gap-4 mb-3">
-              <p className="eyebrow text-cream/50">Folio</p>
-              <Link href={`/admin/bookings/${booking.id}/bill`} className="text-sm text-sea hover:text-coral transition-colors">
-                Print bill
-              </Link>
-            </div>
-            {/* Every figure is the server's (BookingFolio) - charged, collected, and the one balance
-                that check-out, the Today board and the Stay panel above all show. Nothing is summed
-                here: "Total due" used to be room + charges regardless of what was paid or of PAID,
-                so it disagreed with the "still owed" warning and the desk couldn't tell what to collect. */}
-            <div className="bg-ink2/40 border border-cream/10 rounded-xl p-6">
-              <div className="space-y-1 text-sm text-cream/60">
-                <FolioLine label={booking.status === "CANCELLED" ? "Room (cancelled — not charged)" : "Room"} amount={folio.roomTotal} />
-                {Number(folio.earlyDepartureFee) > 0 && <FolioLine label="Early departure (unused nights)" amount={folio.earlyDepartureFee} />}
-                {folio.overstayNights > 0 && (
-                  <FolioLine
-                    label={overstayFolioLabel(folio.overstayNights)}
-                    amount={folio.overstayTotal}
-                  />
-                )}
-                <FolioLine label={`POS room charges (${folio.roomChargeCount})`} amount={folio.roomChargesGross} />
-                <div className="flex items-center justify-between pt-1 text-cream/80">
-                  <span>Total charged</span>
-                  <span>{formatBaht(folio.folioTotal)}</span>
-                </div>
-                {Number(folio.paidTotal) > 0 && <FolioLine label="Paid at the desk" amount={folio.paidTotal} negative />}
-                {Number(folio.settledOutside) > 0 && (
-                  <FolioLine label="Room settled outside (marked Paid)" amount={folio.settledOutside} negative />
-                )}
-              </div>
-              <div className="flex items-center justify-between mt-4 pt-4 border-t border-cream/10">
-                <span className="font-display italic text-lg text-cream">Balance due</span>
-                <span
-                  className={`font-display italic text-4xl ${
-                    Number(folio.balanceDue) <= 0 ? "text-sea" : booking.owes === true ? "text-coral" : "text-cream"
-                  }`}
-                >
-                  {formatBaht(folio.balanceDue)}
-                </span>
-              </div>
-              {Number(folio.creditBalance) > 0 && (
-                <p className="mt-2 text-sm text-amber-400">
-                  {formatBaht(folio.creditBalance)} was collected beyond what&rsquo;s charged &mdash;{" "}
-                  {booking.status === "CANCELLED"
-                    ? "the booking was cancelled after it was paid."
-                    : booking.occupancyStatus === "NO_SHOW"
-                      ? "the guest did not come."
-                      : "the price fell after it was paid."}{" "}
-                  {user?.role === "ADMIN" ? "Give it back to the guest and record it with Refund." : "An administrator records the refund here."}
-                </p>
-              )}
-              <FolioPaymentPanel
-                bookingId={booking.id}
-                outstanding={folio.balanceDue}
-                payments={folioPayments}
-                credit={folio.creditBalance}
-                guestName={booking.guestName}
-                isAdmin={user?.role === "ADMIN"}
-              />
-            </div>
-          </div>
-        )
-      )}
 
       {posOrders === null && (
         <div className="mt-10 pt-10 border-t border-cream/10">

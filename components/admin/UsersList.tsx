@@ -9,12 +9,13 @@ import UserEnrollmentNumberField from "@/components/admin/UserEnrollmentNumberFi
 import UserFullNameField from "@/components/admin/UserFullNameField";
 import UserEmailField from "@/components/admin/UserEmailField";
 import UserNameField from "@/components/admin/UserNameField";
+import UserStaffAreaSelect from "@/components/admin/UserStaffAreaSelect";
 import ResetPasswordButton from "@/components/admin/ResetPasswordButton";
 import GrantCredentialsButton from "@/components/admin/GrantCredentialsButton";
 import { STAFF_AREAS, STAFF_AREA_LABELS } from "@/lib/rosterGrid";
 import type { StaffArea, User } from "@/lib/types";
 import { formatTimestampDate } from "@/lib/formatDate";
-import { roleOption } from "@/lib/roles";
+import { JOB_FUNCTION_LABELS, roleOption } from "@/lib/roles";
 
 // Hidden by default, shown via the toggle below - deactivated is now the exception, not most of
 // this list. Filters on `u.active` alone: a no-login account (email null) is still an active
@@ -102,7 +103,7 @@ export default function UsersList({ users, sessionUserId }: { users: User[]; ses
                         </p>
                       </div>
                       <span className="text-xs text-cream/40 text-right shrink-0 max-w-[50%]">
-                        {[roleOption(u.role), ...u.functions].join(" · ")}
+                        {[roleOption(u.role), ...u.functions.map((f) => JOB_FUNCTION_LABELS[f])].join(" · ")}
                       </span>
                       <span aria-hidden className={`text-cream/40 transition-transform ${isOpen ? "rotate-180" : ""}`}>
                         ▾
@@ -122,6 +123,11 @@ export default function UsersList({ users, sessionUserId }: { users: User[]; ses
                         <span className="eyebrow text-cream/40">Full name</span>
                         <div>
                           <UserFullNameField userId={u.id} fullName={u.fullName ?? null} />
+                        </div>
+
+                        <span className="eyebrow text-cream/40">Department</span>
+                        <div>
+                          <UserStaffAreaSelect key={u.staffArea ?? "none"} userId={u.id} current={u.staffArea} />
                         </div>
 
                         <span className="eyebrow text-cream/40">Role</span>

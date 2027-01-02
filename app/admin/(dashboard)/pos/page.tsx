@@ -43,8 +43,8 @@ export default async function AdminPosPage() {
           <p className="eyebrow text-sea mb-2">Restaurant</p>
           <h1 className="font-display italic text-3xl">Tables &amp; tickets</h1>
         </div>
-        <div className="flex items-center gap-4">
-          <Link href="/admin/pos/map" className="text-sm text-sea hover:text-coral transition-colors underline underline-offset-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Link href="/admin/pos/map" className="whitespace-nowrap text-sm text-sea hover:text-coral transition-colors underline underline-offset-4">
             Floor map →
           </Link>
           {/* PAID/CANCELLED orders vanish from this live board on purpose (see OrderBoard's
@@ -52,7 +52,7 @@ export default async function AdminPosPage() {
           {canManageTables && (
             <Link
               href="/admin/pos/orders"
-              className="text-sm text-sea hover:text-coral transition-colors underline underline-offset-4"
+              className="whitespace-nowrap text-sm text-sea hover:text-coral transition-colors underline underline-offset-4"
             >
               Order history →
             </Link>

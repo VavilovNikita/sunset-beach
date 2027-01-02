@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { updateUserFunctions } from "@/lib/userFunctionsClient";
+import { JOB_FUNCTIONS, JOB_FUNCTION_LABELS } from "@/lib/roles";
 import type { JobFunction } from "@/lib/types";
 
-const FUNCTIONS: JobFunction[] = ["ENGINEER", "HOUSEKEEPER", "THERAPIST", "HR"];
 
 // Job functions are a second, independent axis from role (see lib/session.ts's JobFunction) — no
 // "disabled" prop for the caller's own row the way UserRoleSelect/UserActiveToggle take one: the
@@ -43,7 +43,7 @@ export default function UserFunctionsSelect({ userId, currentFunctions }: { user
   return (
     <span className="flex flex-col gap-1">
       <span className="flex flex-wrap gap-3">
-        {FUNCTIONS.map((fn) => (
+        {JOB_FUNCTIONS.map((fn) => (
           <span key={fn} className="flex flex-col gap-0.5">
             <label className="flex items-center gap-1.5 text-xs text-cream/70">
               <input
@@ -53,7 +53,7 @@ export default function UserFunctionsSelect({ userId, currentFunctions }: { user
                 onChange={(e) => toggle(fn, e.target.checked)}
                 className="accent-coral"
               />
-              {fn}
+              {JOB_FUNCTION_LABELS[fn]}
             </label>
             {error && errorFn === fn && <span className="text-xs text-coral max-w-[16rem]">{error}</span>}
           </span>

@@ -1,3 +1,4 @@
+import SubpageBackLink from "@/components/admin/SubpageBackLink";
 import { backendJson } from "@/lib/backendServer";
 import { requireAdminUser } from "@/lib/rbac";
 import RosterImportTabs from "@/components/admin/RosterImportTabs";
@@ -14,6 +15,7 @@ export default async function AdminRosterImportPage() {
 
   return (
     <div>
+      <SubpageBackLink href="/admin/roster" label="Roster" />
       <p className="eyebrow text-sea mb-2">Staff</p>
       <h1 className="font-display italic text-3xl mb-8">Import a month&rsquo;s schedule</h1>
       <RosterImportTabs initialEmployees={users.map((u) => ({ id: u.id, name: u.name, email: u.email }))} />

@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { backendJson, backendJsonOrDefault } from "@/lib/backendServer";
 import { BackendError } from "@/lib/backend";
 import { requireRoleAtLeast, hasRoleAtLeast } from "@/lib/rbac";
-import { orderNumberLabel, orderRefLabel, tableTitle, ticketTitle } from "@/lib/posOrders";
+import { orderNumberLabel, tableTitle, ticketTitle } from "@/lib/posOrders";
 import { isSpaOrder, orderBackLink } from "@/lib/posOrderBack";
 import { SPA_MENU_TAB } from "@/lib/posMenu";
 import { SPA_SECTION } from "@/lib/adminNav";
@@ -82,10 +82,7 @@ export default async function OrderTicketPage(
           </Link>
         )}
       </div>
-      <h1 className="font-display italic text-3xl">{table ? tableTitle(table.label) : ticketTitle(order)}</h1>
-      <p className="text-sm text-cream/50 mb-8">
-        Order {orderNumberLabel(order)} <span className="font-mono text-xs text-cream/40">ref {orderRefLabel(order)}</span>
-      </p>
+      <h1 className="font-display italic text-3xl mb-6">{table ? tableTitle(table.label) : ticketTitle(order)}</h1>
 
       {/* actor={null}: the till has no "will be recorded as" step - see PosAttributedConfirm.tsx. */}
       <LoadProblem what={[order.tableId !== null && tables === null && "the table’s name"]} hint="The ticket is still for that table." />

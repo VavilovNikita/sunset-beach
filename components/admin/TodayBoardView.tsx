@@ -21,6 +21,7 @@ import { currentRoomUnit, roomSegment } from "@/lib/bookingRooms";
 import { applyCheckedIn, applyCheckedOut, applyNoShow, todayMoney } from "@/lib/todayBoard";
 import type { CheckInResult, CheckOutResult, TodayBoard, TodayBoardEntry } from "@/lib/types";
 import { formatDate } from "@/lib/formatDate";
+import { compareLabels } from "@/lib/sortRooms";
 
 // The front desk's daily working set - see openapi.yaml's TodayBoard description for exactly
 // which booking lands in which of the three lists. Data comes down as server-rendered props
@@ -74,7 +75,7 @@ export default function TodayBoardView({ initialBoard }: { initialBoard: TodayBo
   const departingIds = new Set(departing.map((e) => e.booking.id));
   const inHouse = board.inHouse
     .filter((e) => !departingIds.has(e.booking.id))
-    .sort((a, b) => (b.overdueDays ?? 0) - (a.overdueDays ?? 0));
+    .sort((a, b) => (b.overdueDays ?? 0) - (a.overdueDays ?? 0) || compareLabels(currentRoomUnit(a.booking)?.label, currentRoomUnit(b.booking)?.label));
 
   const handlers = { onCheckedIn: handleCheckedIn, onCheckedOut: handleCheckedOut, onNoShow: handleNoShow, onChanged: refresh };
 
@@ -96,7 +97,7 @@ export default function TodayBoardView({ initialBoard }: { initialBoard: TodayBo
       <WebRequestsBlock requests={board.webRequests ?? []} />
       <Section title="Arriving today" entries={board.arrivingToday} action="checkin" empty="No arrivals today." {...handlers} />
       <Section title="Departing today" entries={departing} action="checkout" empty="No departures today." {...handlers} />
-      <Section title="In-house" entries={inHouse} action="checkout" empty="No one else is checked in." {...handlers} />
+      <Section title="In-house" entries={inHouse} action="checkout" staying empty="No one else is checked in." {...handlers} />
     </div>
   );
 }
@@ -112,12 +113,14 @@ function Section({
   title,
   entries,
   action,
+  staying = false,
   empty,
   ...handlers
 }: {
   title: string;
   entries: TodayBoardEntry[];
   action: "checkin" | "checkout";
+  staying?: boolean;
   empty: string;
 } & RowHandlers) {
   return (
@@ -130,7 +133,7 @@ function Section({
       ) : (
         <div className="space-y-2">
           {entries.map((entry) => (
-            <TodayRow key={entry.booking.id} entry={entry} action={action} {...handlers} />
+            <TodayRow key={entry.booking.id} entry={entry} action={action} staying={staying} {...handlers} />
           ))}
         </div>
       )}
@@ -141,11 +144,17 @@ function Section({
 function TodayRow({
   entry,
   action,
+  staying,
   onCheckedIn,
   onCheckedOut,
   onNoShow,
   onChanged,
-}: { entry: TodayBoardEntry; action: "checkin" | "checkout" } & RowHandlers) {
+}: {
+  entry: TodayBoardEntry;
+  action: "checkin" | "checkout";
+  // In the house and not due out today: says until when, and its Check out (an early departure) doesn't stand out.
+  staying: boolean;
+} & RowHandlers) {
   const { booking, outstandingBalance } = entry;
   const [busy, setBusy] = useState(false);
   const [checkingIn, setCheckingIn] = useState(false);
@@ -202,6 +211,7 @@ function TodayRow({
           <span className="text-xs text-cream/50 truncate">
             {roomTypeName}
             {roomUnit ? ` — ${roomUnit.label}` : ""}
+            {(action === "checkin" || (staying && !overdue)) && ` · until ${formatDate(booking.checkOut)}`}
           </span>
         </div>
         <div className="flex items-center gap-3 flex-wrap mt-1 text-xs">
@@ -289,7 +299,9 @@ function TodayRow({
             type="button"
             onClick={() => setCheckingOut(true)}
             disabled={busy}
-            className="rounded-full bg-coral hover:bg-coraldeep transition-colors px-4 py-2 text-sm font-medium disabled:opacity-50"
+            className={`rounded-full transition-colors px-4 py-2 text-sm font-medium disabled:opacity-50 ${
+              staying && !overdue ? "border border-cream/25 hover:border-cream/50" : "bg-coral hover:bg-coraldeep"
+            }`}
           >
             {busy ? "…" : "Check out"}
           </button>

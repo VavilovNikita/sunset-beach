@@ -255,7 +255,7 @@ describe("previousMonthRange", () => {
   });
 });
 
-import { coverageWarningFor, datesOfMonth, describeShiftHours, endsNextDay, isWeekendDate, weekdayAbbrFor } from "./rosterGrid";
+import { coverageWarningFor, datesOfMonth, isPlannedDayOff, describeShiftHours, endsNextDay, isWeekendDate, weekdayAbbrFor } from "./rosterGrid";
 
 describe("grid maths", () => {
   it("lists every date of a month, leap February included", () => {
@@ -291,5 +291,11 @@ describe("grid maths", () => {
     const w = [{ staffArea: "KITCHEN", date: "2026-10-05" }, { staffArea: "RESTAURANT", date: "2026-10-05" }] as never;
     expect(coverageWarningFor(w, "RESTAURANT", "2026-10-05")).toBe((w as unknown[])[1]);
     expect(coverageWarningFor(w, "KITCHEN", "2026-10-06")).toBeNull();
+  });
+  it("calls an empty day a day off only while the month is planned around it", () => {
+    expect(isPlannedDayOff("2027-01-03", "2027-01-20")).toBe(true);
+    expect(isPlannedDayOff("2027-01-26", "2027-01-20")).toBe(true);
+    expect(isPlannedDayOff("2027-01-27", "2027-01-20")).toBe(false);
+    expect(isPlannedDayOff("2027-01-03", null)).toBe(false);
   });
 });

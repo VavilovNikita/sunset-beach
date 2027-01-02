@@ -1,5 +1,6 @@
 "use client";
 
+import { ROLE_LABELS } from "@/lib/roles";
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
@@ -17,7 +18,6 @@ import type { NotificationLanguage, NotificationLinkCode, NotificationStaffMembe
 
 const INPUT = "bg-ink border border-cream/20 rounded-lg px-3 py-2 min-h-[44px] text-sm";
 const SECONDARY = "min-h-[44px] rounded-full border border-cream/25 hover:border-coral px-4 text-sm transition-colors disabled:opacity-50";
-const PRIMARY = "min-h-[44px] rounded-full bg-coral hover:bg-coraldeep transition-colors px-4 text-sm font-medium disabled:opacity-60";
 
 // MANAGER+. Who has a Telegram chat linked and in which language their messages are written. A
 // manager links a chat without the employee needing a login: Link Telegram shows a QR and a link
@@ -99,16 +99,16 @@ export default function NotificationStaffManager({
         {shown.map((m) => {
           const availability = status ? linkAvailability(m, status) : { allowed: false, reason: "The notification status could not be read." };
           return (
-            <div key={m.userId} className={`px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2 ${m.isActive ? "" : "opacity-60"}`}>
-              <div className="min-w-[12rem] flex-1">
+            <div key={m.userId} className={`px-4 py-3 flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-2 ${m.isActive ? "" : "opacity-75"}`}>
+              <div className="min-w-[9rem] sm:min-w-[12rem] flex-1">
                 <p className="text-cream">
                   {m.name}
                   {!m.isActive && <span className="ml-2 text-xs text-cream/50">deactivated</span>}
                 </p>
-                <p className="text-xs text-cream/50">{m.role}</p>
+                <p className="text-xs text-cream/50">{ROLE_LABELS[m.role]}</p>
               </div>
 
-              <div className="min-w-[10rem]">
+              <div className="sm:min-w-[10rem]">
                 <p className={`text-sm ${m.telegramLinked ? "text-green-600" : "text-cream/60"}`}>{m.telegramLinked ? "Telegram linked" : "Not linked"}</p>
                 {m.telegramLinked && m.telegramLinkedAt && <p className="text-xs text-cream/50">since {formatTimestamp(m.telegramLinkedAt)}</p>}
               </div>
@@ -144,7 +144,7 @@ export default function NotificationStaffManager({
                     </button>
                   </>
                 ) : (
-                  <button type="button" onClick={() => setLinking(m)} disabled={!availability.allowed} title={availability.reason} className={PRIMARY}>
+                  <button type="button" onClick={() => setLinking(m)} disabled={!availability.allowed} title={availability.reason} className={SECONDARY}>
                     Link Telegram
                   </button>
                 )}
@@ -255,7 +255,7 @@ function LinkDialog({ member, onClose }: { member: NotificationStaffMember; onCl
       title={`Link ${member.name}`}
       confirmLabel={needNew ? "New link" : "Done"}
       busyLabel="Creating…"
-      backLabel="Close"
+      backLabel={needNew ? "Close" : null}
       busy={busy}
       error={error}
       onConfirm={needNew ? create : onClose}

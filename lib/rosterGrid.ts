@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { addDaysUTC, dateOnlyUTC, toDateKey } from "@/lib/bookings";
 import type { RosterCoverageWarning, ShiftCode, StaffArea, Weekday } from "@/lib/types";
 
 // --- Shift-kind visual scheme --------------------------------------------------------------
@@ -154,6 +155,9 @@ export function resolveShiftCodesForArea(codes: ShiftCode[], area: StaffArea): S
   return [...areaScoped, ...shared];
 }
 
+// Monday first, as the hotel reads a week.
+export const WEEKDAYS: Weekday[] = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
+
 export const WEEKDAY_LABELS: Record<Weekday, string> = {
   MONDAY: "Monday",
   TUESDAY: "Tuesday",
@@ -292,4 +296,10 @@ export function describeShiftHours(shiftCode: Pick<ShiftCode, "startTime1" | "en
 
 export function coverageWarningFor(warnings: RosterCoverageWarning[], staffArea: StaffArea, date: string) {
   return warnings.find((w) => w.staffArea === staffArea && w.date === date) ?? null;
+}
+
+// Whether an empty day of one's own schedule reads as a day off. The week after the month's last shift still does
+// (a weekend at its end); further on nobody has planned anything yet, and "Day off" there told people they were free.
+export function isPlannedDayOff(date: string, lastShift: string | null): boolean {
+  return lastShift !== null && toDateKey(addDaysUTC(dateOnlyUTC(lastShift), 6)) >= date;
 }

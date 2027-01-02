@@ -1,5 +1,6 @@
 "use client";
 
+import { pillClass } from "@/lib/ui";
 import { formatTimestamp } from "@/lib/formatDate";
 
 import { useState } from "react";
@@ -158,9 +159,7 @@ export default function PrintQueue({
             key={f || "ALL"}
             type="button"
             onClick={() => handleFilterChange(f)}
-            className={`text-sm rounded-full px-4 py-2 transition-colors ${
-              filter === f ? "bg-coral text-cream" : "bg-ink2/40 border border-cream/10 text-cream/70 hover:text-cream"
-            }`}
+            className={pillClass(filter === f)}
           >
             {PRINT_QUEUE_FILTER_LABELS[f]}
           </button>
@@ -173,9 +172,7 @@ export default function PrintQueue({
             key={t || "ALL"}
             type="button"
             onClick={() => handleDocTypeFilterChange(t)}
-            className={`text-sm rounded-full px-4 py-2 transition-colors ${
-              docTypeFilter === t ? "bg-sea text-ink" : "bg-ink2/40 border border-cream/10 text-cream/70 hover:text-cream"
-            }`}
+            className={pillClass(docTypeFilter === t)}
           >
             {DOC_TYPE_FILTER_LABELS[t]}
           </button>

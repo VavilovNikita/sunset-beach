@@ -76,7 +76,7 @@ export default function GuestSearchPicker({
   const q = query.trim();
   return (
     <div>
-      <input
+      <input aria-label="Existing guest"
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}

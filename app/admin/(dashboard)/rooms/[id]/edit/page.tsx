@@ -1,3 +1,4 @@
+import SubpageBackLink from "@/components/admin/SubpageBackLink";
 import { notFound } from "next/navigation";
 import { backendJson } from "@/lib/backendServer";
 import { BackendError } from "@/lib/backend";
@@ -29,6 +30,7 @@ export default async function EditRoomPage(props: { params: Promise<{ id: string
 
   return (
     <div>
+      <SubpageBackLink href="/admin/rooms" label="Rooms" />
       <p className="eyebrow text-sea mb-2">Inventory</p>
       <h1 className="font-display italic text-3xl mb-8">{room.name}</h1>
 

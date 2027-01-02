@@ -1,3 +1,4 @@
+import SubpageBackLink from "@/components/admin/SubpageBackLink";
 import MenuItemForm from "@/components/admin/pos/MenuItemForm";
 import { requireRoleAtLeast } from "@/lib/rbac";
 import { backendJsonOrDefault } from "@/lib/backendServer";
@@ -15,6 +16,7 @@ export default async function NewMenuItemPage() {
 
   return (
     <div>
+      <SubpageBackLink href="/admin/pos/menu" label="Menu" />
       <p className="eyebrow text-sea mb-2">Restaurant</p>
       <h1 className="font-display italic text-3xl mb-8">New menu item</h1>
       <MenuItemForm mode="create" existingCategories={existingCategories} />

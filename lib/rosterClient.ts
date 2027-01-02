@@ -14,8 +14,6 @@ import type {
   AttendancePunch,
   EmployeePattern,
   EmployeePatternInput,
-  EmployeePayRate,
-  EmployeePayRateCreateInput,
   RosterEntry,
   RosterEntryCreateInput,
   RosterImportColorMappingInput,
@@ -39,6 +37,7 @@ import type {
   StaffArea,
   StaffAreaCoverageRule,
   StaffAreaCoverageRuleInput,
+  TerminalHealth,
   TodayShiftStatus,
   User,
 } from "@/lib/types";
@@ -191,12 +190,8 @@ export async function getTodayShiftBoard(): Promise<AdminResult<TodayShiftStatus
   return adminRequest<TodayShiftStatus[]>("/attendance/today", undefined, "Could not load today's shift board.");
 }
 
-export async function listEmployeePayRates(employeeUserId: string): Promise<AdminResult<EmployeePayRate[]>> {
-  return adminRequest<EmployeePayRate[]>(`/employee-pay-rates?employeeUserId=${employeeUserId}`, undefined, "Could not load pay rate history.");
-}
-
-export async function createEmployeePayRate(input: EmployeePayRateCreateInput): Promise<AdminResult<EmployeePayRate>> {
-  return adminRequest<EmployeePayRate>("/employee-pay-rates", adminJsonInit("POST", input), "Could not save this rate.");
+export async function getTerminalHealth(): Promise<AdminResult<TerminalHealth>> {
+  return adminRequest<TerminalHealth>("/attendance/terminal-health", undefined, "Could not check the fingerprint terminals.");
 }
 
 // Not JSON (the backend returns the .xlsx workbook's own binary content type), so this bypasses

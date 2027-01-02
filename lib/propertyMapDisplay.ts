@@ -12,6 +12,9 @@
 //                    block still surfaces as a badge so staff aren't blindsided at checkout.
 //      - blocked   : a RoomUnitBlock covers today (temporary - reuses RoomUnitBlocksPanel's own
 //                    "coral = blocked" legend).
+//      - held      : nobody is in the room, yet a booking has it tonight (a guest who never arrived, a
+//                    no-show, a stay left early and not shortened). The server would refuse to sell it,
+//                    so it must not look like "vacant".
 //      - vacant    : the one state that must pop - "ready to sell right now" (reuses the existing
 //                    "sea = available" convention from the booking calendar).
 //
@@ -27,7 +30,7 @@
 //    ever shows the top of this list; a click always shows everything.
 import type { PropertyMapUnit } from "@/lib/types";
 
-export type UnitFill = "inactive" | "occupied" | "blocked" | "vacant";
+export type UnitFill = "inactive" | "occupied" | "blocked" | "held" | "vacant";
 
 export type UnitBadge =
   | "maintenance-alert"
@@ -57,7 +60,7 @@ export function resolveUnitDisplay(unit: PropertyMapUnit, today: string): UnitDi
     return { fill: "inactive", badges: [] };
   }
 
-  const fill: UnitFill = isOccupied ? "occupied" : unit.activeBlock !== null ? "blocked" : "vacant";
+  const fill: UnitFill = isOccupied ? "occupied" : unit.activeBlock !== null ? "blocked" : unit.heldTonight ? "held" : "vacant";
 
   const badges: UnitBadge[] = [];
   if (unit.openMaintenanceTask !== null && unit.openMaintenanceTask.blockExpired) {

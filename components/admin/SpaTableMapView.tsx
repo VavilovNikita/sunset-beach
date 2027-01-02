@@ -87,6 +87,7 @@ export default function SpaTableMapView({ initialMap, canManage }: { initialMap:
         imageAlt="Spa floor plan"
         canManage={canManage}
         pollIntervalMs={POLL_INTERVAL_MS}
+        busyText="Busy right now"
         emptyTablesText="No active SPA-zone tables yet."
         onUpload={async (file) => {
           const result = await uploadSpaMapImage(file);

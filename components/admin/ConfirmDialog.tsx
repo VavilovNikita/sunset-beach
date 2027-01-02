@@ -29,7 +29,8 @@ export default function ConfirmDialog({
   children?: React.ReactNode;
   confirmLabel: string;
   busyLabel?: string;
-  backLabel?: string;
+  // null: the dialog only informs, and its one button closes it.
+  backLabel?: string | null;
   busy: boolean;
   error: string | null;
   onConfirm: () => void;
@@ -63,9 +64,11 @@ export default function ConfirmDialog({
           >
             {busy ? (busyLabel ?? "…") : confirmLabel}
           </button>
-          <button type="button" onClick={onBack} disabled={busy} className="text-sm text-cream/60 hover:text-cream transition-colors min-h-[44px] px-2">
-            {backLabel}
-          </button>
+          {backLabel !== null && (
+            <button type="button" onClick={onBack} disabled={busy} className="text-sm text-cream/60 hover:text-cream transition-colors min-h-[44px] px-2">
+              {backLabel}
+            </button>
+          )}
         </div>
       </div>
     </div>

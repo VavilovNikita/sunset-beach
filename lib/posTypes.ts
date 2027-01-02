@@ -38,17 +38,6 @@ export type MenuItem = {
   createdAt: string;
 };
 
-export type MenuItemInput = {
-  name: string;
-  // Optional - the POS never shows it; omitted or blank is stored as "".
-  description?: string;
-  category: string;
-  department?: MenuDepartment;
-  price: number;
-  isAvailable?: boolean;
-  durationMinutes?: number | null;
-};
-
 // What a Printer receives. KITCHEN/BAR get routed kitchen/bar tickets (split
 // from order line items by MenuItem.department); CASHIER gets pre-bills,
 // guest receipts, and shift Z-reports — nothing routed by menu department
@@ -218,7 +207,7 @@ export type SpaMapTable = {
 // No denormalized menu item name — items only carry menuItemId. Consumers
 // resolve names from a MenuItem[] they already fetched (see OrderTicket's
 // menuById map) rather than re-fetching per item.
-export type OrderItem = {
+type OrderItem = {
   id: string;
   orderId: string;
   menuItemId: string;
@@ -308,19 +297,6 @@ export type Order = {
   guestAccessToken: string | null;
 };
 
-export type OrderCreateInput = {
-  tableId?: string;
-  bookingId?: string;
-  guestName?: string;
-  // When set, this order becomes SpaAppointment.orderId for that appointment - the one way a
-  // treatment's charge gets linked (see that field). An id that doesn't resolve to a real
-  // appointment is silently ignored; order creation is never blocked by this.
-  spaAppointmentId?: string;
-  // Lines added in the same transaction - the POS sends the first line here, so a table's order
-  // only comes into existence with something on it (see lib/posDraftOrder.ts).
-  items?: OrderItemInput[];
-};
-
 // No `amount` — the server always charges order.total itself; partial
 // payment isn't supported. The response Order is the source of truth for
 // how much was actually charged (see OrderTicket's lastPayment).
@@ -365,14 +341,21 @@ type ShiftTotals = {
 
 // openedByEmail/closedByEmail: who opened/closed the drawer, resolved server-side (a CASHIER
 // can't look the ids up through GET /users). closedByEmail is absent while the shift is open.
-export type ShiftSummary = Shift & { totals: ShiftTotals; openedByEmail?: string | null; closedByEmail?: string | null; openedByName?: string; closedByName?: string };
+// expectedCash: float + the shift's cash, orders' and bookings' alike; discrepancy is absent while nothing was counted.
+export type ShiftSummary = Shift & {
+  totals: ShiftTotals;
+  expectedCash: string;
+  discrepancy?: string;
+  openedByEmail?: string | null;
+  closedByEmail?: string | null;
+  openedByName?: string;
+  closedByName?: string;
+};
 
 export type ShiftOpenInput = { openingCashFloat?: number };
 export type ShiftCloseInput = { closingCashCounted?: number; notes?: string };
 
-// One row of GET /shifts (MANAGER+) - reconciliation numbers already computed server-side (see
-// ShiftService#list), not re-derived here the way PosShiftPanel/admin ShiftPanel have to for a
-// single in-progress shift that hasn't been through that endpoint yet.
+// One row of GET /shifts (MANAGER+), the same reconciliation figures as ShiftSummary's.
 export type ShiftListItem = {
   id: string;
   openedByUserId: string;
@@ -392,22 +375,6 @@ export type ShiftListItem = {
   closedByName?: string;
   // A closed shift whose drawer was never counted: nothing to reconcile, which is not the same as a counted drawer that matched.
   cashNotCounted?: boolean;
-};
-
-// POST /orders/{id}/close creates this server-side, but the endpoint returns
-// the updated Order, not the Payment itself — nothing in this codebase reads
-// this type by fetching it; it exists for documentation of the shape that
-// exists on the backend. See OrderTicket's lastPayment for how the UI shows
-// "paid via X, ฿Y" without it (sourced from what the form just sent).
-export type Payment = {
-  id: string;
-  orderId: string;
-  method: PaymentMethod;
-  amount: string;
-  bookingId: string | null;
-  recordedByUserId: string;
-  shiftId: string;
-  createdAt: string;
 };
 
 export type BookingPosOrder = {
@@ -464,7 +431,7 @@ export type FolioPaymentMethod = "CASH" | "CARD" | "OTHER";
 // backend marks the booking PAID itself. Rows accumulate (a guest can pay part now, the rest
 // later) and are never edited or deleted: a mistake is a CANCELLATION row, money given back a REFUND
 // row, both with a signed amount (below zero for a refund and for a cancelled payment).
-export type FolioPaymentKind = "PAYMENT" | "REFUND" | "CANCELLATION";
+type FolioPaymentKind = "PAYMENT" | "REFUND" | "CANCELLATION";
 
 export type FolioPayment = {
   id: string;
@@ -531,7 +498,7 @@ export type SpaAppointmentStatus = "BOOKED" | "COMPLETED" | "CANCELLED" | "NO_SH
 // "denormalized, not frozen" convention treatmentName uses. Never authoritative for billing and
 // never sent to any write endpoint - see the backend CLAUDE.md's Spa billing section for why a
 // treatment's price is never frozen the way a room night's is.
-export type SpaAppointmentTreatment = {
+type SpaAppointmentTreatment = {
   id: string;
   treatmentMenuItemId: string;
   treatmentName: string;

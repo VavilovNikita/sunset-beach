@@ -249,8 +249,9 @@ export default function AdminSidebar({ email, role, functions }: { email: string
     <aside className="print:hidden w-full md:w-56 shrink-0 border-b md:border-b-0 md:border-r border-cream/10 md:min-h-screen bg-ink2/40">
       <div className="px-4 py-3 md:p-6">
         <div className="flex items-center justify-between gap-3 md:block md:mb-8">
-          <Link href={homeHref} className="font-display italic text-lg text-cream block">
-            The Sunset Beach
+          <Link href={homeHref} className="font-display italic text-lg text-cream block whitespace-nowrap">
+            <span className="md:hidden">Sunset</span>
+            <span className="hidden md:inline">The Sunset Beach</span>
             <span className="hidden md:block eyebrow text-sea font-sans not-italic mt-0.5">{ROLE_LABELS[role]}</span>
           </Link>
           <button
@@ -362,10 +363,12 @@ export default function AdminSidebar({ email, role, functions }: { email: string
           )}
 
           <div className="mt-10 pt-6 border-t border-cream/10">
-            <Link href="/admin/account" className="text-xs text-cream/50 truncate block hover:text-cream transition-colors">
+            <p className="text-xs text-cream/50 truncate" title={email}>
               {email}
+            </p>
+            <Link href="/admin/account" className="mt-2 flex w-fit items-center min-h-11 md:min-h-0 text-sm text-cream/70 hover:text-cream transition-colors">
+              My account
             </Link>
-            <p className="eyebrow text-cream/40 mt-0.5">{role}</p>
             {/* Served by nginx, not this app (lib/staticPages.ts) - a plain link, opened in its own tab. */}
             <a
               href={STAFF_MANUAL_HREF}

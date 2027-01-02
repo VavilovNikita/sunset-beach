@@ -65,7 +65,7 @@ function DeviceFields({ values, onChange }: { values: AttendanceDeviceInput; onC
   return (
     <div className="grid sm:grid-cols-6 gap-3 items-end">
       <div className="sm:col-span-2">
-        <label className="eyebrow text-cream/60 block mb-1">Name</label>
+        <label className="block"><span className="eyebrow text-cream/60 block mb-1">Name</span>
         <input
           type="text"
           required
@@ -74,11 +74,11 @@ function DeviceFields({ values, onChange }: { values: AttendanceDeviceInput; onC
           value={values.name}
           onChange={(e) => onChange({ ...values, name: e.target.value })}
           placeholder="e.g. Back Office Clock"
-          className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm placeholder:text-cream/40 focus:outline-none focus:border-coral"
-        />
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm placeholder:text-cream/40 focus:outline-none focus:border-coral"
+        /></label>
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Serial</label>
+        <label className="block"><span className="eyebrow text-cream/60 block mb-1">Serial</span>
         <input
           type="text"
           required
@@ -87,11 +87,11 @@ function DeviceFields({ values, onChange }: { values: AttendanceDeviceInput; onC
           value={values.serial}
           onChange={(e) => onChange({ ...values, serial: e.target.value })}
           placeholder="Printed on the unit"
-          className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm placeholder:text-cream/40 focus:outline-none focus:border-coral"
-        />
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm placeholder:text-cream/40 focus:outline-none focus:border-coral"
+        /></label>
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Address</label>
+        <label className="block"><span className="eyebrow text-cream/60 block mb-1">Address</span>
         <input
           type="text"
           required
@@ -100,11 +100,11 @@ function DeviceFields({ values, onChange }: { values: AttendanceDeviceInput; onC
           value={values.address}
           onChange={(e) => onChange({ ...values, address: e.target.value })}
           placeholder="192.168.1.50"
-          className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm placeholder:text-cream/40 focus:outline-none focus:border-coral"
-        />
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm placeholder:text-cream/40 focus:outline-none focus:border-coral"
+        /></label>
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Port</label>
+        <label className="block"><span className="eyebrow text-cream/60 block mb-1">Port</span>
         <input
           type="number"
           required
@@ -112,11 +112,11 @@ function DeviceFields({ values, onChange }: { values: AttendanceDeviceInput; onC
           max={65535}
           value={values.port ?? 4370}
           onChange={(e) => onChange({ ...values, port: Number(e.target.value) })}
-          className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
-        />
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+        /></label>
       </div>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Timezone</label>
+        <label className="block"><span className="eyebrow text-cream/60 block mb-1">Timezone</span>
         <input
           type="text"
           required
@@ -125,8 +125,8 @@ function DeviceFields({ values, onChange }: { values: AttendanceDeviceInput; onC
           value={values.timezone}
           onChange={(e) => onChange({ ...values, timezone: e.target.value })}
           placeholder="Asia/Bangkok"
-          className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm placeholder:text-cream/40 focus:outline-none focus:border-coral"
-        />
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm placeholder:text-cream/40 focus:outline-none focus:border-coral"
+        /></label>
       </div>
       <label className="flex items-center gap-2 text-sm text-cream/70 pb-2 sm:col-span-6">
         <input

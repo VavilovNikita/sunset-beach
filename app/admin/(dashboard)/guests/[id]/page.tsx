@@ -1,3 +1,4 @@
+import SubpageBackLink from "@/components/admin/SubpageBackLink";
 import { notFound } from "next/navigation";
 import { backendJson } from "@/lib/backendServer";
 import { BackendError } from "@/lib/backend";
@@ -28,6 +29,7 @@ export default async function AdminGuestDetailPage(props: { params: Promise<{ id
 
   return (
     <div>
+      <SubpageBackLink href="/admin/guests" label="Guests" />
       <p className="eyebrow text-sea mb-2">Guest</p>
       <h1 className="font-display italic text-3xl mb-8">{guest.name}</h1>
       <GuestCard guest={guest} canMerge={hasRoleAtLeast(user.role, "MANAGER")} />

@@ -24,7 +24,7 @@ export default async function MaintenancePage() {
   return (
     <div>
       <p className="eyebrow text-sea mb-2">Maintenance</p>
-      <h1 className="font-display italic text-3xl mb-8">Room tasks</h1>
+      <h1 className="font-display italic text-3xl mb-8">Maintenance</h1>
       <MaintenanceTaskBoard initialTasks={tasks} roomUnits={roomUnits} canBlock={canBlock} canProgress={canProgress} />
     </div>
   );

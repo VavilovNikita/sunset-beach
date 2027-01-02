@@ -73,7 +73,7 @@ export default async function OrderHistoryPage(
       <form method="get" className="flex flex-wrap items-end gap-4 mb-8 bg-ink2/40 border border-cream/10 rounded-xl p-4">
         {shiftId && <input type="hidden" name="shiftId" value={shiftId} />}
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Dates are</label>
+          <label className="block"><span className="eyebrow text-cream/60 block mb-1">Dates are</span>
           <select
             name="dateBasis"
             defaultValue={dateBasis}
@@ -81,28 +81,28 @@ export default async function OrderHistoryPage(
           >
             <option value="CLOSED">Paid / closed</option>
             <option value="OPENED">Opened</option>
-          </select>
+          </select></label>
         </div>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">From</label>
+          <label className="block"><span className="eyebrow text-cream/60 block mb-1">From</span>
           <input
             type="date"
             name="from"
             defaultValue={from}
             className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
-          />
+          /></label>
         </div>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">To</label>
+          <label className="block"><span className="eyebrow text-cream/60 block mb-1">To</span>
           <input
             type="date"
             name="to"
             defaultValue={to}
             className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
-          />
+          /></label>
         </div>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Status</label>
+          <label className="block"><span className="eyebrow text-cream/60 block mb-1">Status</span>
           <select
             name="status"
             defaultValue={status ?? ""}
@@ -113,10 +113,10 @@ export default async function OrderHistoryPage(
             <option value="SENT">Sent</option>
             <option value="PAID">Paid</option>
             <option value="CANCELLED">Cancelled</option>
-          </select>
+          </select></label>
         </div>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Table</label>
+          <label className="block"><span className="eyebrow text-cream/60 block mb-1">Table</span>
           <select
             name="tableId"
             defaultValue={tableId ?? ""}
@@ -130,7 +130,7 @@ export default async function OrderHistoryPage(
                 {t.label}
               </option>
             ))}
-          </select>
+          </select></label>
         </div>
         <button
           type="submit"

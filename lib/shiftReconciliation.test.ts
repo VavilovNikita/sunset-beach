@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closeNoteMissing, closeNoteRequired, isLongOpenShift, reconcileCash, shiftOpeningFacts } from "./shiftReconciliation";
+import { closeNoteMissing, closeNoteRequired, isLongOpenShift, reconcileCash, shiftMoney, shiftOpeningFacts } from "./shiftReconciliation";
 import type { ShiftSummary } from "./posTypes";
 
 function shift(overrides: Partial<ShiftSummary>): ShiftSummary {
@@ -14,27 +14,14 @@ function shift(overrides: Partial<ShiftSummary>): ShiftSummary {
     status: "OPEN",
     notes: null,
     totals: { cash: "500.00", card: "300.00", roomCharge: "0.00", other: "0.00", paymentCount: 3 },
+    expectedCash: "1500.00",
     ...overrides,
   };
 }
 
 describe("reconcileCash", () => {
-  it("computes expected cash as opening float plus cash payments", () => {
-    const result = reconcileCash(shift({ openingCashFloat: "1000.00", totals: { cash: "500.00", card: "0", roomCharge: "0", other: "0", paymentCount: 1 } }), "");
-    expect(result.expectedCash).toBe(1500);
-  });
-
-  it("includes cash taken at reception against a booking's folio", () => {
-    const result = reconcileCash(
-      shift({ openingCashFloat: "1000.00", totals: { cash: "500.00", card: "0", roomCharge: "0", other: "0", paymentCount: 1, folioCash: "450.00" } }),
-      "",
-    );
-    expect(result.expectedCash).toBe(1950);
-  });
-
-  it("treats a null opening float as zero", () => {
-    const result = reconcileCash(shift({ openingCashFloat: null, totals: { cash: "500.00", card: "0", roomCharge: "0", other: "0", paymentCount: 1 } }), "");
-    expect(result.expectedCash).toBe(500);
+  it("takes what the drawer should hold from the server", () => {
+    expect(reconcileCash(shift({ expectedCash: "111040.00" }), "").expectedCash).toBe(111040);
   });
 
   it("reports counted/discrepancy as null before any count is entered", () => {
@@ -149,5 +136,31 @@ describe("reconcileCash with an amount that has an error", () => {
     const result = reconcileCash(shift({ openingCashFloat: "1000.00", totals: { cash: "500.00", card: "0", roomCharge: "0", other: "0", paymentCount: 1 } }), "12.345");
     expect(result.counted).toBeNull();
     expect(result.discrepancy).toBeNull();
+  });
+});
+
+describe("shiftMoney", () => {
+  const rows = (s: ShiftSummary, title: string) =>
+    Object.fromEntries(shiftMoney(s).find((b) => b.title === title)!.rows.map((r) => [r.label, r.value]));
+
+  it("shows every part of the expected cash, the money taken for bookings included", () => {
+    const s = shift({
+      totals: { cash: "5640.00", card: "0.00", roomCharge: "0.00", other: "0.00", paymentCount: 2, folioCash: "104400.00", folioCard: "7000.00" },
+      expectedCash: "111040.00",
+    });
+    expect(rows(s, "Cash drawer")).toEqual({
+      "Opening cash float": "฿1,000",
+      "Cash from orders": "฿5,640",
+      "Cash for bookings": "฿104,400",
+      "Expected cash": "฿111,040",
+    });
+    expect(rows(s, "Bookings")).toEqual({ Cash: "฿104,400", Card: "฿7,000" });
+  });
+
+  it("adds the count and the difference once the shift is closed, and says when nobody counted", () => {
+    const off = shiftMoney(shift({ status: "CLOSED", closingCashCounted: "1490.00", discrepancy: "-10.00" }))[2].rows;
+    expect(off.at(-2)).toMatchObject({ label: "Counted cash", value: "฿1,490" });
+    expect(off.at(-1)).toMatchObject({ label: "Discrepancy", value: "−฿10", off: true });
+    expect(shiftMoney(shift({ status: "CLOSED" }))[2].rows.at(-1)).toMatchObject({ label: "Counted cash", value: "Not counted" });
   });
 });

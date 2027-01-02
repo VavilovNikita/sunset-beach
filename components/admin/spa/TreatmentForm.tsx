@@ -73,7 +73,7 @@ export default function TreatmentForm({
           required
           value={values.name}
           onChange={(e) => setValues((v) => ({ ...v, name: e.target.value }))}
-          className="w-full bg-transparent border-b border-cream/25 py-2 text-cream focus:outline-none focus:border-coral"
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream focus:outline-none focus:border-coral"
         />
       </div>
 
@@ -86,7 +86,7 @@ export default function TreatmentForm({
           rows={3}
           value={values.description}
           onChange={(e) => setValues((v) => ({ ...v, description: e.target.value }))}
-          className="w-full bg-transparent border-b border-cream/25 py-2 text-cream focus:outline-none focus:border-coral resize-none"
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream focus:outline-none focus:border-coral resize-none"
         />
       </div>
 
@@ -100,7 +100,7 @@ export default function TreatmentForm({
             value={values.category}
             onChange={(e) => setValues((v) => ({ ...v, category: e.target.value }))}
             placeholder="e.g. Massages, Facials"
-            className="w-full bg-transparent border-b border-cream/25 py-2 text-cream placeholder:text-cream/40 focus:outline-none focus:border-coral"
+            className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream placeholder:text-cream/40 focus:outline-none focus:border-coral"
           />
           <p className="text-xs text-cream/40 mt-1">How this treatment is grouped on the menu display.</p>
         </div>
@@ -114,7 +114,7 @@ export default function TreatmentForm({
             required
             value={values.durationMinutes}
             onChange={(e) => setValues((v) => ({ ...v, durationMinutes: Number(e.target.value) }))}
-            className="w-full bg-transparent border-b border-cream/25 py-2 text-cream focus:outline-none focus:border-coral"
+            className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream focus:outline-none focus:border-coral"
           />
           <p className="text-xs text-cream/40 mt-1">
             Copied onto each new appointment when it&rsquo;s booked - changing this later never resizes an appointment already on the grid.
@@ -133,7 +133,7 @@ export default function TreatmentForm({
             required
             value={values.price}
             onChange={(e) => setValues((v) => ({ ...v, price: Number(e.target.value) }))}
-            className="w-full bg-transparent border-b border-cream/25 py-2 text-cream focus:outline-none focus:border-coral"
+            className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream focus:outline-none focus:border-coral"
           />
         </div>
         <label className="flex items-center gap-2 text-sm text-cream/70 pb-2">

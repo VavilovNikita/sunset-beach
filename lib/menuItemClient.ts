@@ -19,3 +19,12 @@ export async function createMenuItem(input: MenuItemInput): Promise<AdminResult<
 export async function updateMenuItem(itemId: string, input: MenuItemInput): Promise<AdminResult<MenuItem>> {
   return adminRequest<MenuItem>(`/menu/${itemId}`, adminJsonInit("PATCH", input), "Something went wrong.");
 }
+
+// Only "on the menu or not": the full PATCH above replaces the whole item.
+export async function setMenuItemAvailability(itemId: string, isAvailable: boolean): Promise<AdminResult<MenuItem>> {
+  return adminRequest<MenuItem>(`/menu/${itemId}/availability`, adminJsonInit("PATCH", { isAvailable }), "Could not change this item.");
+}
+
+export async function setMenuCategoryOrder(categories: string[]): Promise<AdminResult<MenuItem[]>> {
+  return adminRequest<MenuItem[]>("/menu/category-order", adminJsonInit("PATCH", { categories }), "Could not save the order.");
+}

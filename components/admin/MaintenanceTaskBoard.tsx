@@ -1,5 +1,6 @@
 "use client";
 
+import { pillClass } from "@/lib/ui";
 import { taskOpenLabel } from "@/lib/maintenanceAge";
 import { taskBlockAction, taskBlockState } from "@/lib/maintenanceBlock";
 import { addDaysUTC, dateOnlyUTC, toDateKey } from "@/lib/bookings";
@@ -80,7 +81,7 @@ export default function MaintenanceTaskBoard({
           <button
             type="button"
             onClick={() => setFiling(true)}
-            className="w-full rounded-xl bg-coral hover:bg-coraldeep transition-colors px-5 py-4 text-base font-medium"
+            className="w-full sm:w-auto rounded-full bg-coral hover:bg-coraldeep transition-colors px-6 py-3 text-base font-medium"
           >
             + Report a problem
           </button>
@@ -93,9 +94,7 @@ export default function MaintenanceTaskBoard({
             key={f}
             type="button"
             onClick={() => setFilter(f)}
-            className={`flex-1 rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
-              filter === f ? "bg-cream/15 text-cream" : "bg-ink2/40 text-cream/50 border border-cream/10"
-            }`}
+            className={`min-h-[44px] ${pillClass(filter === f)}`}
           >
             {f === "open" ? "Open" : f === "done" ? "Done" : "All"}
           </button>
@@ -105,7 +104,7 @@ export default function MaintenanceTaskBoard({
       {/* The coral dot on a task is easy to misread as "urgent": it only means a room block is linked. */}
       <p className="text-xs text-cream/50 flex items-center gap-2">
         <span className="shrink-0 w-2 h-2 rounded-full bg-coral" aria-hidden="true" />
-        Coral dot &mdash; the room is blocked (off sale) for this task today.
+        The room is blocked (off sale) for this task today.
       </p>
 
       <div className="space-y-3">
@@ -454,7 +453,7 @@ function BlockRoomForm({
             type="date"
             value={fromDate}
             onChange={(e) => setFromDate(e.target.value)}
-            className="w-full bg-transparent border-b border-cream/25 py-2 text-sm focus:outline-none focus:border-coral"
+            className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-coral"
           />
         </div>
         <div>
@@ -464,7 +463,7 @@ function BlockRoomForm({
             type="date"
             value={toDate}
             onChange={(e) => setToDate(e.target.value)}
-            className="w-full bg-transparent border-b border-cream/25 py-2 text-sm focus:outline-none focus:border-coral"
+            className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-coral"
           />
         </div>
       </div>
@@ -476,7 +475,7 @@ function BlockRoomForm({
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           placeholder="e.g. AC repair"
-          className="w-full bg-transparent border-b border-cream/25 py-2 text-sm placeholder:text-cream/30 focus:outline-none focus:border-coral"
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm placeholder:text-cream/30 focus:outline-none focus:border-coral"
         />
       </div>
       <BlockFunctionSelect id={`block-function-${taskId}`} value={responsibleFunction} onChange={setResponsibleFunction} disabled={saving} />
@@ -529,7 +528,7 @@ function ExtendBlockForm({
           min={earliest}
           value={toDate}
           onChange={(e) => setToDate(e.target.value)}
-          className="w-full bg-transparent border-b border-cream/25 py-2 text-sm focus:outline-none focus:border-coral"
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-coral"
         />
       </div>
       <button

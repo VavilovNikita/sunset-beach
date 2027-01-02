@@ -254,11 +254,11 @@ export default function PayslipsBoard({
         <p className="text-sm text-cream/60">No payslips for {periodLabel(period)} yet.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-max text-sm">
+          <table className="w-full lg:min-w-max text-sm">
             <thead>
               <tr className="eyebrow text-cream/50 text-left">
                 <th className="py-2 pr-4 font-normal">Employee</th>
-                <th className="py-2 pr-4 font-normal">Department</th>
+                <th className="hidden lg:table-cell py-2 pr-4 font-normal">Department</th>
                 <th className="py-2 pr-4 font-normal">Status</th>
                 <th className="py-2 pr-4 font-normal text-right">Net Income</th>
                 <th className="py-2 font-normal" />
@@ -272,13 +272,13 @@ export default function PayslipsBoard({
                       {s.employeeName}
                     </Link>
                   </td>
-                  <td className="py-2.5 pr-4 text-cream/70">{s.department ?? "—"}</td>
+                  <td className="hidden lg:table-cell py-2.5 pr-4 text-cream/70">{s.department ?? "—"}</td>
                   <td className="py-2.5 pr-4">
                     <span className={`inline-flex items-center gap-1.5 rounded-full border border-cream/20 px-2.5 py-0.5 text-xs ${s.status === "VOID" ? "line-through text-cream/50" : ""}`}>
                       <span aria-hidden>{STATUS_MARK[s.status]}</span>
                       {STATUS_LABEL[s.status]}
                     </span>
-                    {s.issuedAt && s.status !== "DRAFT" && <span className="ml-2 text-xs text-cream/40">{formatTimestampDate(s.issuedAt)}</span>}
+                    {s.issuedAt && s.status !== "DRAFT" && <span className="block lg:inline lg:ml-2 text-xs text-cream/40">{formatTimestampDate(s.issuedAt)}</span>}
                   </td>
                   <td className={`py-2.5 pr-4 text-right tabular-nums ${s.status === "VOID" ? "text-cream/40 line-through" : ""}`}>{formatBaht(s.netIncome)}</td>
                   <td className="py-2.5 text-right whitespace-nowrap">

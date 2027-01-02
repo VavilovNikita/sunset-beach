@@ -5,7 +5,7 @@ import { useState } from "react";
 const CONTROL = "bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm";
 
 // The two linked history filters. An Entity ID means nothing without its type (the server answers 400), so the ID
-// box stays switched off, with the reason written under it, until a type is chosen.
+// box stays switched off, and says why, until a type is chosen.
 export default function AuditEntityFilter({
   types,
   initialType,
@@ -37,13 +37,9 @@ export default function AuditEntityFilter({
           name="entityId"
           defaultValue={type ? initialId : ""}
           disabled={!type}
-          placeholder={type ? "paste the record's ID" : "choose an entity type first"}
-          aria-describedby="entity-id-hint"
+          placeholder={type ? "paste the record's ID" : "choose a type first"}
           className={`${CONTROL} disabled:opacity-50`}
         />
-        <p id="entity-id-hint" className="text-xs text-cream/40 mt-1 max-w-[16rem]">
-          {type ? "Shows that one record's history." : "Pick an entity type to look up one record by its ID."}
-        </p>
       </div>
     </>
   );

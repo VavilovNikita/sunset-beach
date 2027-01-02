@@ -1,5 +1,6 @@
 "use client";
 
+import { DiscrepancyBlock } from "@/components/admin/pos/shiftClose";
 import MoneyField from "@/components/MoneyField";
 import { moneyProblem } from "@/lib/moneyInput";
 
@@ -8,6 +9,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useCurrentShift } from "@/lib/useCurrentShift";
 import ShiftNotLoaded from "@/components/ShiftNotLoaded";
+import ShiftMoney from "@/components/ShiftMoney";
 import { posRequest } from "@/lib/pos/posFetch";
 import UnsettledOrdersNotice, { useUnsettledOrders } from "@/components/pos/UnsettledOrdersNotice";
 import { splitUnsettledOrders } from "@/lib/shiftOrders";
@@ -21,16 +23,7 @@ import type { ShiftSummary } from "@/lib/posTypes";
 import { formatBaht } from "@/lib/money";
 
 
-function StatTile({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="bg-ink2 border border-cream/10 rounded-2xl p-4">
-      <p className="eyebrow text-cream/50 mb-1">{label}</p>
-      <p className="font-display italic text-xl text-coral">{value}</p>
-    </div>
-  );
-}
-
-// Same facts as the admin ShiftPanel's header: who opened this drawer, when, with how much.
+// Same facts as the admin ShiftPanel's header: who opened this drawer and when.
 function OpeningFacts({ shift }: { shift: ShiftSummary }) {
   const facts = shiftOpeningFacts(shift);
   return (
@@ -43,39 +36,12 @@ function OpeningFacts({ shift }: { shift: ShiftSummary }) {
         <dt className="text-cream/50 shrink-0">Opened at</dt>
         <dd className="text-cream">{facts.openedAt}</dd>
       </div>
-      <div className="flex justify-between gap-3">
-        <dt className="text-cream/50 shrink-0">Opening cash float</dt>
-        <dd className="text-cream">{facts.openingFloat}</dd>
-      </div>
       {isLongOpenShift(shift, new Date()) && (
         <p className="text-amber-400 pt-1">
           {longOpenLabel(shift.openedAt, new Date()).replace("Open", "Shift open")} — longer than a day. Count the drawer and close it.
         </p>
       )}
     </dl>
-  );
-}
-
-function DiscrepancyBlock({ expectedCash, counted, discrepancy }: { expectedCash: number; counted: number | null; discrepancy: number | null }) {
-  if (counted === null) return null;
-  const isOff = discrepancy !== null && discrepancy !== 0;
-  return (
-    <div className={`rounded-xl px-4 py-3 space-y-1 border ${isOff ? "bg-coral/10 border-coral/40" : "bg-ink2 border-cream/10"}`}>
-      <div className="flex items-center justify-between text-sm">
-        <span className="text-cream/60">Expected cash</span>
-        <span className="text-cream">{formatBaht(expectedCash)}</span>
-      </div>
-      <div className="flex items-center justify-between text-sm">
-        <span className="text-cream/60">Counted cash</span>
-        <span className="text-cream">{formatBaht(counted)}</span>
-      </div>
-      <div className="flex items-center justify-between pt-1 border-t border-cream/10">
-        <span className={`text-sm font-medium ${isOff ? "text-coral" : "text-cream/50"}`}>Discrepancy</span>
-        <span className={`text-base font-medium ${isOff ? "text-coral" : "text-cream/50"}`}>
-          {discrepancy === 0 ? "None" : `${discrepancy! > 0 ? "+" : "−"}${formatBaht(Math.abs(discrepancy!))}`}
-        </span>
-      </div>
-    </div>
   );
 }
 
@@ -178,8 +144,8 @@ export default function PosShiftPanel({ actorName, actorRole }: { actorName: str
       <form onSubmit={handleOpen} className="p-4 space-y-4">
         <p className="eyebrow text-cream/60">Open a shift</p>
         <div>
-          <label className="eyebrow text-cream/60 block mb-1">Opening cash float (฿)</label>
-          <MoneyField
+          <label htmlFor="shift-float" className="eyebrow text-cream/60 block mb-1">Opening cash float (฿)</label>
+          <MoneyField id="shift-float"
             value={openingFloat}
             onValueChange={setOpeningFloat}
             className="w-full bg-ink2 border border-cream/20 rounded-xl px-4 py-3 text-cream text-base focus:outline-none focus:border-coral"
@@ -204,15 +170,7 @@ export default function PosShiftPanel({ actorName, actorRole }: { actorName: str
   return (
     <div className="p-4">
       <OpeningFacts shift={shift} />
-      <div className="grid grid-cols-2 gap-3 mb-6">
-        <StatTile label="Cash" value={`${formatBaht(shift.totals.cash)}`} />
-        <StatTile label="Card" value={`${formatBaht(shift.totals.card)}`} />
-        <StatTile label="Room charge" value={`${formatBaht(shift.totals.roomCharge)}`} />
-        <StatTile label="Payments" value={String(shift.totals.paymentCount)} />
-        {Number(shift.totals.folioCash ?? 0) !== 0 && (
-          <StatTile label="Folio cash (reception)" value={`${formatBaht(shift.totals.folioCash)}`} />
-        )}
-      </div>
+      <ShiftMoney shift={shift} className="mb-6" />
 
       {/* Paid orders vanish from the live floor board (/pos only shows OPEN/SENT) - this is the
           way back to one for a dispute or a "what did we actually charge" lookup. */}
@@ -247,8 +205,8 @@ export default function PosShiftPanel({ actorName, actorRole }: { actorName: str
           <form onSubmit={handleReviewClose} className="space-y-4">
             <p className="eyebrow text-cream/60">Close shift</p>
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">Counted cash (฿)</label>
-              <MoneyField
+              <label htmlFor="shift-counted" className="eyebrow text-cream/60 block mb-1">Counted cash (฿)</label>
+              <MoneyField id="shift-counted"
                 value={closingCounted}
                 onValueChange={setClosingCounted}
                 className="w-full bg-ink2 border border-cream/20 rounded-xl px-4 py-3 text-cream text-base focus:outline-none focus:border-coral"
@@ -258,9 +216,9 @@ export default function PosShiftPanel({ actorName, actorRole }: { actorName: str
                 here means it's caught while the drawer is still open, not after. */}
             <DiscrepancyBlock {...reconciled} />
             <div>
-              <label className="eyebrow text-cream/60 block mb-1">
+              <label className="block"><span className="eyebrow text-cream/60 block mb-1">
                 Notes{closeNoteRequired(reconciled.discrepancy) && <span className="text-coral"> * {closeNoteReason(reconciled.discrepancy)}</span>}
-              </label>
+              </span>
               <textarea
                 rows={2}
                 aria-required={closeNoteRequired(reconciled.discrepancy)}
@@ -271,7 +229,7 @@ export default function PosShiftPanel({ actorName, actorRole }: { actorName: str
                 }}
                 aria-invalid={noteProblem ? true : undefined}
                 className={`w-full bg-ink2 border rounded-xl px-4 py-3 text-cream text-base focus:outline-none focus:border-coral resize-none ${noteProblem ? "border-coral" : "border-cream/20"}`}
-              />
+              /></label>
               {noteProblem && <p className="text-sm text-coral mt-1" role="alert">{noteProblem}</p>}
             </div>
             {unsettled && <UnsettledOrdersNotice orders={unsettled} shiftOpenerId={shift?.openedByUserId} orderHref={(id) => `/pos/orders/${id}`} />}
@@ -289,7 +247,6 @@ export default function PosShiftPanel({ actorName, actorRole }: { actorName: str
         <div className="space-y-3">
           <p className="text-sm text-cream/50">Shift closed.</p>
           {closeWarning && <p className="text-sm text-amber-400 bg-amber-400/10 border border-amber-400/30 rounded-lg px-3 py-2">{closeWarning}</p>}
-          <DiscrepancyBlock {...reconciled} />
         </div>
       )}
 

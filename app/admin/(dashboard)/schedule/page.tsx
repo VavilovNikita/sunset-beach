@@ -2,7 +2,7 @@ import { formatMonth } from "@/lib/formatDate";
 import Link from "next/link";
 import { backendJson } from "@/lib/backendServer";
 import { requireSessionUser } from "@/lib/rbac";
-import { describeShiftHours, endsNextDay } from "@/lib/rosterGrid";
+import { describeShiftHours, endsNextDay, isPlannedDayOff } from "@/lib/rosterGrid";
 import type { RosterEntry } from "@/lib/types";
 import { hotelDateKey, hotelYearMonth } from "@/lib/hotelDate";
 
@@ -31,6 +31,7 @@ export default async function AdminSchedulePage(props: { searchParams: Promise<{
   // with no entries whatsoever hasn't been scheduled yet (the roster is generated month by month),
   // and calling every day of it "Day off" told staff they were free when nobody had planned it.
   const notScheduledYet = entries.length === 0;
+  const lastShift = entries.reduce<string | null>((last, e) => (last && last > e.date ? last : e.date), null);
 
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const days = Array.from({ length: daysInMonth }, (_, i) => {
@@ -117,7 +118,7 @@ export default async function AdminSchedulePage(props: { searchParams: Promise<{
                 )}
               </div>
             ) : (
-              <p className="mt-0.5 text-[10px] sm:text-xs text-cream/30">{notScheduledYet ? "—" : "Day off"}</p>
+              <p className="mt-0.5 text-[10px] sm:text-xs text-cream/30">{isPlannedDayOff(key, lastShift) ? "Day off" : "—"}</p>
             )}
           </div>
         ))}

@@ -12,11 +12,11 @@ import type {
 } from "@/lib/posTypes";
 import { formatBaht } from "@/lib/money";
 
-// Same color mapping as BookingsTable's STATUS_STYLES (lib/types.ts's
-// BookingStatus): OPEN~NEW, SENT~CONFIRMED, PAID/CANCELLED match by name.
+// The colours of a booking's status (lib/bookingStatusLabel.ts#bookingStatusChip): OPEN~NEW, SENT~CONFIRMED - the
+// ordinary state, nothing to act on - and PAID/CANCELLED by name.
 export const STATUS_STYLES: Record<OrderStatus, string> = {
   OPEN: "bg-sea/15 text-sea",
-  SENT: "bg-coral/15 text-coral",
+  SENT: "bg-slate-600 text-cream",
   PAID: "bg-green-500/15 text-green-400",
   CANCELLED: "bg-cream/10 text-cream/40",
 };

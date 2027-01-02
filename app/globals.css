@@ -20,8 +20,12 @@
   outline: none;
 }
 
+/* The whole site is dark: without this the browser draws its own calendar and clock icons, scrollbars and lists for a
+   light page - black on dark green. A light panel with fields in it says [color-scheme:light] (BookingBar). */
 html {
   scroll-behavior: smooth;
+  color-scheme: dark;
+  accent-color: #E2612F;
 }
 
 body {
@@ -73,4 +77,23 @@ body.qr-print-mode #guest-qr-print-root {
 }
 body.qr-print-mode #guest-qr-print-root * {
   visibility: visible;
+}
+
+/* A finger needs more than a 16 px line of text. On a touch screen the admin's plain text links and buttons ("Edit",
+   "Delete", "← Prev") answer a little beyond their letters, and checkboxes are bigger; nothing moves. Whatever has its
+   own padding or height already, or is positioned, is left alone. */
+@media (pointer: coarse) {
+  .touch-targets :is(a, button):not([class*="p-"], [class*="px-"], [class*="py-"], [class*="min-h-"], [class*="absolute"], [class*="sticky"], [class*="fixed"]) {
+    position: relative;
+  }
+  .touch-targets :is(a, button):not([class*="p-"], [class*="px-"], [class*="py-"], [class*="min-h-"], [class*="absolute"], [class*="sticky"], [class*="fixed"])::after {
+    content: "";
+    position: absolute;
+    inset: -9px -6px;
+  }
+  .touch-targets :is(input[type="checkbox"], input[type="radio"]):not(.sr-only) {
+    width: 1.35rem;
+    height: 1.35rem;
+    flex-shrink: 0;
+  }
 }

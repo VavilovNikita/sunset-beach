@@ -144,22 +144,22 @@ export default function RosterToolbar({
       {copyOpen && (
         <div className="flex items-end gap-3 flex-wrap bg-ink2/40 border border-cream/10 rounded-xl p-4">
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">Copy from</label>
+            <label className="block"><span className="eyebrow text-cream/60 block mb-1">Copy from</span>
             <input
               type="date"
               value={sourceFrom}
               onChange={(e) => setSourceFrom(e.target.value)}
-              className="bg-transparent border-b border-cream/25 py-1 text-cream text-sm focus:outline-none focus:border-coral"
-            />
+              className="bg-ink2 border border-cream/20 rounded-lg px-2 py-1 text-cream text-sm focus:outline-none focus:border-coral"
+            /></label>
           </div>
           <div>
-            <label className="eyebrow text-cream/60 block mb-1">to</label>
+            <label className="block"><span className="eyebrow text-cream/60 block mb-1">to</span>
             <input
               type="date"
               value={sourceTo}
               onChange={(e) => setSourceTo(e.target.value)}
-              className="bg-transparent border-b border-cream/25 py-1 text-cream text-sm focus:outline-none focus:border-coral"
-            />
+              className="bg-ink2 border border-cream/20 rounded-lg px-2 py-1 text-cream text-sm focus:outline-none focus:border-coral"
+            /></label>
           </div>
           <button
             type="button"

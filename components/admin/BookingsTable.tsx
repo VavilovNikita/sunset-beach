@@ -1,33 +1,28 @@
 "use client";
 
 import NotesBadge from "@/components/admin/NotesBadge";
-import { bookingStatusLabel } from "@/lib/bookingStatusLabel";
+import { bookingStatusChip, bookingStatusLabel } from "@/lib/bookingStatusLabel";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import OwesBadge from "@/components/admin/OwesBadge";
 import { isArrivalPassed, STAY_TOTAL_HINT, STAY_TOTAL_LABEL } from "@/lib/bookingList";
 import { roomTypeSummary, roomUnitSummary } from "@/lib/bookingRooms";
-import { formatDate, formatTimestampDate } from "@/lib/formatDate";
+import { formatDate, formatDateRange, formatTimestampDate } from "@/lib/formatDate";
 import type { Booking, BookingSortField, SortDirection } from "@/lib/types";
 import { formatBaht } from "@/lib/money";
 
-const STATUS_STYLES: Record<string, string> = {
-  NEW: "bg-sea/15 text-sea",
-  CONFIRMED: "bg-coral/15 text-coral",
-  PAID: "bg-green-500/15 text-green-400",
-  CANCELLED: "bg-cream/10 text-cream/40",
-};
-
-const COLUMNS: { label: string; sort: BookingSortField | null; hint?: string }[] = [
+// `wide`: on a phone the column is hidden and its value stands under the guest's name instead, so the dates, the
+// status and the money fit the screen without scrolling sideways.
+const COLUMNS: { label: string; sort: BookingSortField | null; hint?: string; wide?: boolean }[] = [
   { label: "Guest", sort: "GUEST_NAME" },
-  { label: "Room", sort: "ROOM" },
-  { label: "Assigned", sort: null },
-  { label: "Check-in", sort: "CHECK_IN" },
-  { label: "Check-out", sort: "CHECK_OUT" },
-  { label: STAY_TOTAL_LABEL, sort: "TOTAL_PRICE", hint: STAY_TOTAL_HINT },
+  { label: "Room", sort: "ROOM", wide: true },
+  { label: "Assigned", sort: null, wide: true },
+  { label: "Check-in", sort: "CHECK_IN", wide: true },
+  { label: "Check-out", sort: "CHECK_OUT", wide: true },
+  { label: STAY_TOTAL_LABEL, sort: "TOTAL_PRICE", hint: STAY_TOTAL_HINT, wide: true },
   { label: "Status", sort: "STATUS" },
-  { label: "Booked", sort: "CREATED_AT" },
+  { label: "Booked", sort: "CREATED_AT", wide: true },
 ];
 
 // One page of the Bookings list. Sorting is the server's (GET /bookings/search); a header is a
@@ -69,7 +64,7 @@ export default function BookingsTable({
             {COLUMNS.map((col) => (
               <th
                 key={col.label}
-                className="py-2 pr-4 whitespace-nowrap"
+                className={`py-2 pr-4 whitespace-nowrap ${col.wide ? "hidden xl:table-cell" : ""}`}
                 title={col.hint}
                 aria-sort={col.sort && col.sort === sort ? (dir === "ASC" ? "ascending" : "descending") : undefined}
               >
@@ -114,21 +109,25 @@ export default function BookingsTable({
                     {b.guestEmail || b.guest?.email || ""}
                     {b.externalReference && <span className="block">SiteMinder {b.externalReference}</span>}
                   </p>
+                  <p className="xl:hidden mt-1 text-xs text-cream/70">
+                    {formatDateRange(b.checkIn, b.checkOut)}
+                    <span className="block">{units ?? <span className="text-amber-400">No room assigned</span>} · {formatBaht(b.totalPrice)}</span>
+                  </p>
                 </td>
-                <td className="py-3 pr-4 text-cream/70">{roomTypeSummary(b)}</td>
-                <td className="py-3 pr-4">
+                <td className="hidden xl:table-cell py-3 pr-4 text-cream/70">{roomTypeSummary(b)}</td>
+                <td className="hidden xl:table-cell py-3 pr-4">
                   {units ? (
                     <span className="text-cream/70">{units}</span>
                   ) : (
                     <span className="rounded-full px-2.5 py-1 text-xs bg-amber-400/15 text-amber-400">Unassigned</span>
                   )}
                 </td>
-                <td className="py-3 pr-4 text-cream/70 whitespace-nowrap">{formatDate(b.checkIn)}</td>
-                <td className="py-3 pr-4 text-cream/70 whitespace-nowrap">{formatDate(b.checkOut)}</td>
-                <td className="py-3 pr-4 text-cream/70">{formatBaht(b.totalPrice)}</td>
+                <td className="hidden xl:table-cell py-3 pr-4 text-cream/70 whitespace-nowrap">{formatDate(b.checkIn)}</td>
+                <td className="hidden xl:table-cell py-3 pr-4 text-cream/70 whitespace-nowrap">{formatDate(b.checkOut)}</td>
+                <td className="hidden xl:table-cell py-3 pr-4 text-cream/70">{formatBaht(b.totalPrice)}</td>
                 <td className="py-3 pr-4">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className={`rounded-full px-2.5 py-1 text-xs ${STATUS_STYLES[b.status] ?? ""}`}>{bookingStatusLabel(b.status)}</span>
+                    <span className={`rounded-full px-2.5 py-1 text-xs ${bookingStatusChip(b.status)}`}>{bookingStatusLabel(b.status)}</span>
                     <NotesBadge notes={b.notes} />
                     {arrivalPassed && (
                       // Amber with a dashed outline (shape, not a new colour - the palette is full):
@@ -155,7 +154,7 @@ export default function BookingsTable({
                     <OwesBadge balanceDue={b.balanceDue} owes={b.owes} settlement={b.settlement} status={b.status} creditBalance={b.creditBalance} />
                   </div>
                 </td>
-                <td className="py-3 pr-4 text-cream/40 text-xs whitespace-nowrap">{formatTimestampDate(b.createdAt)}</td>
+                <td className="hidden xl:table-cell py-3 pr-4 text-cream/40 text-xs whitespace-nowrap">{formatTimestampDate(b.createdAt)}</td>
               </tr>
             );
           })}

@@ -1,5 +1,7 @@
 "use client";
 
+import TabRow from "@/components/admin/TabRow";
+import { tabClass } from "@/lib/ui";
 import { useState } from "react";
 import RosterImportManager from "@/components/admin/RosterImportManager";
 import RosterGridImportManager from "@/components/admin/RosterGridImportManager";
@@ -17,22 +19,18 @@ export default function RosterImportTabs({ initialEmployees }: { initialEmployee
 
   return (
     <div>
-      <div className="flex text-sm rounded-full border border-cream/20 overflow-hidden w-fit mb-6">
-        <button
-          type="button"
-          onClick={() => setTab("legacy")}
-          className={`px-4 py-2 transition-colors ${tab === "legacy" ? "bg-coral text-cream" : "text-cream/60 hover:text-cream"}`}
-        >
-          Hand-built schedule
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab("grid")}
-          className={`px-4 py-2 transition-colors ${tab === "grid" ? "bg-coral text-cream" : "text-cream/60 hover:text-cream"}`}
-        >
-          Re-import a grid export
-        </button>
-      </div>
+      <TabRow current={tab} role="tablist">
+        {(
+          [
+            ["legacy", "Hand-built schedule"],
+            ["grid", "Re-import a grid export"],
+          ] as const
+        ).map(([key, label]) => (
+          <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={tabClass(tab === key)}>
+            {label}
+          </button>
+        ))}
+      </TabRow>
 
       {tab === "legacy" ? (
         <>

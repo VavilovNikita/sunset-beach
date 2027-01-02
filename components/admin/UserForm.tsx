@@ -3,9 +3,10 @@
 import { useState } from "react";
 import UnsavedEditsGuard from "@/components/admin/UnsavedEditsGuard";
 import { useRouter } from "next/navigation";
-import type { Role, UserCreateInput } from "@/lib/types";
+import type { JobFunction, Role, StaffArea, UserCreateInput } from "@/lib/types";
 import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
-import { ROLES, roleOption } from "@/lib/roles";
+import { JOB_FUNCTIONS, JOB_FUNCTION_LABELS, ROLES, roleOption } from "@/lib/roles";
+import { STAFF_AREAS, STAFF_AREA_LABELS } from "@/lib/rosterGrid";
 
 export default function UserForm() {
   const router = useRouter();
@@ -19,6 +20,8 @@ export default function UserForm() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<Role>("WAITER");
+  const [staffArea, setStaffArea] = useState<StaffArea | "">("");
+  const [functions, setFunctions] = useState<JobFunction[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -29,6 +32,8 @@ export default function UserForm() {
 
     const input: UserCreateInput = canLogIn ? { name, email, password, role } : { name, role };
     if (fullName.trim()) input.fullName = fullName.trim();
+    if (staffArea) input.staffArea = staffArea;
+    if (functions.length > 0) input.functions = functions;
 
     const result = await adminRequest("/users", adminJsonInit("POST", input), "Something went wrong.");
     setSubmitting(false);
@@ -52,7 +57,7 @@ export default function UserForm() {
           required
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="w-full bg-transparent border-b border-cream/25 py-2 text-cream focus:outline-none focus:border-coral"
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream focus:outline-none focus:border-coral"
         />
       </div>
 
@@ -66,7 +71,7 @@ export default function UserForm() {
           maxLength={200}
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
-          className="w-full bg-transparent border-b border-cream/25 py-2 text-cream focus:outline-none focus:border-coral"
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream focus:outline-none focus:border-coral"
         />
       </div>
 
@@ -93,7 +98,7 @@ export default function UserForm() {
               required={canLogIn}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-transparent border-b border-cream/25 py-2 text-cream focus:outline-none focus:border-coral"
+              className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream focus:outline-none focus:border-coral"
             />
           </div>
           <div>
@@ -108,7 +113,7 @@ export default function UserForm() {
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-transparent border-b border-cream/25 py-2 text-cream focus:outline-none focus:border-coral"
+                className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream focus:outline-none focus:border-coral"
               />
               <button type="button" onClick={() => setShowPassword((v) => !v)} className="text-xs text-sea hover:text-coral shrink-0">
                 {showPassword ? "Hide" : "Show"}
@@ -134,10 +139,47 @@ export default function UserForm() {
         </select>
         {role === "STAFF" && (
           <p className="text-xs text-cream/40 mt-1">
-            Sees their own schedule and the pages their functions open (set on the users list). No tables, orders, menu or print queue.
+            Sees their own schedule and the pages their functions open. No tables, orders, menu or print queue.
           </p>
         )}
       </div>
+
+      <div>
+        <label htmlFor="user-form-area" className="eyebrow text-cream/60 block mb-1">Department</label>
+        <select
+          id="user-form-area"
+          value={staffArea}
+          onChange={(e) => setStaffArea(e.target.value as StaffArea | "")}
+          className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
+        >
+          <option value="">No area set</option>
+          {STAFF_AREAS.map((area) => (
+            <option key={area} value={area}>
+              {STAFF_AREA_LABELS[area]}
+            </option>
+          ))}
+        </select>
+        <p className="text-xs text-cream/40 mt-1">Where the person stands on the roster.</p>
+      </div>
+
+      <fieldset>
+        <legend className="eyebrow text-cream/60 mb-1">
+          Functions <span className="normal-case text-cream/40">(optional)</span>
+        </legend>
+        <div className="flex flex-wrap gap-x-4 gap-y-2">
+          {JOB_FUNCTIONS.map((fn) => (
+            <label key={fn} className="flex items-center gap-2 text-sm text-cream/70">
+              <input
+                type="checkbox"
+                checked={functions.includes(fn)}
+                onChange={(e) => setFunctions((current) => (e.target.checked ? [...current, fn] : current.filter((f) => f !== fn)))}
+                className="accent-coral"
+              />
+              {JOB_FUNCTION_LABELS[fn]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       {error && <p className="text-sm text-coral">{error}</p>}
 

@@ -233,7 +233,7 @@ export default function RoomUnitBlocksPanel({
                     // A "To" before the new "From" can only be a mistake; carry it along.
                     if (e.target.value && to < e.target.value) setTo(e.target.value);
                   }}
-                  className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+                  className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
                 />
               </div>
               <div>
@@ -244,7 +244,7 @@ export default function RoomUnitBlocksPanel({
                   value={to}
                   min={from || undefined}
                   onChange={(e) => setTo(e.target.value)}
-                  className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+                  className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
                 />
               </div>
               <div>
@@ -256,7 +256,7 @@ export default function RoomUnitBlocksPanel({
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="e.g. maintenance, deep clean"
-                  className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm placeholder:text-cream/30 focus:outline-none focus:border-coral"
+                  className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm placeholder:text-cream/30 focus:outline-none focus:border-coral"
                 />
               </div>
               <BlockFunctionSelect id="block-function" value={responsibleFunction} onChange={setResponsibleFunction} disabled={saving} />

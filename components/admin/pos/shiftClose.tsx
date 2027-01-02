@@ -102,22 +102,21 @@ export function ShiftCloseFields({
   return (
     <>
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">Counted cash (฿)</label>
-        <MoneyField
+        <label htmlFor="shift-counted" className="eyebrow text-cream/60 block mb-1">Counted cash (฿)</label>
+        <MoneyField id="shift-counted"
           aria-label="Counted cash"
           value={close.counted}
           onValueChange={close.setCounted}
-          className="w-full bg-transparent border-b border-cream/25 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+          className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
         />
       </div>
       {/* Live, before submitting - a counting mistake is caught while the drawer is still
           open, not after reading it back from the audit log. */}
       <DiscrepancyBlock {...reconciled} />
       <div>
-        <label className="eyebrow text-cream/60 block mb-1">
-          Notes{closeNoteRequired(reconciled.discrepancy) && <span className="text-coral"> * {closeNoteReason(reconciled.discrepancy)}</span>}
+        <label htmlFor="shift-close-notes" className="eyebrow text-cream/60 block mb-1">Notes{closeNoteRequired(reconciled.discrepancy) && <span className="text-coral"> * {closeNoteReason(reconciled.discrepancy)}</span>}
         </label>
-        <textarea
+        <textarea id="shift-close-notes"
           rows={2}
           aria-label="Notes"
           aria-required={closeNoteRequired(reconciled.discrepancy)}

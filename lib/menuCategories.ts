@@ -1,15 +1,27 @@
-// The admin Menu screen's per-category tabs (~130 items in one list was unusable). Same grouping
-// OrderMenuPicker already shows staff on the floor - one tab per distinct free-text `category`,
-// sorted - kept here as a pure function so the "which tab is selected" fallback is testable.
+// The categories of a menu, in the order the server lists its items (the hotel's own order, MenuCategoryOrder). Every
+// screen with a menu takes them from here and sorts nothing itself.
+export function categoriesInOrder(items: { category: string }[]): string[] {
+  return Array.from(new Set(items.map((i) => i.category)));
+}
+
+// A list with one entry moved a place up (-1) or down (1).
+export function moved<T>(list: T[], index: number, by: -1 | 1): T[] {
+  const to = index + by;
+  if (to < 0 || to >= list.length) return list;
+  const next = [...list];
+  [next[index], next[to]] = [next[to], next[index]];
+  return next;
+}
+
+// The admin Menu screen's per-category tabs (~130 items in one list was unusable), one per distinct free-text
+// `category` - the same grouping OrderMenuPicker shows staff on the floor.
 
 type MenuCategoryTab = { category: string; count: number };
 
 export function menuCategoryTabs(items: { category: string }[]): MenuCategoryTab[] {
   const counts = new Map<string, number>();
   for (const item of items) counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
-  return Array.from(counts, ([category, count]) => ({ category, count })).sort((a, b) =>
-    a.category.localeCompare(b.category)
-  );
+  return Array.from(counts, ([category, count]) => ({ category, count }));
 }
 
 // A requested category that no longer exists (renamed, last item deleted, a stale link) falls

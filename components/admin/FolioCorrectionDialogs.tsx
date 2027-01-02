@@ -4,7 +4,7 @@ import { useState } from "react";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import MoneyField from "@/components/MoneyField";
 import { cancelFolioPayment, refundFolio } from "@/lib/folioPaymentClient";
-import { FOLIO_REASON_MAX, reasonProblem } from "@/lib/folioEntries";
+import { FOLIO_METHOD_LABELS, FOLIO_REASON_MAX, reasonProblem } from "@/lib/folioEntries";
 import { formatTimestamp } from "@/lib/formatDate";
 import { formatBaht } from "@/lib/money";
 import { moneyProblem } from "@/lib/moneyInput";
@@ -46,7 +46,7 @@ export function CancelFolioEntryDialog({
   return (
     <ConfirmDialog
       eyebrow={`Cancel ${what}`}
-      title={`Cancel the ${what} of ${formatBaht(entry.amount.replace("-", ""))} (${entry.method}, ${formatTimestamp(entry.createdAt)})?`}
+      title={`Cancel the ${what} of ${formatBaht(entry.amount.replace("-", ""))} (${FOLIO_METHOD_LABELS[entry.method]}, ${formatTimestamp(entry.createdAt)})?`}
       confirmLabel={`Cancel ${what}`}
       busyLabel="Cancelling…"
       backLabel={`Keep ${what}`}

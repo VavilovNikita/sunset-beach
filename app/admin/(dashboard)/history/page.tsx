@@ -4,69 +4,11 @@ import { BackendError } from "@/lib/backend";
 import { backendJson } from "@/lib/backendServer";
 import { extractApiError } from "@/lib/apiError";
 import { requireRoleAtLeast, requireSessionUser } from "@/lib/rbac";
-import { AUDIT_ENTITY_TYPES, type AuditAction, type AuditLogPage } from "@/lib/types";
+import { AUDIT_ACTIONS, AUDIT_ENTITY_TYPES, type AuditAction, type AuditLogPage } from "@/lib/types";
 import { formatTimestamp } from "@/lib/formatDate";
-import { auditActionsFor, auditEntityTypesFor, describeAuditActor, describeAuditEntity, describeEnumValue, humanizeAuditSummary } from "@/lib/auditDisplay";
+import { auditActionGroups, auditActionsFor, auditEntityTypesFor, describeAuditActor, describeAuditEntity, describeEnumValue, humanizeAuditSummary } from "@/lib/auditDisplay";
 
 export const metadata = { title: "History" };
-
-const ACTIONS: AuditAction[] = [
-  "BOOKING_CREATED",
-  "BOOKING_STATUS_CHANGED",
-  "BOOKING_PAYMENT_NOTE_CHANGED",
-  "BOOKING_SCHEDULE_CHANGED",
-  "BOOKING_ROOM_ASSIGNED",
-  "BOOKING_NO_SHOW_UNDONE",
-  "BOOKINGS_EXPORTED",
-  "GUESTS_MERGED",
-  "ROOM_PRICE_CHANGED",
-  "ROOM_DELETED",
-  "ROOM_FIRST_PHOTO_CHANGED",
-  "POS_TABLE_CREATED",
-  "POS_TABLE_UPDATED",
-  "POS_TABLE_DELETED",
-  "PRINTER_CREATED",
-  "PRINTER_UPDATED",
-  "PRINTER_DELETED",
-  "RATE_OVERRIDE_CHANGED",
-  "ORDER_CLOSED",
-  "ORDER_CANCELLED",
-  "ROOM_CHARGE_POSTED",
-  "BOOKING_FOLIO_PAYMENT_RECORDED",
-  "BOOKING_FOLIO_PAYMENT_CANCELLED",
-  "BOOKING_FOLIO_REFUNDED",
-  "SHIFT_OPENED",
-  "SHIFT_CLOSED",
-  "SHIFT_EXPORTED",
-  "USER_CREATED",
-  "USER_ROLE_CHANGED",
-  "USER_ACTIVE_CHANGED",
-  "USER_PASSWORD_RESET",
-  "USER_EMAIL_CHANGED",
-  "USER_SIGNED_OUT_EVERYWHERE",
-  "ROOM_UNIT_CREATED",
-  "ROOM_UNIT_UPDATED",
-  "ROOM_UNIT_DELETED",
-  "ROOM_UNIT_BLOCK_CREATED",
-  "ROOM_UNIT_BLOCK_DELETED",
-  "ATTENDANCE_DEVICE_CREATED",
-  "ATTENDANCE_DEVICE_UPDATED",
-  "ATTENDANCE_DEVICE_DELETED",
-  "MENU_ITEM_CREATED",
-  "MENU_ITEM_UPDATED",
-  "MENU_ITEM_DELETED",
-  "NIGHT_AUDIT_CLOSED",
-  "SHIFT_CODE_CERTIFICATE_CHANGED",
-  "SHIFT_CODE_RETIRED",
-  "SHIFT_CODE_RESTORED",
-  "ROSTER_MEDICAL_LEAVE_RECORDED",
-  "MEDICAL_CERTIFICATE_CREATED",
-  "MEDICAL_CERTIFICATE_FILES_ADDED",
-  "MEDICAL_CERTIFICATE_UPDATED",
-  "MEDICAL_CERTIFICATE_DELETED",
-  "MEDICAL_CERTIFICATE_FILE_DELETED",
-  "MEDICAL_CERTIFICATE_FILE_DOWNLOADED",
-];
 
 const ENTITY_TYPES = AUDIT_ENTITY_TYPES;
 
@@ -153,19 +95,23 @@ export default async function AdminHistoryPage(
             className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
           />
         </div>
-        <div>
+        <div className="max-w-full">
           <label htmlFor="history-action" className="eyebrow text-cream/60 block mb-1">Action</label>
           <select
             id="history-action"
             name="action"
             defaultValue={action ?? ""}
-            className="bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
+            className="max-w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-sm"
           >
             <option value="">All</option>
-            {auditActionsFor(ACTIONS, role).map((a) => (
-              <option key={a} value={a}>
-                {describeAction(a)}
-              </option>
+            {auditActionGroups(auditActionsFor(AUDIT_ACTIONS, role)).map((group) => (
+              <optgroup key={group.label} label={group.label}>
+                {group.actions.map((a) => (
+                  <option key={a} value={a}>
+                    {describeAction(a)}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </div>

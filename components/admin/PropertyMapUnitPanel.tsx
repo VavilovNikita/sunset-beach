@@ -160,6 +160,16 @@ export default function PropertyMapUnitPanel({
                 Open booking
               </Link>
             </div>
+          ) : unit.heldTonight ? (
+            <div className="space-y-2 text-sm">
+              <p className="text-amber-400">{unit.heldTonight.message}</p>
+              <Link
+                href={`/admin/bookings/${unit.heldTonight.bookingId}`}
+                className="inline-block text-xs text-sea hover:text-coral transition-colors underline underline-offset-4"
+              >
+                Open booking
+              </Link>
+            </div>
           ) : (
             <p className="text-sm text-cream/40">Vacant — no guest today.</p>
           )}
