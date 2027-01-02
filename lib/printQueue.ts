@@ -64,8 +64,9 @@ export function notPrintedBannerText({ total, retrying }: NotPrintedSummary, lim
   return `${total} ${kind} ${total === 1 ? "job" : "jobs"} not printed${still} — a ticket may not have reached the kitchen/bar`;
 }
 
-export function emptyPrintQueueText(filter: PrintQueueFilter): string {
+// `limited` as above: a cashier whose receipt did not print must not read that everything has printed.
+export function emptyPrintQueueText(filter: PrintQueueFilter, limited: boolean): string {
   if (filter === "") return "No print jobs.";
-  if (filter === "NOT_PRINTED") return "Nothing waiting — every print job has printed.";
+  if (filter === "NOT_PRINTED") return limited ? "No kitchen, bar or pre-bill tickets waiting. Receipts are on a manager’s list." : "Nothing waiting — every print job has printed.";
   return `No print jobs with status ${PRINT_QUEUE_FILTER_LABELS[filter].toLowerCase()}.`;
 }

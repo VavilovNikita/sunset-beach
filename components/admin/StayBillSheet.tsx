@@ -49,7 +49,7 @@ function TotalRow({ label, amount, strong = false }: { label: string; amount: st
 export default function StayBillSheet({ booking, folio, orders, payments, printedOn }: StayBillData & { printedOn: string }) {
   const bill = buildStayBill(booking, folio, orders, payments);
   return (
-    <div className="bg-white text-black text-[10.5pt] leading-snug" style={{ fontFamily: BILL_FONT, width: "190mm" }} data-bill={booking.id}>
+    <div className="w-full max-w-[190mm] print:w-[190mm] bg-white text-black text-[10.5pt] leading-snug" style={{ fontFamily: BILL_FONT }} data-bill={booking.id}>
       <div className="text-center space-y-0.5 mb-5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/logo.png" alt="" className="mx-auto h-[17mm] w-auto" />
@@ -59,7 +59,7 @@ export default function StayBillSheet({ booking, folio, orders, payments, printe
       </div>
 
       <h2 className="text-[14pt] font-bold mb-2">Bill for your stay</h2>
-      <div className="grid grid-cols-2 gap-x-6 gap-y-0.5 mb-2">
+      <div className="grid sm:grid-cols-2 print:grid-cols-2 gap-x-6 gap-y-0.5 mb-2">
         <p>
           Guest: <span className="font-semibold">{booking.guestName}</span>
         </p>

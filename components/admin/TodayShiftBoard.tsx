@@ -15,6 +15,9 @@ import type { TerminalHealth, TodayShiftState, TodayShiftStatus } from "@/lib/ty
 // tab is actually visible, so this never burns requests in a background tab.
 const POLL_INTERVAL_MS = 5000;
 
+// States that say somebody should have punched by now.
+const OVERDUE = new Set<TodayShiftState>(["LATE", "MISSED"]);
+
 const STATE_LABEL: Record<TodayShiftState, string> = {
   NOT_YET_ARRIVED: "Not yet arrived",
   SCHEDULED: "Scheduled",
@@ -168,10 +171,10 @@ export default function TodayShiftBoard({
                   {status.shiftCode.code}
                 </span>
                 <div className="text-right shrink-0 w-full sm:w-56">
-                  <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-medium ${STATE_BADGE_CLASS[unseen ? "NOT_YET_ARRIVED" : status.state]}`}>
-                    {unseen ? "No punch seen" : STATE_LABEL[status.state]}
+                  <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-medium ${STATE_BADGE_CLASS[unseen || (status.noTerminalPin && OVERDUE.has(status.state)) ? "NOT_YET_ARRIVED" : status.state]}`}>
+                    {status.noTerminalPin && OVERDUE.has(status.state) ? "No number on the terminal" : unseen ? "No punch seen" : STATE_LABEL[status.state]}
                   </span>
-                  <p className="text-xs text-cream/40 mt-1">{unseen ? "Shift has begun" : detailFor(status)}</p>
+                  <p className="text-xs text-cream/40 mt-1">{unseen || (status.noTerminalPin && OVERDUE.has(status.state)) ? "Shift has begun" : detailFor(status)}</p>
                 </div>
               </div>
             );

@@ -20,6 +20,8 @@ import type { BlockResponsibleFunction, MaintenanceTask, MaintenanceTaskBlockRes
 import { formatDateRange, formatTimestamp, formatTimestampDate } from "@/lib/formatDate";
 import UploadedImage from "@/components/UploadedImage";
 import ConfirmActionDialog from "@/components/admin/ConfirmActionDialog";
+import ConfirmDialog from "@/components/admin/ConfirmDialog";
+import UnsavedEditsGuard from "@/components/admin/UnsavedEditsGuard";
 import BlockFunctionSelect from "@/components/admin/BlockFunctionSelect";
 
 const STATUS_LABEL: Record<MaintenanceTaskStatus, string> = { OPEN: "Open", IN_PROGRESS: "In progress", DONE: "Done" };
@@ -135,6 +137,8 @@ function FileTaskForm({ roomUnits, onFiled, onCancel }: { roomUnits: RoomUnit[];
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
+  const started = roomUnitId !== "" || description.trim() !== "" || photos.length > 0;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -157,6 +161,21 @@ function FileTaskForm({ roomUnits, onFiled, onCancel }: { roomUnits: RoomUnit[];
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 bg-ink2/40 border border-cream/10 rounded-xl p-5">
+      <UnsavedEditsGuard dirty={started && !saving} />
+      {confirmingCancel && (
+        <ConfirmDialog
+          eyebrow="Maintenance"
+          title="Close without filing the task?"
+          confirmLabel="Close without filing"
+          backLabel="Keep writing"
+          busy={false}
+          error={null}
+          onConfirm={onCancel}
+          onBack={() => setConfirmingCancel(false)}
+        >
+          <p className="text-sm text-cream/60">What you typed and the photos you added will be lost.</p>
+        </ConfirmDialog>
+      )}
       <h2 className="font-display italic text-xl">Report a problem</h2>
       <div>
         <label htmlFor="maintenance-task-board-room" className="eyebrow text-cream/60 block mb-1">Room</label>
@@ -209,9 +228,24 @@ function FileTaskForm({ roomUnits, onFiled, onCancel }: { roomUnits: RoomUnit[];
           }}
         />
         {photos.length > 0 && (
-          <button type="button" onClick={() => setPhotos([])} className="ml-3 text-xs text-cream/60 underline underline-offset-4">
-            Remove all
-          </button>
+          <ul className="mt-3 space-y-1">
+            {photos.map((photo, i) => (
+              <li key={`${i}-${photo.name}-${photo.lastModified}`} className="flex items-center justify-between gap-3 text-sm text-cream/70">
+                <span className="min-w-0 truncate">
+                  {i + 1}. {photo.name}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPhotos((before) => before.filter((_, at) => at !== i))}
+                  disabled={saving}
+                  aria-label={`Remove photo ${i + 1}, ${photo.name}`}
+                  className="shrink-0 min-h-11 px-2 text-xs text-cream/60 hover:text-coral underline underline-offset-4"
+                >
+                  Remove
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
 
@@ -220,7 +254,7 @@ function FileTaskForm({ roomUnits, onFiled, onCancel }: { roomUnits: RoomUnit[];
       <div className="flex gap-3">
         <button
           type="button"
-          onClick={onCancel}
+          onClick={() => (started ? setConfirmingCancel(true) : onCancel())}
           disabled={saving}
           className="flex-1 rounded-xl border border-cream/25 hover:border-cream/50 transition-colors py-4 text-base text-cream/80 disabled:opacity-60"
         >
@@ -341,7 +375,7 @@ function TaskCard({
           )}
 
           <p className="text-xs text-cream/40">
-            Reported by {task.reportedByEmail} · {formatTimestamp(task.createdAt)}
+            Reported by {task.reportedByName || task.reportedByEmail} · {formatTimestamp(task.createdAt)}
             {task.closedAt && ` · Closed ${formatTimestamp(task.closedAt)}`}
           </p>
 

@@ -4,6 +4,7 @@ import { BACKEND_URL } from "@/lib/backend";
 import { proxyPath } from "@/lib/proxyPath";
 import { SIGN_IN_ENDED } from "@/lib/requestJson";
 import { SESSION_COOKIE_NAME } from "@/lib/session";
+import { refuseForeignWrite } from "@/lib/sameOrigin";
 
 // Same-origin stand-in for sunset, used by Client Components that need an
 // authenticated request (rooms/pricing/availability/bookings/users writes
@@ -12,6 +13,9 @@ import { SESSION_COOKIE_NAME } from "@/lib/session";
 // Bearer <token>`, since browser JS can't read that cookie to do this
 // itself.
 async function proxy(req: Request, path: string[]) {
+  const refused = refuseForeignWrite(req);
+  if (refused) return refused;
+
   const store = await cookies();
   const token = store.get(SESSION_COOKIE_NAME)?.value;
   if (!token) {

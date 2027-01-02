@@ -18,7 +18,10 @@ export default function GuestSearchPicker({
   picked,
   onPick,
   onClear,
+  excludeId,
 }: {
+  // A card that is never offered (merging: the card on screen).
+  excludeId?: string;
   picked: Guest | null;
   onPick: (guest: Guest) => void;
   onClear: () => void;
@@ -52,12 +55,12 @@ export default function GuestSearchPicker({
         setSearchError(result.error);
         return;
       }
-      setResults(result.data.slice(0, MAX_RESULTS));
+      setResults(result.data.filter((g) => g.id !== excludeId).slice(0, MAX_RESULTS));
     }, DEBOUNCE_MS);
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [query]);
+  }, [query, excludeId]);
 
   if (picked) {
     return (

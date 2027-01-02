@@ -55,7 +55,7 @@ export default function UsersList({ users, sessionUserId }: { users: User[]; ses
 
   return (
     <div>
-      <label className="flex items-center gap-2 text-sm text-cream/60 mb-4">
+      <label className="tap-target flex items-center gap-2 text-sm text-cream/60 mb-4">
         <input
           type="checkbox"
           checked={showDeactivated}

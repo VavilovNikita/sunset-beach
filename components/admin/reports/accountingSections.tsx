@@ -1,7 +1,7 @@
 import RevenueWorkbookButton from "@/components/admin/reports/RevenueWorkbookButton";
 import type { Loaded } from "@/components/admin/reports/sections";
 import { formatDate } from "@/lib/formatDate";
-import {
+import { balanceSide,
   LEDGER_MAX_ENTRIES,
   LEDGER_SOURCE_LABELS,
   REVENUE_CODE_LABELS,
@@ -112,8 +112,8 @@ export function TrialBalanceSection({ result }: { result: Loaded<TrialBalanceRep
                 <td className={num}>{side(row.totalDebit)}</td>
                 <td className={num}>{side(row.totalCredit)}</td>
                 <td className={num}>
-                  {formatBaht(row.balance)}
-                  <span className="text-xs text-cream/40 ml-2">{row.normalBalance === "DEBIT" ? "Dr" : "Cr"}</span>
+                  {formatBaht(row.balance.replace("-", ""))}
+                  <span className="text-xs text-cream/40 ml-2">{balanceSide(row.balance, row.normalBalance)}</span>
                 </td>
               </tr>
             ))}
@@ -130,7 +130,7 @@ export function TrialBalanceSection({ result }: { result: Loaded<TrialBalanceRep
         </table>
       </div>
       <p className="text-xs text-cream/40 mt-2">
-        Dr and Cr say which side an account normally stands on; a balance below zero stands on the other one.
+        Dr and Cr say which side the balance stands on. Guest Ledger on Cr means guests have paid more in advance than they owe.
       </p>
     </section>
   );

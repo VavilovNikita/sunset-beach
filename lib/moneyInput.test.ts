@@ -3,13 +3,9 @@ import {
   MONEY_CHARACTERS_ERROR,
   MONEY_DECIMALS_ERROR,
   MONEY_FIX_FIRST,
-  STRICT_MONEY_FIX_FIRST,
   moneyProblem,
   normalizeMoneyInput,
   parseMoneyInput,
-  parseStrictMoneyInput,
-  strictMoneyProblem,
-  typingMoneyText,
 } from "@/lib/moneyInput";
 
 describe("normalizeMoneyInput", () => {
@@ -21,10 +17,8 @@ describe("normalizeMoneyInput", () => {
     expect(normalizeMoneyInput("0,5")).toBe("0.5");
     expect(normalizeMoneyInput("7000,")).toBe("7000.");
   });
-  it("drops spaces, letters and a second decimal point", () => {
+  it("drops spaces", () => {
     expect(normalizeMoneyInput("7 000")).toBe("7000");
-    expect(normalizeMoneyInput("12abc")).toBe("12");
-    expect(normalizeMoneyInput("1.2.3")).toBe("1.23");
     expect(normalizeMoneyInput("")).toBe("");
   });
   it("reads a comma followed by exactly three digits as a thousands separator", () => {
@@ -47,10 +41,6 @@ describe("normalizeMoneyInput", () => {
       expect(normalizeMoneyInput(typed)).toBe(value);
     }
   });
-  it("leaves the typed text alone apart from characters a money field never takes", () => {
-    expect(typingMoneyText("12,345.50")).toBe("12,345.50");
-    expect(typingMoneyText("1 2a")).toBe("12");
-  });
 });
 
 describe("moneyProblem", () => {
@@ -62,21 +52,18 @@ describe("moneyProblem", () => {
   });
 });
 
-describe("parseStrictMoneyInput", () => {
+describe("parseMoneyInput, what is not an amount", () => {
   it("makes a minus, a letter or a second point an error and keeps what was typed", () => {
     for (const typed of ["-500", "500-", "12abc", "1e3", "1.2.3", "−500"]) {
-      expect(parseStrictMoneyInput(typed)).toEqual({ value: typed, error: MONEY_CHARACTERS_ERROR });
+      expect(parseMoneyInput(typed)).toEqual({ value: typed, error: MONEY_CHARACTERS_ERROR });
     }
   });
-  it("reads an ordinary amount exactly as every other field does, spaces and the baht sign aside", () => {
-    for (const typed of ["", "1500", "1500.50", "7000,5", "12,345", "12,345.50", "12.345"]) {
-      expect(parseStrictMoneyInput(typed)).toEqual(parseMoneyInput(typed));
-    }
-    expect(parseStrictMoneyInput("฿ 30 000.50")).toEqual({ value: "30000.50", error: null });
+  it("takes spaces and the baht sign", () => {
+    expect(parseMoneyInput("฿ 30 000.50")).toEqual({ value: "30000.50", error: null });
   });
   it("holds the save back while any amount is wrong", () => {
-    expect(strictMoneyProblem(["100", "-500"])).toBe(STRICT_MONEY_FIX_FIRST);
-    expect(strictMoneyProblem(["12.345"])).toBe(STRICT_MONEY_FIX_FIRST);
-    expect(strictMoneyProblem(["100", "", null, "7000.50"])).toBeNull();
+    expect(moneyProblem(["100", "-500"])).toBe(MONEY_FIX_FIRST);
+    expect(moneyProblem(["12.345"])).toBe(MONEY_FIX_FIRST);
+    expect(moneyProblem(["100", "", null, "7000.50"])).toBeNull();
   });
 });

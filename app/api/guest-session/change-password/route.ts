@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { BACKEND_URL } from "@/lib/backend";
 import { GUEST_SESSION_COOKIE_NAME, guestSessionCookieOptions } from "@/lib/guestSession";
+import { refuseForeignWrite } from "@/lib/sameOrigin";
 
 // PATCH /guest/password bumps the caller's tokenVersion and returns a fresh token in the same
 // response - same reason this can't just go through the generic /api/guest-proxy as
@@ -9,6 +10,9 @@ import { GUEST_SESSION_COOKIE_NAME, guestSessionCookieOptions } from "@/lib/gues
 // would forward that response body untouched, leaving the httpOnly cookie holding the now-invalid
 // old token and signing the guest out on their very next request.
 export async function POST(req: Request) {
+  const refused = refuseForeignWrite(req);
+  if (refused) return refused;
+
   const store = await cookies();
   const token = store.get(GUEST_SESSION_COOKIE_NAME)?.value;
   if (!token) {

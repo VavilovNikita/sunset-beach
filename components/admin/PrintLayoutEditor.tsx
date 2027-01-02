@@ -33,7 +33,7 @@ import type {
 } from "@/lib/types";
 
 const fieldClass = "w-full bg-ink border border-cream/20 rounded-lg px-3 py-2 text-sm placeholder:text-cream/30";
-const chipBase = "rounded-full border px-3 py-1 text-sm transition-colors";
+const chipBase = "tap-target rounded-full border px-3 py-1 text-sm transition-colors";
 
 type Forms = Record<PrintLayoutDocument, PrintLayoutInput>;
 type Saved = Record<PrintLayoutDocument, PrintLayout>;
@@ -493,7 +493,7 @@ function Choice<T extends string>({ value, options, onChange }: { value: T; opti
 
 function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex items-center gap-2 text-sm text-cream">
+    <label className="tap-target flex items-center gap-2 text-sm text-cream">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="accent-coral" />
       {label}
     </label>

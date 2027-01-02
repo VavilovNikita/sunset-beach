@@ -353,7 +353,7 @@ export type ShiftSummary = Shift & {
 };
 
 export type ShiftOpenInput = { openingCashFloat?: number };
-export type ShiftCloseInput = { closingCashCounted?: number; notes?: string };
+export type ShiftCloseInput = { closingCashCounted?: number; notes?: string; expectedCash?: string };
 
 // One row of GET /shifts (MANAGER+), the same reconciliation figures as ShiftSummary's.
 export type ShiftListItem = {

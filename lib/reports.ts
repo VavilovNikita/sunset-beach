@@ -39,6 +39,18 @@ export function parseForecastRange(from: string | undefined, to: string | undefi
   return { from: today, to: toDateKey(addDaysUTC(parseDateKey(today), FORECAST_DEFAULT_DAYS - 1)) };
 }
 
+// A forecast is asked about what is ahead.
+export function forecastQuickRanges(today: string): { label: string; range: ReportRange }[] {
+  const ahead = (days: number) => toDateKey(addDaysUTC(parseDateKey(today), days - 1));
+  const nextFrom = `${toDateKey(addDaysUTC(parseDateKey(`${today.slice(0, 8)}01`), 31)).slice(0, 8)}01`;
+  const afterNext = `${toDateKey(addDaysUTC(parseDateKey(nextFrom), 31)).slice(0, 8)}01`;
+  return [
+    { label: "Next 7 days", range: { from: today, to: ahead(7) } },
+    { label: "Next 30 days", range: { from: today, to: ahead(30) } },
+    { label: "Next month", range: { from: nextFrom, to: toDateKey(addDaysUTC(parseDateKey(afterNext), -1)) } },
+  ];
+}
+
 // The periods asked for every day, one press instead of two date fields. Whole months, so "This month" of a report
 // that also looks ahead (arrivals, forecast) does not stop at today.
 export function quickRanges(today: string): { label: string; range: ReportRange }[] {
@@ -57,6 +69,11 @@ export function quickRanges(today: string): { label: string; range: ReportRange 
 // Both are YYYY-MM-DD, so string order is date order.
 export function isRangeInverted(range: ReportRange): boolean {
   return range.from > range.to;
+}
+
+// The server gives an account's balance on its normal side, so one below zero stands on the other.
+export function balanceSide(balance: string, normal: "DEBIT" | "CREDIT"): "Dr" | "Cr" {
+  return (normal === "DEBIT") !== balance.startsWith("-") ? "Dr" : "Cr";
 }
 
 // The server sends a share as a two-decimal string, or null when the total is zero - a share of

@@ -143,10 +143,10 @@ export default function RatesAvailabilityGrid({
     router.push(`/admin/rates?${params.toString()}`);
   }
 
-  async function saveInlinePrice() {
+  async function saveInlinePrice(toBase = false) {
     if (!editing) return;
-    const price = parsePriceInput(editing.value);
-    if (price === null) {
+    const price = toBase ? null : parsePriceInput(editing.value);
+    if (price === null && !toBase) {
       setEditing({ ...editing, error: moneyProblem([editing.value]) ?? "Enter a price above 0." });
       return;
     }
@@ -190,7 +190,7 @@ export default function RatesAvailabilityGrid({
           <button
             type="button"
             onClick={() => navigate({ month: shiftMonth(month, -1) })}
-            className="text-sm text-cream/60 hover:text-cream px-2 py-1"
+            className="tap-target text-sm text-cream/60 hover:text-cream px-2 py-1"
           >
             ← Prev
           </button>
@@ -200,7 +200,7 @@ export default function RatesAvailabilityGrid({
           <button
             type="button"
             onClick={() => navigate({ month: shiftMonth(month, 1) })}
-            className="text-sm text-cream/60 hover:text-cream px-2 py-1"
+            className="tap-target text-sm text-cream/60 hover:text-cream px-2 py-1"
           >
             Next →
           </button>
@@ -226,7 +226,7 @@ export default function RatesAvailabilityGrid({
                 setEditing(null);
                 navigate({ view: v });
               }}
-              className={`px-4 py-1.5 rounded-full transition-colors ${
+              className={`tap-target px-4 py-1.5 rounded-full transition-colors ${
                 view === v ? "bg-cream/15 text-cream" : "text-cream/50 hover:text-cream"
               }`}
             >
@@ -315,7 +315,8 @@ export default function RatesAvailabilityGrid({
                       editing={editing && editing.roomId === room.id && editing.date === cell.date ? editing : null}
                       onClick={() => onCellClick(room.id, cell)}
                       onEditChange={(value) => setEditing((e) => (e ? { ...e, value, error: null } : e))}
-                      onEditSave={saveInlinePrice}
+                      onEditSave={() => saveInlinePrice()}
+                      onEditToBase={() => saveInlinePrice(true)}
                       onEditCancel={() => setEditing(null)}
                     />
                   ))}
@@ -331,7 +332,7 @@ export default function RatesAvailabilityGrid({
           <>
             A price in <span className="text-coral">this colour</span> was set for that night; the others are the
             room&rsquo;s base price. The small number is rooms of that
-            type still free that night.{canManage && " Click a price to change that night; Enter saves, Esc cancels."}
+            type still free that night.{canManage && " Click a price to change that night; Enter saves, Esc cancels. A price set for a night can be taken off there too."}
           </>
         ) : (
           <>
@@ -388,6 +389,7 @@ function RateCellView({
   onClick,
   onEditChange,
   onEditSave,
+  onEditToBase,
   onEditCancel,
 }: {
   cell: RateCell;
@@ -399,6 +401,7 @@ function RateCellView({
   onClick: () => void;
   onEditChange: (value: string) => void;
   onEditSave: () => void;
+  onEditToBase: () => void;
   onEditCancel: () => void;
 }) {
   const weekend = [0, 6].includes(weekdayOf(cell.date));
@@ -426,10 +429,15 @@ function RateCellView({
             editing.error ? "border-coral" : "border-sea"
           }`}
         />
-        {editing.error && (
-          <div className="absolute left-0 top-full z-30 mt-1 w-48 rounded-lg border border-coral/40 bg-ink2 p-2 text-[0.7rem] text-coral shadow-lg">
-            {editing.error}
-            <button type="button" onClick={onEditCancel} className="block mt-1 text-cream/50 hover:text-cream">
+        {(editing.error || cell.isOverride) && (
+          <div className={`absolute left-0 top-full z-30 mt-1 w-48 rounded-lg border bg-ink2 p-2 text-[0.7rem] shadow-lg ${editing.error ? "border-coral/40" : "border-cream/20"}`}>
+            {editing.error && <p className="text-coral mb-1">{editing.error}</p>}
+            {cell.isOverride && (
+              <button type="button" onClick={onEditToBase} disabled={editing.saving} className="block py-1 text-sea hover:text-coral disabled:opacity-50">
+                Back to base price
+              </button>
+            )}
+            <button type="button" onClick={onEditCancel} disabled={editing.saving} className="block py-1 text-cream/60 hover:text-cream">
               Cancel
             </button>
           </div>
@@ -522,7 +530,7 @@ function DayBreakdown({
                 </div>
                 <p
                   className={`text-xs mt-1 ${
-                    u.isBooked ? "text-coral" : u.isBlocked ? (flagged ? "text-amber-400" : "text-cream/60") : "text-sea"
+                    u.isBooked ? "text-cream/80" : u.isBlocked ? (flagged ? "text-amber-400" : "text-coral") : "text-sea"
                   }`}
                 >
                   {u.isBooked ? "Booked" : u.isBlocked ? "Blocked" : "Free"}
@@ -563,6 +571,7 @@ function PriceRangeForm({
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [price, setPrice] = useState("");
+  const [toBase, setToBase] = useState(false);
   const [weekdays, setWeekdays] = useState<Weekday[]>(WEEKDAYS);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -571,17 +580,17 @@ function PriceRangeForm({
   // Follow the table's room-type filter while the form is untouched.
   useEffect(() => setRoomId(defaultRoomId), [defaultRoomId]);
 
-  const priceBlocked = moneyProblem([price]);
+  const priceBlocked = toBase ? null : moneyProblem([price]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSavedNote(null);
     if (priceBlocked) return;
     const rangeError = validatePriceRange(from, to);
-    const parsed = parsePriceInput(price);
+    const parsed = toBase ? null : parsePriceInput(price);
     if (rangeError) return setError(rangeError);
     if (weekdays.length === 0) return setError("Tick at least one night of the week.");
-    if (parsed === null) return setError("Enter a price above 0.");
+    if (parsed === null && !toBase) return setError("Enter a price above 0.");
     setSaving(true);
     setError(null);
     const result = await setPriceRange(roomId, from, to, parsed, weekdays.length === WEEKDAYS.length ? [] : weekdays);
@@ -591,7 +600,8 @@ function PriceRangeForm({
       return;
     }
     const name = rooms.find((r) => r.id === roomId)?.name ?? "";
-    setSavedNote(`Saved ${result.updated} night${result.updated === 1 ? "" : "s"} for ${name}.`);
+    const nights = `${result.updated} night${result.updated === 1 ? "" : "s"}`;
+    setSavedNote(toBase ? `${nights} of ${name} back to the base price.` : `Saved ${nights} for ${name}.`);
     await onSaved(roomId);
   }
 
@@ -664,11 +674,16 @@ function PriceRangeForm({
               type="number"
               min={1}
               step="1"
-              required
-              value={price}
+              required={!toBase}
+              disabled={toBase}
+              value={toBase ? "" : price}
               onChange={(e) => setPrice(e.target.value)}
-              className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral"
+              className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral disabled:opacity-50"
             />
+            <label className="mt-2 flex items-center gap-2 py-1 text-sm text-cream/80">
+              <input type="checkbox" checked={toBase} onChange={(e) => setToBase(e.target.checked)} />
+              Back to the base price: take the prices set for these nights off
+            </label>
           </div>
 
           {priceBlocked && <p className="text-sm text-coral" role="alert">{priceBlocked}</p>}

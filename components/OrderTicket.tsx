@@ -186,6 +186,8 @@ function LiveOrderTicket({
   const [closingMethod, setClosingMethod] = useState<PaymentMethod | null>(null);
   const [showRoomCharge, setShowRoomCharge] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The error above is about Send: it goes by itself once a refetch shows that everything was sent.
+  const [sendFailed, setSendFailed] = useState(false);
   // Kept until the next print or dismissed: the refetch that follows a send carries no printWarning.
   const [printWarning, setPrintWarning] = useState<string | null>(null);
   // POST /orders/{id}/close requires the calling user to have an open shift (Payment.shiftId is
@@ -230,7 +232,12 @@ function LiveOrderTicket({
 
   async function refetch() {
     const result = await fetchOrder(order.id);
-    if (result.ok) setOrder(result.data);
+    if (!result.ok) return;
+    setOrder(result.data);
+    if (sendFailed && result.data.items.every((i) => i.sentAt !== null)) {
+      setSendFailed(false);
+      setError(null);
+    }
   }
 
   // Stops once the order reaches a terminal status, so a ticket left open in a background tab
@@ -270,11 +277,17 @@ function LiveOrderTicket({
 
   async function handleSend() {
     setSending(true);
+    setSendFailed(false);
     setError(null);
     const result = await sendOrder(order.id);
     setSending(false);
     if (!result.ok) {
+      // The answer may have been lost after the kitchen got it: what the order says now decides, not the lost answer.
+      const fresh = await fetchOrder(order.id);
+      if (fresh.ok) setOrder(fresh.data);
+      if (fresh.ok && fresh.data.items.every((i) => i.sentAt !== null)) return;
       setError(result.error);
+      setSendFailed(true);
       return;
     }
     applyWritten(result.data);

@@ -254,6 +254,8 @@ export default function RosterGrid({
   const [selectedEntry, setSelectedEntry] = useState<RosterEntry | null>(null);
   const [createTarget, setCreateTarget] = useState<{ employeeUserId: string; employeeName: string; date: string } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  // The server's sentence about a saved shift that runs into the next one; a warning, the shift is in place.
+  const [overlapNotice, setOverlapNotice] = useState<string | null>(null);
 
   // Sick leave: the dialog, the removal waiting for a yes, and the certificate being looked at. Each opens over
   // whatever it was started from, and finishing closes both.
@@ -268,6 +270,7 @@ export default function RosterGrid({
   // has actually begun - never on pointerdown or on a click that may be half of a double-click, since the line
   // above the table moves the grid under the pointer when it goes.
   function clearGridErrors() {
+    setOverlapNotice(null);
     setActionError(null);
     setDialogError(null);
   }
@@ -553,6 +556,7 @@ export default function RosterGrid({
       return;
     }
     setMoveConfirm(null);
+    setOverlapNotice(result.data.warning ?? null);
     router.refresh();
   }
 
@@ -565,6 +569,7 @@ export default function RosterGrid({
       return;
     }
     setReassignConfirm(null);
+    setOverlapNotice(result.data.warning ?? null);
     router.refresh();
   }
 
@@ -577,6 +582,7 @@ export default function RosterGrid({
       return;
     }
     setSwapConfirm(null);
+    setOverlapNotice(result.data.warning ?? null);
     router.refresh();
   }
 
@@ -591,7 +597,11 @@ export default function RosterGrid({
   function handleCreate(shiftCodeId: string) {
     if (!createTarget) return;
     const { employeeUserId, date } = createTarget;
-    return askFromDialog(shiftCodeId, () => createRosterEntry({ employeeUserId, date, shiftCodeId }), () => setCreateTarget(null));
+    return askFromDialog(shiftCodeId, async () => {
+      const result = await createRosterEntry({ employeeUserId, date, shiftCodeId });
+      if (result.ok) setOverlapNotice(result.data.warning ?? null);
+      return result;
+    }, () => setCreateTarget(null));
   }
 
   // Back closes an open dialog instead of leaving the roster; a running request keeps its confirm open.
@@ -611,6 +621,12 @@ export default function RosterGrid({
     <div>
       {actionError && (
         <p className="print:hidden text-sm text-coral bg-coral/10 border border-coral/30 rounded-xl px-4 py-3 mb-4">{actionError}</p>
+      )}
+
+      {overlapNotice && (
+        <p role="status" className="print:hidden text-sm text-amber-400 bg-amber-400/10 border border-amber-400/30 rounded-xl px-4 py-3 mb-4">
+          {overlapNotice}
+        </p>
       )}
 
       {/* Keyed by month, as the toolbar is: a refusal said about one empty month must not stand over the next. */}

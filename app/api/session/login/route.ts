@@ -2,8 +2,12 @@ import { NextResponse } from "next/server";
 import { BACKEND_URL } from "@/lib/backend";
 import { forwardedIpHeaders } from "@/lib/clientIp";
 import { SESSION_COOKIE_NAME, sessionCookieOptions } from "@/lib/session";
+import { refuseForeignWrite } from "@/lib/sameOrigin";
 
 export async function POST(req: Request) {
+  const refused = refuseForeignWrite(req);
+  if (refused) return refused;
+
   const body = await req.json().catch(() => null);
   const email = typeof body?.email === "string" ? body.email : null;
   const password = typeof body?.password === "string" ? body.password : null;

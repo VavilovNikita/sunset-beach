@@ -31,8 +31,8 @@ export default function TreatmentForm({
   initialValues?: TreatmentFormValues;
 }) {
   const router = useRouter();
-  const [values, setValues] = useState<TreatmentFormValues>(
-    initialValues ?? { name: "", description: "", category: "Treatments", price: 1000, isAvailable: true, durationMinutes: 60 }
+  const [values, setValues] = useState<Omit<TreatmentFormValues, "price"> & { price: number | "" }>(
+    initialValues ?? { name: "", description: "", category: "Treatments", price: "", isAvailable: true, durationMinutes: 60 }
   );
   const [opened] = useState(values);
   const [error, setError] = useState<string | null>(null);
@@ -132,7 +132,7 @@ export default function TreatmentForm({
             step="1"
             required
             value={values.price}
-            onChange={(e) => setValues((v) => ({ ...v, price: Number(e.target.value) }))}
+            onChange={(e) => setValues((v) => ({ ...v, price: e.target.value === "" ? "" : Number(e.target.value) }))}
             className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream focus:outline-none focus:border-coral"
           />
         </div>

@@ -20,8 +20,9 @@ export function useTapOrDoubleClick() {
 
   function bind(onOpen: () => void) {
     return {
-      onClick: () => {
-        if (lastPointerTypeRef.current === "touch") onOpen();
+      onClick: (e: React.MouseEvent) => {
+        // Enter or Space on a focused button is a click with no press behind it (detail 0): there is no double-click to wait for.
+        if (lastPointerTypeRef.current === "touch" || e.detail === 0) onOpen();
       },
       onDoubleClick: () => {
         if (lastPointerTypeRef.current !== "touch") onOpen();

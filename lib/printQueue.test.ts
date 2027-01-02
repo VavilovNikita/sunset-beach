@@ -88,7 +88,9 @@ describe("text", () => {
   });
 
   it("names the filter in the empty state", () => {
-    expect(emptyPrintQueueText("FAILED")).toBe("No print jobs with status failed.");
-    expect(emptyPrintQueueText("")).toBe("No print jobs.");
+    expect(emptyPrintQueueText("FAILED", false)).toBe("No print jobs with status failed.");
+    expect(emptyPrintQueueText("", false)).toBe("No print jobs.");
+    expect(emptyPrintQueueText("NOT_PRINTED", false)).toBe("Nothing waiting — every print job has printed.");
+    expect(emptyPrintQueueText("NOT_PRINTED", true)).not.toContain("every print job");
   });
 });

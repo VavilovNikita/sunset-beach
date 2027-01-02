@@ -21,7 +21,16 @@ import type { PrintJob } from "@/lib/posTypes";
 // a higher one - a dismissal can only ever touch a document type this role could already see and
 // retry, and the person who told the kitchen by voice that a ticket doesn't need reprinting is
 // routinely the one standing here, not a manager who wasn't.
-export default function PosPrintQueue({ initialJobs, initialFilter }: { initialJobs: PrintJob[]; initialFilter: PrintQueueFilter }) {
+export default function PosPrintQueue({
+  initialJobs,
+  initialFilter,
+  limited,
+}: {
+  initialJobs: PrintJob[];
+  initialFilter: PrintQueueFilter;
+  // Below MANAGER the server lists only kitchen, bar and pre-bill jobs.
+  limited: boolean;
+}) {
   const [jobs, setJobs] = useState(initialJobs);
   const [filter, setFilter] = useState(initialFilter);
   const [showDismissed, setShowDismissed] = useState(false);
@@ -211,7 +220,7 @@ export default function PosPrintQueue({ initialJobs, initialFilter }: { initialJ
           );
         })}
         {jobs.length === 0 && (
-          <p className="text-cream/50 text-sm">{emptyPrintQueueText(filter)}</p>
+          <p className="text-cream/50 text-sm">{emptyPrintQueueText(filter, limited)}</p>
         )}
       </div>
     </div>

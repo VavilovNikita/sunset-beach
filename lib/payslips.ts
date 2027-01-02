@@ -2,7 +2,7 @@
 // and "are there unsaved edits" - the one thing the editor needs to know before it may show totals. Nothing here adds
 // money up: the totals on screen and on paper are the server's, and while a slip has unsaved edits the screen shows
 // no totals at all rather than a stale or client-made one.
-import { parseStrictMoneyInput } from "@/lib/moneyInput";
+import { parseMoneyInput } from "@/lib/moneyInput";
 import type { Payslip, PayslipLine, PayslipSettings, PayslipStatus, PayslipTemplateLine } from "@/lib/types";
 
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -88,8 +88,8 @@ export function formFromPayslip(slip: Payslip): PayslipForm {
 const norm = (value: string) => value.trim();
 
 function sameAmount(a: string, b: string): boolean {
-  const x = parseStrictMoneyInput(a).value;
-  const y = parseStrictMoneyInput(b).value;
+  const x = parseMoneyInput(a).value;
+  const y = parseMoneyInput(b).value;
   if (x === y) return true;
   // "1000" and "1000.00" are the same typed figure; an empty field is zero. Compared as text of digits, not summed.
   const n = (v: string) => (v === "" ? 0 : Number(v));
@@ -137,7 +137,7 @@ export function updateBody(slip: Payslip, form: PayslipForm) {
     codeName: text(form.codeName),
     lines: slip.lines.map((line) => {
       const typed = form.lines[line.id] ?? { amount: "", note: "" };
-      return { id: line.id, amount: parseStrictMoneyInput(typed.amount).value, note: line.allowsNote ? text(typed.note) : undefined };
+      return { id: line.id, amount: parseMoneyInput(typed.amount).value, note: line.allowsNote ? text(typed.note) : undefined };
     }),
   };
 }

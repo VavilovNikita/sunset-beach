@@ -38,8 +38,8 @@ export default function MenuItemForm({
   existingCategories: string[];
 }) {
   const router = useRouter();
-  const [values, setValues] = useState<MenuItemFormValues>(
-    initialValues ?? { name: "", description: "", category: "", department: "KITCHEN", price: 100, isAvailable: true }
+  const [values, setValues] = useState<Omit<MenuItemFormValues, "price"> & { price: number | "" }>(
+    initialValues ?? { name: "", description: "", category: "", department: "KITCHEN", price: "", isAvailable: true }
   );
   const [opened] = useState(values);
   const [error, setError] = useState<string | null>(null);
@@ -57,7 +57,7 @@ export default function MenuItemForm({
 
     // durationMinutes only ever means anything for a SPA item, which this form never handles -
     // always explicit null, same full-replacement contract as every other field here.
-    const body = { ...values, durationMinutes: null };
+    const body = { ...values, price: Number(values.price), durationMinutes: null };
     const result = mode === "create" ? await createMenuItem(body) : await updateMenuItem(itemId!, body);
 
     setSubmitting(false);
@@ -112,8 +112,8 @@ export default function MenuItemForm({
             onChange={(e) => setValues((v) => ({ ...v, category: e.target.value }))}
             placeholder="e.g. Mains, Drinks"
             list="menu-item-categories"
-            className={`w-full bg-transparent border-b py-2 text-cream placeholder:text-cream/40 focus:outline-none focus:border-coral ${
-              categoryMatch ? "border-amber-400" : "border-cream/25"
+            className={`w-full bg-ink2 border rounded-lg px-3 py-2 text-cream placeholder:text-cream/40 focus:outline-none focus:border-coral ${
+              categoryMatch ? "border-amber-400" : "border-cream/20"
             }`}
           /></label>
           <datalist id="menu-item-categories">
@@ -164,7 +164,7 @@ export default function MenuItemForm({
             step="1"
             required
             value={values.price}
-            onChange={(e) => setValues((v) => ({ ...v, price: Number(e.target.value) }))}
+            onChange={(e) => setValues((v) => ({ ...v, price: e.target.value === "" ? "" : Number(e.target.value) }))}
             className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream focus:outline-none focus:border-coral"
           /></label>
         </div>

@@ -369,11 +369,8 @@ function MergeGuestButton({ guest }: { guest: GuestDetail }) {
           <div className="space-y-3">
             <GuestSearchPicker
               picked={duplicate}
+              excludeId={guest.id}
               onPick={(picked) => {
-                if (picked.id === guest.id) {
-                  setError("That is this card. Choose the other one.");
-                  return;
-                }
                 setError(null);
                 setDuplicate(picked);
               }}

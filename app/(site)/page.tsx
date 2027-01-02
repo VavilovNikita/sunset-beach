@@ -9,7 +9,7 @@ export default function Home() {
     <>
       <section className="relative h-[560px] flex items-end overflow-hidden">
         <Image
-          src="/images/gallery/20.jpg"
+          src="/images/tour-poster.jpg"
           alt="Sunset over the private pool villas at The Sunset Beach Resort & Spa"
           fill
           priority

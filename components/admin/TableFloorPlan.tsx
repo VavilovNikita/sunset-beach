@@ -9,6 +9,7 @@ import { useTapOrDoubleClick } from "@/lib/useTapOrDoubleClick";
 import { useSavedNotice } from "@/lib/useSavedNotice";
 import { mapImageState, showsTileGrid } from "@/lib/mapImageFallback";
 import { useMapImage } from "@/lib/useMapImage";
+import UnsavedEditsGuard from "@/components/admin/UnsavedEditsGuard";
 import MapImage from "@/components/admin/MapImage";
 import MapImageNotice from "@/components/admin/MapImageNotice";
 import type { TablePositionInput, TableShape } from "@/lib/posTypes";
@@ -339,6 +340,7 @@ export default function TableFloorPlan({
         </div>
       )}
 
+      <UnsavedEditsGuard dirty={pendingCount > 0} />
       {canManage && pendingCount > 0 && (
         <div className="sticky bottom-4 mt-4 flex flex-wrap items-center gap-3 bg-ink2 border border-cream/20 rounded-xl px-4 py-3 shadow-2xl">
           <span className="text-sm text-cream/70">
@@ -380,7 +382,7 @@ function TableTile({
   onPointerDown: (e: React.PointerEvent<HTMLButtonElement>, tableId: string) => void;
   onPointerMove: (e: React.PointerEvent<HTMLButtonElement>) => void;
   onPointerUp: (e: React.PointerEvent<HTMLButtonElement>) => void;
-  tapHandlers: { onClick: () => void; onDoubleClick: () => void };
+  tapHandlers: { onClick: (e: React.MouseEvent) => void; onDoubleClick: () => void };
   style?: React.CSSProperties;
 }) {
   const shape = tray

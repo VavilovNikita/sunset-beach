@@ -104,7 +104,7 @@ export default async function AdminSchedulePage(props: { searchParams: Promise<{
                     )}
                   </>
                 ) : (
-                  <p className="text-cream/70">{describeShiftHours(entry.shiftCode)}</p>
+                  <p className="text-cream/70 break-words hyphens-auto" lang="en">{describeShiftHours(entry.shiftCode)}</p>
                 )}
                 {/* Too long for a cell: a marker on phones (tap to reveal), the text itself from sm up. */}
                 {entry.note && (

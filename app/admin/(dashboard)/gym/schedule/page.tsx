@@ -61,7 +61,7 @@ export default async function AdminGymSchedulePage(
           </Link>
           {user.role === "ADMIN" && (
             <Link href="/admin/gym/settings" className="text-sm text-sea hover:text-coral transition-colors underline underline-offset-4">
-              Hours &amp; automation settings
+              Gym devices
             </Link>
           )}
         </div>

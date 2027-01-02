@@ -94,6 +94,7 @@ export default function GuestOrderClient({ orderId, token }: { orderId: string; 
     setSending(false);
     if (result.ok) {
       setOrder(result.data);
+      setTransientError(null);
       setCart([]);
       setNotice(sentNotice(result.data));
       return;

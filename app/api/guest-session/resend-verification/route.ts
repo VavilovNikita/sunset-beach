@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 import { BACKEND_URL } from "@/lib/backend";
 import { forwardedIpHeaders } from "@/lib/clientIp";
+import { refuseForeignWrite } from "@/lib/sameOrigin";
 
 export async function POST(req: Request) {
+  const refused = refuseForeignWrite(req);
+  if (refused) return refused;
+
   const body = await req.text();
 
   const backendRes = await fetch(`${BACKEND_URL}/guest-auth/resend-verification`, {

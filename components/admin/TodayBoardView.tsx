@@ -204,7 +204,7 @@ function TodayRow({
     <div className="bg-ink2/40 border border-cream/10 rounded-xl p-4 flex items-center justify-between gap-4 flex-wrap">
       <div className="min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <Link href={`/admin/bookings/${booking.id}`} className="text-cream hover:text-coral transition-colors font-medium truncate">
+          <Link href={`/admin/bookings/${booking.id}`} className="tap-target text-cream hover:text-coral transition-colors font-medium min-w-0 break-words">
             {booking.guestName}
           </Link>
           <NotesBadge notes={booking.notes} />
@@ -220,7 +220,7 @@ function TodayRow({
             <span className="text-coral">
               {entry.overstayNights ? overstayText(entry.overstayNights, entry.overstayIncludesTonight === true) : "Overstaying"} — was due out{" "}
               {formatDate(booking.checkOut)}. Charged to the booking.{" "}
-              <Link href={`/admin/bookings/${booking.id}#extend-stay`} className="underline underline-offset-2">
+              <Link href={`/admin/bookings/${booking.id}#extend-stay`} className="tap-target underline underline-offset-2">
                 Extend the stay
               </Link>{" "}
               or check out.

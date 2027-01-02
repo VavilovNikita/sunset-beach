@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { loadNotPrintedJobs } from "@/lib/printQueueServer";
-import { requireRoleAtLeast } from "@/lib/rbac";
+import { hasRoleAtLeast, requireRoleAtLeast } from "@/lib/rbac";
 import PrintQueue from "@/components/admin/pos/PrintQueue";
 
 export const metadata = { title: "Print queue" };
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 // including Z-reports and guest receipts). No further role check here:
 // the backend is already the enforcement point.
 export default async function AdminPrintJobsPage() {
-  await requireRoleAtLeast("WAITER");
+  const user = await requireRoleAtLeast("WAITER");
 
   // Opens on "Not printed" (FAILED + still-retrying PENDING) - the same set the floor banner
   // counts, so the number there is the number of rows here. A failed first load is an error page
@@ -36,7 +36,7 @@ export default async function AdminPrintJobsPage() {
         </Link>
         ).
       </p>
-      <PrintQueue initialJobs={jobs} initialFilter="NOT_PRINTED" />
+      <PrintQueue initialJobs={jobs} initialFilter="NOT_PRINTED" limited={!hasRoleAtLeast(user.role, "MANAGER")} />
     </div>
   );
 }

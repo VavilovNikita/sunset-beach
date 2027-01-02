@@ -1,5 +1,6 @@
 "use client";
 
+import { hotelNow } from "@/lib/gymSchedule";
 import Legend from "@/components/admin/Legend";
 import { closeOnBackdrop } from "@/lib/backdrop";
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
@@ -104,6 +105,18 @@ export default function SpaScheduleGrid({
     observer.observe(box);
     return () => observer.disconnect();
   }, [userChoseDensity, columnCount, schedule.tables.length]);
+  // Today opens at the present hour: on a narrow screen the morning used to fill it. Again when the columns are first sized,
+  // never after the person has scrolled or once the day is another one.
+  const scrolledTo = useRef<{ date: string; left: number } | null>(null);
+  useEffect(() => {
+    const box = gridRef.current;
+    if (!box || date !== hotelDateKey(new Date())) return;
+    const before = scrolledTo.current;
+    if (before?.date === date && Math.abs(box.scrollLeft - before.left) > 1) return;
+    const slot = slotIndexOf(hotelNow(new Date()).time, schedule.openingTime, schedule.slotMinutes);
+    box.scrollLeft = Math.max(0, Math.min(slot, columnCount) - 1) * colWidth;
+    scrolledTo.current = { date, left: box.scrollLeft };
+  }, [date, colWidth, labelWidth, columnCount, schedule.openingTime, schedule.slotMinutes]);
   const [createTarget, setCreateTarget] = useState<{ tableId: string; tableLabel: string; startTime: string } | null>(null);
   const [selectedAppointmentId, setSelectedAppointmentId] = useState<string | null>(null);
   // Same shared gesture the booking calendar uses (lib/useTapOrDoubleClick.ts) - reused here, not

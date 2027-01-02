@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { BACKEND_URL } from "@/lib/backend";
 import { SIGN_IN_ENDED } from "@/lib/requestJson";
 import { SESSION_COOKIE_NAME, sessionCookieOptions } from "@/lib/session";
+import { refuseForeignWrite } from "@/lib/sameOrigin";
 
 // PATCH /auth/password bumps the caller's tokenVersion and returns a fresh token in the same
 // response - going through the generic /api/admin-proxy would forward that response body to the
@@ -10,6 +11,9 @@ import { SESSION_COOKIE_NAME, sessionCookieOptions } from "@/lib/session";
 // signing the user out on their very next request. This route exists specifically to write that
 // fresh token into the cookie, the same way /api/session/login does for a brand-new login.
 export async function POST(req: Request) {
+  const refused = refuseForeignWrite(req);
+  if (refused) return refused;
+
   const store = await cookies();
   const token = store.get(SESSION_COOKIE_NAME)?.value;
   if (!token) {

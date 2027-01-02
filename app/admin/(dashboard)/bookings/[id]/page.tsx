@@ -1,3 +1,4 @@
+import { roomChargeLabel } from "@/lib/stayBill";
 import SubpageBackLink from "@/components/admin/SubpageBackLink";
 import { bookingNumber } from "@/lib/bookingNumber";
 import { bookingStatusChip, bookingStatusLabel } from "@/lib/bookingStatusLabel";
@@ -216,7 +217,7 @@ export default async function AdminBookingDetailPage(props: { params: Promise<{ 
                     so it disagreed with the "still owed" warning and the desk couldn't tell what to collect. */}
                 <div className="bg-ink2/40 border border-cream/10 rounded-xl p-5">
                   <div className="space-y-1 text-sm text-cream/60">
-                    <FolioLine label={booking.status === "CANCELLED" ? "Room (cancelled — not charged)" : "Room"} amount={folio.roomTotal} />
+                    <FolioLine label={roomChargeLabel(booking, folio)} amount={folio.roomTotal} />
                     {Number(folio.earlyDepartureFee) > 0 && <FolioLine label="Early departure (unused nights)" amount={folio.earlyDepartureFee} />}
                     {folio.overstayNights > 0 && (
                       <FolioLine

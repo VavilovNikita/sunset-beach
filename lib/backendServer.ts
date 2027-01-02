@@ -11,6 +11,10 @@ async function authHeader() {
   return token ? `Bearer ${token}` : null;
 }
 
+// A backend that accepts the connection and never answers would leave the page loading for ever; the error page with its
+// "try again" is the better answer.
+const BACKEND_TIMEOUT_MS = 20_000;
+
 export async function backendFetch(
   path: string,
   init?: RequestInit & { auth?: boolean }
@@ -23,7 +27,7 @@ export async function backendFetch(
     if (authorization) finalHeaders.set("Authorization", authorization);
   }
 
-  return fetch(`${BACKEND_URL}${path}`, { ...rest, headers: finalHeaders, cache: "no-store" });
+  return fetch(`${BACKEND_URL}${path}`, { signal: AbortSignal.timeout(BACKEND_TIMEOUT_MS), ...rest, headers: finalHeaders, cache: "no-store" });
 }
 
 async function parseErrorBody(res: Response) {

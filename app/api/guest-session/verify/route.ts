@@ -2,11 +2,15 @@ import { NextResponse } from "next/server";
 import { BACKEND_URL } from "@/lib/backend";
 import { forwardedIpHeaders } from "@/lib/clientIp";
 import { GUEST_SESSION_COOKIE_NAME, guestSessionCookieOptions } from "@/lib/guestSession";
+import { refuseForeignWrite } from "@/lib/sameOrigin";
 
 // POST /guest-auth/verify logs the guest in immediately on success (returns a working token, no
 // separate login step) - this route writes that token into the httpOnly cookie the same way
 // /api/guest-session/login does for an ordinary login.
 export async function POST(req: Request) {
+  const refused = refuseForeignWrite(req);
+  if (refused) return refused;
+
   const body = await req.text();
 
   const backendRes = await fetch(`${BACKEND_URL}/guest-auth/verify`, {

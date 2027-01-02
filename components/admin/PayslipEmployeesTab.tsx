@@ -5,7 +5,7 @@ import { closeOnBackdrop } from "@/lib/backdrop";
 import { adminJsonInit, adminRequest } from "@/lib/adminFetch";
 import { formatDate } from "@/lib/formatDate";
 import MoneyField from "@/components/MoneyField";
-import { strictMoneyProblem } from "@/lib/moneyInput";
+import { moneyProblem } from "@/lib/moneyInput";
 import { fixedAmountsSummary, formFromProfile, profileDirty, profileInput, profileRows, type ProfileForm, type ProfileRow } from "@/lib/payslipProfiles";
 import { payslipFieldErrors } from "@/lib/payslips";
 import { useCloseOnBrowserBack } from "@/lib/useCloseOnBrowserBack";
@@ -121,7 +121,7 @@ function ProfilePanel({
     });
   }
 
-  const moneyBlocked = strictMoneyProblem(Object.values(form.amounts));
+  const moneyBlocked = moneyProblem(Object.values(form.amounts));
 
   async function save() {
     if (moneyBlocked) return;
@@ -251,7 +251,6 @@ function AmountsColumn({
             </label>
             <div>
               <MoneyField
-                strict
                 id={`std-${row.key}`}
                 value={form.amounts[row.key] ?? ""}
                 placeholder="-"
