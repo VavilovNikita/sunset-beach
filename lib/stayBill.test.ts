@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import StayBillSheet from "@/components/admin/StayBillSheet";
-import { buildStayBill, guestBookingNumber } from "@/lib/stayBill";
+import { buildStayBill, guestBookingNumber, roomChargeLabel } from "@/lib/stayBill";
 import type { BookingPosOrder, Folio, FolioPayment } from "@/lib/posTypes";
 import type { Booking } from "@/lib/types";
 
@@ -115,5 +115,16 @@ describe("the sheet", () => {
     expect(guestBookingNumber(booking.id)).toBe("#abcd1234");
     for (const text of ["Bill for your stay", "#abcd1234", "฿12,500.50", "Balance due", "This is not a tax invoice."]) expect(html).toContain(text);
     expect(html.replace(/data-bill="[^"]*"/, "")).not.toContain(booking.id);
+  });
+});
+
+describe("roomChargeLabel", () => {
+  const stay = { status: "CONFIRMED", occupancyStatus: "EXPECTED", totalPrice: "3000.00" } as const;
+  it("says why the room is not charged, and only then", () => {
+    expect(roomChargeLabel(stay, { roomCharged: "3000.00" })).toBe("Room");
+    expect(roomChargeLabel({ ...stay, status: "CANCELLED" }, { roomCharged: "0.00" })).toContain("cancelled");
+    expect(roomChargeLabel({ ...stay, occupancyStatus: "NO_SHOW" }, { roomCharged: "0.00" })).toContain("no-show");
+    expect(roomChargeLabel(stay, { roomCharged: "0.00" })).toContain("nobody arrived");
+    expect(roomChargeLabel({ ...stay, totalPrice: "0.00" }, { roomCharged: "0.00" })).toBe("Room");
   });
 });

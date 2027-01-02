@@ -10,6 +10,7 @@ import {
   parseForecastRange,
   parseGuestLtvLimit,
   parseReportRange,
+  forecastQuickRanges,
   quickRanges,
   validDateKey,
   type ReportRange,
@@ -244,7 +245,11 @@ export default async function ReportsPage(
             nights. Bookings marked no-show are not counted. Room revenue is the agreed room price, not money collected.
           </p>
         )}
-        <RangeForm state={state} range={shown} today={hotelDateKey(new Date())} />
+        <RangeForm
+          state={state}
+          range={shown}
+          presets={(tab === "forecast" ? forecastQuickRanges : quickRanges)(hotelDateKey(new Date()))}
+        />
         {inverted ? (
           <p className="text-sm text-coral mb-8">&ldquo;From&rdquo; must be on or before &ldquo;To&rdquo;.</p>
         ) : (
@@ -291,7 +296,15 @@ function HiddenFields({ state, own }: { state: ReportsState; own: ReportsParamNa
   );
 }
 
-function RangeForm({ state, range, today }: { state: ReportsState; range: ReportRange; today: string }) {
+function RangeForm({
+  state,
+  range,
+  presets,
+}: {
+  state: ReportsState;
+  range: ReportRange;
+  presets: { label: string; range: ReportRange }[];
+}) {
   return (
     <form method="get" className="flex flex-wrap items-end gap-3 mb-8">
       <HiddenFields state={state} own={["from", "to"]} />
@@ -307,7 +320,7 @@ function RangeForm({ state, range, today }: { state: ReportsState; range: Report
         View
       </button>
       <div className="flex flex-wrap gap-2">
-        {quickRanges(today).map((q) => (
+        {presets.map((q) => (
           <Link
             key={q.label}
             href={reportsHref(state, { from: q.range.from, to: q.range.to })}

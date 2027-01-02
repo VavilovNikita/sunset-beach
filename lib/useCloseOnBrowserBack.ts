@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { askIfTyped } from "@/lib/dialogKeys";
 import { useDialogKeys } from "@/lib/useDialogKeys";
 
 // The browser's Back button while a modal, dialog or side panel is open: without this it leaves the
 // page and whatever was typed goes with it. While `active`, the overlay owns one extra history
-// entry; Back pops it, which closes the overlay and keeps the page. Closing the overlay any other
+// entry; Back pops it, which closes the overlay (asking first when something was typed in it) and keeps the page. Closing the overlay any other
 // way (its button, the backdrop, a save) gives that entry back, so the history is left as it was found.
 //
 // Overlays stack (a confirm dialog opened from a side panel), so one shared popstate listener closes
@@ -79,7 +80,19 @@ export function waitForOwnBack(pollsLeft: number): number | null {
 
 function onPopState(event: Event) {
   if (consumeOwnPopState(event)) return;
-  stack.pop()?.close();
+  const top = stack[stack.length - 1];
+  if (!top) return;
+  // Typed text is asked about first (as for Escape). The Back has already taken the entry, so the overlay gets it again.
+  if (askIfTyped(top.close)) {
+    pushEntry();
+    return;
+  }
+  stack.pop();
+  top.close();
+}
+
+function pushEntry() {
+  window.history.pushState({ ...(window.history.state ?? {}), __modalEntry: true }, "", window.location.href);
 }
 
 // `keysActive` is for an overlay that stays open after it gave its history entry back (`active` turned false).
@@ -106,7 +119,7 @@ export function useCloseOnBrowserBack(active: boolean, onClose: () => void, keys
         window.addEventListener("popstate", onPopState, { capture: true });
         listening = true;
       }
-      window.history.pushState({ ...(window.history.state ?? {}), __modalEntry: true }, "", window.location.href);
+      pushEntry();
       stack.push(entry);
       pushed = true;
     };

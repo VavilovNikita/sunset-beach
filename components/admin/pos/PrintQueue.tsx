@@ -41,9 +41,12 @@ const DOC_TYPE_FILTER_LABELS: Record<PrintDocumentType | "", string> = {
 export default function PrintQueue({
   initialJobs,
   initialFilter,
+  limited,
 }: {
   initialJobs: PrintJob[];
   initialFilter: PrintQueueFilter;
+  // Below MANAGER the server lists only kitchen, bar and pre-bill jobs.
+  limited: boolean;
 }) {
   const [jobs, setJobs] = useState(initialJobs);
   const [filter, setFilter] = useState(initialFilter);
@@ -179,7 +182,7 @@ export default function PrintQueue({
         ))}
       </div>
 
-      <label className="flex items-center gap-2 mb-4 text-sm text-cream/60">
+      <label className="tap-target flex items-center gap-2 mb-4 text-sm text-cream/60">
         <input type="checkbox" checked={showDismissed} onChange={(e) => handleShowDismissedChange(e.target.checked)} className="w-4 h-4" />
         Show dismissed
       </label>
@@ -220,7 +223,7 @@ export default function PrintQueue({
                   type="checkbox"
                   checked={selected.has(job.id)}
                   onChange={() => toggleSelected(job.id)}
-                  className="w-4 h-4 shrink-0"
+                  className="w-5 h-5 shrink-0"
                   aria-label="Select for bulk dismiss"
                 />
               )}
@@ -267,7 +270,7 @@ export default function PrintQueue({
             </div>
           );
         })}
-        {jobs.length === 0 && <p className="text-cream/50 text-sm">{emptyPrintQueueText(filter)}</p>}
+        {jobs.length === 0 && <p className="text-cream/50 text-sm">{emptyPrintQueueText(filter, limited)}</p>}
       </div>
     </div>
   );

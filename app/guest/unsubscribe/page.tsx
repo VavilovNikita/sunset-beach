@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { extractApiError } from "@/lib/apiError";
@@ -61,6 +62,13 @@ function UnsubscribeBody() {
             </p>
           )}
           {status === "error" && <p className="text-coral">{message}</p>}
+          {status !== "working" && (
+            <p className="mt-4 text-sm">
+              <Link href="/" className="text-sea hover:text-coral underline underline-offset-4">
+                To the hotel&rsquo;s website
+              </Link>
+            </p>
+          )}
         </div>
       </div>
     </div>

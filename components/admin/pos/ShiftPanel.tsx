@@ -53,7 +53,7 @@ export default function ShiftPanel({ canExport }: { canExport: boolean }) {
     setCloseWarning(warning);
     await show(id);
     router.refresh();
-  });
+  }, reload);
 
   const openBlocked = moneyProblem([openingFloat]);
 

@@ -16,7 +16,7 @@ export default function ExtendStayButton({ className }: { className?: string }) 
       }}
       className={
         className ??
-        "inline-flex items-center rounded-full border border-coral/60 px-3 py-1 text-xs font-medium hover:bg-coral/10 transition-colors"
+        "tap-target inline-flex items-center rounded-full border border-coral/60 px-3 py-1 text-xs font-medium hover:bg-coral/10 transition-colors"
       }
     >
       Extend the stay

@@ -75,7 +75,7 @@ function ResetBody() {
     }
   }
 
-  const input = "w-full rounded-lg bg-ink border border-cream/20 px-3 py-2 text-cream";
+  const input = "w-full bg-transparent border-b border-cream/25 py-2 text-cream focus:outline-none focus:border-coral";
 
   return (
     <div className="min-h-screen flex items-center justify-center px-6">

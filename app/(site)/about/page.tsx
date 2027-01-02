@@ -20,7 +20,7 @@ export default function AboutPage() {
         <video
           className="w-full h-auto"
           src="/videos/about.mp4"
-          poster="/images/gallery/20.jpg"
+          poster="/images/tour-poster.jpg"
           controls
           playsInline
           preload="metadata"

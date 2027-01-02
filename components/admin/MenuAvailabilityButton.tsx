@@ -41,7 +41,7 @@ export default function MenuAvailabilityButton({
         aria-label={`${name} is on the menu`}
         onClick={toggle}
         disabled={saving}
-        className={`rounded-full border px-3 py-1.5 text-xs transition-colors disabled:opacity-50 ${
+        className={`tap-target rounded-full border px-3 py-1.5 text-xs transition-colors disabled:opacity-50 ${
           isAvailable ? "border-cream/20 text-cream/70 hover:border-cream/50" : "border-amber-400/50 text-amber-400 hover:border-amber-400"
         }`}
       >

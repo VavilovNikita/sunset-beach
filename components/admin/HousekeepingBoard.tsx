@@ -190,7 +190,7 @@ function UnitRow({ room, selected, onToggle }: { room: HousekeepingRoom; selecte
       }`}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
-        {actionable && <input type="checkbox" checked={selected} onChange={onToggle} aria-label={`Select ${room.unitLabel}`} className="h-4 w-4" />}
+        {actionable && <input type="checkbox" checked={selected} onChange={onToggle} aria-label={`Select ${room.unitLabel}`} className="h-5 w-5" />}
         <span className={`text-cream ${room.isActive ? "" : "text-cream/40"}`}>{room.unitLabel}</span>
         {!room.isActive && <span className="text-xs text-cream/40">Out of service</span>}
         <span className={`text-xs rounded-full px-3 py-1 ${codeChipClass(code)}`}>

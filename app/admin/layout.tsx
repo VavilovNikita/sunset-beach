@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import NavigationProgress from "@/components/NavigationProgress";
 import type { Metadata } from "next";
 import { SITE_ICONS } from "@/lib/siteMeta";
 import { fraunces, worksans } from "@/lib/fonts";
@@ -23,6 +25,9 @@ export default function AdminRootLayout({
     <html lang="en" className={`${fraunces.variable} ${worksans.variable}`}>
       <body className="font-body bg-ink text-cream antialiased min-h-screen">
         <HydrationGate />
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
         {children}
       </body>
     </html>

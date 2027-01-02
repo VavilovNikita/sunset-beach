@@ -17,10 +17,11 @@ export async function fetchPricing(roomId: string, month: string): Promise<Fetch
 
 // `from` and `to` are both inclusive (one RatePlan row per night in [from, to]); a single night is
 // from === to. `weekdays` narrows it to those nights of the week; none = every night. MANAGER+ on the backend.
-export async function setPriceRange(roomId: string, from: string, to: string, price: number, weekdays: Weekday[] = []): Promise<SetPriceRangeResult> {
+// `price` null puts those nights back to the room's base price: they follow it again when it is changed later.
+export async function setPriceRange(roomId: string, from: string, to: string, price: number | null, weekdays: Weekday[] = []): Promise<SetPriceRangeResult> {
   const result = await adminRequest<{ ok: boolean; updated: number }>(
     `/pricing/${roomId}`,
-    adminJsonInit("PATCH", { from, to, price, ...(weekdays.length > 0 ? { weekdays } : {}) }),
+    adminJsonInit("PATCH", { from, to, ...(price === null ? { useBasePrice: true } : { price }), ...(weekdays.length > 0 ? { weekdays } : {}) }),
     "Could not save prices."
   );
   if (!result.ok) return { ok: false, error: result.error };

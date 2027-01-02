@@ -10,6 +10,8 @@ import { saveRoomUnitPositions, uploadPropertyMapImage } from "@/lib/propertyMap
 import { resolveUnitDisplay, type UnitBadge, type UnitFill } from "@/lib/propertyMapDisplay";
 import { mapImageState, showsTileGrid } from "@/lib/mapImageFallback";
 import { useMapImage } from "@/lib/useMapImage";
+import { useSavedNotice } from "@/lib/useSavedNotice";
+import UnsavedEditsGuard from "@/components/admin/UnsavedEditsGuard";
 import MapImage from "@/components/admin/MapImage";
 import MapImageNotice from "@/components/admin/MapImageNotice";
 import type { PropertyMap, PropertyMapUnit, RoomUnitPositionInput, PropertyMapArrivalWithoutRoom } from "@/lib/types";
@@ -133,6 +135,7 @@ export default function PropertyMapView({ initialMap, canManage }: { initialMap:
   const [pending, setPending] = useState<Record<string, PendingPosition>>({});
   const [drag, setDrag] = useState<DragState | null>(null);
   const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
+  const [savedNotice, showSavedNotice] = useSavedNotice();
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -219,6 +222,7 @@ export default function PropertyMapView({ initialMap, canManage }: { initialMap:
       return;
     }
     setPending({});
+    showSavedNotice(`Layout saved — ${items.length} room${items.length === 1 ? "" : "s"} updated.`);
     router.refresh();
   }
 
@@ -352,6 +356,12 @@ export default function PropertyMapView({ initialMap, canManage }: { initialMap:
         </div>
       )}
 
+      <UnsavedEditsGuard dirty={pendingCount > 0} />
+      {savedNotice && (
+        <p role="status" className="mt-4 text-sm text-green-400">
+          {savedNotice}
+        </p>
+      )}
       {canManage && pendingCount > 0 && (
         <div className="sticky bottom-4 mt-4 flex flex-wrap items-center gap-3 bg-ink2 border border-cream/20 rounded-xl px-4 py-3 shadow-2xl">
           <span className="text-sm text-cream/70">
@@ -419,7 +429,10 @@ function RoomTile({
         onPointerDown={(e) => onPointerDown(e, unit.roomUnitId)}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onClick={canManage ? undefined : onClick}
+        onClick={(e) => {
+          // A manager's press is the drag's business (a press that did not move opens the room); Enter has no press (detail 0).
+          if (!canManage || e.detail === 0) onClick();
+        }}
         title={topBadge ? BADGE_LABEL[topBadge] : undefined}
         className={`rounded-lg px-3 py-2 text-sm border flex items-center gap-2 transition-opacity ${FILL_CLASS[display.fill]} ${
           canManage ? "cursor-grab active:cursor-grabbing touch-none" : "cursor-pointer"
@@ -438,7 +451,10 @@ function RoomTile({
       onPointerDown={(e) => onPointerDown(e, unit.roomUnitId)}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onClick={canManage ? undefined : onClick}
+      onClick={(e) => {
+          // A manager's press is the drag's business (a press that did not move opens the room); Enter has no press (detail 0).
+          if (!canManage || e.detail === 0) onClick();
+        }}
       title={`${unit.unitLabel}${topBadge ? ` — ${BADGE_LABEL[topBadge]}` : ""}`}
       style={style}
       className={`rounded-full w-11 h-11 flex items-center justify-center text-xs font-medium border-2 shadow transition-opacity ${FILL_CLASS[display.fill]} ${

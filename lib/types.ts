@@ -222,6 +222,7 @@ export type MaintenanceTask = {
   blockToDate?: string | null;
   reportedByUserId: string;
   reportedByEmail: string;
+  reportedByName?: string | null;
   // Served under /maintenance-tasks/{id}/photos/{filename} — staff-only, never /uploads/**
   // (see lib/backend.ts's resolveImageUrl, which only special-cases /uploads/** paths; these go
   // through ADMIN_API_URL like any other authenticated read instead).
@@ -1802,6 +1803,8 @@ export type RosterEntry = {
   pendingShiftRequestType?: ShiftChangeRequestType;
   // GET /roster only, on a code that needs a certificate: the newest certificate covering this day.
   certificateId?: string | null;
+  // On the answer to a write only: this shift runs into the employee's shift of the next or the previous day.
+  warning?: string;
   createdAt: string;
   updatedAt: string;
 };
@@ -2268,6 +2271,8 @@ export type TodayShiftStatus = {
   // True when there's no RosterEntry behind this row: the employee punched today without being
   // rostered, and `shiftCode` is the server's display-only "OP" fallback, not a planned shift.
   unscheduled: boolean;
+  // The employee has no number on the fingerprint terminal, so no punch of theirs can arrive: "late" would be untrue.
+  noTerminalPin?: boolean;
 };
 
 // GET /attendance/server-time - a diagnostic snapshot of what the backend's own injected Clock

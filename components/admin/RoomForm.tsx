@@ -28,8 +28,8 @@ export default function RoomForm({
   activeUnitCount?: number;
 }) {
   const router = useRouter();
-  const [values, setValues] = useState<RoomFormValues>(
-    initialValues ?? { name: "", description: "", capacity: 2, basePrice: 3000 }
+  const [values, setValues] = useState<Omit<RoomFormValues, "basePrice"> & { basePrice: number | "" }>(
+    initialValues ?? { name: "", description: "", capacity: 2, basePrice: "" }
   );
   const [opened] = useState(values);
   const [error, setError] = useState<string | null>(null);
@@ -109,7 +109,7 @@ export default function RoomForm({
             step="1"
             required
             value={values.basePrice}
-            onChange={(e) => setValues((v) => ({ ...v, basePrice: Number(e.target.value) }))}
+            onChange={(e) => setValues((v) => ({ ...v, basePrice: e.target.value === "" ? "" : Number(e.target.value) }))}
             className="w-full bg-ink2 border border-cream/20 rounded-lg px-3 py-2 text-cream focus:outline-none focus:border-coral"
           />
         </div>

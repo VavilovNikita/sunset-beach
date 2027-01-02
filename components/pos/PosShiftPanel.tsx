@@ -111,11 +111,15 @@ export default function PosShiftPanel({ actorName, actorRole }: { actorName: str
     const result = await closeShift(shift.id, {
       closingCashCounted: closingCounted ? Number(closingCounted) : undefined,
       notes: notes || undefined,
+      expectedCash: shift.expectedCash,
     });
     setSubmitting(false);
     if (!result.ok) {
       if (result.status === 409) {
+        // Perhaps money came in or went out while the drawer was counted: back to the count, with the figures as they are now.
         setBlockedMessage(result.error);
+        setReviewingClose(false);
+        reload();
         return;
       }
       setError(result.error);
@@ -253,9 +257,11 @@ export default function PosShiftPanel({ actorName, actorRole }: { actorName: str
       {blockedMessage && (
         <p className="mt-3 text-sm text-coral">
           Can&rsquo;t close — {blockedMessage}{" "}
-          <Link href="/pos" className="inline-flex items-center min-h-11 underline underline-offset-4">
-            View orders →
-          </Link>
+          {closeBlocked && (
+            <Link href="/pos" className="inline-flex items-center min-h-11 underline underline-offset-4">
+              View orders →
+            </Link>
+          )}
         </p>
       )}
     </div>

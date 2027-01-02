@@ -4,6 +4,7 @@ import { BACKEND_URL } from "@/lib/backend";
 import { REQUEST_KEY_HEADER } from "@/lib/guestRequest";
 import { proxyPath } from "@/lib/proxyPath";
 import { GUEST_SESSION_COOKIE_NAME } from "@/lib/guestSession";
+import { refuseForeignWrite } from "@/lib/sameOrigin";
 
 // Guest-account analogue of /api/admin-proxy - reads the httpOnly guest-session cookie
 // server-side and forwards it as `Authorization: Bearer <token>` to sunset's /guest/** routes,
@@ -15,6 +16,9 @@ import { GUEST_SESSION_COOKIE_NAME } from "@/lib/guestSession";
 // (POST /guest/orders, POST /guest/orders/{id}/items) never rotates the token, so there's nothing
 // for this proxy to rewrite - the body is just forwarded through, same as the response.
 async function proxy(req: Request, path: string[]) {
+  const refused = refuseForeignWrite(req);
+  if (refused) return refused;
+
   const store = await cookies();
   const token = store.get(GUEST_SESSION_COOKIE_NAME)?.value;
   if (!token) {

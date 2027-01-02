@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import NavigationProgress from "@/components/NavigationProgress";
 import type { Metadata, Viewport } from "next";
 import { fraunces, worksans } from "@/lib/fonts";
 import { requireRoleAtLeast } from "@/lib/rbac";
@@ -45,6 +47,9 @@ export default async function PosRootLayout({ children }: Readonly<{ children: R
     <html lang="en" className={`${fraunces.variable} ${worksans.variable}`}>
       <body className="font-body bg-ink text-cream antialiased min-h-screen">
         <HydrationGate />
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
         <PosIdleLogout />
         <PosTopBar name={staffName(user.name, user.email)} role={user.role} />
         <main className="pb-[max(1rem,env(safe-area-inset-bottom))]">{children}</main>

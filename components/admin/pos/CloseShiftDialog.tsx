@@ -22,7 +22,15 @@ export default function CloseShiftDialog({
 }) {
   const [shift, setShift] = useState<ShiftSummary | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const close = useShiftClose(shift, ({ warning }) => onClosed(warning));
+  const close = useShiftClose(
+    shift,
+    ({ warning }) => onClosed(warning),
+    () => {
+      adminRequest<ShiftSummary>(`/shifts/${shiftId}`, undefined, "Could not load this shift.").then((result) => {
+        if (result.ok) setShift(result.data);
+      });
+    }
+  );
 
   useEffect(() => {
     let cancelled = false;

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { moneyProblem } from "@/lib/moneyInput";
-import Link from "next/link";
 import { adminRequest, adminJsonInit } from "@/lib/adminFetch";
 import MoneyField from "@/components/MoneyField";
 import UnsettledOrdersNotice, { useUnsettledOrders } from "@/components/pos/UnsettledOrdersNotice";
@@ -15,13 +14,18 @@ import { formatBaht } from "@/lib/money";
 // (ShiftPanel) and for another person's, closed by a manager from Shift history (CloseShiftButton) - a drawer that
 // does not match needs a note, the shift's own open orders block the close.
 
-export function useShiftClose(shift: ShiftSummary | null, onClosed: (closed: { id: string; warning: string | null }) => void) {
+// `onRefused` reads the shift again: a 409 can mean that money came in or went out while the drawer was being counted.
+export function useShiftClose(
+  shift: ShiftSummary | null,
+  onClosed: (closed: { id: string; warning: string | null }) => void,
+  onRefused: () => void
+) {
   const [counted, setCounted] = useState("");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // POST /shifts/{id}/close 409s while an order opened by this shift's cashier is still OPEN/SENT;
-  // the server's message names them, shown with a link to go clear them.
+  // the server's message names them, shown with the orders themselves (UnsettledOrdersNotice) when there are any.
   const [blockedMessage, setBlockedMessage] = useState<string | null>(null);
   const unsettled = useUnsettledOrders(adminRequest, shift?.status === "OPEN");
   const closeBlocked = splitUnsettledOrders(unsettled ?? [], shift?.openedByUserId).blocking.length > 0;
@@ -45,6 +49,7 @@ export function useShiftClose(shift: ShiftSummary | null, onClosed: (closed: { i
       adminJsonInit("POST", {
         closingCashCounted: counted ? Number(counted) : undefined,
         notes: notes || undefined,
+        expectedCash: shift.expectedCash,
       }),
       "Could not close shift."
     );
@@ -54,6 +59,7 @@ export function useShiftClose(shift: ShiftSummary | null, onClosed: (closed: { i
     if (!result.ok) {
       if (result.status === 409) {
         setBlockedMessage(result.error);
+        onRefused();
         return;
       }
       setError(result.error);
@@ -140,10 +146,7 @@ export function ShiftCloseFields({
       )}
       {close.blockedMessage && !close.closeBlocked && (
         <p className="text-sm text-coral">
-          Can&rsquo;t close — {close.blockedMessage}{" "}
-          <Link href="/admin/pos" className="underline underline-offset-4">
-            View open orders →
-          </Link>
+          Can&rsquo;t close — {close.blockedMessage}
         </p>
       )}
       {close.error && <p className="text-sm text-coral">{close.error}</p>}

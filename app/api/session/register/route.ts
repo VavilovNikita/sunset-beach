@@ -2,8 +2,12 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { BACKEND_URL } from "@/lib/backend";
 import { getCurrentUser, SESSION_COOKIE_NAME } from "@/lib/session";
+import { refuseForeignWrite } from "@/lib/sameOrigin";
 
 export async function POST(req: Request) {
+  const refused = refuseForeignWrite(req);
+  if (refused) return refused;
+
   const store = await cookies();
   const token = store.get(SESSION_COOKIE_NAME)?.value ?? null;
   const caller = await getCurrentUser(token);

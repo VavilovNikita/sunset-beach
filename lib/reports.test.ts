@@ -9,8 +9,7 @@ import {
   parseForecastRange,
   parseGuestLtvLimit,
   parseReportRange,
-  quickRanges,
-} from "@/lib/reports";
+  quickRanges, balanceSide, forecastQuickRanges } from "@/lib/reports";
 
 describe("parseReportRange", () => {
   it("keeps a valid range", () => {
@@ -108,5 +107,24 @@ describe("quickRanges", () => {
   it("knows February, in a leap year too", () => {
     expect(ranges("2027-02-28")["This month"]).toBe("2027-02-01..2027-02-28");
     expect(ranges("2028-03-31")["Last month"]).toBe("2028-02-01..2028-02-29");
+  });
+});
+
+describe("forecastQuickRanges", () => {
+  it("looks ahead from today, next month whole", () => {
+    const of = (today: string) => Object.fromEntries(forecastQuickRanges(today).map((q) => [q.label, q.range]));
+    expect(of("2027-01-31")["Next 7 days"]).toEqual({ from: "2027-01-31", to: "2027-02-06" });
+    expect(of("2027-01-31")["Next month"]).toEqual({ from: "2027-02-01", to: "2027-02-28" });
+    expect(of("2026-12-05")["Next month"]).toEqual({ from: "2027-01-01", to: "2027-01-31" });
+    expect(of("2026-12-05")["Next 30 days"]).toEqual({ from: "2026-12-05", to: "2027-01-03" });
+  });
+});
+
+describe("balanceSide", () => {
+  it("is the account's own side, or the other one below zero", () => {
+    expect(balanceSide("100.00", "DEBIT")).toBe("Dr");
+    expect(balanceSide("-100.00", "DEBIT")).toBe("Cr");
+    expect(balanceSide("100.00", "CREDIT")).toBe("Cr");
+    expect(balanceSide("-1.00", "CREDIT")).toBe("Dr");
   });
 });

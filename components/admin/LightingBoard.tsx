@@ -87,7 +87,7 @@ function LightingCard({
             Brightness
           </label>
           <span className="text-sm text-cream/70" aria-live="polite">
-            {controls.brightness || device.brightness !== undefined ? `${percent} %` : "—"}
+            {device.online && device.brightness !== undefined ? `${percent} %` : "—"}
           </span>
         </div>
         <input
@@ -119,7 +119,7 @@ function LightingCard({
           className={`${TOUCH} w-full bg-ink border border-cream/20 rounded-lg px-3 py-2 text-cream text-sm focus:outline-none focus:border-coral disabled:opacity-50`}
         >
           <option value="" disabled>
-            {device.presets.length === 0 ? "No presets on this controller" : "No preset applied"}
+            {!device.online ? "Not known while it is offline" : device.presets.length === 0 ? "No presets on this controller" : "No preset applied"}
           </option>
           {presetOptions(device).map((p) => (
             <option key={p.id} value={String(p.id)}>

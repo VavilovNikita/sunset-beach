@@ -22,6 +22,13 @@ export type StayBill = { charges: BillLine[]; payments: BillLine[]; totals: Bill
 
 const isZero = (amount: string) => Number(amount) === 0;
 
+// The folio's own room line, said the same way: why the room is not charged, when the server counts it as zero.
+export function roomChargeLabel(booking: Pick<Booking, "status" | "occupancyStatus" | "totalPrice">, folio: Pick<Folio, "roomCharged">): string {
+  if (booking.status === "CANCELLED") return "Room (cancelled — not charged)";
+  if (!isZero(folio.roomCharged) || isZero(booking.totalPrice)) return "Room";
+  return booking.occupancyStatus === "NO_SHOW" ? "Room (no-show — not charged)" : "Room (nobody arrived — not charged)";
+}
+
 export function buildStayBill(
   booking: Pick<Booking, "segments" | "totalPrice">,
   folio: Folio,

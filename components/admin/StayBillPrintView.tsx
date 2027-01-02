@@ -57,8 +57,10 @@ export default function StayBillPrintView({
       )}
 
       {data ? (
-        <div className="bg-white shadow-lg print:shadow-none" style={{ width: "190mm" }}>
-          <StayBillSheet {...data} printedOn={printedOn} />
+        <div className="overflow-x-auto print:overflow-visible">
+          <div className="bg-white shadow-lg print:shadow-none p-4 sm:p-6 print:p-0 max-w-[calc(190mm+3rem)] print:w-[190mm] print:max-w-none">
+            <StayBillSheet {...data} printedOn={printedOn} />
+          </div>
         </div>
       ) : (
         <p role="alert" className="text-sm text-coral">

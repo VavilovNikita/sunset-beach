@@ -6,7 +6,7 @@
 // unless a field in it already has it (autoFocus): putting it on the first button would make an Enter pressed out of
 // habit an answer, and on a field would open the phone's keyboard.
 //
-// Escape never throws typed text away: when a field in the box differs from what it held when it was entered, the
+// Neither Escape nor Back throws typed text away: when a field in the box differs from what it held when it was entered, the
 // question of components/DiscardTypedText.tsx (rendered by HydrationGate) comes first. While the box (or a form in
 // it) is marked `aria-busy`, a request is running and Escape does nothing.
 
@@ -38,6 +38,19 @@ export function hasTyped(entered: Iterable<[{ type: string; value: string; check
 // A panel that stays open after a save: what its fields hold now is saved, so Escape has nothing to ask about.
 export function forgetTyped(): void {
   layers.forEach((layer) => layer.entered.clear());
+}
+
+function typedIn(layer: Layer): boolean {
+  return hasTyped(Array.from(layer.entered).filter(([field]) => field.isConnected)); // a form that was closed asks nothing
+}
+
+// Asks before `close` when the topmost overlay holds typed text, and says whether it asked (Back, which has already
+// happened by then, needs to know).
+export function askIfTyped(close: () => void): boolean {
+  const top = layers[layers.length - 1];
+  if (!top || !askDiscard || !typedIn(top)) return false;
+  askDiscard(close);
+  return true;
 }
 
 // Where Tab goes from `current` (-1: the focus is on the box itself or outside it) among `count` stops, or null when
@@ -78,9 +91,7 @@ function onKeyDown(e: KeyboardEvent) {
   if (e.key === "Escape") {
     e.preventDefault();
     if (top.box && (top.box.matches(BUSY) || top.box.querySelector(BUSY))) return;
-    const onScreen = Array.from(top.entered).filter(([field]) => field.isConnected); // a form that was closed asks nothing
-    if (!hasTyped(onScreen)) top.close();
-    else askDiscard?.(top.close);
+    if (!askIfTyped(top.close)) top.close();
   } else if (e.key === "Tab" && top.box) {
     const stops = tabStops(top.box);
     const target = tabTarget(stops.indexOf(document.activeElement as HTMLElement), stops.length, e.shiftKey);

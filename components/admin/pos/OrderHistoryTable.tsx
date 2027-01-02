@@ -73,7 +73,7 @@ export default function OrderHistoryTable({ orders, tables }: { orders: Order[];
                   <td className="py-3 pr-4 whitespace-nowrap">
                     <Link
                       href={`/admin/pos/orders/${o.id}`}
-                      className="text-sea hover:text-coral transition-colors underline underline-offset-4"
+                      className="tap-target text-sea hover:text-coral transition-colors underline underline-offset-4"
                     >
                       {orderNumberLabel(o)}
                     </Link>
